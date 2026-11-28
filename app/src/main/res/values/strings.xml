@@ -110,8 +110,13 @@
     <string name="onboarding_call_description">How a call shows up when it rings, and how you answer it.</string>
     <string name="onboarding_contacts_title">Contacts</string>
     <string name="onboarding_contacts_description">How your contacts’ avatars look, everywhere in the app.</string>
+    <string name="onboarding_options_title">A few more options</string>
+    <string name="onboarding_options_description">The dial pad, call recording and visual voicemail. Leave them as they are if unsure.</string>
+    <string name="onboarding_options_recording_supporting">A record button during calls. Needs Shizuku, set up later in the settings</string>
+    <string name="onboarding_options_voicemail">Visual voicemail</string>
     <string name="onboarding_ready_title">All set</string>
     <string name="onboarding_ready_description">You can change any of this at any time in the settings.</string>
+    <string name="onboarding_ready_bottom_bar">Bottom bar</string>
 
     <!-- Permission Popup -->
     <string name="permission_popup_title">Permissions required</string>

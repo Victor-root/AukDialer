@@ -48,6 +48,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.view.components.AukLeadingIconTile
+import auk.dialer.vroot.view.components.AukListItemDefaults
 import auk.dialer.vroot.view.theme.AukMaterialShapes
 import auk.dialer.vroot.view.theme.AukMotion
 import auk.dialer.vroot.view.theme.AukPlainStatusBar
@@ -55,7 +57,7 @@ import auk.dialer.vroot.view.theme.aukPolygonShape
 import org.koin.compose.koinInject
 
 /** The welcome screen's steps, in order. */
-private enum class OnboardingStep { Welcome, Essentials, Colors, Navigation, CallScreen, Contacts, Ready }
+private enum class OnboardingStep { Welcome, Essentials, Colors, Navigation, CallScreen, Contacts, Options, Ready }
 
 /**
  * The first start: a short welcome, what the app needs to work, then a page per thing to make it
@@ -112,6 +114,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                     OnboardingStep.Navigation -> NavigationPage()
                     OnboardingStep.CallScreen -> CallScreenPage()
                     OnboardingStep.Contacts -> ContactsPage()
+                    OnboardingStep.Options -> OptionsPage()
                     OnboardingStep.Ready -> ReadyPage()
                 }
             }
@@ -230,3 +233,23 @@ internal fun OnboardingPage(
 }
 
 internal val EmblemSize = 80.dp
+
+/** A line to read, not to tap: an icon, what it is about and a word on it. */
+@Composable
+internal fun InfoRow(icon: ImageVector, title: String, supporting: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AukLeadingIconTile(icon = icon)
+        Column {
+            Text(text = title, style = AukListItemDefaults.headlineStyle())
+            Text(
+                text = supporting,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}

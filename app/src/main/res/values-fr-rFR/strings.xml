@@ -108,8 +108,13 @@
     <string name="onboarding_call_description">Ce qui s’affiche quand un appel sonne, et comment vous y répondez.</string>
     <string name="onboarding_contacts_title">Contacts</string>
     <string name="onboarding_contacts_description">L’allure des avatars de vos contacts, partout dans l’app.</string>
+    <string name="onboarding_options_title">Quelques options</string>
+    <string name="onboarding_options_description">Le clavier, l’enregistrement des appels et la messagerie visuelle. Dans le doute, laissez-les tels quels.</string>
+    <string name="onboarding_options_recording_supporting">Un bouton d’enregistrement pendant les appels. Nécessite Shizuku, à régler ensuite dans les paramètres</string>
+    <string name="onboarding_options_voicemail">Messagerie vocale visuelle</string>
     <string name="onboarding_ready_title">Tout est prêt</string>
     <string name="onboarding_ready_description">Vous pourrez tout changer à tout moment dans les paramètres.</string>
+    <string name="onboarding_ready_bottom_bar">Barre du bas</string>
     <!-- Permission Popup -->
     <string name="permission_popup_title">Autorisations requises</string>
     <string name="permission_popup_body">Pour garantir le bon fonctionnement de toutes les fonctionnalités sur votre appareil, veuillez accorder les autorisations nécessaires. Certains fabricants comme Xiaomi ou Oppo peuvent nécessiter une configuration manuelle supplémentaire dans les paramètres du système.</string>

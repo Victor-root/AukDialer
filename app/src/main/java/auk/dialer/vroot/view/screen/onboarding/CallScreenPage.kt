@@ -72,12 +72,7 @@ internal fun CallScreenPage() {
                 headline = stringResource(R.string.settings_call_incoming_ui),
                 supporting = stringResource(R.string.settings_call_incoming_ui_supporting),
                 leadingIcon = Icons.Outlined.PhoneInTalk,
-                options = listOf(
-                    stringResource(R.string.settings_call_incoming_ui_horizontal_swipe) to 0,
-                    stringResource(R.string.settings_call_incoming_ui_buttons) to 1,
-                    stringResource(R.string.settings_call_incoming_ui_slide_ios) to 2,
-                    stringResource(R.string.settings_call_incoming_ui_vertical_swipe) to 3
-                ),
+                options = answerModeOptions(),
                 selectedValue = answerMode,
                 onValueChange = {
                     answerMode = it
@@ -138,3 +133,12 @@ private fun IncomingCallPreview(background: Int, answerMode: Int) {
         }
     }
 }
+
+/** The ways to answer a call, each named, as the call settings list them. */
+@Composable
+internal fun answerModeOptions(): List<Pair<String, Int>> = listOf(
+    stringResource(R.string.settings_call_incoming_ui_horizontal_swipe) to 0,
+    stringResource(R.string.settings_call_incoming_ui_buttons) to 1,
+    stringResource(R.string.settings_call_incoming_ui_slide_ios) to 2,
+    stringResource(R.string.settings_call_incoming_ui_vertical_swipe) to 3
+)

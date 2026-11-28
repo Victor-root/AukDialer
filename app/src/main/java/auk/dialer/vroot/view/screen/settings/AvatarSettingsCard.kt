@@ -30,19 +30,7 @@ fun AvatarSettingsCard() {
     var gradientAvatars by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_GRADIENT_AVATARS, false)) }
     var showPicture by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_PICTURE, true)) }
     var avatarShape by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_AVATAR_SHAPE, 0)) }
-    val avatarShapeOptions = listOf(
-        stringResource(R.string.settings_interface_avatar_shape_squircle) to 0,
-        stringResource(R.string.settings_interface_avatar_shape_circle) to 1,
-        stringResource(R.string.settings_interface_avatar_shape_square) to 2,
-        stringResource(R.string.settings_interface_avatar_shape_cookie) to 3,
-        stringResource(R.string.settings_interface_avatar_shape_clover) to 4,
-        stringResource(R.string.settings_interface_avatar_shape_arch) to 5,
-        stringResource(R.string.settings_interface_avatar_shape_pill) to 6,
-        stringResource(R.string.settings_interface_avatar_shape_gem) to 7,
-        stringResource(R.string.settings_interface_avatar_shape_sunny) to 8,
-        stringResource(R.string.settings_interface_avatar_shape_heart) to 9,
-        stringResource(R.string.settings_interface_avatar_shape_burst) to 10
-    )
+    val avatarShapeOptions = avatarShapeOptions()
     AukExpressiveCard(title = stringResource(R.string.settings_group_avatars)) {
         AukSelectListItem(
             headline = stringResource(R.string.settings_interface_avatar_shape),
@@ -91,3 +79,19 @@ fun AvatarSettingsCard() {
         )
     }
 }
+
+/** The avatar shapes, each named, in the settings' order. */
+@Composable
+fun avatarShapeOptions(): List<Pair<String, Int>> = listOf(
+    stringResource(R.string.settings_interface_avatar_shape_squircle) to 0,
+    stringResource(R.string.settings_interface_avatar_shape_circle) to 1,
+    stringResource(R.string.settings_interface_avatar_shape_square) to 2,
+    stringResource(R.string.settings_interface_avatar_shape_cookie) to 3,
+    stringResource(R.string.settings_interface_avatar_shape_clover) to 4,
+    stringResource(R.string.settings_interface_avatar_shape_arch) to 5,
+    stringResource(R.string.settings_interface_avatar_shape_pill) to 6,
+    stringResource(R.string.settings_interface_avatar_shape_gem) to 7,
+    stringResource(R.string.settings_interface_avatar_shape_sunny) to 8,
+    stringResource(R.string.settings_interface_avatar_shape_heart) to 9,
+    stringResource(R.string.settings_interface_avatar_shape_burst) to 10
+)
