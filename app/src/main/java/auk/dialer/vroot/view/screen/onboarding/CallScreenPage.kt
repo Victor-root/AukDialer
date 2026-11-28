@@ -53,7 +53,7 @@ internal fun CallScreenPage() {
     var showBackgroundPicker by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        PhonePreview { IncomingCallPreview(background, answerMode) }
+        PhonePreview(systemBarsColor = null) { IncomingCallPreview(background, answerMode) }
     }
     AukExpressiveCard {
         AukListItem(
