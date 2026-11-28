@@ -30,7 +30,7 @@ import auk.dialer.vroot.view.components.AukColorSwatch
 import auk.dialer.vroot.view.components.AukDivider
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukSwitchListItem
-import auk.dialer.vroot.view.theme.CUSTOM_PRIMARY_COLOR_UNSET
+import auk.dialer.vroot.view.theme.DEFAULT_PRIMARY_COLOR
 import auk.dialer.vroot.view.theme.KEY_CUSTOM_PRIMARY_COLOR
 import auk.dialer.vroot.view.theme.accentColorFromSeed
 import org.koin.compose.koinInject
@@ -43,8 +43,8 @@ import org.koin.compose.koinInject
 @Composable
 internal fun ColorsPage(dynamicAtStart: Boolean) {
     val prefs = koinInject<PreferenceManager>()
-    var dynamic by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true)) }
-    var customColor by remember { mutableIntStateOf(prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, CUSTOM_PRIMARY_COLOR_UNSET)) }
+    var dynamic by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, PreferenceManager.DEFAULT_DYNAMIC_COLORS)) }
+    var customColor by remember { mutableIntStateOf(prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, DEFAULT_PRIMARY_COLOR)) }
     var vivid by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_VIVID_COLORS, true)) }
     var amoled by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_AMOLED_MODE, false)) }
     // The launcher's twenty colours, each shown as the accent it gives, as in the settings.

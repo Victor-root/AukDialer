@@ -53,11 +53,13 @@ import androidx.compose.ui.res.stringResource
 import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import auk.dialer.vroot.controller.util.PrivacyMask
+import auk.dialer.vroot.controller.util.LauncherIconManager
 import org.koin.compose.koinInject
 import kotlin.math.abs
 
 const val KEY_CUSTOM_PRIMARY_COLOR: String = "custom_primary_color"
-const val CUSTOM_PRIMARY_COLOR_UNSET: Int = -1
+/** The violet the app icon wears by default. */
+val DEFAULT_PRIMARY_COLOR: Int = LauncherIconManager.ICONS.first().first
 
 // A hue gap this wide between the platform's dynamic scheme and the wallpaper's own
 // dominant colour is past what harmonisation/tone mapping would ever produce from the
@@ -163,7 +165,7 @@ fun AukTheme(
     val context = LocalContext.current
 
     val dynamicColor = remember(settingsVersion) {
-        prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true)
+        prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, PreferenceManager.DEFAULT_DYNAMIC_COLORS)
     }
     val amoledMode = remember(settingsVersion) {
         prefs.getBoolean(PreferenceManager.KEY_AMOLED_MODE, false)
@@ -172,7 +174,7 @@ fun AukTheme(
         prefs.getBoolean(PreferenceManager.KEY_VIVID_COLORS, true)
     }
     val customPrimaryInt = remember(settingsVersion) {
-        prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, CUSTOM_PRIMARY_COLOR_UNSET)
+        prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, DEFAULT_PRIMARY_COLOR)
     }
     val cardRoundness = remember(settingsVersion) {
         prefs.getInt(PreferenceManager.KEY_CARD_ROUNDNESS, AukShapeDefaults.DefaultRoundness)
@@ -189,10 +191,7 @@ fun AukTheme(
     val baseScheme = remember(darkTheme, dynamicColor, amoledMode, customPrimaryInt, wallpaperColorsVersion) {
         val base = when {
             dynamicColor -> aukDynamicColorScheme(context, darkTheme)
-            customPrimaryInt != CUSTOM_PRIMARY_COLOR_UNSET ->
-                aukColorSchemeFromSeed(customPrimaryInt, darkTheme)
-            darkTheme -> AukDarkColorScheme
-            else -> AukLightColorScheme
+            else -> aukColorSchemeFromSeed(customPrimaryInt, darkTheme)
         }
         base.withNeutralSurfaces(darkTheme, amoledMode)
     }

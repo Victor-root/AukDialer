@@ -15,7 +15,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.screen.settings.avatarShapeOptions
 import auk.dialer.vroot.view.screen.settings.callBackgroundStyleLabel
-import auk.dialer.vroot.view.theme.CUSTOM_PRIMARY_COLOR_UNSET
+import auk.dialer.vroot.view.theme.DEFAULT_PRIMARY_COLOR
 import auk.dialer.vroot.view.theme.KEY_CUSTOM_PRIMARY_COLOR
 import org.koin.compose.koinInject
 
@@ -23,8 +23,8 @@ import org.koin.compose.koinInject
 @Composable
 internal fun ReadyPage() {
     val prefs = koinInject<PreferenceManager>()
-    val dynamic = remember { prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true) }
-    val seed = remember { prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, CUSTOM_PRIMARY_COLOR_UNSET) }
+    val dynamic = remember { prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, PreferenceManager.DEFAULT_DYNAMIC_COLORS) }
+    val seed = remember { prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, DEFAULT_PRIMARY_COLOR) }
     val sideMenu = remember { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false) }
     val background = remember { prefs.getInt(PreferenceManager.KEY_CALL_BACKGROUND_STYLE, PreferenceManager.CALL_BACKGROUND_ANIMATED) }
     val answerMode = remember { prefs.getInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, 0) }

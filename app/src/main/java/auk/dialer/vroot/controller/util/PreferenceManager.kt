@@ -255,6 +255,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val CONTACT_BACKGROUND_NUMBER_PREFIX = "contact_background_num_"
 
         const val KEY_DYNAMIC_COLORS = "dynamic_colors"
+        const val DEFAULT_DYNAMIC_COLORS = false
         const val KEY_AMOLED_MODE = "amoled_mode"
         const val KEY_VIVID_COLORS = "vivid_colors"
         const val KEY_EDGE_TO_EDGE = "edge_to_edge"

@@ -44,7 +44,7 @@ import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
 import auk.dialer.vroot.view.components.ScrollToTopButton
 import auk.dialer.vroot.view.components.scrollBackToTop
-import auk.dialer.vroot.view.theme.CUSTOM_PRIMARY_COLOR_UNSET
+import auk.dialer.vroot.view.theme.DEFAULT_PRIMARY_COLOR
 import auk.dialer.vroot.view.theme.aukDynamicColorScheme
 import auk.dialer.vroot.view.theme.accentColorFromSeed
 import auk.dialer.vroot.view.theme.KEY_CUSTOM_PRIMARY_COLOR
@@ -78,7 +78,7 @@ fun InterfaceScreen(
         derivedStateOf { listState.firstVisibleItemIndex > 1 }
     }
 
-    var dynamicColors by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true)) }
+    var dynamicColors by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, PreferenceManager.DEFAULT_DYNAMIC_COLORS)) }
     var amoledMode by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_AMOLED_MODE, false)) }
     var vividColors by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_VIVID_COLORS, true)) }
     var edgeToEdge by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, false)) }
@@ -89,7 +89,7 @@ fun InterfaceScreen(
     var sideMenu by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false)) }
     var sideMenuSwipe by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false)) }
     var transitionStyle by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_TRANSITION_STYLE, 0)) }
-    var customPrimaryColor by remember { mutableStateOf(prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, CUSTOM_PRIMARY_COLOR_UNSET)) }
+    var customPrimaryColor by remember { mutableStateOf(prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, DEFAULT_PRIMARY_COLOR)) }
     var cardRoundness by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_CARD_ROUNDNESS, 28)) }
     var showRoundnessDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -152,8 +152,7 @@ fun InterfaceScreen(
         if (value) {
             when {
                 dynamicColors -> offerIconColorChange(nearestSystemIconColor())
-                customPrimaryColor != CUSTOM_PRIMARY_COLOR_UNSET ->
-                    offerIconColorChange(LauncherIconManager.nearestColor(customPrimaryColor))
+                else -> offerIconColorChange(LauncherIconManager.nearestColor(customPrimaryColor))
             }
         }
     }
