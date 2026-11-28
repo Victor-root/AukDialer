@@ -33,7 +33,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.util.makeCall
 import auk.dialer.vroot.controller.vvm.VvmNotifier
-import auk.dialer.vroot.view.screen.onboarding.MorphingOnboardingScreen
+import auk.dialer.vroot.view.screen.onboarding.OnboardingScreen
 import auk.dialer.vroot.view.components.PermissionPopup
 import auk.dialer.vroot.view.components.navigationTabRoute
 import auk.dialer.vroot.controller.util.isCustomPermissionDevice
@@ -110,7 +110,7 @@ class MainActivity : ComponentActivity() {
                 var showPermissionPopup by remember { mutableStateOf(onboardingShown && !permissionPopupShown && isCustomPermissionDevice()) }
 
                 if (showOnboarding) {
-                    MorphingOnboardingScreen(
+                    OnboardingScreen(
                         onFinished = {
                             prefs.setBoolean(PreferenceManager.KEY_ONBOARDING_SHOWN, true)
                             showOnboarding = false

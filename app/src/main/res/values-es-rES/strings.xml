@@ -74,11 +74,6 @@
     <string name="onboarding_skip">Omitir</string>
     <string name="onboarding_next">Siguiente</string>
     <string name="onboarding_get_started">Primeros pasos</string>
-    <string name="onboarding_page1_title">Diseño expresivo</string>
-    <string name="onboarding_page1_description">Experimenta una interfaz moderna gracias a las animaciones de Material 3 y Jetpack Compose.</string>
-    <string name="onboarding_page2_description">Encuentra contactos en un instante con nuestra búsqueda inteligente T9 y nuestro historial de llamadas organizado.</string>
-    <string name="onboarding_page3_title">Construido para ti</string>
-    <string name="onboarding_page3_description">Una experiencia de llamadas de código abierto y de proximidad diseñada para la eficiencia.</string>
     <!-- Permission Popup -->
     <string name="permission_popup_title">Permisos necesarios</string>
     <string name="permission_popup_body">Para asegurar que todas las características funcionen correctamente en tu dispositivo, por favor concede los permisos necesarios. Algunos fabricantes como Xiaomi u Oppo pueden necesitar una configuración manual adicional en los ajustes del sistema.</string>

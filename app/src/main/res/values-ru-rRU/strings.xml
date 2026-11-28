@@ -76,12 +76,6 @@
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_get_started">Начало работы</string>
-    <string name="onboarding_page1_title">Expressive Design</string>
-    <string name="onboarding_page1_description">Оцените современный интерфейс на базе Material 3 и плавную анимацию Jetpack Compose</string>
-    <string name="onboarding_page2_title">Быстрый набор</string>
-    <string name="onboarding_page2_description">Мгновенный поиск контактов благодаря интеллектуальному T9-поиску и упорядоченной истории вызовов</string>
-    <string name="onboarding_page3_title">Создано для вас</string>
-    <string name="onboarding_page3_description">Полностью открытый исходный проект с поддержкой датчика приближения для эффективных телефонных звонков</string>
     <!-- Permission Popup -->
     <string name="permission_popup_title">Требуются разрешения</string>
     <string name="permission_popup_body">Чтобы убедиться, что все функции работают на вашем устройстве, пожалуйста, предоставьте необходимые разрешения. Некоторые производители, такие как Xiaomi или Oppo могут потребовать дополнительной настройки в настройках системы.</string>

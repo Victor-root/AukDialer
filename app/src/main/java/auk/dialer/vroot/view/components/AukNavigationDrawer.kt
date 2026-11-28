@@ -1,6 +1,5 @@
 package auk.dialer.vroot.view.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -38,13 +36,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,7 +63,6 @@ import org.koin.compose.koinInject
 // one colour per entry, thin separators, and the page showing as a pill in the accent.
 private val DrawerShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
 private val PillShape = RoundedCornerShape(26.dp)
-private val LogoShape = RoundedCornerShape(14.dp)
 private val DrawerWidth = 320.dp
 private val DrawerMinPeek = 64.dp
 private const val SwitchScale = 0.8f
@@ -198,21 +193,7 @@ private fun DrawerHeader() {
             .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // The launcher artwork fills only the middle of its canvas, so it is drawn larger than the
-        // tile that clips it, as the launcher does.
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(LogoShape)
-                .background(LocalAccentBarColor.current),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_launcher_foreground),
-                contentDescription = null,
-                modifier = Modifier.requiredSize(72.dp)
-            )
-        }
+        AukLogoTile(size = 48.dp)
         Column(modifier = Modifier.padding(start = 16.dp).weight(1f)) {
             Text(
                 text = stringResource(R.string.about_app_display_name),

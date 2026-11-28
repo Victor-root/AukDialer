@@ -82,12 +82,26 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_get_started">Get started</string>
-    <string name="onboarding_page1_title">Expressive design</string>
-    <string name="onboarding_page1_description">Experience a modern interface powered by Material 3 and smooth Jetpack Compose animations.</string>
-    <string name="onboarding_page2_title">Lightning-fast dialing</string>
-    <string name="onboarding_page2_description">Find contacts in an instant with our intelligent T9 search and organized call history.</string>
-    <string name="onboarding_page3_title">Built for You</string>
-    <string name="onboarding_page3_description">A fully open-source, proximity-aware calling experience designed for efficiency.</string>
+    <string name="onboarding_finish">Let’s go</string>
+    <string name="onboarding_welcome_title">Welcome to AukDialer</string>
+    <string name="onboarding_welcome_description">A modern phone app, free and open source. Take a minute to make it yours: everything stays in the settings.</string>
+    <string name="onboarding_welcome_free">Free and open source</string>
+    <string name="onboarding_welcome_free_supporting">Its code is public, anyone can read and improve it</string>
+    <string name="onboarding_welcome_private">No ads, no tracking</string>
+    <string name="onboarding_welcome_private_supporting">Your calls and contacts stay on your phone</string>
+    <string name="onboarding_welcome_yours">Made to be yours</string>
+    <string name="onboarding_welcome_yours_supporting">Colors, navigation, call screen: set them up in the next steps</string>
+    <string name="onboarding_welcome_star">Enjoying AukDialer? A star on GitHub helps the project</string>
+    <string name="onboarding_essentials_title">The essentials</string>
+    <string name="onboarding_essentials_description">To make and receive your calls, AukDialer needs to be your phone app and to reach your contacts and call history.</string>
+    <string name="onboarding_essentials_default">Default phone app</string>
+    <string name="onboarding_essentials_default_supporting">To make, receive and screen calls</string>
+    <string name="onboarding_essentials_permissions">Permissions</string>
+    <string name="onboarding_essentials_permissions_supporting">Contacts, call history and notifications</string>
+    <string name="onboarding_essentials_allow">Allow</string>
+    <string name="onboarding_essentials_done">Done</string>
+    <string name="onboarding_ready_title">All set</string>
+    <string name="onboarding_ready_description">You can change any of this at any time in the settings.</string>
 
     <!-- Permission Popup -->
     <string name="permission_popup_title">Permissions required</string>

@@ -76,12 +76,6 @@
     <string name="onboarding_skip">Pomiń</string>
     <string name="onboarding_next">Dalej</string>
     <string name="onboarding_get_started">Rozpocznij</string>
-    <string name="onboarding_page1_title">Ekspresyjny design</string>
-    <string name="onboarding_page1_description">Poznaj nowoczesny interfejs oparty na Material 3 i płynnych animacjach Jetpack Compose.</string>
-    <string name="onboarding_page2_title">Błyskawiczne wybieranie</string>
-    <string name="onboarding_page2_description">Znajduj kontakty w mgnieniu oka dzięki inteligentnemu wyszukiwaniu T9 i uporządkowanej historii połączeń.</string>
-    <string name="onboarding_page3_title">Stworzone dla Ciebie</string>
-    <string name="onboarding_page3_description">W pełni otwartoźródłowe narzędzie do dzwonienia, zaprojektowane z myślą o wydajności i komforcie użytkowania.</string>
     <!-- Permission Popup -->
     <string name="permission_popup_title">Wymagane uprawnienia</string>
     <string name="permission_popup_body">Aby zapewnić poprawne działanie wszystkich funkcji na Twoim urządzeniu, udziel niezbędnych uprawnień. Niektórzy producenci, jak Xiaomi czy Oppo, mogą wymagać dodatkowej ręcznej konfiguracji w ustawieniach systemowych.</string>

@@ -3,7 +3,6 @@ package auk.dialer.vroot.view.components
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.ESSENTIAL_PERMISSIONS
 
 @Composable
 fun PermissionPopup(
@@ -30,22 +30,7 @@ fun PermissionPopup(
         onDismiss()
     }
 
-    val permissions = mutableListOf(
-        Manifest.permission.READ_CONTACTS,
-        Manifest.permission.WRITE_CONTACTS,
-        Manifest.permission.READ_CALL_LOG,
-        Manifest.permission.WRITE_CALL_LOG,
-        Manifest.permission.CALL_PHONE,
-        Manifest.permission.READ_PHONE_STATE,
-    ).apply {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            add(Manifest.permission.ANSWER_PHONE_CALLS)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            add(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        add(Manifest.permission.RECORD_AUDIO)
-    }.toTypedArray()
+    val permissions = ESSENTIAL_PERMISSIONS + Manifest.permission.RECORD_AUDIO
 
     AukDialog(
         onDismissRequest = onDismiss,

@@ -74,12 +74,6 @@
     <string name="onboarding_skip">Überspringen</string>
     <string name="onboarding_next">Nächstes</string>
     <string name="onboarding_get_started">Loslegen</string>
-    <string name="onboarding_page1_title">Expressive Design</string>
-    <string name="onboarding_page1_description">Erleben Sie eine moderne Benutzeroberfläche mit Material 3 und flüssigen Jetpack Compose Animationen.</string>
-    <string name="onboarding_page2_title">Blitzschnelles Wählen</string>
-    <string name="onboarding_page2_description">Finden Sie Kontakte sofort mit unserer intelligenten T9-Suche und einer strukturierten Anrufliste.</string>
-    <string name="onboarding_page3_title">Für Sie entwickelt</string>
-    <string name="onboarding_page3_description">Eine Telefon-App, die vollständig quelloffen ist und für Effizienz entwickelt wurde.</string>
     <!-- Permission Popup -->
     <string name="permission_popup_title">Berechtigungen erforderlich</string>
     <string name="permission_popup_body">Um die ordnungsgemäße Funktion der App zu gewährleisten, gewähren Sie bitte die erforderlichen Berechtigungen. Manche Hersteller wie Xiaomi oder Oppo könnten eine zusätzliche manuelle Konfiguration in den Systemeinstellungen erfordern.</string>
