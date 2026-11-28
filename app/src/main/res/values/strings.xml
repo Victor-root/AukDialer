@@ -100,6 +100,9 @@
     <string name="onboarding_essentials_permissions_supporting">Contacts, call history and notifications</string>
     <string name="onboarding_essentials_allow">Allow</string>
     <string name="onboarding_essentials_done">Done</string>
+    <string name="onboarding_colors_title">Your colors</string>
+    <string name="onboarding_colors_description">Pick the app’s color: the preview shows it at once.</string>
+    <string name="onboarding_colors_wallpaper_later">The wallpaper’s colors apply when you finish</string>
     <string name="onboarding_ready_title">All set</string>
     <string name="onboarding_ready_description">You can change any of this at any time in the settings.</string>
 

@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen.onboarding
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
@@ -34,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,13 +47,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.theme.AukMaterialShapes
 import auk.dialer.vroot.view.theme.AukMotion
 import auk.dialer.vroot.view.theme.AukPlainStatusBar
 import auk.dialer.vroot.view.theme.aukPolygonShape
+import org.koin.compose.koinInject
 
 /** The welcome screen's steps, in order. */
-private enum class OnboardingStep { Welcome, Essentials, Ready }
+private enum class OnboardingStep { Welcome, Essentials, Colors, Ready }
 
 /**
  * The first start: a short welcome, what the app needs to work, then a page per thing to make it
@@ -61,6 +65,14 @@ private enum class OnboardingStep { Welcome, Essentials, Ready }
 @Composable
 fun OnboardingScreen(onFinished: () -> Unit) {
     val steps = OnboardingStep.entries
+    val prefs = koinInject<PreferenceManager>()
+    val activity = LocalActivity.current
+    // The wallpaper's colours only reach a running app once it restarts, as in the settings.
+    val dynamicAtStart = remember { prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true) }
+    val finish = {
+        onFinished()
+        if (prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true) != dynamicAtStart) activity?.recreate()
+    }
     // Saved, so turning the phone keeps the page; Back steps to the previous page instead of
     // leaving the app halfway through.
     var current by rememberSaveable { mutableIntStateOf(0) }
@@ -76,7 +88,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
             ) {
                 StepIndicator(current = current, count = steps.size, modifier = Modifier.weight(1f))
                 // Kept in place on the last page, empty, so the indicator does not move.
-                TextButton(onClick = onFinished, enabled = !isLast) {
+                TextButton(onClick = finish, enabled = !isLast) {
                     Text(
                         text = if (isLast) "" else stringResource(R.string.onboarding_skip),
                         style = MaterialTheme.typography.labelLargeEmphasized
@@ -97,6 +109,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                 when (steps[index]) {
                     OnboardingStep.Welcome -> WelcomePage()
                     OnboardingStep.Essentials -> EssentialsPage()
+                    OnboardingStep.Colors -> ColorsPage(dynamicAtStart)
                     OnboardingStep.Ready -> ReadyPage()
                 }
             }
@@ -112,7 +125,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 Button(
-                    onClick = { if (isLast) onFinished() else current++ },
+                    onClick = { if (isLast) finish() else current++ },
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.height(52.dp)
                 ) {
