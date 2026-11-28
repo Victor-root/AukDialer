@@ -5,7 +5,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.PhoneAndroid
@@ -54,28 +53,22 @@ internal fun EssentialsPage() {
         hasPermissions = hasEssentialPermissions(context)
     }
 
-    OnboardingPage(
-        title = stringResource(R.string.onboarding_essentials_title),
-        description = stringResource(R.string.onboarding_essentials_description),
-        icon = Icons.Outlined.Call
-    ) {
-        AukExpressiveCard {
-            Requirement(
-                icon = Icons.Outlined.PhoneAndroid,
-                title = R.string.onboarding_essentials_default,
-                supporting = R.string.onboarding_essentials_default_supporting,
-                done = isDefault,
-                onRequest = { roleRequest.launch(getDefaultDialerIntent(context)) }
-            )
-            AukDivider(Modifier.padding(horizontal = 16.dp))
-            Requirement(
-                icon = Icons.Outlined.Contacts,
-                title = R.string.onboarding_essentials_permissions,
-                supporting = R.string.onboarding_essentials_permissions_supporting,
-                done = hasPermissions,
-                onRequest = { permissionRequest.launch(ESSENTIAL_PERMISSIONS) }
-            )
-        }
+    AukExpressiveCard {
+        Requirement(
+            icon = Icons.Outlined.PhoneAndroid,
+            title = R.string.onboarding_essentials_default,
+            supporting = R.string.onboarding_essentials_default_supporting,
+            done = isDefault,
+            onRequest = { roleRequest.launch(getDefaultDialerIntent(context)) }
+        )
+        AukDivider(Modifier.padding(horizontal = 16.dp))
+        Requirement(
+            icon = Icons.Outlined.Contacts,
+            title = R.string.onboarding_essentials_permissions,
+            supporting = R.string.onboarding_essentials_permissions_supporting,
+            done = hasPermissions,
+            onRequest = { permissionRequest.launch(ESSENTIAL_PERMISSIONS) }
+        )
     }
 }
 

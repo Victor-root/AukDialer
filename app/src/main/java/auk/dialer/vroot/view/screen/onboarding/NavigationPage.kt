@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.SpaceDashboard
 import androidx.compose.material.icons.outlined.SwipeRight
@@ -46,73 +45,67 @@ internal fun NavigationPage() {
         stringResource(R.string.nav_recordings) to PreferenceManager.TAB_RECORDINGS
     ).filter { (_, tab) -> tab in tabs }
 
-    OnboardingPage(
-        title = stringResource(R.string.onboarding_navigation_title),
-        description = stringResource(R.string.onboarding_navigation_description),
-        icon = Icons.Outlined.Explore
-    ) {
-        CenteredPreview {
-            Box(modifier = Modifier.fillMaxSize()) {
-                RecentsPreview(showBottomBar = !sideMenu)
-                if (sideMenu) {
-                    // The menu as it opens over the page, the page dimmed behind it.
-                    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)))
-                    AukNavigationDrawer(
-                        tabs = tabs,
-                        currentTab = PreferenceManager.TAB_RECENTS,
-                        onTabSelected = {},
-                        onOpen = {}
-                    )
-                }
-            }
-        }
-        AukExpressiveCard {
-            AukSwitchListItem(
-                headline = stringResource(R.string.settings_interface_side_menu),
-                supporting = stringResource(R.string.settings_interface_side_menu_supporting),
-                leadingIcon = Icons.Outlined.Menu,
-                checked = sideMenu,
-                onCheckedChange = {
-                    sideMenu = it
-                    prefs.setBoolean(PreferenceManager.KEY_SIDE_MENU, it)
-                }
-            )
-            AukDivider(Modifier.padding(horizontal = 16.dp))
+    CenteredPreview {
+        Box(modifier = Modifier.fillMaxSize()) {
+            RecentsPreview(showBottomBar = !sideMenu)
             if (sideMenu) {
-                AukSwitchListItem(
-                    headline = stringResource(R.string.settings_interface_side_menu_swipe),
-                    supporting = stringResource(R.string.settings_interface_side_menu_swipe_supporting),
-                    leadingIcon = Icons.Outlined.SwipeRight,
-                    checked = sideMenuSwipe,
-                    onCheckedChange = {
-                        sideMenuSwipe = it
-                        prefs.setBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, it)
-                    }
-                )
-            } else {
-                AukSwitchListItem(
-                    headline = stringResource(R.string.settings_interface_icon_only_bar),
-                    supporting = stringResource(R.string.settings_interface_icon_only_bar_supporting),
-                    leadingIcon = Icons.Outlined.ViewStream,
-                    checked = iconOnly,
-                    onCheckedChange = {
-                        iconOnly = it
-                        prefs.setBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, it)
-                    }
+                // The menu as it opens over the page, the page dimmed behind it.
+                Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)))
+                AukNavigationDrawer(
+                    tabs = tabs,
+                    currentTab = PreferenceManager.TAB_RECENTS,
+                    onTabSelected = {},
+                    onOpen = {}
                 )
             }
-            AukDivider(Modifier.padding(horizontal = 16.dp))
-            AukSelectListItem(
-                headline = stringResource(R.string.onboarding_navigation_start_tab),
-                supporting = stringResource(R.string.settings_interface_default_bottom_bar_supporting),
-                leadingIcon = Icons.Outlined.SpaceDashboard,
-                options = tabOptions,
-                selectedValue = startTab,
-                onValueChange = {
-                    startTab = it
-                    prefs.setInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, it)
+        }
+    }
+    AukExpressiveCard {
+        AukSwitchListItem(
+            headline = stringResource(R.string.settings_interface_side_menu),
+            supporting = stringResource(R.string.settings_interface_side_menu_supporting),
+            leadingIcon = Icons.Outlined.Menu,
+            checked = sideMenu,
+            onCheckedChange = {
+                sideMenu = it
+                prefs.setBoolean(PreferenceManager.KEY_SIDE_MENU, it)
+            }
+        )
+        AukDivider(Modifier.padding(horizontal = 16.dp))
+        if (sideMenu) {
+            AukSwitchListItem(
+                headline = stringResource(R.string.settings_interface_side_menu_swipe),
+                supporting = stringResource(R.string.settings_interface_side_menu_swipe_supporting),
+                leadingIcon = Icons.Outlined.SwipeRight,
+                checked = sideMenuSwipe,
+                onCheckedChange = {
+                    sideMenuSwipe = it
+                    prefs.setBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, it)
+                }
+            )
+        } else {
+            AukSwitchListItem(
+                headline = stringResource(R.string.settings_interface_icon_only_bar),
+                supporting = stringResource(R.string.settings_interface_icon_only_bar_supporting),
+                leadingIcon = Icons.Outlined.ViewStream,
+                checked = iconOnly,
+                onCheckedChange = {
+                    iconOnly = it
+                    prefs.setBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, it)
                 }
             )
         }
+        AukDivider(Modifier.padding(horizontal = 16.dp))
+        AukSelectListItem(
+            headline = stringResource(R.string.onboarding_navigation_start_tab),
+            supporting = stringResource(R.string.settings_interface_default_bottom_bar_supporting),
+            leadingIcon = Icons.Outlined.SpaceDashboard,
+            options = tabOptions,
+            selectedValue = startTab,
+            onValueChange = {
+                startTab = it
+                prefs.setInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, it)
+            }
+        )
     }
 }

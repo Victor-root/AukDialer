@@ -50,8 +50,8 @@ private val PreviewScreenWidth = 360.dp
 @Composable
 internal fun PhonePreview(
     modifier: Modifier = Modifier,
-    width: Dp = 220.dp,
-    height: Dp = 320.dp,
+    width: Dp = 190.dp,
+    height: Dp = 400.dp,
     content: @Composable () -> Unit
 ) {
     val frame = RoundedCornerShape(24.dp)

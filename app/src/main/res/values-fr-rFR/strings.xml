@@ -112,6 +112,7 @@
     <string name="onboarding_options_description">Le clavier, l’enregistrement des appels et la messagerie visuelle. Dans le doute, laissez-les tels quels.</string>
     <string name="onboarding_options_recording_supporting">Un bouton d’enregistrement pendant les appels. Nécessite Shizuku, à régler ensuite dans les paramètres</string>
     <string name="onboarding_options_voicemail">Messagerie vocale visuelle</string>
+    <string name="onboarding_options_voicemail_failed">Votre opérateur n’a pas accepté la demande. L’onglet Messagerie est masqué : vous pouvez le réafficher dans Paramètres, Interface, Barre de navigation.</string>
     <string name="onboarding_ready_title">Tout est prêt</string>
     <string name="onboarding_ready_description">Vous pourrez tout changer à tout moment dans les paramètres.</string>
     <string name="onboarding_ready_bottom_bar">Barre du bas</string>

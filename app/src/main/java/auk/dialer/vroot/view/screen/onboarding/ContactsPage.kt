@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,14 +21,8 @@ import com.ramcosta.composedestinations.navigation.EmptyDestinationsNavigator
 /** How contacts' avatars look, shown on a contact list. */
 @Composable
 internal fun ContactsPage() {
-    OnboardingPage(
-        title = stringResource(R.string.onboarding_contacts_title),
-        description = stringResource(R.string.onboarding_contacts_description),
-        icon = Icons.Outlined.Contacts
-    ) {
-        CenteredPreview { ContactsPreview() }
-        AvatarSettingsCard()
-    }
+    CenteredPreview { ContactsPreview() }
+    AvatarSettingsCard()
 }
 
 /** The contacts tab's rows, with made-up contacts, one of them with a photo. */

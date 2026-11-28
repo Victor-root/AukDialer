@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Audiotrack
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.FiberManualRecord
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,7 +45,12 @@ internal fun OptionsPage() {
 
     fun requestVoicemail() {
         voicemail.requestProvisioning { anySent ->
-            voicemailResult = if (anySent) R.string.settings_voicemail_visual_setup_sent else R.string.settings_voicemail_visual_setup_failed
+            // A tab that can only stay empty is put away; the tab settings bring it back.
+            val hidden = prefs.getHiddenBottomNavTabs()
+            prefs.setHiddenBottomNavTabs(
+                if (anySent) hidden - PreferenceManager.TAB_VOICEMAIL else hidden + PreferenceManager.TAB_VOICEMAIL
+            )
+            voicemailResult = if (anySent) R.string.settings_voicemail_visual_setup_sent else R.string.onboarding_options_voicemail_failed
         }
     }
     // The request goes out as a hidden SMS, which the system only sends with this permission.
@@ -55,61 +59,55 @@ internal fun OptionsPage() {
     }
     val microphonePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    OnboardingPage(
-        title = stringResource(R.string.onboarding_options_title),
-        description = stringResource(R.string.onboarding_options_description),
-        icon = Icons.Outlined.Tune
-    ) {
-        AukExpressiveCard {
-            AukSwitchListItem(
-                headline = stringResource(R.string.settings_sound_dtmf_tone),
-                supporting = stringResource(R.string.settings_sound_dtmf_tone_supporting),
-                leadingIcon = Icons.Outlined.Audiotrack,
-                checked = dtmfTone,
-                onCheckedChange = {
-                    dtmfTone = it
-                    prefs.setBoolean(PreferenceManager.KEY_DTMF_TONE, it)
+    AukExpressiveCard {
+        AukSwitchListItem(
+            headline = stringResource(R.string.settings_sound_dtmf_tone),
+            supporting = stringResource(R.string.settings_sound_dtmf_tone_supporting),
+            leadingIcon = Icons.Outlined.Audiotrack,
+            checked = dtmfTone,
+            onCheckedChange = {
+                dtmfTone = it
+                prefs.setBoolean(PreferenceManager.KEY_DTMF_TONE, it)
+            }
+        )
+        AukDivider(Modifier.padding(horizontal = 16.dp))
+        AukSwitchListItem(
+            headline = stringResource(R.string.settings_sound_dialpad_vibration),
+            supporting = stringResource(R.string.settings_sound_dialpad_vibration_supporting),
+            leadingIcon = Icons.Outlined.Vibration,
+            checked = dialpadVibration,
+            onCheckedChange = {
+                dialpadVibration = it
+                prefs.setBoolean(PreferenceManager.KEY_DIALPAD_VIBRATION, it)
+            }
+        )
+    }
+    AukExpressiveCard {
+        AukSwitchListItem(
+            headline = stringResource(R.string.settings_call_recording),
+            supporting = stringResource(R.string.onboarding_options_recording_supporting),
+            leadingIcon = Icons.Outlined.FiberManualRecord,
+            checked = callRecording,
+            onCheckedChange = { enabled ->
+                if (enabled && !CallRecorder.hasPermission(context)) {
+                    microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
                 }
-            )
-            AukDivider(Modifier.padding(horizontal = 16.dp))
-            AukSwitchListItem(
-                headline = stringResource(R.string.settings_sound_dialpad_vibration),
-                supporting = stringResource(R.string.settings_sound_dialpad_vibration_supporting),
-                leadingIcon = Icons.Outlined.Vibration,
-                checked = dialpadVibration,
-                onCheckedChange = {
-                    dialpadVibration = it
-                    prefs.setBoolean(PreferenceManager.KEY_DIALPAD_VIBRATION, it)
+                callRecording = enabled
+                prefs.setBoolean(PreferenceManager.KEY_CALL_RECORDING, enabled)
+            }
+        )
+        AukDivider(Modifier.padding(horizontal = 16.dp))
+        AukListItem(
+            headline = stringResource(R.string.onboarding_options_voicemail),
+            supporting = stringResource(voicemailResult ?: R.string.settings_voicemail_visual_setup_supporting),
+            leadingIcon = Icons.Outlined.CloudSync,
+            onClick = {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
+                    requestVoicemail()
+                } else {
+                    smsPermission.launch(Manifest.permission.SEND_SMS)
                 }
-            )
-        }
-        AukExpressiveCard {
-            AukSwitchListItem(
-                headline = stringResource(R.string.settings_call_recording),
-                supporting = stringResource(R.string.onboarding_options_recording_supporting),
-                leadingIcon = Icons.Outlined.FiberManualRecord,
-                checked = callRecording,
-                onCheckedChange = { enabled ->
-                    if (enabled && !CallRecorder.hasPermission(context)) {
-                        microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
-                    }
-                    callRecording = enabled
-                    prefs.setBoolean(PreferenceManager.KEY_CALL_RECORDING, enabled)
-                }
-            )
-            AukDivider(Modifier.padding(horizontal = 16.dp))
-            AukListItem(
-                headline = stringResource(R.string.onboarding_options_voicemail),
-                supporting = stringResource(voicemailResult ?: R.string.settings_voicemail_visual_setup_supporting),
-                leadingIcon = Icons.Outlined.CloudSync,
-                onClick = {
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-                        requestVoicemail()
-                    } else {
-                        smsPermission.launch(Manifest.permission.SEND_SMS)
-                    }
-                }
-            )
-        }
+            }
+        )
     }
 }

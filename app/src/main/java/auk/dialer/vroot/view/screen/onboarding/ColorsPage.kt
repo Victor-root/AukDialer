@@ -51,73 +51,67 @@ internal fun ColorsPage(dynamicAtStart: Boolean) {
     val palette = remember { LauncherIconManager.ICONS.map { (seed, _) -> seed to accentColorFromSeed(seed) } }
     val names = stringArrayResource(R.array.palette_color_names)
 
-    OnboardingPage(
-        title = stringResource(R.string.onboarding_colors_title),
-        description = stringResource(R.string.onboarding_colors_description),
-        icon = Icons.Outlined.Palette
-    ) {
-        CenteredPreview { RecentsPreview() }
-        AukExpressiveCard(title = stringResource(R.string.settings_interface_primary_color), icon = Icons.Outlined.ColorLens) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+    CenteredPreview { RecentsPreview() }
+    AukExpressiveCard(title = stringResource(R.string.settings_interface_primary_color), icon = Icons.Outlined.ColorLens) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            AukColorSwatch(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                selected = dynamic,
+                icon = Icons.Outlined.Palette,
+                name = stringResource(R.string.settings_interface_material_you),
+                onClick = {
+                    dynamic = true
+                    prefs.setBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true)
+                }
+            )
+            palette.forEachIndexed { index, (seed, swatch) ->
                 AukColorSwatch(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    selected = dynamic,
-                    icon = Icons.Outlined.Palette,
-                    name = stringResource(R.string.settings_interface_material_you),
+                    color = swatch,
+                    selected = !dynamic && customColor == seed,
+                    name = names.getOrNull(index),
                     onClick = {
-                        dynamic = true
-                        prefs.setBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true)
+                        dynamic = false
+                        customColor = seed
+                        prefs.setBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, false)
+                        prefs.setInt(KEY_CUSTOM_PRIMARY_COLOR, seed)
                     }
                 )
-                palette.forEachIndexed { index, (seed, swatch) ->
-                    AukColorSwatch(
-                        color = swatch,
-                        selected = !dynamic && customColor == seed,
-                        name = names.getOrNull(index),
-                        onClick = {
-                            dynamic = false
-                            customColor = seed
-                            prefs.setBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, false)
-                            prefs.setInt(KEY_CUSTOM_PRIMARY_COLOR, seed)
-                        }
-                    )
-                }
-            }
-            if (dynamic && !dynamicAtStart) {
-                Text(
-                    text = stringResource(R.string.onboarding_colors_wallpaper_later),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                )
             }
         }
-        AukExpressiveCard {
-            AukSwitchListItem(
-                headline = stringResource(R.string.settings_interface_vivid_colors),
-                supporting = stringResource(R.string.settings_interface_vivid_colors_supporting),
-                leadingIcon = Icons.Outlined.FormatPaint,
-                checked = vivid,
-                onCheckedChange = {
-                    vivid = it
-                    prefs.setBoolean(PreferenceManager.KEY_VIVID_COLORS, it)
-                }
-            )
-            AukDivider(Modifier.padding(horizontal = 16.dp))
-            AukSwitchListItem(
-                headline = stringResource(R.string.settings_interface_amoled),
-                supporting = stringResource(R.string.settings_interface_amoled_supporting),
-                leadingIcon = Icons.Outlined.DarkMode,
-                checked = amoled,
-                onCheckedChange = {
-                    amoled = it
-                    prefs.setBoolean(PreferenceManager.KEY_AMOLED_MODE, it)
-                }
+        if (dynamic && !dynamicAtStart) {
+            Text(
+                text = stringResource(R.string.onboarding_colors_wallpaper_later),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
             )
         }
+    }
+    AukExpressiveCard {
+        AukSwitchListItem(
+            headline = stringResource(R.string.settings_interface_vivid_colors),
+            supporting = stringResource(R.string.settings_interface_vivid_colors_supporting),
+            leadingIcon = Icons.Outlined.FormatPaint,
+            checked = vivid,
+            onCheckedChange = {
+                vivid = it
+                prefs.setBoolean(PreferenceManager.KEY_VIVID_COLORS, it)
+            }
+        )
+        AukDivider(Modifier.padding(horizontal = 16.dp))
+        AukSwitchListItem(
+            headline = stringResource(R.string.settings_interface_amoled),
+            supporting = stringResource(R.string.settings_interface_amoled_supporting),
+            leadingIcon = Icons.Outlined.DarkMode,
+            checked = amoled,
+            onCheckedChange = {
+                amoled = it
+                prefs.setBoolean(PreferenceManager.KEY_AMOLED_MODE, it)
+            }
+        )
     }
 }

@@ -52,35 +52,29 @@ internal fun CallScreenPage() {
     var answerMode by remember { mutableIntStateOf(prefs.getInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, 0)) }
     var showBackgroundPicker by rememberSaveable { mutableStateOf(false) }
 
-    OnboardingPage(
-        title = stringResource(R.string.onboarding_call_title),
-        description = stringResource(R.string.onboarding_call_description),
-        icon = Icons.Outlined.PhoneInTalk
-    ) {
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            PhonePreview(width = 200.dp, height = 400.dp) { IncomingCallPreview(background, answerMode) }
-        }
-        AukExpressiveCard {
-            AukListItem(
-                headline = stringResource(R.string.settings_call_background_style),
-                supporting = callBackgroundStyleLabel(background),
-                leadingIcon = Icons.Outlined.Gradient,
-                onClick = { showBackgroundPicker = true }
-            )
-            AukDivider(Modifier.padding(horizontal = 16.dp))
-            AukSelectListItem(
-                headline = stringResource(R.string.settings_call_incoming_ui),
-                supporting = stringResource(R.string.settings_call_incoming_ui_supporting),
-                leadingIcon = Icons.Outlined.PhoneInTalk,
-                options = answerModeOptions(),
-                selectedValue = answerMode,
-                onValueChange = {
-                    answerMode = it
-                    prefs.setInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, it)
-                },
-                preview = { value -> IncomingCallUiPreview(value) }
-            )
-        }
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        PhonePreview { IncomingCallPreview(background, answerMode) }
+    }
+    AukExpressiveCard {
+        AukListItem(
+            headline = stringResource(R.string.settings_call_background_style),
+            supporting = callBackgroundStyleLabel(background),
+            leadingIcon = Icons.Outlined.Gradient,
+            onClick = { showBackgroundPicker = true }
+        )
+        AukDivider(Modifier.padding(horizontal = 16.dp))
+        AukSelectListItem(
+            headline = stringResource(R.string.settings_call_incoming_ui),
+            supporting = stringResource(R.string.settings_call_incoming_ui_supporting),
+            leadingIcon = Icons.Outlined.PhoneInTalk,
+            options = answerModeOptions(),
+            selectedValue = answerMode,
+            onValueChange = {
+                answerMode = it
+                prefs.setInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, it)
+            },
+            preview = { value -> IncomingCallUiPreview(value) }
+        )
     }
 
     if (showBackgroundPicker) {

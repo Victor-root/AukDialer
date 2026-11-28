@@ -2,7 +2,6 @@ package auk.dialer.vroot.view.screen.onboarding
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBox
-import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhoneInTalk
@@ -38,28 +37,22 @@ internal fun ReadyPage() {
     }
     val answerName = answerModeOptions().firstOrNull { it.second == answerMode }?.first.orEmpty()
 
-    OnboardingPage(
-        title = stringResource(R.string.onboarding_ready_title),
-        description = stringResource(R.string.onboarding_ready_description),
-        icon = Icons.Outlined.Celebration
-    ) {
-        AukExpressiveCard {
-            InfoRow(Icons.Outlined.Palette, stringResource(R.string.onboarding_colors_title), colorName)
-            InfoRow(
-                Icons.Outlined.Explore,
-                stringResource(R.string.onboarding_navigation_title),
-                stringResource(if (sideMenu) R.string.settings_interface_side_menu else R.string.onboarding_ready_bottom_bar)
-            )
-            InfoRow(
-                Icons.Outlined.PhoneInTalk,
-                stringResource(R.string.onboarding_call_title),
-                "${callBackgroundStyleLabel(background)} · $answerName"
-            )
-            InfoRow(
-                Icons.Outlined.AccountBox,
-                stringResource(R.string.settings_group_avatars),
-                avatarShapeOptions().firstOrNull { it.second == avatarShape }?.first.orEmpty()
-            )
-        }
+    AukExpressiveCard {
+        InfoRow(Icons.Outlined.Palette, stringResource(R.string.onboarding_colors_title), colorName)
+        InfoRow(
+            Icons.Outlined.Explore,
+            stringResource(R.string.onboarding_navigation_title),
+            stringResource(if (sideMenu) R.string.settings_interface_side_menu else R.string.onboarding_ready_bottom_bar)
+        )
+        InfoRow(
+            Icons.Outlined.PhoneInTalk,
+            stringResource(R.string.onboarding_call_title),
+            "${callBackgroundStyleLabel(background)} · $answerName"
+        )
+        InfoRow(
+            Icons.Outlined.AccountBox,
+            stringResource(R.string.settings_group_avatars),
+            avatarShapeOptions().firstOrNull { it.second == avatarShape }?.first.orEmpty()
+        )
     }
 }
