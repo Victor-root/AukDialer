@@ -104,6 +104,8 @@
     <string name="onboarding_navigation_title">Navigation</string>
     <string name="onboarding_navigation_description">Passez d’un onglet à l’autre avec la barre du bas ou un menu qui s’ouvre sur la gauche.</string>
     <string name="onboarding_navigation_start_tab">Onglet au démarrage</string>
+    <string name="onboarding_call_title">Écran d’appel</string>
+    <string name="onboarding_call_description">Ce qui s’affiche quand un appel sonne, et comment vous y répondez.</string>
     <string name="onboarding_ready_title">Tout est prêt</string>
     <string name="onboarding_ready_description">Vous pourrez tout changer à tout moment dans les paramètres.</string>
     <!-- Permission Popup -->
