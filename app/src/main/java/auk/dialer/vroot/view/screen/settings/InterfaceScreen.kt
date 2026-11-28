@@ -85,15 +85,11 @@ fun InterfaceScreen(
     var plainBars by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PLAIN_BARS, false)) }
     var defaultBottomBar by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)) }
     var mergeFavorites by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MERGE_FAVORITES_RECENTS, true)) }
-    var colorfulAvatars by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, true)) }
-    var gradientAvatars by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_GRADIENT_AVATARS, false)) }
-    var showPicture by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SHOW_PICTURE, true)) }
     var iconOnlyNav by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, false)) }
     var sideMenu by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false)) }
     var sideMenuSwipe by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false)) }
     var transitionStyle by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_TRANSITION_STYLE, 0)) }
     var customPrimaryColor by remember { mutableStateOf(prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, CUSTOM_PRIMARY_COLOR_UNSET)) }
-    var avatarShape by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_AVATAR_SHAPE, 0)) }
     var cardRoundness by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_CARD_ROUNDNESS, 28)) }
     var showRoundnessDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -162,19 +158,6 @@ fun InterfaceScreen(
         }
     }
 
-    val avatarShapeOptions = listOf(
-        stringResource(R.string.settings_interface_avatar_shape_squircle) to 0,
-        stringResource(R.string.settings_interface_avatar_shape_circle) to 1,
-        stringResource(R.string.settings_interface_avatar_shape_square) to 2,
-        stringResource(R.string.settings_interface_avatar_shape_cookie) to 3,
-        stringResource(R.string.settings_interface_avatar_shape_clover) to 4,
-        stringResource(R.string.settings_interface_avatar_shape_arch) to 5,
-        stringResource(R.string.settings_interface_avatar_shape_pill) to 6,
-        stringResource(R.string.settings_interface_avatar_shape_gem) to 7,
-        stringResource(R.string.settings_interface_avatar_shape_sunny) to 8,
-        stringResource(R.string.settings_interface_avatar_shape_heart) to 9,
-        stringResource(R.string.settings_interface_avatar_shape_burst) to 10
-    )
     val transitionOptions = listOf(
         stringResource(R.string.option_standard) to 0,
         stringResource(R.string.settings_interface_transition_zoom) to 1,
@@ -345,53 +328,7 @@ fun InterfaceScreen(
                 }
 
                 item {
-                    AukExpressiveCard(title = stringResource(R.string.settings_group_avatars)) {
-                        AukSelectListItem(
-                            headline = stringResource(R.string.settings_interface_avatar_shape),
-                            supporting = stringResource(R.string.settings_interface_avatar_shape_supporting),
-                            leadingIcon = Icons.Outlined.AccountBox,
-                            options = avatarShapeOptions,
-                            selectedValue = avatarShape,
-                            onValueChange = { selected ->
-                                avatarShape = selected
-                                prefs.setInt(PreferenceManager.KEY_AVATAR_SHAPE, selected)
-                            },
-                            preview = { shape -> AvatarShapePreview(shape) }
-                        )
-                        AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukSwitchListItem(
-                            headline = stringResource(R.string.settings_interface_show_picture),
-                            supporting = stringResource(R.string.settings_interface_show_picture_supporting),
-                            leadingIcon = Icons.Outlined.AccountCircle,
-                            checked = showPicture,
-                            onCheckedChange = {
-                                showPicture = it
-                                prefs.setBoolean(PreferenceManager.KEY_SHOW_PICTURE, it)
-                            }
-                        )
-                        AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukSwitchListItem(
-                            headline = stringResource(R.string.settings_interface_colorful_avatars),
-                            supporting = stringResource(R.string.settings_interface_colorful_avatars_supporting),
-                            leadingIcon = Icons.Outlined.Palette,
-                            checked = colorfulAvatars,
-                            onCheckedChange = {
-                                colorfulAvatars = it
-                                prefs.setBoolean(PreferenceManager.KEY_COLORFUL_AVATARS, it)
-                            }
-                        )
-                        AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukSwitchListItem(
-                            headline = stringResource(R.string.settings_interface_gradient_avatars),
-                            supporting = stringResource(R.string.settings_interface_gradient_avatars_supporting),
-                            leadingIcon = Icons.Outlined.Gradient,
-                            checked = gradientAvatars,
-                            onCheckedChange = {
-                                gradientAvatars = it
-                                prefs.setBoolean(PreferenceManager.KEY_GRADIENT_AVATARS, it)
-                            }
-                        )
-                    }
+                    AvatarSettingsCard()
                 }
 
                 item {

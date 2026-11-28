@@ -108,6 +108,8 @@
     <string name="onboarding_navigation_start_tab">Tab at start</string>
     <string name="onboarding_call_title">Call screen</string>
     <string name="onboarding_call_description">How a call shows up when it rings, and how you answer it.</string>
+    <string name="onboarding_contacts_title">Contacts</string>
+    <string name="onboarding_contacts_description">How your contacts’ avatars look, everywhere in the app.</string>
     <string name="onboarding_ready_title">All set</string>
     <string name="onboarding_ready_description">You can change any of this at any time in the settings.</string>
 

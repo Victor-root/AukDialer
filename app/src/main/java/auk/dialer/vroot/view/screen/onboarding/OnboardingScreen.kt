@@ -55,7 +55,7 @@ import auk.dialer.vroot.view.theme.aukPolygonShape
 import org.koin.compose.koinInject
 
 /** The welcome screen's steps, in order. */
-private enum class OnboardingStep { Welcome, Essentials, Colors, Navigation, CallScreen, Ready }
+private enum class OnboardingStep { Welcome, Essentials, Colors, Navigation, CallScreen, Contacts, Ready }
 
 /**
  * The first start: a short welcome, what the app needs to work, then a page per thing to make it
@@ -111,6 +111,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                     OnboardingStep.Colors -> ColorsPage(dynamicAtStart)
                     OnboardingStep.Navigation -> NavigationPage()
                     OnboardingStep.CallScreen -> CallScreenPage()
+                    OnboardingStep.Contacts -> ContactsPage()
                     OnboardingStep.Ready -> ReadyPage()
                 }
             }
