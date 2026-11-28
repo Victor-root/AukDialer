@@ -1,9 +1,9 @@
 package auk.dialer.vroot.view.screen.onboarding
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Palette
@@ -14,12 +14,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import auk.dialer.vroot.GITHUB_URL
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.openLink
@@ -41,14 +43,23 @@ internal fun WelcomePage() {
         }
         // A word, not a request: the project is told about, nothing waits on it.
         TextButton(onClick = { openLink(context, GITHUB_URL) }, modifier = Modifier.fillMaxWidth()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.StarOutline, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(
-                    text = stringResource(R.string.onboarding_welcome_star),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
-                )
-            }
+            // The star sits in the text, so it stays against the first word however the line wraps.
+            Text(
+                text = buildAnnotatedString {
+                    appendInlineContent(STAR_ID)
+                    append(" ")
+                    append(stringResource(R.string.onboarding_welcome_star))
+                },
+                inlineContent = mapOf(
+                    STAR_ID to InlineTextContent(Placeholder(1.2.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)) {
+                        Icon(Icons.Outlined.StarOutline, contentDescription = null, modifier = Modifier.fillMaxSize())
+                    }
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
+
+private const val STAR_ID = "star"
