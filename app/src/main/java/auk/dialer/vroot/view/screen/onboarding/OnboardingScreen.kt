@@ -55,7 +55,7 @@ import auk.dialer.vroot.view.theme.aukPolygonShape
 import org.koin.compose.koinInject
 
 /** The welcome screen's steps, in order. */
-private enum class OnboardingStep { Welcome, Essentials, Colors, Ready }
+private enum class OnboardingStep { Welcome, Essentials, Colors, Navigation, Ready }
 
 /**
  * The first start: a short welcome, what the app needs to work, then a page per thing to make it
@@ -83,11 +83,10 @@ fun OnboardingScreen(onFinished: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+                horizontalArrangement = Arrangement.End
             ) {
-                StepIndicator(current = current, count = steps.size, modifier = Modifier.weight(1f))
-                // Kept in place on the last page, empty, so the indicator does not move.
+                // Kept in place on the last page, empty, so the page does not move.
                 TextButton(onClick = finish, enabled = !isLast) {
                     Text(
                         text = if (isLast) "" else stringResource(R.string.onboarding_skip),
@@ -110,24 +109,26 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                     OnboardingStep.Welcome -> WelcomePage()
                     OnboardingStep.Essentials -> EssentialsPage()
                     OnboardingStep.Colors -> ColorsPage(dynamicAtStart)
+                    OnboardingStep.Navigation -> NavigationPage()
                     OnboardingStep.Ready -> ReadyPage()
                 }
             }
 
-            Row(
+            // Back, where the setup stands, and on: the dashes stay centred whether Back shows or not.
+            Box(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                contentAlignment = Alignment.Center
             ) {
                 if (current > 0) {
-                    TextButton(onClick = { current-- }) {
+                    TextButton(onClick = { current-- }, modifier = Modifier.align(Alignment.CenterStart)) {
                         Text(stringResource(R.string.action_back), style = MaterialTheme.typography.labelLargeEmphasized)
                     }
                 }
-                Spacer(modifier = Modifier.weight(1f))
+                StepIndicator(current = current, count = steps.size)
                 Button(
                     onClick = { if (isLast) finish() else current++ },
                     shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier.height(52.dp)
+                    modifier = Modifier.height(52.dp).align(Alignment.CenterEnd)
                 ) {
                     Text(
                         text = stringResource(
@@ -138,7 +139,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                             }
                         ),
                         style = MaterialTheme.typography.labelLargeEmphasized,
-                        modifier = Modifier.padding(horizontal = 16.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 }
             }
@@ -185,10 +186,9 @@ internal fun OnboardingPage(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(16.dp))
         when {
             emblem != null -> emblem()
             icon != null -> Surface(
@@ -198,11 +198,11 @@ internal fun OnboardingPage(
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(44.dp))
+                    Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(36.dp))
                 }
             }
         }
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMedium,
@@ -210,7 +210,7 @@ internal fun OnboardingPage(
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = description,
             style = MaterialTheme.typography.bodyLarge,
@@ -218,7 +218,7 @@ internal fun OnboardingPage(
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 480.dp)
         )
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(20.dp))
         Column(
             modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -227,4 +227,4 @@ internal fun OnboardingPage(
     }
 }
 
-internal val EmblemSize = 96.dp
+internal val EmblemSize = 80.dp
