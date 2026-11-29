@@ -14,10 +14,10 @@ import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.SearchableContact
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactSaveResult
 import kotlinx.coroutines.Dispatchers
-import auk.dialer.vroot.controller.util.SearchableContact
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
