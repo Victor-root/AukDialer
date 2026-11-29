@@ -2,6 +2,8 @@ package auk.dialer.vroot.view.screen.onboarding
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -54,7 +56,9 @@ internal fun NavigationPage() {
                 currentTab = PreferenceManager.TAB_RECENTS,
                 onTabSelected = {},
                 onOpen = {},
-                windowInsets = bars
+                // A little lower than under the bar itself: shrunk, the menu's logo otherwise sat
+                // right against the miniature clock.
+                windowInsets = bars.add(WindowInsets(top = 16.dp))
             )
         } else null
     ) {
