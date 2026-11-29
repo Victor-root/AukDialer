@@ -82,6 +82,8 @@ fun AZListScroll(
         map
     }
 
+    val alphabet = remember(alphabetIndices) { alphabetIndices.keys.toList() }
+
     val scope = rememberCoroutineScope()
     var draggingChar by remember { mutableStateOf<Char?>(null) }
     // The letter last jumped to. Near the end of the list its section cannot reach the top, where the
@@ -173,8 +175,8 @@ fun AZListScroll(
         }
 
         AlphabetSideBar(
-            alphabet = alphabetIndices.keys.toList(),
-            selectedChar = draggingChar ?: scrollingChar,
+            alphabet = alphabet,
+            selectedChar = { draggingChar ?: scrollingChar },
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .padding(end = 4.dp),
@@ -189,23 +191,29 @@ fun AZListScroll(
             onDragEnd = { draggingChar = null }
         )
 
-        if (draggingChar != null) {
-            Surface(
-                modifier = Modifier
-                    .size(100.dp)
-                    .align(Alignment.Center),
-                shape = RoundedCornerShape(40.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shadowElevation = 8.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = draggingChar.toString(),
-                        style = MaterialTheme.typography.displayLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
+        LetterBubble(letter = { draggingChar }, modifier = Modifier.align(Alignment.Center))
+    }
+}
+
+/**
+ * The letter being dragged to, large in the middle of the list. Read in here alone, as the bar's
+ * highlight is in the bar: read by the list around them, each new letter recomposed all of it.
+ */
+@Composable
+private fun LetterBubble(letter: () -> Char?, modifier: Modifier = Modifier) {
+    val shown = letter() ?: return
+    Surface(
+        modifier = modifier.size(100.dp),
+        shape = RoundedCornerShape(40.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shadowElevation = 8.dp
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = shown.toString(),
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
         }
     }
 }
@@ -213,7 +221,7 @@ fun AZListScroll(
 @Composable
 fun AlphabetSideBar(
     alphabet: List<Char>,
-    selectedChar: Char?,
+    selectedChar: () -> Char?,
     modifier: Modifier = Modifier,
     onLetterSelected: (Char) -> Unit,
     onDragEnd: () -> Unit
@@ -264,8 +272,9 @@ fun AlphabetSideBar(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            val selected = selectedChar()
             alphabet.forEach { char ->
-                val isSelected = char == selectedChar
+                val isSelected = char == selected
 
                 Box(
                     modifier = Modifier
