@@ -68,7 +68,7 @@ private val PreviewScreenWidth = 412.dp
  * The status and navigation bars of that screen. Taller than the frame's corners once shrunk, so
  * nothing of the app's own bars reaches into them.
  */
-private val PreviewStatusBarHeight = 32.dp
+private val PreviewStatusBarHeight = 44.dp
 private val PreviewNavigationBarHeight = 44.dp
 
 /** How far the status bar's time and icons stay from the frame's sides, clear of its corners. */
