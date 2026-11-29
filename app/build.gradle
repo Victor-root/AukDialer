@@ -144,20 +144,21 @@ base {
     archivesName = "AukDialer-${android.defaultConfig.versionName}"
 }
 
-// Non-debuggable builds otherwise ship an ART baseline profile, and Android Studio
-// installs it alongside the APK as a separate .dm file. That extra install step
-// is refused on some devices, and the whole deployment fails with
-// INSTALL_BASELINE_PROFILE_FAILED even though the APK itself is fine, which
-// makes Run unusable on the release and debug variants.
+// Non-debuggable builds ship an ART baseline profile: the libraries' own, plus the whole app
+// (src/main/baseline-prof.txt). The phone compiles what it lists ahead of time at its next
+// maintenance, screens not opened yet included, where it would otherwise only compile what the
+// user happened to run, and the first use of every other screen stutters until then.
 //
-// AGP offers no way to keep the profile inside the APK while skipping the .dm,
-// so the profile goes. What it buys is a faster first launch after an install;
-// ART rebuilds an equivalent profile from real usage within a few launches
-// anyway, and this app is not distributed through a store that would use it.
-tasks.configureEach { task ->
-    if (task.name in ['compileReleaseArtProfile', 'expandReleaseArtProfileWildcards',
-                      'compileDebugArtProfile', 'expandDebugArtProfileWildcards']) {
-        task.enabled = false
+// Run from Android Studio is the exception: Studio installs the profile beside the APK as a
+// separate .dm file, a step some devices refuse with INSTALL_BASELINE_PROFILE_FAILED, failing the
+// whole deployment though the APK is fine. AGP offers no way to keep the profile inside the APK
+// while skipping the .dm, so builds Studio starts go without it.
+if (providers.gradleProperty('android.injected.invoked.from.ide').isPresent()) {
+    tasks.configureEach { task ->
+        if (task.name in ['compileReleaseArtProfile', 'expandReleaseArtProfileWildcards',
+                          'compileDebugArtProfile', 'expandDebugArtProfileWildcards']) {
+            task.enabled = false
+        }
     }
 }
 

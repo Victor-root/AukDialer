@@ -39,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -261,7 +262,9 @@ fun MainScreen(
                     // Every page is kept, but only filled once it comes within a page of the current one,
                     // as before. Dropping a page when it went out of reach meant building it again each
                     // time it came back, which on a phone took a whole tab's worth of work in one frame,
-                    // in the middle of the page animation.
+                    // in the middle of the page animation. The page on screen is built at once, each
+                    // neighbour in a frame of its own after it: coming back to this screen otherwise
+                    // built three tabs in the frame that starts the animation.
                     HorizontalPager(
                         state = pagerState,
                         modifier = Modifier.fillMaxSize()
@@ -271,9 +274,15 @@ fun MainScreen(
                         val inReach by remember(page) {
                             derivedStateOf { abs(pagerState.currentPage - page) <= 1 }
                         }
-                        var built by remember(page) { mutableStateOf(false) }
-                        LaunchedEffect(inReach) { if (inReach) built = true }
-                        if (!inReach && !built) return@HorizontalPager
+                        var built by remember(page) { mutableStateOf(page == pagerState.currentPage) }
+                        LaunchedEffect(inReach) {
+                            if (inReach && !built) {
+                                val current = pagerState.currentPage
+                                repeat(if (page == current) 0 else if (page < current) 1 else 2) { withFrameNanos { } }
+                                built = true
+                            }
+                        }
+                        if (!built) return@HorizontalPager
                         LaunchedEffect(Unit) { PerfLog.d("page $page built") }
                         when (visibleTabs.getOrNull(page)) {
                             PreferenceManager.TAB_RECENTS -> RecentScreenContent(

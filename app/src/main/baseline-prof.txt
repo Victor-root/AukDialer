@@ -1,0 +1,4 @@
+# The whole app, compiled ahead of time: it is small, and every screen should be smooth from its
+# first use, not only the ones already opened when the phone next compiles.
+HSPLauk/dialer/vroot/**;->**(**)**
+Lauk/dialer/vroot/**;
