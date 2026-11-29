@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -40,19 +43,28 @@ import auk.dialer.vroot.view.components.CallLogTile
 import auk.dialer.vroot.view.components.TopBar
 import auk.dialer.vroot.view.components.rememberHeaderSearchState
 import auk.dialer.vroot.view.theme.LocalHeaderColor
+import auk.dialer.vroot.view.theme.LocalOnHeaderColor
 import com.ramcosta.composedestinations.navigation.EmptyDestinationsNavigator
 import kotlin.math.roundToInt
 
-/** The width of the phone screen a preview lays its content out for, before shrinking it. */
-private val PreviewScreenWidth = 360.dp
+/** The width of the phone screen a preview lays its content out for, before shrinking it: a current phone's. */
+private val PreviewScreenWidth = 412.dp
 
-/** The status and navigation bars of that screen, which keep the content clear of its rounded corners. */
-private val PreviewSystemBarHeight = 24.dp
+/**
+ * The status and navigation bars of that screen. Taller than the frame's corners once shrunk, so
+ * nothing of the app's own bars reaches into them.
+ */
+private val PreviewStatusBarHeight = 32.dp
+private val PreviewNavigationBarHeight = 44.dp
+
+/** The frame's corners, about a phone screen's for its size. */
+private val PreviewCornerRadius = 18.dp
 
 /**
  * Real screens of the app, laid out as on a phone then shrunk into a [width] by [height] frame, and
  * not to be tapped: they show what a choice looks like, the controls around them make it. The
  * system bars take [systemBarsColor], the headers' as in the app; null for a screen drawn behind them.
+ * [overlay] lies over all of it, told where the bars are.
  */
 @Composable
 internal fun PhonePreview(
@@ -60,9 +72,10 @@ internal fun PhonePreview(
     width: Dp = 190.dp,
     height: Dp = 400.dp,
     systemBarsColor: Color? = LocalHeaderColor.current,
+    overlay: (@Composable (bars: WindowInsets) -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val frame = RoundedCornerShape(24.dp)
+    val frame = RoundedCornerShape(PreviewCornerRadius)
     val scale = width / PreviewScreenWidth
     Box(
         modifier = modifier
@@ -75,25 +88,48 @@ internal fun PhonePreview(
         Layout(
             // The system bars belong to the real screen, not to the miniature one.
             content = {
-                Column(Modifier.consumeWindowInsets(WindowInsets.systemBars)) {
-                    systemBarsColor?.let { Box(Modifier.fillMaxWidth().height(PreviewSystemBarHeight).background(it)) }
+                // The bars' colour lies under the whole screen: shrunk, the edges between the bars and
+                // the content fall between pixels, where the frame's own background would show as a line.
+                Column(
+                    Modifier
+                        .consumeWindowInsets(WindowInsets.systemBars)
+                        .then(if (systemBarsColor != null) Modifier.background(systemBarsColor) else Modifier)
+                ) {
+                    if (systemBarsColor != null) Spacer(Modifier.height(PreviewStatusBarHeight))
                     Box(Modifier.weight(1f)) { content() }
-                    systemBarsColor?.let { Box(Modifier.fillMaxWidth().height(PreviewSystemBarHeight).background(it)) }
+                    if (systemBarsColor != null) Spacer(Modifier.height(PreviewNavigationBarHeight))
                 }
+                // Over the whole screen, bars included, as a menu or a dialog lies over the real one.
+                if (overlay != null) {
+                    Box(Modifier.consumeWindowInsets(WindowInsets.systemBars)) {
+                        overlay(
+                            if (systemBarsColor != null) WindowInsets(top = PreviewStatusBarHeight, bottom = PreviewNavigationBarHeight)
+                            else WindowInsets(0)
+                        )
+                    }
+                }
+                // Drawn by the system over everything: on the bar's colour when there is one, on the
+                // screen's own otherwise, a menu's sheet or a screen drawn behind the bars.
+                GestureHandle(
+                    color = if (systemBarsColor != null && overlay == null) LocalOnHeaderColor.current
+                    else MaterialTheme.colorScheme.onSurface
+                )
             },
             modifier = Modifier.fillMaxSize()
         ) { measurables, constraints ->
-            val screen = measurables.first().measure(
-                Constraints.fixed(
-                    (constraints.maxWidth / scale).roundToInt(),
-                    (constraints.maxHeight / scale).roundToInt()
-                )
+            val screenSize = Constraints.fixed(
+                (constraints.maxWidth / scale).roundToInt(),
+                (constraints.maxHeight / scale).roundToInt()
             )
+            // The screen, then whatever lies over it, each shrunk the same way.
+            val layers = measurables.map { it.measure(screenSize) }
             layout(constraints.maxWidth, constraints.maxHeight) {
-                screen.placeWithLayer(0, 0) {
-                    scaleX = scale
-                    scaleY = scale
-                    transformOrigin = TransformOrigin(0f, 0f)
+                layers.forEach { layer ->
+                    layer.placeWithLayer(0, 0) {
+                        scaleX = scale
+                        scaleY = scale
+                        transformOrigin = TransformOrigin(0f, 0f)
+                    }
                 }
             }
         }
@@ -107,11 +143,48 @@ internal fun PhonePreview(
     }
 }
 
+/** The gesture handle in the middle of the miniature screen's navigation bar. */
+@Composable
+private fun GestureHandle(color: Color) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        Box(
+            modifier = Modifier.fillMaxWidth().height(PreviewNavigationBarHeight),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier
+                    .size(width = 108.dp, height = 5.dp)
+                    .clip(CircleShape)
+                    .background(color.copy(alpha = 0.7f))
+            )
+        }
+    }
+}
+
 /** A frame centred on the page. */
 @Composable
-internal fun CenteredPreview(content: @Composable () -> Unit) {
+internal fun CenteredPreview(
+    overlay: (@Composable (bars: WindowInsets) -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        PhonePreview(content = content)
+        PhonePreview(overlay = overlay, content = content)
+    }
+}
+
+/**
+ * A miniature screen: its [header], then its [content] on the screen's background. That background
+ * starts under the header rather than behind it: shrunk, the header's top edge falls between pixels,
+ * and a background behind it showed through as a pale line.
+ */
+@Composable
+internal fun PreviewScreen(header: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        header()
+        Column(
+            modifier = Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surface),
+            content = content
+        )
     }
 }
 
@@ -119,13 +192,16 @@ internal fun CenteredPreview(content: @Composable () -> Unit) {
 @Composable
 internal fun RecentsPreview(showBottomBar: Boolean = true) {
     val calls = remember { sampleCalls() }
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        TopBar(
-            navigator = EmptyDestinationsNavigator,
-            title = stringResource(R.string.nav_recents),
-            search = rememberHeaderSearchState(),
-            onMenuClick = if (showBottomBar) null else ({})
-        )
+    PreviewScreen(
+        header = {
+            TopBar(
+                navigator = EmptyDestinationsNavigator,
+                title = stringResource(R.string.nav_recents),
+                search = rememberHeaderSearchState(),
+                onMenuClick = if (showBottomBar) null else ({})
+            )
+        }
+    ) {
         AukExpressiveCard(modifier = Modifier.padding(12.dp)) {
             calls.forEach { call -> CallLogTile(log = call, onTileClick = {}, onButtonClick = {}) }
         }

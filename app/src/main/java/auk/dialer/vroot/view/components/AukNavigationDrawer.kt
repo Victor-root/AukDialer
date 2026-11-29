@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -97,7 +98,9 @@ fun AukNavigationDrawer(
     tabs: List<Int>,
     currentTab: Int?,
     onTabSelected: (Int) -> Unit,
-    onOpen: (Direction) -> Unit
+    onOpen: (Direction) -> Unit,
+    // The bars the sheet runs behind: the screen's own, or a miniature screen's in a preview.
+    windowInsets: WindowInsets = DrawerDefaults.windowInsets
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsVersion by prefs.settingsChanged.collectAsState()
@@ -110,7 +113,7 @@ fun AukNavigationDrawer(
         drawerShape = DrawerShape,
         drawerContainerColor = MaterialTheme.colorScheme.surface,
         // The sheet runs behind both system bars, as VFiles' drawer, while its entries stay between them.
-        windowInsets = DrawerDefaults.windowInsets
+        windowInsets = windowInsets
     ) {
         Column(
             modifier = Modifier

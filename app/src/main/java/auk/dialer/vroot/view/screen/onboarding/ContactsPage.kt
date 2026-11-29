@@ -1,10 +1,6 @@
 package auk.dialer.vroot.view.screen.onboarding
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,13 +32,16 @@ private fun ContactsPreview() {
         "Grace Kim" to null,
         "Liam Carter" to null
     )
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        TopBar(
-            navigator = EmptyDestinationsNavigator,
-            title = stringResource(R.string.nav_contacts),
-            search = rememberHeaderSearchState(),
-            hasFilters = false
-        )
+    PreviewScreen(
+        header = {
+            TopBar(
+                navigator = EmptyDestinationsNavigator,
+                title = stringResource(R.string.nav_contacts),
+                search = rememberHeaderSearchState(),
+                hasFilters = false
+            )
+        }
+    ) {
         AukExpressiveCard(modifier = Modifier.padding(12.dp)) {
             contacts.forEach { (name, photoUri) ->
                 AukListItem(headline = name, avatarName = name, photoUri = photoUri, onClick = {})
