@@ -113,20 +113,7 @@ fun AZListScroll(
         ) {
             finalGrouped.entries.forEach { (initial, contactsForChar) ->
                 stickyHeader(key = "header:$initial", contentType = "header") {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surface)
-                            .padding(horizontal = 16.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = initial.toString(),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
-                    }
+                    ContactsLetterHeader(initial)
                 }
 
                 itemsIndexed(
@@ -215,6 +202,25 @@ private fun LetterBubble(letter: () -> Char?, modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
+    }
+}
+
+/** The letter heading its contacts in the list. */
+@Composable
+fun ContactsLetterHeader(letter: Char) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 16.dp, vertical = 2.dp)
+    ) {
+        Text(
+            text = letter.toString(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 8.dp)
+        )
     }
 }
 

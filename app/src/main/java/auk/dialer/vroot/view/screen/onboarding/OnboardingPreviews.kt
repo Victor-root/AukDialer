@@ -1,6 +1,10 @@
 package auk.dialer.vroot.view.screen.onboarding
 
 import android.provider.CallLog
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.draw.clipToBounds
+import auk.dialer.vroot.view.components.AukExpressiveCardSegment
+import auk.dialer.vroot.view.components.AukSectionHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
@@ -51,7 +55,6 @@ import androidx.navigation.compose.rememberNavController
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.CallLogEntry
-import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.BottomBar
 import auk.dialer.vroot.view.components.CallLogTile
 import auk.dialer.vroot.view.components.TopBar
@@ -227,10 +230,30 @@ internal fun PreviewScreen(header: @Composable () -> Unit, content: @Composable 
     }
 }
 
+/**
+ * A list of a miniature screen, longer than the screen as a real one would be: laid out whole from
+ * its top, the rest cut off at the bottom, the way a list sits before it is scrolled.
+ */
+@Composable
+internal fun PreviewList(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Box(modifier = modifier.fillMaxWidth().clipToBounds()) {
+        Column(
+            modifier = Modifier.wrapContentHeight(align = Alignment.Top, unbounded = true),
+            content = content
+        )
+    }
+}
+
+/** A photo to put on a made-up contact, the same the call screen settings show. */
+@Composable
+internal fun samplePhotoUri(): String =
+    "android.resource://${LocalContext.current.packageName}/${R.drawable.call_background_sample_photo}"
+
 /** The recents tab as the app shows it, header and navigation included, with made-up calls. */
 @Composable
 internal fun RecentsPreview(showBottomBar: Boolean = true) {
-    val calls = remember { sampleCalls() }
+    val photo = samplePhotoUri()
+    val calls = remember(photo) { sampleCalls(photo) }
     PreviewScreen(
         header = {
             TopBar(
@@ -241,10 +264,24 @@ internal fun RecentsPreview(showBottomBar: Boolean = true) {
             )
         }
     ) {
-        AukExpressiveCard(modifier = Modifier.padding(12.dp)) {
-            calls.forEach { call -> CallLogTile(log = call, onTileClick = {}, onButtonClick = {}) }
+        PreviewList(modifier = Modifier.weight(1f)) {
+            val days = listOf(stringResource(R.string.date_today) to calls.today, stringResource(R.string.date_yesterday) to calls.yesterday)
+            days.forEachIndexed { dayIndex, (day, dayCalls) ->
+                AukSectionHeader(title = day, modifier = Modifier.padding(top = if (dayIndex > 0) 4.dp else 8.dp))
+                dayCalls.forEachIndexed { index, call ->
+                    AukExpressiveCardSegment(
+                        isFirst = index == 0,
+                        isLast = index == dayCalls.lastIndex,
+                        isCompact = true,
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .padding(bottom = if (index == dayCalls.lastIndex) 8.dp else 0.dp)
+                    ) {
+                        CallLogTile(log = call, onTileClick = {}, onButtonClick = {})
+                    }
+                }
+            }
         }
-        Box(modifier = Modifier.weight(1f))
         if (showBottomBar) {
             BottomBar(
                 navController = rememberNavController(),
@@ -256,23 +293,38 @@ internal fun RecentsPreview(showBottomBar: Boolean = true) {
     }
 }
 
-private fun sampleCalls(): List<CallLogEntry> {
+private class SampleCalls(val today: List<CallLogEntry>, val yesterday: List<CallLogEntry>)
+
+/** Made-up calls of today and yesterday, of every kind a call log holds. */
+private fun sampleCalls(photoUri: String): SampleCalls {
     val now = System.currentTimeMillis()
-    return listOf(
-        Triple("Olivia Bennett", CallLog.Calls.INCOMING_TYPE, 25L),
-        Triple("Liam Carter", CallLog.Calls.OUTGOING_TYPE, 95L),
-        Triple("Emma Brooks", CallLog.Calls.MISSED_TYPE, 180L),
-        Triple("Noah Patel", CallLog.Calls.INCOMING_TYPE, 300L),
-    ).mapIndexed { index, (name, type, minutesAgo) ->
+    val day = 24 * 60L
+    var id = 0L
+    fun call(name: String?, number: String, type: Int, minutesAgo: Long, times: Int = 1, photo: String? = null) =
         CallLogEntry(
-            id = index.toLong(),
-            number = "+1202555014$index",
+            id = id++,
+            number = number,
             name = name,
             type = type,
             date = now - minutesAgo * 60_000,
             duration = 0,
-            photoUri = null,
-            contactId = null
+            photoUri = photo,
+            contactId = null,
+            types = List(times) { type }
         )
-    }
+    return SampleCalls(
+        today = listOf(
+            call("Olivia Bennett", "+12025550141", CallLog.Calls.INCOMING_TYPE, 12),
+            call("Liam Carter", "+12025550142", CallLog.Calls.OUTGOING_TYPE, 48, photo = photoUri),
+            call("Emma Brooks", "+12025550143", CallLog.Calls.MISSED_TYPE, 95, times = 2),
+            call(null, "+12025550187", CallLog.Calls.INCOMING_TYPE, 160),
+            call("Noah Patel", "+12025550144", CallLog.Calls.OUTGOING_TYPE, 230)
+        ),
+        yesterday = listOf(
+            call("Sophia Reed", "+12025550145", CallLog.Calls.INCOMING_TYPE, day + 60),
+            call("Mason Hughes", "+12025550146", CallLog.Calls.MISSED_TYPE, day + 150),
+            call("Ava Thompson", "+12025550147", CallLog.Calls.OUTGOING_TYPE, day + 240, times = 3),
+            call("Lucas Gray", "+12025550148", CallLog.Calls.INCOMING_TYPE, day + 380)
+        )
+    )
 }
