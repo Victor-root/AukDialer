@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.view.components.rememberCurrentDay
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.VoicemailViewModel
-import auk.dialer.vroot.controller.util.formatDateHeader
+import auk.dialer.vroot.controller.util.groupedByDay
 import auk.dialer.vroot.controller.util.formatDuration
 import auk.dialer.vroot.controller.util.formatTime
 import auk.dialer.vroot.controller.util.getDefaultDialerIntent
@@ -256,7 +256,7 @@ fun VoicemailScreenContent(
                             } else {
                                 val today = rememberCurrentDay()
                                 val groupedVoicemails = remember(voicemails, today) {
-                                    voicemails.groupBy { formatDateHeader(context, it.date) }
+                                    voicemails.groupedByDay(context) { it.date }
                                 }
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),

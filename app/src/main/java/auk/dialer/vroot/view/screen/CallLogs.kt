@@ -27,7 +27,7 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.controller.CallLogViewModel
 import auk.dialer.vroot.controller.ContactsViewModel
-import auk.dialer.vroot.controller.util.formatDateHeader
+import auk.dialer.vroot.controller.util.groupedByDay
 import auk.dialer.vroot.controller.util.areNumbersEqual
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.CallLogFilter
@@ -200,7 +200,7 @@ fun CallLogFullScreen(
                         }
                     } else {
                         val today = rememberCurrentDay()
-                        val groupedLogs = remember(finalLogs, today) { finalLogs.groupBy { formatDateHeader(context, it.date) } }
+                        val groupedLogs = remember(finalLogs, today) { finalLogs.groupedByDay(context) { it.date } }
 
                         LazyColumn(
                             state = listState,

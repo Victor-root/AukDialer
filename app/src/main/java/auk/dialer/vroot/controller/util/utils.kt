@@ -86,6 +86,25 @@ fun formatDateHeader(context: Context, timestamp: Long): String {
     return dateHeaderFormat(locale, skeleton).format(Date(timestamp))
 }
 
+/**
+ * The items under a header per day, in their order: the day is worked out by arithmetic, and only
+ * its first item formatted, rather than formatting every item's date to compare the texts, which
+ * on a call log of a few thousand entries held up the frame that showed it.
+ */
+inline fun <T> List<T>.groupedByDay(context: Context, crossinline dateOf: (T) -> Long): Map<String, List<T>> {
+    val zone = java.util.TimeZone.getDefault()
+    val days = LinkedHashMap<Long, MutableList<T>>()
+    for (item in this) {
+        val date = dateOf(item)
+        days.getOrPut(Math.floorDiv(date + zone.getOffset(date), DateUtils.DAY_IN_MILLIS)) { mutableListOf() } += item
+    }
+    val grouped = LinkedHashMap<String, MutableList<T>>()
+    for (items in days.values) {
+        grouped.getOrPut(formatDateHeader(context, dateOf(items.first()))) { mutableListOf() } += items
+    }
+    return grouped
+}
+
 fun formatDate(context: Context, timestamp: Long): String {
     val relative = getRelativeDay(context, timestamp)
     val time = timeFormat(context).format(Date(timestamp))

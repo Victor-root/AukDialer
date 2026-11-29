@@ -36,7 +36,7 @@ import auk.dialer.vroot.controller.CallRecorder
 import auk.dialer.vroot.controller.CallRecordingsViewModel
 import auk.dialer.vroot.controller.RecordingEntry
 import auk.dialer.vroot.controller.util.SpeechPlayer
-import auk.dialer.vroot.controller.util.formatDateHeader
+import auk.dialer.vroot.controller.util.groupedByDay
 import auk.dialer.vroot.controller.util.formatDuration
 import auk.dialer.vroot.controller.util.formatTime
 import auk.dialer.vroot.view.components.AudioMessageRow
@@ -176,7 +176,7 @@ fun CallRecordingsContent(
                 list.isEmpty() -> EmptyRecordingsState()
                 else -> {
                     val today = rememberCurrentDay()
-                    val grouped = remember(list, today) { list.groupBy { formatDateHeader(context, it.recording.startedAt) } }
+                    val grouped = remember(list, today) { list.groupedByDay(context) { it.recording.startedAt } }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(top = 8.dp, bottom = mainPageBottom(16.dp + padding.calculateBottomPadding()))

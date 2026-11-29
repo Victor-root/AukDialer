@@ -35,7 +35,7 @@ import auk.dialer.vroot.controller.util.matchesSearch
 import auk.dialer.vroot.controller.CallLogViewModel
 import auk.dialer.vroot.controller.CallService
 import androidx.lifecycle.compose.currentStateAsState
-import auk.dialer.vroot.controller.util.formatDateHeader
+import auk.dialer.vroot.controller.util.groupedByDay
 import auk.dialer.vroot.view.components.*
 import auk.dialer.vroot.controller.util.PreferenceManager
 import com.ramcosta.composedestinations.annotation.Destination
@@ -490,7 +490,7 @@ fun CallLogFullContent(
 
         val today = rememberCurrentDay()
         val groupedLogs = remember(filteredLogs, today) {
-            filteredLogs.groupBy { formatDateHeader(context, it.date) }
+            filteredLogs.groupedByDay(context) { it.date }
         }
 
         val pullToRefreshState = rememberPullToRefreshState()
