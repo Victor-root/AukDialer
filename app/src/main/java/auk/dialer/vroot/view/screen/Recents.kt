@@ -31,7 +31,7 @@ import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
 import auk.dialer.vroot.view.components.rememberCurrentDay
 import auk.dialer.vroot.R
-import auk.dialer.vroot.controller.util.matchesSearch
+import auk.dialer.vroot.controller.util.SearchableContact
 import auk.dialer.vroot.controller.CallLogViewModel
 import auk.dialer.vroot.controller.CallService
 import androidx.lifecycle.compose.currentStateAsState
@@ -321,18 +321,15 @@ fun FavoriteCircleItem(
 
 @Composable
 fun AddFavoriteDialog(
-    allContacts: List<Contact>,
+    allContacts: List<SearchableContact>,
     onDismissRequest: () -> Unit,
     onContactSelected: (Contact) -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
     val availableContacts = remember(allContacts, searchQuery) {
-        val nonFavs = allContacts.filter { !it.isFavorite }
-        if (searchQuery.isBlank()) {
-            nonFavs
-        } else {
-            nonFavs.filter { it.matchesSearch(searchQuery) }
-        }
+        allContacts
+            .filter { !it.contact.isFavorite && (searchQuery.isBlank() || it.matches(searchQuery)) }
+            .map { it.contact }
     }
 
     AukDialog(
@@ -496,8 +493,9 @@ fun CallLogFullContent(
         val pullToRefreshState = rememberPullToRefreshState()
 
         if (showAddFavoriteDialog) {
+            val searchableContacts by contactsVM.searchableContacts.collectAsState()
             AddFavoriteDialog(
-                allContacts = allContacts,
+                allContacts = searchableContacts,
                 onDismissRequest = { showAddFavoriteDialog = false },
                 onContactSelected = { contact ->
                     contactsVM.toggleFavorite(contact)

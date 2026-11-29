@@ -138,7 +138,7 @@ fun formatPhoneNumber(number: String): String {
 // over and over: formatNumber parses each one in full, and logs it, every time.
 private val formattedNumbers = android.util.LruCache<String, String>(512)
 
-private fun toNationalFrenchNumber(number: String): String {
+internal fun toNationalFrenchNumber(number: String): String {
     val stripped = number.filterNot { it.isWhitespace() || it in "()-." }
     return when {
         stripped.startsWith("+33") -> "0" + stripped.removePrefix("+33")
@@ -162,27 +162,10 @@ fun indexLetter(name: String): Char {
 fun nameCollator(): Collator = Collator.getInstance(Locale.getDefault())
 
 /**
- * Whether [number] contains the digits typed in [query], whatever punctuation either carries and
- * whether the number was saved in international (+33) or national (0) form.
- */
-fun numberMatchesQuery(number: String, query: String): Boolean {
-    val queryDigits = query.filter { it.isDigit() }
-    if (queryDigits.isEmpty()) return false
-    return number.filter { it.isDigit() }.contains(queryDigits) ||
-        toNationalFrenchNumber(number).filter { it.isDigit() }.contains(queryDigits)
-}
-
-/**
  * Whether [query] finds this contact: its name, nickname or company without minding accents or case,
  * or one of its numbers whatever the spacing and the +33 or 0 form.
  */
-fun Contact.matchesSearch(query: String): Boolean {
-    val plainQuery = query.withoutAccents()
-    return name.withoutAccents().contains(plainQuery, ignoreCase = true) ||
-        nickname?.withoutAccents()?.contains(plainQuery, ignoreCase = true) == true ||
-        company?.withoutAccents()?.contains(plainQuery, ignoreCase = true) == true ||
-        phoneNumbers.any { numberMatchesQuery(it, query) }
-}
+fun Contact.matchesSearch(query: String): Boolean = SearchableContact(this).matches(query)
 
 /** The line shown under a contact's name in lists: its company, or else its nickname. */
 val Contact.subtitle: String?

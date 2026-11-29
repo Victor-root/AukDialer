@@ -97,8 +97,6 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
-import auk.dialer.vroot.controller.util.numberMatchesQuery
-import auk.dialer.vroot.controller.util.withoutAccents
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class,
     ExperimentalComposeUiApi::class
@@ -255,23 +253,15 @@ fun DialPadScreen(
 
     val callLauncher = rememberCallLauncher()
 
-    val searchResults by remember(number, allContacts, t9Enabled) {
-        derivedStateOf {
-            if (number.isEmpty()) emptyList()
-            else {
-                val cleanQuery = number.replace(" ", "")
-                allContacts.asSequence()
-                    .filter { contact ->
-                        val matchesNumber = contact.phoneNumbers.any { numberMatchesQuery(it, cleanQuery) }
-                        val matchesName = t9Enabled && T9Matcher.isMatch(contact.name, cleanQuery)
-                        val matchesNickname = t9Enabled && contact.nickname?.let { T9Matcher.isMatch(it, cleanQuery) } ?: false
-                        val matchesCompany = t9Enabled && contact.company?.let { T9Matcher.isMatch(it, cleanQuery) } ?: false
-                        matchesNumber || matchesName || matchesNickname || matchesCompany
-                    }
-                    .take(50)
-                    .toList()
-            }
-        }
+    val searchableContacts by contactsVM.searchableContacts.collectAsState()
+    val searchResults = remember(number, searchableContacts, t9Enabled) {
+        val query = number.replace(" ", "")
+        if (query.isEmpty()) emptyList()
+        else searchableContacts.asSequence()
+            .filter { it.matchesDialled(query, byLetters = t9Enabled) }
+            .map { it.contact }
+            .take(50)
+            .toList()
     }
 
     val performCall = { targetNumber: String, contactId: String? ->
@@ -813,68 +803,6 @@ fun DialPadKey(
                 )
             }
         }
-    }
-}
-
-object T9Matcher {
-    private fun isSeparator(c: Char) = c == ' ' || c == '-' || c == '.' || c == '_' || c == '\''
-
-    fun isMatch(name: String, query: String): Boolean {
-        if (query.isEmpty()) return false
-        // Accented letters sit on the keys of their base letter: É is on 3 like E.
-        val contactName = name.withoutAccents()
-
-        val startIndices = mutableListOf(0)
-        for (i in 0 until contactName.length - 1) {
-            if (isSeparator(contactName[i])) {
-                startIndices.add(i + 1)
-            }
-        }
-
-        for (startIndex in startIndices) {
-            var qIdx = 0
-            var nIdx = startIndex
-
-            while (qIdx < query.length && nIdx < contactName.length) {
-                val nC = contactName[nIdx]
-                if (isSeparator(nC)) {
-                    nIdx++
-                    continue
-                }
-
-                if (charToT9(nC) != query[qIdx]) {
-                    break
-                }
-                qIdx++
-                nIdx++
-            }
-
-            if (qIdx == query.length) return true
-        }
-
-        return false
-    }
-
-    private fun charToT9(c: Char): Char = when (c.uppercaseChar()) {
-        'A', 'B', 'C' -> '2'
-        'D', 'E', 'F' -> '3'
-        'G', 'H', 'I' -> '4'
-        'J', 'K', 'L' -> '5'
-        'M', 'N', 'O' -> '6'
-        'P', 'Q', 'R', 'S' -> '7'
-        'T', 'U', 'V' -> '8'
-        'W', 'X', 'Y', 'Z' -> '9'
-        '0' -> '0'
-        '1' -> '1'
-        '2' -> '2'
-        '3' -> '3'
-        '4' -> '4'
-        '5' -> '5'
-        '6' -> '6'
-        '7' -> '7'
-        '8' -> '8'
-        '9' -> '9'
-        else -> ' '
     }
 }
 

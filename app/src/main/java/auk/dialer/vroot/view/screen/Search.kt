@@ -24,7 +24,6 @@ import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
 import auk.dialer.vroot.controller.util.subtitle
 import auk.dialer.vroot.R
-import auk.dialer.vroot.controller.util.matchesSearch
 import auk.dialer.vroot.controller.ContactsViewModel
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.*
@@ -81,7 +80,7 @@ private fun ContactSearchResults(
     }
 
     val contactsVM: ContactsViewModel = koinActivityViewModel()
-    val contacts by contactsVM.allContacts.collectAsState()
+    val contacts by contactsVM.searchableContacts.collectAsState()
     val isLoading by contactsVM.isLoading.collectAsState()
     // Reached straight from a permission grant here, nothing else will have loaded them.
     LaunchedEffect(Unit) { contactsVM.fetchContacts() }
@@ -93,7 +92,7 @@ private fun ContactSearchResults(
 
     val filteredContacts = remember(query, contacts) {
         if (query.isBlank()) emptyList()
-        else contacts.filter { it.matchesSearch(query) }.take(50)
+        else contacts.asSequence().filter { it.matches(query) }.map { it.contact }.take(50).toList()
     }
 
     Column(modifier = Modifier.fillMaxSize()) {

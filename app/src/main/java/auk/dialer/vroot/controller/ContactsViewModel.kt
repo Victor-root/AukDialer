@@ -17,6 +17,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactSaveResult
 import kotlinx.coroutines.Dispatchers
+import auk.dialer.vroot.controller.util.SearchableContact
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -90,6 +92,12 @@ class ContactsViewModel(
 
     private val _displayOrder = MutableStateFlow(preferenceManager.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0))
     val displayOrder = _displayOrder.asStateFlow()
+
+    /** The contacts ready to be searched, worked out away from the screen as they load. */
+    val searchableContacts: StateFlow<List<SearchableContact>> = _allContacts
+        .map { contacts -> contacts.map(::SearchableContact) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /**
      * Groups the four filter flows so the outer combine stays within the
