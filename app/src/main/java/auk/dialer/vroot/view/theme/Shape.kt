@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
+import java.util.IdentityHashMap
 import androidx.graphics.shapes.RoundedPolygon
 
 object AukShapeDefaults {
@@ -222,11 +223,17 @@ class AukMorphShape(
     }
 }
 
-fun aukMorph(start: RoundedPolygon, end: RoundedPolygon): Morph = Morph(start, end)
+// Making a morph matches up the two shapes' features, which is not cheap, and the same few pairs
+// come back on every swatch and tile of a screen. A morph never changes once made, so each pair is
+// made once, by the composition, which runs on the main thread.
+private val morphs = IdentityHashMap<RoundedPolygon, IdentityHashMap<RoundedPolygon, Morph>>()
+
+fun aukMorph(start: RoundedPolygon, end: RoundedPolygon): Morph =
+    morphs.getOrPut(start) { IdentityHashMap() }.getOrPut(end) { Morph(start, end) }
 
 @Composable
 fun rememberAukMorph(start: RoundedPolygon, end: RoundedPolygon): Morph =
-    remember(start, end) { Morph(start, end) }
+    remember(start, end) { aukMorph(start, end) }
 
 @Composable
 fun rememberAukMorphShape(

@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhoneInTalk
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -293,14 +294,19 @@ private fun StepFooter(
 private fun StepIndicator(current: Int, count: Int, modifier: Modifier = Modifier) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         repeat(count) { index ->
-            val width by animateDpAsState(
+            // Read while laying out, so its frames resize the dash without composing the row again.
+            val width = animateDpAsState(
                 targetValue = if (index == current) 24.dp else 8.dp,
                 animationSpec = AukMotion.shapeMorph(),
                 label = "stepWidth"
             )
             Box(
                 modifier = Modifier
-                    .size(width = width, height = 8.dp)
+                    .layout { measurable, _ ->
+                        val size = Constraints.fixed(width.value.roundToPx(), 8.dp.roundToPx())
+                        val placeable = measurable.measure(size)
+                        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                    }
                     .clip(RoundedCornerShape(4.dp))
                     .background(
                         if (index <= current) MaterialTheme.colorScheme.primary
