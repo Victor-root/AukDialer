@@ -1,6 +1,20 @@
 package auk.dialer.vroot.view.screen.onboarding
 
 import android.provider.CallLog
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BatteryFull
+import androidx.compose.material.icons.filled.SignalCellular4Bar
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import auk.dialer.vroot.controller.util.formatTime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -57,6 +71,9 @@ private val PreviewScreenWidth = 412.dp
 private val PreviewStatusBarHeight = 32.dp
 private val PreviewNavigationBarHeight = 44.dp
 
+/** How far the status bar's time and icons stay from the frame's sides, clear of its corners. */
+private val PreviewStatusBarSideMargin = 28.dp
+
 /** The frame's corners, about a phone screen's for its size. */
 private val PreviewCornerRadius = 18.dp
 
@@ -110,7 +127,7 @@ internal fun PhonePreview(
                 }
                 // Drawn by the system over everything: on the bar's colour when there is one, on the
                 // screen's own otherwise, a menu's sheet or a screen drawn behind the bars.
-                GestureHandle(
+                PreviewSystemBarsContent(
                     color = if (systemBarsColor != null && overlay == null) LocalOnHeaderColor.current
                     else MaterialTheme.colorScheme.onSurface
                 )
@@ -143,12 +160,34 @@ internal fun PhonePreview(
     }
 }
 
-/** The gesture handle in the middle of the miniature screen's navigation bar. */
+/**
+ * What the system draws in the miniature screen's bars: the time, Wi-Fi, mobile signal and battery
+ * in the status bar, clear of the frame's corners, and the gesture handle in the navigation bar.
+ */
 @Composable
-private fun GestureHandle(color: Color) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+private fun PreviewSystemBarsContent(color: Color) {
+    val context = LocalContext.current
+    val time = remember { formatTime(context, System.currentTimeMillis()) }
+    Box(modifier = Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalContentColor provides color) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(PreviewStatusBarHeight)
+                    .padding(horizontal = PreviewStatusBarSideMargin),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = time, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = color)
+                Spacer(Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Wifi, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.SignalCellular4Bar, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Filled.BatteryFull, contentDescription = null, modifier = Modifier.size(17.dp))
+                }
+            }
+        }
         Box(
-            modifier = Modifier.fillMaxWidth().height(PreviewNavigationBarHeight),
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(PreviewNavigationBarHeight),
             contentAlignment = Alignment.Center
         ) {
             Box(
