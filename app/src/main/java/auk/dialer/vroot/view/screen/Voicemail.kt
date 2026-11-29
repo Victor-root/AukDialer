@@ -81,7 +81,12 @@ fun VoicemailScreenContent(
     val voicemails by viewModel.voicemails.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
-    val playback by viewModel.playback.collectAsState()
+    // Only the message playing reads its position: read here, every tick of it redrew every row.
+    val playback = viewModel.playback.collectAsState()
+    val playingId by remember { derivedStateOf { playback.value.playingId } }
+    val playerIsPlaying by remember { derivedStateOf { playback.value.isPlaying } }
+    val playingDurationMs by remember { derivedStateOf { playback.value.durationMs } }
+    val playingPositionMs = remember(playback) { { playback.value.positionMs } }
     val message by viewModel.message.collectAsState()
     val audioUnavailable by viewModel.audioUnavailable.collectAsState()
     val isSpeakerOn by viewModel.isSpeakerOn.collectAsState()
@@ -285,10 +290,10 @@ fun VoicemailScreenContent(
                                             ) {
                                                 VoicemailRow(
                                                     voicemail = voicemail,
-                                                    isCurrent = playback.playingId == voicemail.id,
-                                                    isPlaying = playback.isPlaying && playback.playingId == voicemail.id,
-                                                    positionMs = playback.positionMs,
-                                                    durationMs = playback.durationMs,
+                                                    isCurrent = playingId == voicemail.id,
+                                                    isPlaying = playerIsPlaying && playingId == voicemail.id,
+                                                    positionMs = playingPositionMs,
+                                                    durationMs = playingDurationMs,
                                                     isSpeakerOn = isSpeakerOn,
                                                     onToggle = { viewModel.togglePlayback(voicemail) },
                                                     onSeek = { viewModel.seekTo(it) },
@@ -325,7 +330,7 @@ private fun VoicemailRow(
     voicemail: Voicemail,
     isCurrent: Boolean,
     isPlaying: Boolean,
-    positionMs: Int,
+    positionMs: () -> Int,
     durationMs: Int,
     isSpeakerOn: Boolean,
     onToggle: () -> Unit,

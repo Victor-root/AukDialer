@@ -83,6 +83,7 @@ fun CallRecordingsContent(
     // Same player as voicemails: loudspeaker or earpiece, with the screen off against the ear.
     var playingPath by remember { mutableStateOf<String?>(null) }
     var isPlaying by remember { mutableStateOf(false) }
+    // Read by the row playing alone, through a lambda: read by the list, every tick redrew every row.
     var positionMs by remember { mutableIntStateOf(0) }
     var durationMs by remember { mutableIntStateOf(0) }
     var isSpeakerOn by remember { mutableStateOf(true) }
@@ -206,7 +207,7 @@ fun CallRecordingsContent(
                                         entry = entry,
                                         isCurrent = isCurrent,
                                         isPlaying = isCurrent && isPlaying,
-                                        positionMs = positionMs,
+                                        positionMs = { positionMs },
                                         durationMs = durationMs,
                                         isSpeakerOn = isSpeakerOn,
                                         onToggle = { player.toggle(path, Uri.fromFile(recording.file)) },
@@ -257,7 +258,7 @@ private fun RecordingRow(
     entry: RecordingEntry,
     isCurrent: Boolean,
     isPlaying: Boolean,
-    positionMs: Int,
+    positionMs: () -> Int,
     durationMs: Int,
     isSpeakerOn: Boolean,
     onToggle: () -> Unit,

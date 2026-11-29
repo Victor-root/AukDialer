@@ -59,7 +59,7 @@ fun AudioMessageRow(
     canPlay: Boolean,
     isCurrent: Boolean,
     isPlaying: Boolean,
-    positionMs: Int,
+    positionMs: () -> Int,
     durationMs: Int,
     isSpeakerOn: Boolean,
     onToggle: () -> Unit,
@@ -171,54 +171,75 @@ fun AudioMessageRow(
         }
 
         if (isCurrent && durationMs > 0 && !selectionMode) {
-            // While dragging, follow the finger rather than the player: the
-            // player only reports the new position once the seek lands, which
-            // otherwise makes the handle snap back under the finger.
-            var scrubPositionMs by remember { mutableStateOf<Float?>(null) }
-            val shownPositionMs = scrubPositionMs?.toInt() ?: positionMs.coerceIn(0, durationMs)
+            PlaybackBar(
+                positionMs = positionMs,
+                durationMs = durationMs,
+                isSpeakerOn = isSpeakerOn,
+                onSeek = onSeek,
+                onToggleSpeaker = onToggleSpeaker
+            )
+        }
+    }
+}
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(top = 2.dp)
-            ) {
-                Text(
-                    text = formatPlaybackTime(shownPositionMs),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Slider(
-                    value = shownPositionMs.toFloat(),
-                    onValueChange = { scrubPositionMs = it },
-                    onValueChangeFinished = {
-                        scrubPositionMs?.let { onSeek(it.toInt()) }
-                        scrubPositionMs = null
-                    },
-                    valueRange = 0f..durationMs.toFloat(),
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 8.dp),
-                    colors = aukSliderColors()
-                )
-                Text(
-                    text = formatPlaybackTime(durationMs),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                IconButton(onClick = onToggleSpeaker) {
-                    Icon(
-                        imageVector = if (isSpeakerOn) {
-                            Icons.AutoMirrored.Filled.VolumeUp
-                        } else {
-                            Icons.Default.Phone
-                        },
-                        contentDescription = stringResource(
-                            if (isSpeakerOn) R.string.playback_route_speaker
-                            else R.string.playback_route_earpiece
-                        ),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
+/**
+ * The seek bar and the speaker switch of the message playing. The position is read in here alone,
+ * so its ticks redraw this bar, not every row of the list.
+ */
+@Composable
+private fun PlaybackBar(
+    positionMs: () -> Int,
+    durationMs: Int,
+    isSpeakerOn: Boolean,
+    onSeek: (Int) -> Unit,
+    onToggleSpeaker: () -> Unit
+) {
+    // While dragging, follow the finger rather than the player: the
+    // player only reports the new position once the seek lands, which
+    // otherwise makes the handle snap back under the finger.
+    var scrubPositionMs by remember { mutableStateOf<Float?>(null) }
+    val shownPositionMs = scrubPositionMs?.toInt() ?: positionMs().coerceIn(0, durationMs)
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(top = 2.dp)
+    ) {
+        Text(
+            text = formatPlaybackTime(shownPositionMs),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Slider(
+            value = shownPositionMs.toFloat(),
+            onValueChange = { scrubPositionMs = it },
+            onValueChangeFinished = {
+                scrubPositionMs?.let { onSeek(it.toInt()) }
+                scrubPositionMs = null
+            },
+            valueRange = 0f..durationMs.toFloat(),
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 8.dp),
+            colors = aukSliderColors()
+        )
+        Text(
+            text = formatPlaybackTime(durationMs),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        IconButton(onClick = onToggleSpeaker) {
+            Icon(
+                imageVector = if (isSpeakerOn) {
+                    Icons.AutoMirrored.Filled.VolumeUp
+                } else {
+                    Icons.Default.Phone
+                },
+                contentDescription = stringResource(
+                    if (isSpeakerOn) R.string.playback_route_speaker
+                    else R.string.playback_route_earpiece
+                ),
+                tint = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }
