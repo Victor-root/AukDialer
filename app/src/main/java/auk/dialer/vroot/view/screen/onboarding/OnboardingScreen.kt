@@ -1,6 +1,15 @@
 package auk.dialer.vroot.view.screen.onboarding
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.annotation.StringRes
 import androidx.compose.animation.ContentTransform
 import androidx.compose.material.icons.Icons
@@ -320,7 +329,8 @@ private fun StepIndicator(current: Int, count: Int, modifier: Modifier = Modifie
  */
 @Composable
 private fun OnboardingPage(step: OnboardingStep, onSkip: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    val scroll = rememberScrollState()
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().fadingEdges(scroll)) {
         val viewport = constraints.maxHeight
         Layout(
             contents = listOf(
@@ -336,7 +346,7 @@ private fun OnboardingPage(step: OnboardingStep, onSkip: (() -> Unit)?, content:
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(start = 24.dp, end = 24.dp, top = PageTopPadding, bottom = 16.dp)
         ) { (tallMeasurables, compactMeasurables, bodyMeasurables), constraints ->
             val width = minOf(constraints.maxWidth, PageMaxWidth.roundToPx())
@@ -355,6 +365,35 @@ private fun OnboardingPage(step: OnboardingStep, onSkip: (() -> Unit)?, content:
         }
     }
 }
+
+/**
+ * Fades the page out where it is cut, at the top once scrolled and at the bottom above the
+ * buttons while there is more below, rather than slicing through what it shows. Read while
+ * drawing, so scrolling only redraws it.
+ */
+private fun Modifier.fadingEdges(scroll: ScrollState): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val fade = PageFadeHeight.toPx()
+        if (scroll.canScrollBackward) {
+            drawRect(
+                brush = Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = fade),
+                size = Size(size.width, fade),
+                blendMode = BlendMode.DstIn
+            )
+        }
+        if (scroll.canScrollForward) {
+            drawRect(
+                brush = Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent, startY = size.height - fade, endY = size.height),
+                topLeft = Offset(0f, size.height - fade),
+                size = Size(size.width, fade),
+                blendMode = BlendMode.DstIn
+            )
+        }
+    }
+
+private val PageFadeHeight = 32.dp
 
 private val PageTopPadding = 12.dp
 private val PageMaxWidth = 560.dp
