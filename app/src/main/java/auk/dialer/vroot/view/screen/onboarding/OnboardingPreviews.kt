@@ -153,10 +153,12 @@ internal fun PhonePreview(
                 }
             }
         }
+        // Lies over the screen so that a touch reaches none of its controls, and takes nothing from
+        // the touch itself: a drag that starts on the preview still scrolls the page around it.
         Box(
             modifier = Modifier.fillMaxSize().pointerInput(Unit) {
                 awaitPointerEventScope {
-                    while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                    while (true) awaitPointerEvent()
                 }
             }
         )
