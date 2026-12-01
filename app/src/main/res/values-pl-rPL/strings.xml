@@ -77,10 +77,6 @@
     <string name="onboarding_next">Dalej</string>
     <string name="onboarding_get_started">Rozpocznij</string>
     <!-- Permission Popup -->
-    <string name="permission_popup_title">Wymagane uprawnienia</string>
-    <string name="permission_popup_body">Aby zapewnić poprawne działanie wszystkich funkcji na Twoim urządzeniu, udziel niezbędnych uprawnień. Niektórzy producenci, jak Xiaomi czy Oppo, mogą wymagać dodatkowej ręcznej konfiguracji w ustawieniach systemowych.</string>
-    <string name="permission_popup_grant">Udziel uprawnień</string>
-    <string name="permission_popup_settings">Otwórz ustawienia</string>
     <!-- Default dialer prompt -->
     <string name="default_dialer_headline">Ustaw AukDialer jako oficjalną aplikację do dzwonienia</string>
     <string name="default_dialer_description">Aby móc wykonywać i odbierać połączenia, zarządzać historią oraz korzystać z ochrony przed spamem, musisz ustawić AukDialer jako domyślną aplikację telefoniczną.</string>

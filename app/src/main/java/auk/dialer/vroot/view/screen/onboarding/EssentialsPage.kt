@@ -1,10 +1,16 @@
 package auk.dialer.vroot.view.screen.onboarding
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.PhoneAndroid
@@ -38,10 +44,12 @@ internal fun EssentialsPage() {
     val context = LocalContext.current
     var isDefault by remember { mutableStateOf(isAlreadyDefaultDialer(context)) }
     var hasPermissions by remember { mutableStateOf(hasEssentialPermissions(context)) }
+    var runsInBackground by remember { mutableStateOf(isUnrestrictedInBackground(context)) }
     // Read again on each return, from the system's dialogs or from its settings.
     LifecycleResumeEffect(Unit) {
         isDefault = isAlreadyDefaultDialer(context)
         hasPermissions = hasEssentialPermissions(context)
+        runsInBackground = isUnrestrictedInBackground(context)
         onPauseOrDispose {}
     }
     val roleRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -69,11 +77,39 @@ internal fun EssentialsPage() {
             done = hasPermissions,
             onRequest = { permissionRequest.launch(ESSENTIAL_PERMISSIONS) }
         )
+        AukDivider(Modifier.padding(horizontal = 16.dp))
+        // Android only lets the user lift this, on the app's own page of the system settings.
+        Requirement(
+            icon = Icons.Outlined.BatteryChargingFull,
+            title = R.string.onboarding_essentials_background,
+            supporting = R.string.onboarding_essentials_background_supporting,
+            done = runsInBackground,
+            actionLabel = R.string.onboarding_essentials_open,
+            onRequest = {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                )
+            }
+        )
     }
 }
 
+/**
+ * Whether the system leaves the app alone in the background, battery usage set to unrestricted:
+ * otherwise an incoming call can find it asleep, on phones that save battery hard.
+ */
+private fun isUnrestrictedInBackground(context: Context): Boolean =
+    context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
+
 @Composable
-private fun Requirement(icon: ImageVector, title: Int, supporting: Int, done: Boolean, onRequest: () -> Unit) {
+private fun Requirement(
+    icon: ImageVector,
+    title: Int,
+    supporting: Int,
+    done: Boolean,
+    actionLabel: Int = R.string.onboarding_essentials_allow,
+    onRequest: () -> Unit
+) {
     AukListItem(
         headline = stringResource(title),
         supporting = stringResource(supporting),
@@ -89,7 +125,7 @@ private fun Requirement(icon: ImageVector, title: Int, supporting: Int, done: Bo
                 )
             } else {
                 FilledTonalButton(onClick = onRequest) {
-                    Text(stringResource(R.string.onboarding_essentials_allow))
+                    Text(stringResource(actionLabel))
                 }
             }
         }

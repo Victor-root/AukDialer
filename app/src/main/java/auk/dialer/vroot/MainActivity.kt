@@ -34,9 +34,7 @@ import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.util.makeCall
 import auk.dialer.vroot.controller.vvm.VvmNotifier
 import auk.dialer.vroot.view.screen.onboarding.OnboardingScreen
-import auk.dialer.vroot.view.components.PermissionPopup
 import auk.dialer.vroot.view.components.navigationTabRoute
-import auk.dialer.vroot.controller.util.isCustomPermissionDevice
 import auk.dialer.vroot.view.screen.transitions.AppTransitions
 import auk.dialer.vroot.view.screen.transitions.getAppTransition
 import auk.dialer.vroot.view.theme.AukTheme
@@ -104,26 +102,14 @@ class MainActivity : ComponentActivity() {
                 val defBar = prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, 0)
                 val transitionStyle = prefs.getInt(PreferenceManager.KEY_TRANSITION_STYLE, 0)
                 val onboardingShown = remember { prefs.getBoolean(PreferenceManager.KEY_ONBOARDING_SHOWN, false) }
-                val permissionPopupShown = remember { prefs.getBoolean(PreferenceManager.KEY_PERMISSION_POPUP_SHOWN, false) }
 
                 var showOnboarding by remember { mutableStateOf(!onboardingShown) }
-                var showPermissionPopup by remember { mutableStateOf(onboardingShown && !permissionPopupShown && isCustomPermissionDevice()) }
 
                 if (showOnboarding) {
                     OnboardingScreen(
                         onFinished = {
                             prefs.setBoolean(PreferenceManager.KEY_ONBOARDING_SHOWN, true)
                             showOnboarding = false
-                            if (!permissionPopupShown && isCustomPermissionDevice()) {
-                                showPermissionPopup = true
-                            }
-                        }
-                    )
-                } else if (showPermissionPopup) {
-                    PermissionPopup(
-                        onDismiss = {
-                            prefs.setBoolean(PreferenceManager.KEY_PERMISSION_POPUP_SHOWN, true)
-                            showPermissionPopup = false
                         }
                     )
                 } else {

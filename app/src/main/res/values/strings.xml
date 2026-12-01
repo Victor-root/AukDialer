@@ -99,6 +99,9 @@
     <string name="onboarding_essentials_permissions">Permissions</string>
     <string name="onboarding_essentials_permissions_supporting">Contacts, call history and notifications</string>
     <string name="onboarding_essentials_allow">Allow</string>
+    <string name="onboarding_essentials_background">Background activity</string>
+    <string name="onboarding_essentials_background_supporting">So that no call is missed: in Battery usage, allow background activity</string>
+    <string name="onboarding_essentials_open">Open</string>
     <string name="onboarding_essentials_done">Done</string>
     <string name="onboarding_colors_title">Your colors</string>
     <string name="onboarding_colors_description">Pick the app’s color: the preview shows it at once.</string>
@@ -130,10 +133,6 @@
     <string name="onboarding_ready_bottom_bar">Bottom bar</string>
 
     <!-- Permission Popup -->
-    <string name="permission_popup_title">Permissions required</string>
-    <string name="permission_popup_body">To ensure all features work correctly on your device, please grant the necessary permissions. Some manufacturers like Xiaomi or Oppo may require additional manual configuration in system settings.</string>
-    <string name="permission_popup_grant">Grant permissions</string>
-    <string name="permission_popup_settings">Open settings</string>
 
     <!-- Default dialer prompt -->
     <string name="default_dialer_headline">Make AukDialer your official dialer</string>

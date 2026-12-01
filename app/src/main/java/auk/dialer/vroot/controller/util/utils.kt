@@ -673,14 +673,3 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
 
     return handled
 }
-
-fun isCustomPermissionDevice(): Boolean {
-    val manufacturer = Build.MANUFACTURER.lowercase()
-    return manufacturer.contains("xiaomi") ||
-            manufacturer.contains("oppo") ||
-            manufacturer.contains("vivo") ||
-            manufacturer.contains("realme") ||
-            manufacturer.contains("huawei") ||
-            manufacturer.contains("meizu") ||
-            manufacturer.contains("oneplus")
-}

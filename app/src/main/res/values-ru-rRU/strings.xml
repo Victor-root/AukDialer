@@ -77,10 +77,6 @@
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_get_started">Начало работы</string>
     <!-- Permission Popup -->
-    <string name="permission_popup_title">Требуются разрешения</string>
-    <string name="permission_popup_body">Чтобы убедиться, что все функции работают на вашем устройстве, пожалуйста, предоставьте необходимые разрешения. Некоторые производители, такие как Xiaomi или Oppo могут потребовать дополнительной настройки в настройках системы.</string>
-    <string name="permission_popup_grant">Предоставить разрешения</string>
-    <string name="permission_popup_settings">Открыть настройки</string>
     <!-- Default dialer prompt -->
     <string name="default_dialer_headline">Сделать AukDialer приложением для звонков по умолчанию</string>
     <string name="default_dialer_description">Для совершения и приема вызовов, управления историей звонков и защиты от спама AukDialer нужно назначить приложением для звонков по умолчанию</string>

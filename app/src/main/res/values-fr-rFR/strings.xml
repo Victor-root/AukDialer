@@ -97,6 +97,9 @@
     <string name="onboarding_essentials_permissions">Autorisations</string>
     <string name="onboarding_essentials_permissions_supporting">Contacts, historique des appels et notifications</string>
     <string name="onboarding_essentials_allow">Autoriser</string>
+    <string name="onboarding_essentials_background">Activité en arrière-plan</string>
+    <string name="onboarding_essentials_background_supporting">Pour ne manquer aucun appel : dans Utilisation de la batterie, autorisez l’activité en arrière-plan</string>
+    <string name="onboarding_essentials_open">Ouvrir</string>
     <string name="onboarding_essentials_done">Fait</string>
     <string name="onboarding_colors_title">Vos couleurs</string>
     <string name="onboarding_colors_description">Choisissez la couleur de l’app : l’aperçu la montre aussitôt.</string>
@@ -127,10 +130,6 @@
     <string name="onboarding_ready_description">Vous pourrez tout changer à tout moment dans les paramètres.</string>
     <string name="onboarding_ready_bottom_bar">Barre du bas</string>
     <!-- Permission Popup -->
-    <string name="permission_popup_title">Autorisations requises</string>
-    <string name="permission_popup_body">Pour garantir le bon fonctionnement de toutes les fonctionnalités sur votre appareil, veuillez accorder les autorisations nécessaires. Certains fabricants comme Xiaomi ou Oppo peuvent nécessiter une configuration manuelle supplémentaire dans les paramètres du système.</string>
-    <string name="permission_popup_grant">Accorder les autorisations</string>
-    <string name="permission_popup_settings">Ouvrir les paramètres</string>
     <!-- Default dialer prompt -->
     <string name="default_dialer_headline">Faites de AukDialer votre application d’appel officielle</string>
     <string name="default_dialer_description">Pour passer et recevoir des appels, gérer votre historique d’appels et bénéficier de la protection anti-spam, AukDialer doit être définie comme application téléphone par défaut.</string>

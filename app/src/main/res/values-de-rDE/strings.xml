@@ -75,10 +75,6 @@
     <string name="onboarding_next">Nächstes</string>
     <string name="onboarding_get_started">Loslegen</string>
     <!-- Permission Popup -->
-    <string name="permission_popup_title">Berechtigungen erforderlich</string>
-    <string name="permission_popup_body">Um die ordnungsgemäße Funktion der App zu gewährleisten, gewähren Sie bitte die erforderlichen Berechtigungen. Manche Hersteller wie Xiaomi oder Oppo könnten eine zusätzliche manuelle Konfiguration in den Systemeinstellungen erfordern.</string>
-    <string name="permission_popup_grant">Berechtigungen gewähren</string>
-    <string name="permission_popup_settings">Einstellungen öffnen</string>
     <!-- Default dialer prompt -->
     <string name="default_dialer_headline">Machen Sie AukDialer zu Ihrer Standard-Telefon-App</string>
     <string name="default_dialer_description">Um Anrufe zu tätigen und zu empfangen, Ihre Anrufliste zu verwalten und um vor Spam-Anrufen geschützt zu werden, muss AukDialer zur Standard-Telefon-App gemacht werden.</string>

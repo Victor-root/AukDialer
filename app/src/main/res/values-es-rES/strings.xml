@@ -75,10 +75,6 @@
     <string name="onboarding_next">Siguiente</string>
     <string name="onboarding_get_started">Primeros pasos</string>
     <!-- Permission Popup -->
-    <string name="permission_popup_title">Permisos necesarios</string>
-    <string name="permission_popup_body">Para asegurar que todas las características funcionen correctamente en tu dispositivo, por favor concede los permisos necesarios. Algunos fabricantes como Xiaomi u Oppo pueden necesitar una configuración manual adicional en los ajustes del sistema.</string>
-    <string name="permission_popup_grant">Otorgar Permisos</string>
-    <string name="permission_popup_settings">Abrir ajustes</string>
     <!-- Default dialer prompt -->
     <string name="default_dialer_headline">Haz de AukDialer tu marcador oficial</string>
     <string name="default_dialer_description">Para hacer y recibir llamadas, administrar tu historial de llamadas y protegerte contra el spam, AukDialer necesita ser configurada como tu aplicación de teléfono predeterminada.</string>
