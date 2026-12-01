@@ -592,6 +592,7 @@
     <string name="settings_bottom_nav_hidden">Hidden</string>
     <string name="settings_bottom_nav_move_up">Move up</string>
     <string name="settings_bottom_nav_move_down">Move down</string>
+    <string name="settings_bottom_nav_drag">Drag to move</string>
     <string name="settings_bottom_nav_reset">Reset to default</string>
     <string name="settings_interface_merge_favorites">Show favorites on Recents</string>
     <string name="settings_interface_merge_favorites_supporting">Keep the favorites row at the top of the recent calls list</string>

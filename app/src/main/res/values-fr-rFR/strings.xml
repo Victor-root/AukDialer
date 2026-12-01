@@ -665,6 +665,7 @@
     <string name="settings_bottom_nav_position">Position %1$d</string>
     <string name="settings_bottom_nav_move_up">Monter</string>
     <string name="settings_bottom_nav_move_down">Descendre</string>
+    <string name="settings_bottom_nav_drag">Glisser pour déplacer</string>
     <string name="settings_bottom_nav_reset">Réinitialiser</string>
     <string name="settings_call_background_style">Style du fond d’appel</string>
     <string name="settings_call_background_style_animated">Cercles flottants</string>
