@@ -186,7 +186,7 @@ fun VoicemailScreenContent(
         }
     }
 
-    val syncFailedText = stringResource(statusTitle(status))
+    val syncFailedText = stringResource(voicemailStatusTitle(status))
     LaunchedEffect(syncFailed) {
         if (syncFailed) {
             snackbarHostState.showSnackbar(syncFailedText)
@@ -415,7 +415,7 @@ private fun VoicemailStatusState(
     status: VoicemailStatus,
     onOpenSettings: () -> Unit
 ) {
-    val title = stringResource(statusTitle(status))
+    val title = stringResource(voicemailStatusTitle(status))
     val description = stringResource(statusDescription(status))
     val offersSettings = status == VoicemailStatus.NotProvisioned ||
         status == VoicemailStatus.AuthenticationRejected
@@ -477,7 +477,8 @@ private fun VoicemailStatusState(
     }
 }
 
-private fun statusTitle(status: VoicemailStatus): Int = when (status) {
+/** The short name of what [status] means for the mailbox. */
+internal fun voicemailStatusTitle(status: VoicemailStatus): Int = when (status) {
     VoicemailStatus.CarrierUnsupported -> R.string.voicemail_status_unsupported_title
     VoicemailStatus.NotProvisioned -> R.string.voicemail_status_not_provisioned_title
     VoicemailStatus.ActivationPending -> R.string.voicemail_status_activation_title

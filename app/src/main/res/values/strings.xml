@@ -114,7 +114,12 @@
     <string name="onboarding_options_description">The dial pad, call recording and visual voicemail. Leave them as they are if unsure.</string>
     <string name="onboarding_options_recording_supporting">A record button during calls. Needs Shizuku, set up later in the settings</string>
     <string name="onboarding_options_voicemail">Visual voicemail</string>
-    <string name="onboarding_options_voicemail_failed">Your carrier did not accept the request. The Voicemail tab is hidden: you can bring it back in Settings, Interface, Bottom navigation.</string>
+    <string name="onboarding_options_voicemail_waiting">Request sent, waiting for your carrier to answer…</string>
+    <string name="onboarding_options_voicemail_activating">Your carrier is switching your mailbox on. This can take a few minutes.</string>
+    <string name="onboarding_options_voicemail_checking">Your carrier answered, reaching your mailbox…</string>
+    <string name="onboarding_options_voicemail_working">Visual voicemail works</string>
+    <string name="onboarding_options_voicemail_no_answer">No answer from your carrier yet. You can try again later in Settings, Voicemail.</string>
+    <string name="onboarding_options_voicemail_tab_hidden">The Voicemail tab is hidden: you can bring it back in Settings, Interface, Bottom navigation.</string>
     <string name="onboarding_ready_title">All set</string>
     <string name="onboarding_ready_description">You can change any of this at any time in the settings.</string>
     <string name="onboarding_ready_bottom_bar">Bottom bar</string>

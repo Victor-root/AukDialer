@@ -240,7 +240,7 @@ class VoicemailRepository(
      * Registers a carrier SMS filter per active SIM so the system routes OMTP
      * messages to our service instead of the user's SMS app.
      */
-    override fun registerSmsFilter(): Result<Int> {
+    override fun registerSmsFilter(provisionMissing: Boolean): Result<Int> {
         return runCatching {
             if (!isDefaultDialer()) throw IllegalStateException("Not the default dialer")
             val telephonyManager = context.getSystemService(TelephonyManager::class.java)
@@ -272,7 +272,7 @@ class VoicemailRepository(
             if (registered == 0) throw IllegalStateException("No subscription accepted the filter")
 
             VvmSyncWorker.ensurePeriodicSync(context)
-            autoProvisionMissingSubs(supported)
+            if (provisionMissing) autoProvisionMissingSubs(supported)
             registered
         }
     }

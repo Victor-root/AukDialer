@@ -13,8 +13,11 @@ interface IVoicemailRepository {
     fun markAsRead(id: Long, isRead: Boolean): Result<Unit>
     fun delete(id: Long): Result<Unit>
 
-    /** Registers the carrier SMS filter on every active SIM. Returns how many accepted it. */
-    fun registerSmsFilter(): Result<Int>
+    /**
+     * Registers the carrier SMS filter on every active SIM. Returns how many accepted it. With
+     * [provisionMissing], a SIM with no mailbox settings yet asks its carrier for them.
+     */
+    fun registerSmsFilter(provisionMissing: Boolean = true): Result<Int>
 
     /** Asks each carrier for the mailbox credentials. Requires SEND_SMS. */
     fun requestProvisioning(): List<VoicemailProbeResult>

@@ -23,11 +23,39 @@ import auk.dialer.vroot.modal.`interface`.IVoicemailRepository
 import auk.dialer.vroot.modal.data.Voicemail
 import auk.dialer.vroot.modal.data.VoicemailStatus
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/**
+ * Where setting the mailbox up with the carrier stands, from the request to a mailbox that has
+ * answered, so the user learns whether it works rather than only that a request went out.
+ */
+sealed interface CarrierSetup {
+    /** The request is out, the carrier has not answered yet. */
+    data object Waiting : CarrierSetup
+
+    /** The carrier knows the line and is switching the mailbox on, which can take minutes. */
+    data object Activating : CarrierSetup
+
+    /** The carrier sent the mailbox settings: the mailbox itself is being reached. */
+    data object Checking : CarrierSetup
+
+    /** The mailbox answered: visual voicemail works. */
+    data object Working : CarrierSetup
+
+    /** No answer from the carrier in the time it usually takes. */
+    data object NoAnswer : CarrierSetup
+
+    /** It does not work: why, or null when the request could not even be sent. */
+    data class Failed(val reason: VoicemailStatus?) : CarrierSetup
+}
 
 data class PlaybackState(
     val playingId: Long? = null,
@@ -195,6 +223,82 @@ class VoicemailViewModel(
         }
     }
 
+    private val _carrierSetup = MutableStateFlow<CarrierSetup?>(null)
+    val carrierSetup: StateFlow<CarrierSetup?> = _carrierSetup.asStateFlow()
+
+    /**
+     * Asks the carrier for the mailbox settings, then follows its answer through to the mailbox:
+     * the answer comes back as a hidden SMS, which writes this app's status row, and a mailbox that
+     * then answers is the only proof that it all works.
+     */
+    fun setUpWithCarrier() {
+        val current = _carrierSetup.value
+        if (current == CarrierSetup.Waiting || current == CarrierSetup.Activating || current == CarrierSetup.Checking) return
+        viewModelScope.launch {
+            _carrierSetup.value = CarrierSetup.Waiting
+            // Listened to before the request goes out, so that a quick answer is not missed.
+            val answers = Channel<Unit>(Channel.CONFLATED)
+            val listening = launch { statusChanges().collect { answers.trySend(Unit) } }
+            try {
+                val sent = withContext(Dispatchers.IO) {
+                    // The answer only reaches this app through its filter, which the voicemail tab
+                    // sets up when opened: from the welcome screen, it may never have been. Its own
+                    // request is left out, the one just below asks.
+                    voicemailRepo.registerSmsFilter(provisionMissing = false)
+                    voicemailRepo.requestProvisioning()
+                }.any { it.success }
+                if (!sent) {
+                    _carrierSetup.value = CarrierSetup.Failed(null)
+                    return@launch
+                }
+                var timeout = CARRIER_ANSWER_TIMEOUT_MS
+                while (true) {
+                    if (withTimeoutOrNull(timeout) { answers.receive() } == null) {
+                        // An activation under way is left to finish: it says it can take minutes.
+                        if (_carrierSetup.value == CarrierSetup.Waiting) _carrierSetup.value = CarrierSetup.NoAnswer
+                        return@launch
+                    }
+                    when (withContext(Dispatchers.IO) { voicemailRepo.getStatus() }) {
+                        VoicemailStatus.ActivationPending -> {
+                            _carrierSetup.value = CarrierSetup.Activating
+                            timeout = ACTIVATION_TIMEOUT_MS
+                        }
+                        VoicemailStatus.ServiceRefused -> {
+                            _carrierSetup.value = CarrierSetup.Failed(VoicemailStatus.ServiceRefused)
+                            return@launch
+                        }
+                        // The settings are in: whether the mailbox answers decides.
+                        VoicemailStatus.Ready,
+                        VoicemailStatus.AuthenticationRejected,
+                        VoicemailStatus.ServerUnreachable -> {
+                            _carrierSetup.value = CarrierSetup.Checking
+                            val synced = withContext(Dispatchers.IO) { voicemailRepo.syncNow() }
+                            load()
+                            _carrierSetup.value =
+                                if (synced.isSuccess) CarrierSetup.Working else CarrierSetup.Failed(_status.value)
+                            return@launch
+                        }
+                        // Another change of the status rows, not this answer: keep waiting.
+                        else -> Unit
+                    }
+                }
+            } finally {
+                listening.cancel()
+            }
+        }
+    }
+
+    /** Each change of this app's voicemail status rows, which the carrier's answer writes. */
+    private fun statusChanges() = callbackFlow {
+        val observer = object : ContentObserver(null) {
+            override fun onChange(selfChange: Boolean) {
+                trySend(Unit)
+            }
+        }
+        contentResolver.registerContentObserver(VoicemailContract.Status.CONTENT_URI, true, observer)
+        awaitClose { contentResolver.unregisterContentObserver(observer) }
+    }
+
     fun requestProvisioning(onResult: (anySent: Boolean) -> Unit = {}) {
         viewModelScope.launch {
             val results = withContext(Dispatchers.IO) { voicemailRepo.requestProvisioning() }
@@ -254,3 +358,9 @@ class VoicemailViewModel(
         _syncFoundNothing.value = false
     }
 }
+
+/** How long a carrier usually takes to answer a settings request, by hidden SMS. */
+private const val CARRIER_ANSWER_TIMEOUT_MS = 90_000L
+
+/** How long a carrier switching a mailbox on is waited for, once it said it would. */
+private const val ACTIVATION_TIMEOUT_MS = 10 * 60_000L
