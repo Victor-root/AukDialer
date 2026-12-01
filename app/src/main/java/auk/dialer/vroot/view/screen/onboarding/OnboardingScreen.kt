@@ -144,7 +144,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
             }
 
             StepFooter(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
                 back = {
                     if (current > 0) {
                         TextButton(onClick = { current-- }) {
