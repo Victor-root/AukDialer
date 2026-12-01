@@ -8,10 +8,12 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.IBinder
 import auk.dialer.vroot.BuildConfig
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
@@ -88,6 +90,33 @@ object ShizukuBridge {
     fun requestPermission() {
         if (_status.value == Status.NeedsPermission) {
             runCatching { Shizuku.requestPermission(PERMISSION_REQUEST_CODE) }
+        }
+    }
+
+    /**
+     * Asks Shizuku for its permission and waits for the answer: whether it was given. False at once
+     * when Shizuku cannot even ask, not running or refused for good.
+     */
+    suspend fun askPermission(): Boolean = withContext(Dispatchers.Main) {
+        refresh()
+        when (_status.value) {
+            Status.Ready -> true
+            Status.NeedsPermission -> suspendCancellableCoroutine { continuation ->
+                val listener = object : Shizuku.OnRequestPermissionResultListener {
+                    override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
+                        if (requestCode != PERMISSION_REQUEST_CODE) return
+                        Shizuku.removeRequestPermissionResultListener(this)
+                        if (continuation.isActive) continuation.resume(grantResult == PackageManager.PERMISSION_GRANTED)
+                    }
+                }
+                Shizuku.addRequestPermissionResultListener(listener)
+                continuation.invokeOnCancellation { Shizuku.removeRequestPermissionResultListener(listener) }
+                if (runCatching { Shizuku.requestPermission(PERMISSION_REQUEST_CODE) }.isFailure) {
+                    Shizuku.removeRequestPermissionResultListener(listener)
+                    continuation.resume(false)
+                }
+            }
+            else -> false
         }
     }
 

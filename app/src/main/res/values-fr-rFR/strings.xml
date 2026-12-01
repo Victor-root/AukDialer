@@ -111,7 +111,11 @@
     <string name="onboarding_contacts_description">L’allure des avatars de vos contacts, partout dans l’app.</string>
     <string name="onboarding_options_title">Quelques options</string>
     <string name="onboarding_options_description">Le clavier, l’enregistrement des appels et la messagerie visuelle. Dans le doute, laissez-les tels quels.</string>
-    <string name="onboarding_options_recording_supporting">Un bouton d’enregistrement pendant les appels. Nécessite Shizuku, à régler ensuite dans les paramètres</string>
+    <string name="onboarding_options_recording_supporting">Un bouton d’enregistrement pendant les appels, qui enregistre les deux côtés grâce à Shizuku</string>
+    <string name="onboarding_options_recording_asking">En attente de votre réponse dans Shizuku…</string>
+    <string name="onboarding_options_recording_ready">Shizuku est prêt : les deux côtés de chaque appel seront enregistrés</string>
+    <string name="onboarding_options_recording_unavailable">Shizuku n’est pas démarré sur ce téléphone, l’enregistrement reste désactivé. Vous pourrez l’activer plus tard dans Paramètres, Enregistrement des appels.</string>
+    <string name="onboarding_options_recording_denied">Shizuku n’a pas autorisé AukDialer, l’enregistrement reste désactivé. Vous pourrez l’activer plus tard dans Paramètres, Enregistrement des appels.</string>
     <string name="onboarding_options_voicemail">Messagerie vocale visuelle</string>
     <string name="voicemail_setup_waiting">Demande envoyée, en attente de la réponse de votre opérateur…</string>
     <string name="voicemail_setup_activating">Votre opérateur active votre boîte vocale. Cela peut prendre quelques minutes.</string>

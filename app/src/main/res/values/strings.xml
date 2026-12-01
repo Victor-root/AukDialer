@@ -113,7 +113,11 @@
     <string name="onboarding_contacts_description">How your contacts’ avatars look, everywhere in the app.</string>
     <string name="onboarding_options_title">A few more options</string>
     <string name="onboarding_options_description">The dial pad, call recording and visual voicemail. Leave them as they are if unsure.</string>
-    <string name="onboarding_options_recording_supporting">A record button during calls. Needs Shizuku, set up later in the settings</string>
+    <string name="onboarding_options_recording_supporting">A record button during calls, recording both sides through Shizuku</string>
+    <string name="onboarding_options_recording_asking">Waiting for your answer in Shizuku…</string>
+    <string name="onboarding_options_recording_ready">Shizuku is ready: both sides of each call will be recorded</string>
+    <string name="onboarding_options_recording_unavailable">Shizuku is not running on this phone, so recording stays off. You can turn it on later in Settings, Call recording.</string>
+    <string name="onboarding_options_recording_denied">Shizuku did not let AukDialer in, so recording stays off. You can turn it on later in Settings, Call recording.</string>
     <string name="onboarding_options_voicemail">Visual voicemail</string>
     <string name="voicemail_setup_waiting">Request sent, waiting for your carrier to answer…</string>
     <string name="voicemail_setup_activating">Your carrier is switching your mailbox on. This can take a few minutes.</string>
