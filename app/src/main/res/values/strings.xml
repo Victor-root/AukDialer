@@ -106,6 +106,7 @@
     <string name="onboarding_navigation_title">Getting around</string>
     <string name="onboarding_navigation_description">Move between the tabs with the bottom bar or a menu that opens from the left.</string>
     <string name="onboarding_navigation_start_tab">Tab at start</string>
+    <string name="onboarding_navigation_tabs">Tabs</string>
     <string name="onboarding_call_title">Call screen</string>
     <string name="onboarding_call_description">How a call shows up when it rings, and how you answer it.</string>
     <string name="onboarding_contacts_title">Contacts</string>

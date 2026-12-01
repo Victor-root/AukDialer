@@ -104,6 +104,7 @@
     <string name="onboarding_navigation_title">Navigation</string>
     <string name="onboarding_navigation_description">Passez d’un onglet à l’autre avec la barre du bas ou un menu qui s’ouvre sur la gauche.</string>
     <string name="onboarding_navigation_start_tab">Onglet au démarrage</string>
+    <string name="onboarding_navigation_tabs">Onglets</string>
     <string name="onboarding_call_title">Écran d’appel</string>
     <string name="onboarding_call_description">Ce qui s’affiche quand un appel sonne, et comment vous y répondez.</string>
     <string name="onboarding_contacts_title">Contacts</string>
@@ -659,7 +660,7 @@
     <string name="settings_bottom_nav_supporting">Réorganisez, affichez ou masquez les boutons de navigation</string>
     <string name="settings_bottom_nav_description">Ordre et visibilité des boutons en bas de l’application. Au moins un bouton doit rester visible.</string>
     <string name="settings_bottom_nav_buttons">Boutons</string>
-    <string name="settings_bottom_nav_hidden">Masqués</string>
+    <string name="settings_bottom_nav_hidden">Masqué</string>
     <string name="settings_bottom_nav_preview">Aperçu</string>
     <string name="settings_bottom_nav_position">Position %1$d</string>
     <string name="settings_bottom_nav_move_up">Monter</string>

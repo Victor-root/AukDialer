@@ -28,6 +28,7 @@ import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukNavigationDrawer
 import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
+import auk.dialer.vroot.view.screen.settings.NavigationTabsCard
 import org.koin.compose.koinInject
 
 /** How to move between the tabs: the bottom bar or the side menu, and the tab the app opens on. */
@@ -38,7 +39,9 @@ internal fun NavigationPage() {
     var sideMenuSwipe by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false)) }
     var iconOnly by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, false)) }
     var startTab by remember { mutableIntStateOf(prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)) }
-    val tabs = remember { prefs.getVisibleBottomNavTabs() }
+    var tabOrder by remember { mutableStateOf(prefs.getBottomNavOrder()) }
+    var hiddenTabs by remember { mutableStateOf(prefs.getHiddenBottomNavTabs()) }
+    val tabs = tabOrder.filter { it !in hiddenTabs }
     val tabOptions = listOf(
         stringResource(R.string.nav_recents) to PreferenceManager.TAB_RECENTS,
         stringResource(R.string.nav_favorites) to PreferenceManager.TAB_FAVORITES,
@@ -112,4 +115,15 @@ internal fun NavigationPage() {
             }
         )
     }
+    NavigationTabsCard(
+        title = stringResource(R.string.onboarding_navigation_tabs),
+        order = tabOrder,
+        hidden = hiddenTabs,
+        onChange = { order, hidden ->
+            tabOrder = order
+            hiddenTabs = hidden
+            prefs.setBottomNavOrder(order)
+            prefs.setHiddenBottomNavTabs(hidden)
+        }
+    )
 }

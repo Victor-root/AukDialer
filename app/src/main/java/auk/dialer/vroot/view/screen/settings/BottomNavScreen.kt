@@ -52,15 +52,6 @@ fun BottomNavScreen(
         prefs.setHiddenBottomNavTabs(newHidden)
     }
 
-    fun move(index: Int, delta: Int) {
-        val target = index + delta
-        if (target < 0 || target > order.lastIndex) return
-        val mutable = order.toMutableList()
-        val item = mutable.removeAt(index)
-        mutable.add(target, item)
-        persist(mutable, hidden)
-    }
-
     AukScaffold(
         topBar = {
             TopAppBar(
@@ -125,79 +116,12 @@ fun BottomNavScreen(
             }
 
             item {
-                AukExpressiveCard(title = stringResource(R.string.settings_bottom_nav_buttons)) {
-                    order.forEachIndexed { index, tabId ->
-                        val isVisible = !hidden.contains(tabId)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                modifier = Modifier.size(44.dp),
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.secondaryContainer
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        navigationTabIcon(tabId),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = navigationTabLabel(tabId),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = if (isVisible) {
-                                        stringResource(R.string.settings_bottom_nav_position, visibleTabs.indexOf(tabId) + 1)
-                                    } else {
-                                        stringResource(R.string.settings_bottom_nav_hidden)
-                                    },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            IconButton(
-                                onClick = { move(index, -1) },
-                                enabled = index > 0
-                            ) {
-                                Icon(
-                                    Icons.Default.KeyboardArrowUp,
-                                    contentDescription = stringResource(R.string.settings_bottom_nav_move_up)
-                                )
-                            }
-                            IconButton(
-                                onClick = { move(index, 1) },
-                                enabled = index < order.lastIndex
-                            ) {
-                                Icon(
-                                    Icons.Default.KeyboardArrowDown,
-                                    contentDescription = stringResource(R.string.settings_bottom_nav_move_down)
-                                )
-                            }
-                            Switch(
-                                checked = isVisible,
-                                enabled = !isVisible || visibleTabs.size > 1,
-                                onCheckedChange = { checked ->
-                                    val newHidden = if (checked) hidden - tabId else hidden + tabId
-                                    persist(order, newHidden)
-                                },
-                                colors = aukSwitchColors()
-                            )
-                        }
-                        if (index < order.lastIndex) {
-                            AukDivider(Modifier.padding(horizontal = 16.dp))
-                        }
-                    }
-                }
+                NavigationTabsCard(
+                    title = stringResource(R.string.settings_bottom_nav_buttons),
+                    order = order,
+                    hidden = hidden,
+                    onChange = ::persist
+                )
             }
 
             item {
@@ -214,6 +138,102 @@ fun BottomNavScreen(
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.settings_bottom_nav_reset))
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The tabs, each with its place and whether it shows, in the bottom bar or the side menu alike.
+ * The last tab showing cannot be hidden.
+ */
+@Composable
+internal fun NavigationTabsCard(
+    title: String,
+    order: List<Int>,
+    hidden: Set<Int>,
+    onChange: (order: List<Int>, hidden: Set<Int>) -> Unit
+) {
+    val visibleTabs = order.filter { !hidden.contains(it) }
+
+    fun move(index: Int, delta: Int) {
+        val target = index + delta
+        if (target < 0 || target > order.lastIndex) return
+        val mutable = order.toMutableList()
+        mutable.add(target, mutable.removeAt(index))
+        onChange(mutable, hidden)
+    }
+
+    AukExpressiveCard(title = title) {
+        order.forEachIndexed { index, tabId ->
+            val isVisible = !hidden.contains(tabId)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    modifier = Modifier.size(44.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            navigationTabIcon(tabId),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = navigationTabLabel(tabId),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = if (isVisible) {
+                            stringResource(R.string.settings_bottom_nav_position, visibleTabs.indexOf(tabId) + 1)
+                        } else {
+                            stringResource(R.string.settings_bottom_nav_hidden)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(
+                    onClick = { move(index, -1) },
+                    enabled = index > 0
+                ) {
+                    Icon(
+                        Icons.Default.KeyboardArrowUp,
+                        contentDescription = stringResource(R.string.settings_bottom_nav_move_up)
+                    )
+                }
+                IconButton(
+                    onClick = { move(index, 1) },
+                    enabled = index < order.lastIndex
+                ) {
+                    Icon(
+                        Icons.Default.KeyboardArrowDown,
+                        contentDescription = stringResource(R.string.settings_bottom_nav_move_down)
+                    )
+                }
+                Switch(
+                    checked = isVisible,
+                    enabled = !isVisible || visibleTabs.size > 1,
+                    onCheckedChange = { checked ->
+                        val newHidden = if (checked) hidden - tabId else hidden + tabId
+                        onChange(order, newHidden)
+                    },
+                    colors = aukSwitchColors()
+                )
+            }
+            if (index < order.lastIndex) {
+                AukDivider(Modifier.padding(horizontal = 16.dp))
             }
         }
     }
