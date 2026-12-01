@@ -299,13 +299,6 @@ class VoicemailViewModel(
         awaitClose { contentResolver.unregisterContentObserver(observer) }
     }
 
-    fun requestProvisioning(onResult: (anySent: Boolean) -> Unit = {}) {
-        viewModelScope.launch {
-            val results = withContext(Dispatchers.IO) { voicemailRepo.requestProvisioning() }
-            onResult(results.any { it.success })
-        }
-    }
-
     fun togglePlayback(voicemail: Voicemail) {
         player.toggle(voicemail.id, ContentUris.withAppendedId(VoicemailContract.Voicemails.CONTENT_URI, voicemail.id))
         if (!voicemail.isRead) {
