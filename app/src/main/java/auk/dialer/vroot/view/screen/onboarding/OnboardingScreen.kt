@@ -13,13 +13,12 @@ import androidx.compose.material.icons.outlined.PhoneInTalk
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.platform.LocalDensity
 import auk.dialer.vroot.view.components.AukLogoTile
 import androidx.activity.compose.LocalActivity
@@ -113,39 +112,24 @@ fun OnboardingScreen(onFinished: () -> Unit) {
     AukPlainStatusBar()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
-            // Skip stays put while the pages slide under it; each page keeps clear of it.
-            var skipWidth by remember { mutableStateOf(0.dp) }
-            val density = LocalDensity.current
-            Box(modifier = Modifier.weight(1f)) {
-                AnimatedContent(
-                    targetState = current,
-                    transitionSpec = { stepTransition(forward = targetState > initialState) },
-                    modifier = Modifier.fillMaxSize(),
-                    label = "onboardingStep"
-                ) { index ->
-                    val step = steps[index]
-                    OnboardingPage(step = step, skipWidth = skipWidth) {
-                        when (step) {
-                            OnboardingStep.Welcome -> WelcomePage()
-                            OnboardingStep.Essentials -> EssentialsPage()
-                            OnboardingStep.Colors -> ColorsPage(dynamicAtStart)
-                            OnboardingStep.Navigation -> NavigationPage()
-                            OnboardingStep.CallScreen -> CallScreenPage()
-                            OnboardingStep.Contacts -> ContactsPage()
-                            OnboardingStep.Options -> OptionsPage()
-                            OnboardingStep.Ready -> ReadyPage()
-                        }
-                    }
-                }
-                if (!isLast) {
-                    TextButton(
-                        onClick = finish,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = PageTopPadding, end = 8.dp)
-                            .onSizeChanged { skipWidth = with(density) { it.width.toDp() } }
-                    ) {
-                        Text(stringResource(R.string.onboarding_skip), style = MaterialTheme.typography.labelLargeEmphasized)
+            AnimatedContent(
+                targetState = current,
+                transitionSpec = { stepTransition(forward = targetState > initialState) },
+                modifier = Modifier.weight(1f),
+                label = "onboardingStep"
+            ) { index ->
+                val step = steps[index]
+                // Skip belongs to the page: it scrolls away with it rather than staying over its text.
+                OnboardingPage(step = step, onSkip = if (index == steps.lastIndex) null else finish) {
+                    when (step) {
+                        OnboardingStep.Welcome -> WelcomePage()
+                        OnboardingStep.Essentials -> EssentialsPage()
+                        OnboardingStep.Colors -> ColorsPage(dynamicAtStart)
+                        OnboardingStep.Navigation -> NavigationPage()
+                        OnboardingStep.CallScreen -> CallScreenPage()
+                        OnboardingStep.Contacts -> ContactsPage()
+                        OnboardingStep.Options -> OptionsPage()
+                        OnboardingStep.Ready -> ReadyPage()
                     }
                 }
             }
@@ -207,11 +191,22 @@ private fun StepEmblem(step: OnboardingStep, size: Dp) {
     }
 }
 
+/** Skip, at the end of the page's top line. */
+@Composable
+private fun SkipButton(onSkip: () -> Unit, modifier: Modifier = Modifier) {
+    // Its text lines up with the page's edge rather than the button's own padding.
+    TextButton(onClick = onSkip, modifier = modifier.offset(x = 12.dp)) {
+        Text(stringResource(R.string.onboarding_skip), style = MaterialTheme.typography.labelLargeEmphasized)
+    }
+}
+
 /** The emblem centred, under Skip, with the title and description beneath it. */
 @Composable
-private fun TallHeader(step: OnboardingStep) {
+private fun TallHeader(step: OnboardingStep, onSkip: (() -> Unit)?) {
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(modifier = Modifier.height(SkipHeight))
+        Box(modifier = Modifier.fillMaxWidth().height(SkipHeight), contentAlignment = Alignment.CenterEnd) {
+            onSkip?.let { SkipButton(it) }
+        }
         StepEmblem(step, size = 80.dp)
         Spacer(modifier = Modifier.height(16.dp))
         Text(
@@ -234,10 +229,10 @@ private fun TallHeader(step: OnboardingStep) {
 
 /** The emblem and title on Skip's line, the description under them: leaves the room to the page. */
 @Composable
-private fun CompactHeader(step: OnboardingStep, skipWidth: Dp) {
+private fun CompactHeader(step: OnboardingStep, onSkip: (() -> Unit)?) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(end = skipWidth).heightIn(min = SkipHeight),
+            modifier = Modifier.fillMaxWidth().heightIn(min = SkipHeight),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -246,8 +241,10 @@ private fun CompactHeader(step: OnboardingStep, skipWidth: Dp) {
                 text = stringResource(step.title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
+            onSkip?.let { SkipButton(it) }
         }
         Spacer(modifier = Modifier.height(12.dp))
         Text(
@@ -322,13 +319,13 @@ private fun StepIndicator(current: Int, count: Int, modifier: Modifier = Modifie
  * the compact one otherwise. Scrolls when even that is too tall.
  */
 @Composable
-private fun OnboardingPage(step: OnboardingStep, skipWidth: Dp, content: @Composable ColumnScope.() -> Unit) {
+private fun OnboardingPage(step: OnboardingStep, onSkip: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val viewport = constraints.maxHeight
         Layout(
             contents = listOf(
-                { TallHeader(step) },
-                { CompactHeader(step, skipWidth) },
+                { TallHeader(step, onSkip) },
+                { CompactHeader(step, onSkip) },
                 {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
