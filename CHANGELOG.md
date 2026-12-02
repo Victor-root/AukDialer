@@ -1,5 +1,25 @@
 # 📋 Changelog
 
+## 🚀 v0.9.2-alpha (2026-12-02)
+
+A new welcome screen, a smoother app, and call recordings that survive an uninstall.
+
+### ✨ Added
+- **New welcome screen**: a few short steps to set the app up, each showing the real app as you choose. Colors, navigation and tabs, call screen, avatars, call recording and visual voicemail.
+- **Recordings kept after uninstalling**: they now go to Recordings/AukDialer. The settings can keep them in the app's private folder or a folder of your choice instead.
+- **Dial pad tone volume**, and no tones in silent or vibrate mode.
+
+### 🔄 Changed
+- **Smoother**: scrolling and going back to the main screen, and the first use of each screen after an update.
+- **Visual voicemail setup says whether it works**, instead of only sending the request. Still experimental: contributions for carriers that do not work yet are welcome.
+- **Tabs are reordered by dragging** a handle.
+- **Violet is the default color** instead of Material You.
+
+### 🐛 Fixed
+- **Hidden callers** are named as such, no longer shown as "-1".
+- **A new contact** offers an account added while the app was open.
+- Various small fixes.
+
 ## 🚀 v0.9.1-alpha (2026-11-25)
 
 A side menu to choose instead of the bottom bar, neutral bars and faster pages.
