@@ -555,6 +555,7 @@
     <string name="settings_voicemail_vibration_supporting">Vibrate for new voicemail notifications</string>
     <string name="settings_voicemail_visual_header">Visual voicemail</string>
     <string name="settings_voicemail_visual_description">Fetch your voicemails from your carrier and listen to them right here.</string>
+    <string name="settings_voicemail_visual_experimental">Experimental: only tried with a few carriers so far. If it does not work with yours, contributions are welcome: copy the diagnostics below and attach them to an issue on GitHub.</string>
     <string name="settings_voicemail_visual_setup">Set up with carrier</string>
     <string name="settings_voicemail_visual_setup_supporting">Ask your carrier for the mailbox settings</string>
     <string name="settings_voicemail_visual_setup_failed">Your carrier did not accept the request</string>
