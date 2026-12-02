@@ -337,6 +337,8 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_CONTACT_DISPLAY_ORDER = "contact_display_order"
         const val KEY_CALL_RECORDING = "call_recording"
         const val KEY_CALL_RECORDING_AUTO = "call_recording_auto"
+        const val KEY_RECORDING_LOCATION = "recording_location"
+        const val KEY_RECORDING_FOLDER = "recording_folder"
         const val KEY_BOTTOM_NAV_ORDER = "bottom_nav_order"
         const val KEY_BOTTOM_NAV_HIDDEN = "bottom_nav_hidden"
         const val KEY_MERGE_FAVORITES_RECENTS = "merge_favorites_recents"

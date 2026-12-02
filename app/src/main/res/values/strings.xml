@@ -666,6 +666,16 @@
     <string name="settings_call_recording_shizuku_needs_permission">Shizuku is running. Tap to allow AukDialer to use it</string>
     <string name="settings_call_recording_shizuku_denied">Access was refused. Allow AukDialer from the Shizuku app</string>
     <string name="settings_call_recording_shizuku_ready">Active, calls are recorded from the phone line</string>
+    <string name="settings_call_recording_location">Where recordings are kept</string>
+    <string name="settings_call_recording_location_recordings">Recordings/AukDialer folder</string>
+    <string name="settings_call_recording_location_recordings_supporting">Recordings/AukDialer on the phone: kept if the app is uninstalled</string>
+    <string name="settings_call_recording_location_private">The app’s private folder</string>
+    <string name="settings_call_recording_location_private_supporting">Only AukDialer reads them: deleted if the app is uninstalled</string>
+    <string name="settings_call_recording_location_custom">A folder of your choice</string>
+    <string name="settings_call_recording_location_custom_supporting">Folder %1$s</string>
+    <string name="settings_call_recording_location_custom_missing">The chosen folder can no longer be reached: pick it again</string>
+    <string name="settings_call_recording_previous">Find earlier recordings</string>
+    <string name="settings_call_recording_previous_supporting">Those an earlier install of AukDialer left in Recordings/AukDialer</string>
     <string name="settings_call_background_style">Call background style</string>
     <string name="settings_call_background_style_animated">Floating circles</string>
     <string name="settings_call_background_style_waves">Waves</string>

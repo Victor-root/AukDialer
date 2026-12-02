@@ -6,13 +6,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaMetadataRetriever
 import android.media.MediaRecorder
-import android.net.Uri
-import android.os.Environment
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import auk.dialer.vroot.BuildConfig
+import auk.dialer.vroot.controller.util.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +32,10 @@ object CallRecorder {
 
     private var capture: Capture? = null
     private var currentFile: File? = null
+
+    /** The file a recording is being written to, from its first attempt, which must not be moved. */
+    @Volatile
+    private var writingFile: File? = null
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     /** Bumped by every start() and stop(), so a source still being checked when the
@@ -151,13 +153,6 @@ object CallRecorder {
         return peak
     }
 
-    fun getRecordingsDirectory(context: Context): File {
-        val base = context.getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: context.filesDir
-        val dir = File(base, "CallRecordings")
-        if (!dir.exists()) dir.mkdirs()
-        return dir
-    }
-
     fun hasPermission(context: Context): Boolean {
         return ContextCompat.checkSelfPermission(
             context,
@@ -181,8 +176,9 @@ object CallRecorder {
             .take(40)
             .ifBlank { "call" }
         val stamp = SimpleDateFormat(FILE_STAMP_PATTERN, Locale.US).format(Date())
-        val file = File(getRecordingsDirectory(context), "${safeLabel}_$stamp.m4a")
+        val file = File(RecordingStorage.workingDirectory(context), "${safeLabel}_$stamp.m4a")
         val thisAttempt = ++attemptId
+        writingFile = file
 
         scope.launch {
             // The call itself, captured through Shizuku when it is set up, ahead of what the app
@@ -233,6 +229,7 @@ object CallRecorder {
             }
             if (attemptId == thisAttempt) {
                 _isStarting.value = false
+                writingFile = null
                 if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "no source produced a signal")
             }
         }
@@ -241,27 +238,35 @@ object CallRecorder {
     fun stop(): File? {
         attemptId++
         _isStarting.value = false
-        val active = capture ?: run {
+        // Left out of the move to its place until the file is complete.
+        try {
+            val active = capture ?: run {
+                _isRecording.value = false
+                return null
+            }
+            var saved = currentFile
+            if (!active.stop()) {
+                saved?.delete()
+                saved = null
+            }
+            capture = null
+            currentFile = null
             _isRecording.value = false
-            return null
+            if (saved != null && (!saved.exists() || saved.length() == 0L)) {
+                saved.delete()
+                return null
+            }
+            return saved
+        } finally {
+            writingFile = null
         }
-        var saved = currentFile
-        if (!active.stop()) {
-            saved?.delete()
-            saved = null
-        }
-        capture = null
-        currentFile = null
-        _isRecording.value = false
-        if (saved != null && (!saved.exists() || saved.length() == 0L)) {
-            saved.delete()
-            return null
-        }
-        return saved
     }
 
     /** A saved call recording, as the recordings list shows it. */
-    data class Recording(val file: File, val caller: String, val startedAt: Long, val durationMs: Long)
+    data class Recording(val stored: StoredRecording, val caller: String, val startedAt: Long, val durationMs: Long) {
+        /** Tells recordings apart across every place they are kept. */
+        val key: String get() = stored.uri.toString()
+    }
 
     private const val FILE_STAMP_PATTERN = "yyyyMMdd_HHmmss"
     private const val DURATIONS_FILE = "auk_recording_durations"
@@ -270,55 +275,50 @@ object CallRecorder {
     private val FILE_NAME = Regex("""^(.*)_(\d{8}_\d{6})$""")
 
     /**
-     * The saved recordings, newest first. Blocking: a file is opened to read its duration the first
-     * time it is seen at its size, which is then remembered. A file still being written is read again
-     * once it has grown.
+     * The saved recordings, newest first, wherever they are kept. Blocking: a recording is opened to
+     * read its duration the first time it is seen at its size, which is then remembered. One still
+     * being written is read again once it has grown.
      */
-    fun loadRecordings(context: Context): List<Recording> {
-        val files = getRecordingsDirectory(context).listFiles()
-            ?.filter { it.isFile && it.length() > 0 }
-            ?: return emptyList()
+    fun loadRecordings(context: Context, prefs: PreferenceManager): List<Recording> {
+        val stored = RecordingStorage.list(context, prefs, writingFile)
         val durations = context.getSharedPreferences(DURATIONS_FILE, Context.MODE_PRIVATE)
         val known = durations.all
-        val recordings = files.map { file ->
-            val parts = FILE_NAME.find(file.nameWithoutExtension)
+        val recordings = stored.map { item ->
+            val baseName = item.name.substringBeforeLast('.')
+            val parts = FILE_NAME.find(baseName)
             val startedAt = parts?.groupValues?.get(2)
                 ?.let { runCatching { SimpleDateFormat(FILE_STAMP_PATTERN, Locale.US).parse(it)?.time }.getOrNull() }
-                ?: file.lastModified()
+                ?: item.modified
             Recording(
-                file = file,
-                caller = (parts?.groupValues?.get(1) ?: file.nameWithoutExtension).replace('_', ' ').trim(),
+                stored = item,
+                caller = (parts?.groupValues?.get(1) ?: baseName).replace('_', ' ').trim(),
                 startedAt = startedAt,
-                durationMs = known[durationKey(file)] as? Long ?: durationMsOf(file)
+                durationMs = known[durationKey(item)] as? Long ?: durationMsOf(context, item)
             )
         }.sortedByDescending { it.startedAt }
-        // Only the files still there are kept.
-        val current = recordings.associate { durationKey(it.file) to it.durationMs }
+        // Only the recordings still there are kept.
+        val current = recordings.associate { durationKey(it.stored) to it.durationMs }
         if (current != known) {
             durations.edit().clear().apply { current.forEach { (key, value) -> putLong(key, value) } }.apply()
         }
         return recordings
     }
 
-    private fun durationKey(file: File) = "${file.name}:${file.length()}"
+    private fun durationKey(recording: StoredRecording) = "${recording.name}:${recording.size}"
 
-    private fun durationMsOf(file: File): Long = runCatching {
+    private fun durationMsOf(context: Context, recording: StoredRecording): Long = runCatching {
         MediaMetadataRetriever().use { retriever ->
-            retriever.setDataSource(file.absolutePath)
+            retriever.setDataSource(context, recording.uri)
             retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
         }
     }.getOrNull() ?: 0L
 
-    fun delete(file: File): Boolean = file.delete()
+    fun delete(context: Context, recording: Recording): Boolean = RecordingStorage.delete(context, recording.stored)
 
-    fun uriFor(context: Context, file: File): Uri {
-        return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    }
-
-    fun share(context: Context, file: File, chooserTitle: String) {
+    fun share(context: Context, recording: Recording, chooserTitle: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "audio/*"
-            putExtra(Intent.EXTRA_STREAM, uriFor(context, file))
+            putExtra(Intent.EXTRA_STREAM, RecordingStorage.shareUri(context, recording.stored))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         try {

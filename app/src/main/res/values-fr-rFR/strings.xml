@@ -729,6 +729,16 @@
     <string name="settings_call_recording_shizuku_needs_permission">Shizuku est démarré. Touchez pour autoriser AukDialer à l’utiliser</string>
     <string name="settings_call_recording_shizuku_denied">L’accès a été refusé. Autorisez AukDialer depuis l’application Shizuku</string>
     <string name="settings_call_recording_shizuku_ready">Actif, les appels sont enregistrés depuis la ligne téléphonique</string>
+    <string name="settings_call_recording_location">Emplacement des enregistrements</string>
+    <string name="settings_call_recording_location_recordings">Dossier Recordings/AukDialer</string>
+    <string name="settings_call_recording_location_recordings_supporting">Recordings/AukDialer sur le téléphone : gardés si l’app est désinstallée</string>
+    <string name="settings_call_recording_location_private">Dossier privé de l’app</string>
+    <string name="settings_call_recording_location_private_supporting">Seul AukDialer y accède : effacés si l’app est désinstallée</string>
+    <string name="settings_call_recording_location_custom">Dossier de votre choix</string>
+    <string name="settings_call_recording_location_custom_supporting">Dossier %1$s</string>
+    <string name="settings_call_recording_location_custom_missing">Le dossier choisi n’est plus accessible : choisissez-le à nouveau</string>
+    <string name="settings_call_recording_previous">Retrouver les anciens enregistrements</string>
+    <string name="settings_call_recording_previous_supporting">Ceux qu’une installation précédente d’AukDialer a laissés dans Recordings/AukDialer</string>
     <string name="settings_call_waiting">Appel en attente</string>
     <string name="settings_call_waiting_supporting">Recevoir un second appel pendant que vous êtes déjà en ligne</string>
     <string name="settings_call_waiting_enable">Activer l’appel en attente</string>

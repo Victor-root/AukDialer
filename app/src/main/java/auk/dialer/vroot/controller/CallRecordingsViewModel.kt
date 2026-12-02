@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PerfLog
+import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.areNumbersEqual
 import auk.dialer.vroot.controller.util.formatPhoneNumber
 import auk.dialer.vroot.modal.`interface`.ICallLogRepository
@@ -36,6 +37,7 @@ class CallRecordingsViewModel(
     private val context: Context,
     private val contacts: IContactsRepository,
     private val callLog: ICallLogRepository,
+    private val prefs: PreferenceManager,
 ) : ViewModel() {
 
     private val _recordings = MutableStateFlow<List<RecordingEntry>?>(null)
@@ -48,7 +50,7 @@ class CallRecordingsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             for (request in refreshRequests) {
                 _recordings.value = PerfLog.timed("recordings read") {
-                    identifyCallers(CallRecorder.loadRecordings(context))
+                    identifyCallers(CallRecorder.loadRecordings(context, prefs))
                 }
             }
         }

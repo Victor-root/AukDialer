@@ -4,14 +4,16 @@ import auk.dialer.vroot.view.components.mainPageBottom
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import auk.dialer.vroot.view.components.AukScaffold
 import android.content.Context
-import android.net.Uri
 import androidx.activity.compose.BackHandler
-import java.io.File
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -35,6 +37,7 @@ import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.controller.CallRecorder
 import auk.dialer.vroot.controller.CallRecordingsViewModel
 import auk.dialer.vroot.controller.RecordingEntry
+import auk.dialer.vroot.controller.RecordingStorage
 import auk.dialer.vroot.controller.util.SpeechPlayer
 import auk.dialer.vroot.controller.util.groupedByDay
 import auk.dialer.vroot.controller.util.formatDuration
@@ -79,6 +82,21 @@ fun CallRecordingsContent(
     val recordings by viewModel.recordings.collectAsState()
     var pendingDelete by remember { mutableStateOf<CallRecorder.Recording?>(null) }
     val shareTitle = stringResource(R.string.call_recordings_share)
+    // A recording an earlier install left in the shared folder is not this app's to delete:
+    // Android asks the user first.
+    val deleteConsent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        viewModel.refresh()
+    }
+    fun delete(selection: List<CallRecorder.Recording>) {
+        val refused = selection.filterNot { CallRecorder.delete(context, it) }
+        RecordingStorage.deleteRequest(context, refused.map { it.stored })?.let {
+            deleteConsent.launch(IntentSenderRequest.Builder(it).build())
+        }
+        viewModel.refresh()
+    }
+    val earlierRecordingsAccess = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        viewModel.refresh()
+    }
 
     // Same player as voicemails: loudspeaker or earpiece, with the screen off against the ear.
     var playingPath by remember { mutableStateOf<String?>(null) }
@@ -127,7 +145,7 @@ fun CallRecordingsContent(
     val isSelecting = selectedPaths.isNotEmpty()
     // A recording deleted or gone from the folder leaves the selection.
     LaunchedEffect(recordings) {
-        val present = recordings.orEmpty().map { it.recording.file.absolutePath }.toSet()
+        val present = recordings.orEmpty().map { it.recording.key }.toSet()
         selectedPaths = selectedPaths.filter { it in present }.toSet()
     }
     BackHandler(enabled = isSelecting) { selectedPaths = emptySet() }
@@ -139,9 +157,8 @@ fun CallRecordingsContent(
             confirmMessage = pluralStringResource(R.plurals.call_recordings_delete_selected_message, selectedPaths.size),
             onDelete = {
                 if (playingPath in selectedPaths) player.release()
-                selectedPaths.forEach { CallRecorder.delete(File(it)) }
+                delete(recordings.orEmpty().filter { it.recording.key in selectedPaths }.map { it.recording })
                 selectedPaths = emptySet()
-                viewModel.refresh()
             }
         )
     }
@@ -174,11 +191,25 @@ fun CallRecordingsContent(
             val list = recordings
             when {
                 list == null -> AukLoadingIndicatorView(modifier = Modifier.fillMaxSize())
-                list.isEmpty() -> EmptyRecordingsState()
+                list.isEmpty() -> EmptyRecordingsState(
+                    // After a reinstall, the recordings kept in the shared folder only show once allowed.
+                    onFindEarlier = if (RecordingStorage.canReadSharedRecordings(context)) null else {
+                        { earlierRecordingsAccess.launch(RecordingStorage.sharedReadPermission) }
+                    }
+                )
                 else -> {
+                    val listState = rememberLazyListState()
+                    // A recording made meanwhile can open a new day above the list, which would keep
+                    // its place on the day it showed first and leave the new one out of sight: a list
+                    // read from its top stays at its top. Worked out before the new list is laid out.
+                    val wasAtTop = remember(list) {
+                        listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+                    }
+                    LaunchedEffect(list) { if (wasAtTop) listState.scrollToItem(0) }
                     val today = rememberCurrentDay()
                     val grouped = remember(list, today) { list.groupedByDay(context) { it.recording.startedAt } }
                     LazyColumn(
+                        state = listState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(top = 8.dp, bottom = mainPageBottom(16.dp + padding.calculateBottomPadding()))
                     ) {
@@ -188,12 +219,12 @@ fun CallRecordingsContent(
                             }
                             itemsIndexed(
                                 group,
-                                key = { _, entry -> entry.recording.file.absolutePath },
+                                key = { _, entry -> entry.recording.key },
                                 contentType = { _, _ -> "recording" }
                             ) { index, entry ->
                                 val isLast = index == group.lastIndex
                                 val recording = entry.recording
-                                val path = recording.file.absolutePath
+                                val path = recording.key
                                 val isCurrent = playingPath == path
                                 AukExpressiveCardSegment(
                                     isFirst = index == 0,
@@ -210,13 +241,13 @@ fun CallRecordingsContent(
                                         positionMs = { positionMs },
                                         durationMs = durationMs,
                                         isSpeakerOn = isSpeakerOn,
-                                        onToggle = { player.toggle(path, Uri.fromFile(recording.file)) },
+                                        onToggle = { player.toggle(path, recording.stored.uri) },
                                         onSeek = { player.seekTo(it) },
                                         onToggleSpeaker = {
                                             isSpeakerOn = !isSpeakerOn
                                             player.setSpeakerOn(isSpeakerOn)
                                         },
-                                        onShare = { CallRecorder.share(context, recording.file, shareTitle) },
+                                        onShare = { CallRecorder.share(context, recording, shareTitle) },
                                         onDelete = {
                                             if (isCurrent) player.release()
                                             pendingDelete = recording
@@ -240,9 +271,8 @@ fun CallRecordingsContent(
         AukConfirmationDialog(
             onDismissRequest = { pendingDelete = null },
             onConfirm = {
-                CallRecorder.delete(recording.file)
+                delete(listOf(recording))
                 pendingDelete = null
-                viewModel.refresh()
             },
             title = stringResource(R.string.call_recordings_delete_title),
             message = stringResource(R.string.call_recordings_delete_message),
@@ -276,7 +306,7 @@ private fun RecordingRow(
     // An unknown caller goes by their number, which the mask then treats as one.
     val shownName = privacy.name(entry.name)
 
-    key(recording.file.absolutePath) {
+    key(recording.key) {
         AudioMessageRow(
             title = shownName,
             subtitle = recordingSubtitle(context, recording),
@@ -314,7 +344,7 @@ private fun recordingSubtitle(context: Context, recording: CallRecorder.Recordin
 }
 
 @Composable
-private fun EmptyRecordingsState() {
+private fun EmptyRecordingsState(onFindEarlier: (() -> Unit)?) {
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.Center,
@@ -350,5 +380,17 @@ private fun EmptyRecordingsState() {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp)
         )
+        if (onFindEarlier != null) {
+            Text(
+                text = stringResource(R.string.settings_call_recording_previous_supporting),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp)
+            )
+            FilledTonalButton(onClick = onFindEarlier) {
+                Text(stringResource(R.string.settings_call_recording_previous))
+            }
+        }
     }
 }

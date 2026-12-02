@@ -53,5 +53,5 @@ val appModule = module {
     viewModel { CallLogViewModel(get(), androidContext().contentResolver) }
     viewModel { BackupViewModel(get(), get()) }
     viewModel { VoicemailViewModel(get(), androidContext().contentResolver, androidContext()) }
-    viewModel { CallRecordingsViewModel(androidContext(), get(), get()) }
+    viewModel { CallRecordingsViewModel(androidContext(), get(), get(), get()) }
 }
