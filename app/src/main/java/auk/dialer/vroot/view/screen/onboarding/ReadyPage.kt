@@ -33,7 +33,7 @@ internal fun ReadyPage() {
     val colorName = if (dynamic) {
         stringResource(R.string.settings_interface_material_you)
     } else {
-        colorNames.getOrNull(LauncherIconManager.ICONS.indexOfFirst { it.first == seed }) ?: stringResource(R.string.settings_interface_material_you)
+        colorNames.getOrNull(LauncherIconManager.ICONS.indexOfFirst { it.color == seed }) ?: stringResource(R.string.settings_interface_material_you)
     }
     val answerName = answerModeOptions().firstOrNull { it.second == answerMode }?.first.orEmpty()
 

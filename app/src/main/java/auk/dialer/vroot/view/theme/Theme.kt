@@ -59,7 +59,7 @@ import kotlin.math.abs
 
 const val KEY_CUSTOM_PRIMARY_COLOR: String = "custom_primary_color"
 /** The violet the app icon wears by default. */
-val DEFAULT_PRIMARY_COLOR: Int = LauncherIconManager.ICONS.first().first
+val DEFAULT_PRIMARY_COLOR: Int = LauncherIconManager.DEFAULT_COLOR
 
 // A hue gap this wide between the platform's dynamic scheme and the wallpaper's own
 // dominant colour is past what harmonisation/tone mapping would ever produce from the

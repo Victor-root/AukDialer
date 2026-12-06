@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.AukTopBarTitle
@@ -93,9 +92,6 @@ fun InterfaceScreen(
     var cardRoundness by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_CARD_ROUNDNESS, 28)) }
     var showRoundnessDialog by rememberSaveable { mutableStateOf(false) }
 
-    // One palette for both pickers: the launcher aliases already pin these
-    // twenty Material colours, and the theme has no reason to offer others.
-    // Each swatch shows the accent its seed gives, the colour the app and the icon really take.
     val palette = remember { LauncherIconManager.ICONS.map { (seed, _) -> seed to accentColorFromSeed(seed) } }
     val paletteColors = remember(palette) { palette.map { it.second } }
     val paletteNames = stringArrayResource(R.array.palette_color_names).toList()
@@ -103,9 +99,6 @@ fun InterfaceScreen(
     fun seedOf(swatch: Color): Int = palette.first { it.second == swatch }.first
 
     val launcherIconManager = koinInject<LauncherIconManager>()
-    // Read from the package manager, not from the preference: only the enabled
-    // alias says which icon is really on screen.
-    var appIconColor by remember { mutableStateOf(launcherIconManager.currentColor()) }
     var pendingIconColor by rememberSaveable { mutableStateOf<Int?>(null) }
     var applyColorToIcon by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_APPLY_COLOR_TO_ICON, false)) }
     // dynamicLightColorScheme/dynamicDarkColorScheme read Android's system dynamic-colour
@@ -116,6 +109,18 @@ fun InterfaceScreen(
 
     val restartRequiredMessage = stringResource(R.string.settings_interface_restart_required)
     val restartActionLabel = stringResource(R.string.settings_interface_restart_action)
+
+    val iconChangeFailedMessage = stringResource(R.string.app_icon_change_failed)
+
+    fun applyIconAndClose(color: Int) {
+        launcherIconManager.apply(color) { applied ->
+            if (applied) {
+                (context as? Activity)?.finishAffinity()
+            } else {
+                scope.launch { snackbarHostState.showSnackbar(iconChangeFailedMessage) }
+            }
+        }
+    }
 
     fun showRestartPrompt() {
         scope.launch {
@@ -262,19 +267,6 @@ fun InterfaceScreen(
                                 }
                             }
                         )
-
-                        if (!applyColorToIcon) {
-                            AukDivider(Modifier.padding(horizontal = 16.dp))
-                            AukColorSelectListItem(
-                                headline = stringResource(R.string.settings_interface_app_icon_color),
-                                supporting = stringResource(R.string.settings_interface_app_icon_color_supporting),
-                                leadingIcon = ImageVector.vectorResource(id = R.drawable.ic_color_filter),
-                                colors = paletteColors,
-                            colorNames = paletteNames,
-                                selectedColor = swatchOf(appIconColor),
-                                onColorSelected = { color -> offerIconColorChange(seedOf(color)) }
-                            )
-                        }
 
                         AukDivider(Modifier.padding(horizontal = 16.dp))
                         AukSwitchListItem(
@@ -462,13 +454,7 @@ fun InterfaceScreen(
                         label = stringResource(R.string.app_icon_change_confirm),
                         onClick = {
                             pendingIconColor = null
-                            appIconColor = target
-                            // finishAffinity, not finish: the task was started from
-                            // the alias being disabled, so its base intent stops
-                            // resolving and the next launch has to start clean.
-                            launcherIconManager.apply(target) {
-                                (context as? Activity)?.finishAffinity()
-                            }
+                            applyIconAndClose(target)
                         }
                     ),
                     dismissAction = AukDialogAction(
@@ -501,10 +487,7 @@ fun InterfaceScreen(
                                 null
                             }
                             if (iconTarget != null) {
-                                appIconColor = iconTarget
-                                launcherIconManager.apply(iconTarget) {
-                                    (context as? Activity)?.finishAffinity()
-                                }
+                                applyIconAndClose(iconTarget)
                             } else {
                                 (context as? Activity)?.finishAffinity()
                             }

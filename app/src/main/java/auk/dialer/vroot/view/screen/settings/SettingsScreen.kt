@@ -89,6 +89,12 @@ fun SettingsScreen(
                         onClick = { navigator.navigate(InterfaceScreenDestination) }
                     )
                     AukListItem(
+                        headline = stringResource(R.string.settings_app_icon_title),
+                        supporting = stringResource(R.string.settings_interface_app_icon_color_supporting),
+                        leadingIcon = Icons.Outlined.AppShortcut,
+                        onClick = { navigator.navigate(AppIconScreenDestination) }
+                    )
+                    AukListItem(
                         headline = stringResource(R.string.settings_sound_vibration_headline),
                         supporting = stringResource(R.string.settings_sound_vibration_supporting),
                         leadingIcon = Icons.AutoMirrored.Outlined.VolumeUp,

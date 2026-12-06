@@ -397,6 +397,45 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".LauncherAlias_Monochrome"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_alias_monochrome"
+            android:roundIcon="@mipmap/ic_launcher_alias_monochrome"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherAlias_White"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_alias_white"
+            android:roundIcon="@mipmap/ic_launcher_alias_white"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherAlias_Black"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_alias_black"
+            android:roundIcon="@mipmap/ic_launcher_alias_black"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- A task of its own: once the call ends the user is back where they were, not in the app.
              It stays in Recents during the call, and finishAndRemoveTask drops it when the call ends. -->
@@ -534,6 +573,24 @@
             android:exported="false"
             android:icon="@mipmap/ic_launcher_alias_blue_gray"
             android:roundIcon="@mipmap/ic_launcher_alias_blue_gray" />
+        <activity-alias
+            android:name=".controller.CallAlias_Monochrome"
+            android:targetActivity=".controller.CallActivity"
+            android:exported="false"
+            android:icon="@mipmap/ic_launcher_alias_monochrome"
+            android:roundIcon="@mipmap/ic_launcher_alias_monochrome" />
+        <activity-alias
+            android:name=".controller.CallAlias_White"
+            android:targetActivity=".controller.CallActivity"
+            android:exported="false"
+            android:icon="@mipmap/ic_launcher_alias_white"
+            android:roundIcon="@mipmap/ic_launcher_alias_white" />
+        <activity-alias
+            android:name=".controller.CallAlias_Black"
+            android:targetActivity=".controller.CallActivity"
+            android:exported="false"
+            android:icon="@mipmap/ic_launcher_alias_black"
+            android:roundIcon="@mipmap/ic_launcher_alias_black" />
 
         <!-- Hands Shizuku's binder to the app, for call recording. The permission keeps other
              apps out: only Shizuku itself, holding it, talks to this provider. -->
