@@ -41,7 +41,16 @@ object VvmKnownCarriers {
     // Free Mobile gives its mailbox only to the clients it knows: one that reached it, in 2013,
     // asked as Free's own app, "STATUS:pv=13;ct=free.VVM.10;pt=5499;//VVM"
     // (talk.maemo.org/showthread.php?t=89093).
-    private val CLIENT_TYPE_BY_MCC_MNC: Map<String, String> = mapOf("20815" to "free.VVM.10")
+    //
+    // Bouygues Telecom names itself "OMTP" to its own visual voicemail app (fr.bouyguestelecom.vvmandroid
+    // 6.0.28, res/xml/service_setup.xml: client type OMTP, client prefix //VVM, destination 22344, for
+    // the SIMs 208-20, 208-21 and 208-88).
+    private val CLIENT_TYPE_BY_MCC_MNC: Map<String, String> = mapOf(
+        "20815" to "free.VVM.10",
+        "20820" to "OMTP",
+        "20821" to "OMTP",
+        "20888" to "OMTP",
+    )
 
     fun lookup(context: Context, subscriptionId: Int): Entry? =
         BY_MCC_MNC[simOperator(context, subscriptionId)]
