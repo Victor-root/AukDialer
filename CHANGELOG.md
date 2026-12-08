@@ -1,5 +1,15 @@
 # 📋 Changelog
 
+## 🚀 v0.9.4-alpha (2026-12-08)
+
+Visual voicemail listens to more carriers, and the app icon can be black, white or monochrome.
+
+### ✨ Added
+- **Black, white and monochrome app icons**, with a preview of the icon when you pick its color. Thanks to [Catalyst126](https://github.com/Catalyst126).
+
+### 🐛 Fixed
+- **Visual voicemail ignored the answer of some carriers**, such as one sent as a plain text SMS. It may help Bouygues Telecom, which also gets the client name it expects. Still experimental.
+
 ## 🚀 v0.9.3-alpha (2026-12-08)
 
 Forwarded calls say so, and visual voicemail tries harder with carriers that stay silent.
