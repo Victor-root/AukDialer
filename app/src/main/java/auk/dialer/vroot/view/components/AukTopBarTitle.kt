@@ -1,14 +1,13 @@
 package auk.dialer.vroot.view.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,9 +25,8 @@ import auk.dialer.vroot.R
 
 private val TitleMinFontSize = 16.sp
 
-// The colours of the badge on the trial build's launcher icon, the same whatever the app's theme.
-private val TrialBadgeColor = Color(0xFFFFC107)
-private val TrialBadgeContentColor = Color(0xFF1F1F1F)
+// The orange of the ribbon on the trial build's launcher icon, the same whatever the app's theme.
+private val TrialBadgeColor = Color(0xFFFF8C00)
 
 /**
  * A top bar title kept within the bar, whatever the language or the name in it: one too long for
@@ -60,7 +58,7 @@ fun AukTopBarTitle(
     if (BuildConfig.TRIAL) {
         Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
             title(Modifier.weight(1f, fill = false))
-            TrialBadge(Modifier.padding(start = 10.dp))
+            TrialBadge(Modifier.padding(start = 8.dp))
         }
     } else {
         title(modifier)
@@ -69,19 +67,17 @@ fun AukTopBarTitle(
 
 @Composable
 private fun TrialBadge(modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = TrialBadgeColor,
-        contentColor = TrialBadgeContentColor
-    ) {
-        Text(
-            text = stringResource(R.string.trial_badge),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 1.sp,
-            maxLines = 1
-        )
-    }
+    Text(
+        text = stringResource(R.string.trial_badge),
+        modifier = modifier
+            .background(TrialBadgeColor, RoundedCornerShape(9.dp))
+            .padding(horizontal = 7.dp, vertical = 3.dp),
+        color = Color.White,
+        fontSize = 10.sp,
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = 0.8.sp,
+        // Its own height, not the title's taller line.
+        lineHeight = 12.sp,
+        maxLines = 1
+    )
 }
