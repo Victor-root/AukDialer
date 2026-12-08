@@ -14,8 +14,10 @@ import auk.dialer.vroot.controller.util.decodeSampledBitmap
 import android.graphics.Color
 import android.net.Uri
 import android.provider.BlockedNumberContract
+import android.os.Bundle
 import android.telecom.Call
 import android.telecom.CallAudioState
+import android.telecom.Connection
 import android.telecom.DisconnectCause
 import android.telecom.InCallService
 import android.telecom.TelecomManager
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
 import org.koin.android.ext.android.inject
 
 data class CallSession(
@@ -43,6 +46,12 @@ data class CallSession(
     val updateTime: Long = System.currentTimeMillis(),
     val connectTimeMillis: Long = 0L
 )
+
+/**
+ * A call that was forwarded to this phone. [from] holds the numbers it passed through, none when the
+ * network only said that the call was forwarded.
+ */
+data class CallForwarding(val from: List<String>)
 
 class CallService : InCallService() {
 
@@ -60,6 +69,8 @@ class CallService : InCallService() {
     private val callStartTimes = mutableMapOf<Call, Long>()
     // Calls that have connected once: resuming one from hold is not a new answer.
     private val connectedCalls = mutableSetOf<Call>()
+    // Calls the network flagged as forwarded, with or without the numbers they passed through.
+    private val flaggedForwarded = mutableSetOf<Call>()
 
     // Runs while the call screen is being opened for a new call, until it shows or a timeout
     // passes. The ringing notification stays quiet meanwhile rather than peeking over a screen
@@ -84,11 +95,22 @@ class CallService : InCallService() {
         private const val NOTIFICATION_ID = 101
         private const val CALL_SCREEN_START_TIMEOUT_MS = 1500L
 
+        // Android's own names for the network's notice that an incoming call was forwarded: its public
+        // API gives the forwarded numbers (Connection.EXTRA_LAST_FORWARDED_NUMBER) but not this notice.
+        private const val EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION = "android.telephony.event.EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION"
+        private const val EXTRA_NOTIFICATION_TYPE = "android.telephony.extra.NOTIFICATION_TYPE"
+        private const val EXTRA_NOTIFICATION_CODE = "android.telephony.extra.NOTIFICATION_CODE"
+        private const val NOTIFICATION_TYPE_INCOMING_CALL = 1
+        private const val NOTIFICATION_CODE_FORWARDED_CALL = 0
+
         private val _currentCallSession = MutableStateFlow<CallSession?>(null)
         val currentCallSession = _currentCallSession.asStateFlow()
 
         private val _allCalls = MutableStateFlow<List<Call>>(emptyList())
         val allCalls = _allCalls.asStateFlow()
+
+        private val _forwarding = MutableStateFlow<Map<Call, CallForwarding>>(emptyMap())
+        val forwarding = _forwarding.asStateFlow()
 
         private val _preferredCall = MutableStateFlow<Call?>(null)
 
@@ -235,6 +257,23 @@ class CallService : InCallService() {
     }
 
     private val callCallback = object : Call.Callback() {
+        override fun onDetailsChanged(call: Call, details: Call.Details) {
+            super.onDetailsChanged(call, details)
+            updateForwarding(call)
+        }
+
+        override fun onConnectionEvent(call: Call, event: String?, extras: Bundle?) {
+            super.onConnectionEvent(call, event, extras)
+            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "connection event: $event extras=$extras")
+            if (event == EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION &&
+                extras?.getInt(EXTRA_NOTIFICATION_TYPE, -1) == NOTIFICATION_TYPE_INCOMING_CALL &&
+                extras.getInt(EXTRA_NOTIFICATION_CODE, -1) == NOTIFICATION_CODE_FORWARDED_CALL
+            ) {
+                flaggedForwarded.add(call)
+                updateForwarding(call)
+            }
+        }
+
         override fun onStateChanged(call: Call, state: Int) {
             super.onStateChanged(call, state)
             updateCallState()
@@ -259,6 +298,13 @@ class CallService : InCallService() {
                 updateNotification(call)
             }
         }
+    }
+
+    private fun updateForwarding(call: Call) {
+        val numbers = call.details.extras?.getStringArrayList(Connection.EXTRA_LAST_FORWARDED_NUMBER).orEmpty()
+        if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "forwarding: numbers=$numbers flagged=${call in flaggedForwarded} extras=${call.details.extras}")
+        val forwarded = numbers.isNotEmpty() || call in flaggedForwarded
+        _forwarding.update { if (forwarded) it + (call to CallForwarding(numbers)) else it - call }
     }
 
     private fun startAutoRecordingIfEnabled(call: Call) {
@@ -542,6 +588,7 @@ class CallService : InCallService() {
 
         instance = this
         call.registerCallback(callCallback)
+        updateForwarding(call)
 
         val number = call.details.handle?.schemeSpecificPart ?: ""
         if (number != redialNumber) {
@@ -596,6 +643,8 @@ class CallService : InCallService() {
         call.unregisterCallback(callCallback)
         if (call == contactRingerCall) stopContactRinger()
         connectedCalls.remove(call)
+        flaggedForwarded.remove(call)
+        _forwarding.update { it - call }
         updateCallState()
         val calls = getCalls() ?: emptyList()
         if (calls.isEmpty()) {

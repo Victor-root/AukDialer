@@ -272,6 +272,8 @@
     <string name="contact_selection_more_numbers">%1$s (+%2$d autres)</string>
     <!-- Call screen -->
     <string name="call_screen_sim_label">SIM %1$s</string>
+    <string name="call_forwarded">Appel transféré</string>
+    <string name="call_forwarded_from">Transféré depuis %1$s</string>
     <string name="call_status_ended">Appel terminé</string>
     <string name="call_status_on_hold">En attente</string>
     <string name="call_status_active">En communication</string>

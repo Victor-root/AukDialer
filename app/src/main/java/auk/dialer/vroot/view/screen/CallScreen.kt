@@ -180,6 +180,21 @@ fun ExpressiveCallScreen(
             null
         }
     }
+    // A forwarded call says where it was forwarded from, by name when that number is a contact.
+    val forwarding = CallService.forwarding.collectAsState().value[call]
+    val forwardedNumber = forwarding?.from?.lastOrNull()
+    var forwardedFrom by remember(forwardedNumber, privacy) { mutableStateOf(forwardedNumber?.let { privacy.number(it) }) }
+    LaunchedEffect(forwardedNumber, privacy) {
+        if (forwardedNumber != null) {
+            val contact = try { contactsRepo.getContactByNumber(forwardedNumber) } catch (_: Exception) { null }
+            if (contact != null) forwardedFrom = privacy.name(contact.name)
+        }
+    }
+    val forwardedText = when {
+        forwarding == null -> null
+        forwardedFrom != null -> stringResource(R.string.call_forwarded_from, forwardedFrom!!)
+        else -> stringResource(R.string.call_forwarded)
+    }
     val isMuted = audioState?.isMuted ?: false
 
     var callDuration by remember(initialConnectTime) {
@@ -508,18 +523,10 @@ fun ExpressiveCallScreen(
                 }
 
                 if (simLabel != null) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.padding(top = 8.dp)
-                    ) {
-                        Text(
-                            text = simLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        )
-                    }
+                    CallInfoPill(simLabel)
+                }
+                if (forwardedText != null) {
+                    CallInfoPill(forwardedText)
                 }
             }
         }
@@ -1585,5 +1592,21 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
                 style = MaterialTheme.typography.labelLargeEmphasized
             )
         }
+    }
+}
+
+@Composable
+private fun CallInfoPill(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.padding(top = 8.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+        )
     }
 }
