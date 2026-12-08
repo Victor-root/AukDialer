@@ -8,4 +8,5 @@
          clashes with whichever launcher colour is active, and the same in light and dark
          (see values-night/themes.xml) since the glyph itself doesn't change. -->
     <color name="auk_splash_background">#FF111418</color>
+    <color name="auk_launcher_monochrome_background">#FFDADCE0</color>
 </resources>

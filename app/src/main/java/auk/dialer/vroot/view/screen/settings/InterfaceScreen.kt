@@ -32,6 +32,7 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.view.components.AukColorListItem
 import auk.dialer.vroot.view.components.AukColorSelectListItem
 import auk.dialer.vroot.view.components.AukColorSwatch
 import auk.dialer.vroot.view.components.AukDialog
@@ -107,6 +108,7 @@ fun InterfaceScreen(
     // alias says which icon is really on screen.
     var appIconColor by remember { mutableStateOf(launcherIconManager.currentColor()) }
     var pendingIconColor by rememberSaveable { mutableStateOf<Int?>(null) }
+    var showIconColorDialog by rememberSaveable { mutableStateOf(false) }
     var applyColorToIcon by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_APPLY_COLOR_TO_ICON, false)) }
     // dynamicLightColorScheme/dynamicDarkColorScheme read Android's system dynamic-colour
     // resources, and that doesn't take effect live in the running process the way the app's
@@ -134,6 +136,21 @@ fun InterfaceScreen(
     fun offerIconColorChange(target: Int) {
         if (launcherIconManager.isChangeNeeded(target)) {
             pendingIconColor = target
+        }
+    }
+
+    val iconChangeFailedMessage = stringResource(R.string.app_icon_change_failed)
+
+    // finishAffinity, not finish: the task was started from the alias being disabled, so its base
+    // intent stops resolving and the next launch has to start clean.
+    fun applyIconAndClose(color: Int) {
+        launcherIconManager.apply(color) { applied ->
+            if (applied) {
+                appIconColor = color
+                (context as? Activity)?.finishAffinity()
+            } else {
+                scope.launch { snackbarHostState.showSnackbar(iconChangeFailedMessage) }
+            }
         }
     }
 
@@ -265,14 +282,12 @@ fun InterfaceScreen(
 
                         if (!applyColorToIcon) {
                             AukDivider(Modifier.padding(horizontal = 16.dp))
-                            AukColorSelectListItem(
+                            AukColorListItem(
                                 headline = stringResource(R.string.settings_interface_app_icon_color),
                                 supporting = stringResource(R.string.settings_interface_app_icon_color_supporting),
                                 leadingIcon = ImageVector.vectorResource(id = R.drawable.ic_color_filter),
-                                colors = paletteColors,
-                            colorNames = paletteNames,
-                                selectedColor = swatchOf(appIconColor),
-                                onColorSelected = { color -> offerIconColorChange(seedOf(color)) }
+                                selectedColor = iconSwatchOf(appIconColor),
+                                onClick = { showIconColorDialog = true }
                             )
                         }
 
@@ -450,71 +465,58 @@ fun InterfaceScreen(
                 )
             }
 
+            if (showIconColorDialog) {
+                IconColorDialog(
+                    selected = appIconColor,
+                    onConfirm = { color ->
+                        showIconColorDialog = false
+                        offerIconColorChange(color)
+                    },
+                    onDismissRequest = { showIconColorDialog = false }
+                )
+            }
+
             // Confirm before acting: applying the icon closes the app, and doing
             // that straight off a colour tap reads like a crash.
             pendingIconColor?.let { target ->
-                AukDialog(
-                    onDismissRequest = { pendingIconColor = null },
+                AppRestartDialog(
                     title = stringResource(R.string.app_icon_change_title),
-                    icon = Icons.Outlined.AppShortcut,
-                    supportingText = stringResource(R.string.app_icon_change_message),
-                    confirmAction = AukDialogAction(
-                        label = stringResource(R.string.app_icon_change_confirm),
-                        onClick = {
-                            pendingIconColor = null
-                            appIconColor = target
-                            // finishAffinity, not finish: the task was started from
-                            // the alias being disabled, so its base intent stops
-                            // resolving and the next launch has to start clean.
-                            launcherIconManager.apply(target) {
-                                (context as? Activity)?.finishAffinity()
-                            }
-                        }
-                    ),
-                    dismissAction = AukDialogAction(
-                        label = stringResource(R.string.app_icon_change_cancel),
-                        onClick = { pendingIconColor = null }
-                    )
-                ) {}
+                    message = stringResource(R.string.app_icon_change_message),
+                    iconColor = target,
+                    onConfirm = {
+                        pendingIconColor = null
+                        applyIconAndClose(target)
+                    },
+                    onDismissRequest = { pendingIconColor = null }
+                )
             }
 
             // System colours come from an Android API that doesn't pick up live in the
             // running process, so this needs the same close-and-reopen flow as an icon change.
             if (pendingDynamicColorChange) {
-                AukDialog(
-                    onDismissRequest = { pendingDynamicColorChange = false },
+                // Folded into this same close instead of a second confirm dialog: the checkbox is
+                // already the user's consent to change the icon too.
+                val iconTarget = if (applyColorToIcon) {
+                    nearestSystemIconColor().takeIf { launcherIconManager.isChangeNeeded(it) }
+                } else {
+                    null
+                }
+                AppRestartDialog(
                     title = stringResource(R.string.theme_color_change_title),
-                    icon = Icons.Outlined.Palette,
-                    supportingText = stringResource(R.string.theme_color_change_message),
-                    confirmAction = AukDialogAction(
-                        label = stringResource(R.string.app_icon_change_confirm),
-                        onClick = {
-                            pendingDynamicColorChange = false
-                            dynamicColors = true
-                            prefs.setBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true)
-                            // Folded into this same close instead of a second confirm
-                            // dialog: the checkbox is already the user's consent to
-                            // change the icon too.
-                            val iconTarget = if (applyColorToIcon) {
-                                nearestSystemIconColor().takeIf { launcherIconManager.isChangeNeeded(it) }
-                            } else {
-                                null
-                            }
-                            if (iconTarget != null) {
-                                appIconColor = iconTarget
-                                launcherIconManager.apply(iconTarget) {
-                                    (context as? Activity)?.finishAffinity()
-                                }
-                            } else {
-                                (context as? Activity)?.finishAffinity()
-                            }
+                    message = stringResource(R.string.theme_color_change_message),
+                    iconColor = iconTarget ?: appIconColor,
+                    onConfirm = {
+                        pendingDynamicColorChange = false
+                        dynamicColors = true
+                        prefs.setBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true)
+                        if (iconTarget != null) {
+                            applyIconAndClose(iconTarget)
+                        } else {
+                            (context as? Activity)?.finishAffinity()
                         }
-                    ),
-                    dismissAction = AukDialogAction(
-                        label = stringResource(R.string.app_icon_change_cancel),
-                        onClick = { pendingDynamicColorChange = false }
-                    )
-                ) {}
+                    },
+                    onDismissRequest = { pendingDynamicColorChange = false }
+                )
             }
         }
     }

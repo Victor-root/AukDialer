@@ -1,20 +1,22 @@
 package auk.dialer.vroot.controller.util
 
-import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
+import android.util.Log
+import androidx.annotation.DrawableRes
+import auk.dialer.vroot.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
+
+data class LauncherIcon(val color: Int, val suffix: String, @DrawableRes val preview: Int)
 
 /**
  * Swaps the launcher icon by enabling one of the colour activity-alias entries
@@ -36,152 +38,90 @@ class LauncherIconManager(
      * preference on an install whose aliases it cannot touch, and trusting the
      * preference then reports "nothing to do" while the old icon is still up.
      */
-    fun currentColor(): Int = currentIcon()?.first ?: DEFAULT_COLOR
+    fun currentColor(): Int = currentIcon()?.color ?: DEFAULT_COLOR
 
     /**
      * The call screen alias matching the launcher icon in use. Recents draws a task's icon from
      * the component it was started with, so the call's card then shows the same colour.
      */
     fun callScreenComponent(): ComponentName =
-        ComponentName(context.packageName, "$COMPONENT_PACKAGE.controller.CallAlias_${currentIcon()?.second ?: DEFAULT_SUFFIX}")
+        ComponentName(context.packageName, "$COMPONENT_PACKAGE.controller.CallAlias_${currentIcon()?.suffix ?: DEFAULT_SUFFIX}")
 
-    private fun currentIcon(): Pair<Int, String>? {
-        val pm = context.packageManager
-        return ICONS.firstOrNull { (_, suffix) ->
-            when (runCatching { pm.getComponentEnabledSetting(aliasComponent(suffix)) }.getOrNull()) {
+    private fun currentIcon(): LauncherIcon? = enabledIcons(context.packageManager).firstOrNull()
+
+    private fun enabledIcons(pm: PackageManager): List<LauncherIcon> =
+        SELECTABLE_ICONS.filter { icon ->
+            when (pm.getComponentEnabledSetting(aliasComponent(icon.suffix))) {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED -> false
-                // Only the manifest default is enabled without ever being toggled.
-                else -> suffix == DEFAULT_SUFFIX
-            }
-        }
-    }
-
-    fun isChangeNeeded(color: Int): Boolean = nearestColor(color) != currentColor()
-
-    /**
-     * Enables the alias closest to [color], then calls [onApplied] once the
-     * launcher has actually redrawn.
-     *
-     * The timing is the whole point. Enabling an alias fires an
-     * ACTION_PACKAGE_CHANGED broadcast that the launcher repaints from. Closing
-     * the app the moment the call returns reveals the home screen mid-repaint
-     * and the icon is seen morphing. So the still-visible app waits for that
-     * same broadcast to come back to it, plus a short settle, and only then
-     * lets the caller close.
-     *
-     * Below UPSIDE_DOWN_CAKE, that swap is twenty separate calls (enable the
-     * target, then disable each of the other nineteen in turn), and every one
-     * of them fires its own broadcast. Closing on the first of those, before
-     * the rest of the loop has run, could leave an old alias still enabled
-     * alongside the new one, both live at once. So closing waits on the loop
-     * actually finishing, not just on hearing from it once.
-     *
-     * The caller must close with finishAffinity(). The task was started from an
-     * alias that is now disabled, so its base intent no longer resolves and the
-     * next launch would fail to restore the task.
-     */
-    fun apply(color: Int, onApplied: () -> Unit) {
-        val target = nearestColor(color)
-        val targetSuffix = ICONS.first { it.first == target }.second
-        val pm = context.packageManager
-
-        val handler = Handler(Looper.getMainLooper())
-        var done = false
-        var togglesComplete = false
-        var receiver: BroadcastReceiver? = null
-
-        fun finish() {
-            if (done) return
-            done = true
-            handler.removeCallbacksAndMessages(null)
-            receiver?.let { runCatching { context.unregisterReceiver(it) } }
-            onApplied()
-        }
-
-        // No-op until the toggle loop below has actually completed, so an early
-        // broadcast (the first of several, on the pre-UPSIDE_DOWN_CAKE path)
-        // cannot close the app while older aliases are still waiting to be
-        // disabled.
-        fun finishOnceSettled() {
-            if (togglesComplete) {
-                handler.postDelayed({ finish() }, SETTLE_MS)
+                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon.suffix == DEFAULT_SUFFIX
+                else -> false
             }
         }
 
-        // Registered before the swap so the broadcast cannot be missed.
-        val packageWatcher = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, intent: Intent) {
-                if (intent.data?.encodedSchemeSpecificPart == context.packageName) {
-                    finishOnceSettled()
-                }
-            }
-        }
-        receiver = packageWatcher
-        val filter = IntentFilter(Intent.ACTION_PACKAGE_CHANGED).apply { addDataScheme("package") }
-        context.registerReceiver(packageWatcher, filter, Context.RECEIVER_NOT_EXPORTED)
+    fun isChangeNeeded(color: Int): Boolean = color != currentColor()
 
-        // Off the main thread: rewriting twenty component states is one binder
-        // round trip that persists them and fires the broadcast, and the system
-        // re-checks the default-dialer role on top of it.
+    fun apply(color: Int, onApplied: (Boolean) -> Unit) {
         scope.launch {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                // One call, one broadcast, so the launcher refreshes almost at once.
-                val settings = ICONS.map { (_, suffix) ->
-                    PackageManager.ComponentEnabledSetting(
-                        aliasComponent(suffix),
-                        if (suffix == targetSuffix) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                        else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                        PackageManager.DONT_KILL_APP,
-                    )
-                }
-                runCatching { pm.setComponentEnabledSettings(settings) }
-            } else {
-                // Enable first, so the app is never absent from the launcher.
-                setEnabled(pm, targetSuffix, true)
-                ICONS.filter { it.second != targetSuffix }.forEach { (_, suffix) ->
-                    setEnabled(pm, suffix, false)
-                }
-            }
-            preferenceManager.setInt(PreferenceManager.KEY_APP_ICON_COLOR, target)
-
-            // Back on the main thread: the flag and finish() are only ever touched
-            // there. Covers the case where every relevant broadcast already arrived
-            // (and found togglesComplete still false) before the loop above finished.
-            handler.post {
-                togglesComplete = true
-                finishOnceSettled()
-            }
+            val applied = runCatching { switchIcon(color) }
+                .onFailure { Log.w("LauncherIconManager", "Could not change launcher icon", it) }
+                .isSuccess
+            // Let the launcher refresh before the caller closes the task rooted at the old alias.
+            if (applied) delay(SETTLE_MS)
+            withContext(Dispatchers.Main) { onApplied(applied) }
         }
-
-        // Safety net, so the app always closes even if the broadcast never lands.
-        handler.postDelayed({ finish() }, TIMEOUT_MS)
     }
 
-    /**
-     * Puts back the icon a restored backup recorded. A reinstall restores the preference but not
-     * which alias is enabled, so the launcher shows the default colour again. Run right after the
-     * restore, while the app is not on screen, so swapping aliases has nothing to close.
-     */
+    /** Restores the alias after a backup restore, which only restores the preference. */
     fun applySavedColor() {
         val saved = preferenceManager.getInt(PreferenceManager.KEY_APP_ICON_COLOR, 0)
-        if (saved == 0 || !isChangeNeeded(saved)) return
-        val targetSuffix = ICONS.first { it.first == nearestColor(saved) }.second
+        if (saved != 0) switchIcon(saved)
+    }
+
+    @Synchronized
+    private fun switchIcon(color: Int) {
+        val target = SELECTABLE_ICONS.firstOrNull { it.color == color }
+            ?: ICONS.first { it.color == nearestColor(color) }
         val pm = context.packageManager
-        setEnabled(pm, targetSuffix, true)
-        ICONS.filter { it.second != targetSuffix }.forEach { (_, suffix) -> setEnabled(pm, suffix, false) }
+        val active = enabledIcons(pm)
+        if (active != listOf(target)) {
+            val others = active.filter { it != target }
+            val flags = PackageManager.DONT_KILL_APP or PackageManager.SYNCHRONOUS
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val settings = others.map {
+                    PackageManager.ComponentEnabledSetting(
+                        aliasComponent(it.suffix), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, flags
+                    )
+                } + PackageManager.ComponentEnabledSetting(
+                    aliasComponent(target.suffix), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, flags
+                )
+                pm.setComponentEnabledSettings(settings)
+            } else {
+                // Android 12 has no batch API. Disable the old alias first to avoid duplicates.
+                try {
+                    others.forEach {
+                        pm.setComponentEnabledSetting(
+                            aliasComponent(it.suffix), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, flags
+                        )
+                    }
+                    pm.setComponentEnabledSetting(
+                        aliasComponent(target.suffix), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, flags
+                    )
+                } catch (error: RuntimeException) {
+                    if (target !in active) {
+                        val previous = active.firstOrNull() ?: ICONS.first()
+                        pm.setComponentEnabledSetting(
+                            aliasComponent(previous.suffix), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, flags
+                        )
+                    }
+                    throw error
+                }
+            }
+        }
+        preferenceManager.setInt(PreferenceManager.KEY_APP_ICON_COLOR, target.color)
     }
 
     private fun aliasComponent(suffix: String) =
         ComponentName(context.packageName, "$COMPONENT_PACKAGE.LauncherAlias_$suffix")
-
-    private fun setEnabled(pm: PackageManager, suffix: String, enabled: Boolean) {
-        val state = if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-        else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-        runCatching {
-            pm.setComponentEnabledSetting(aliasComponent(suffix), state, PackageManager.DONT_KILL_APP)
-        }
-    }
 
     companion object {
         /**
@@ -198,33 +138,36 @@ class LauncherIconManager(
         /** Time for the launcher to finish drawing behind the still-visible app. */
         private const val SETTLE_MS = 300L
 
-        /** Hard cap on waiting for the broadcast, so the app always closes. */
-        private const val TIMEOUT_MS = 1500L
-
-        val ICONS: List<Pair<Int, String>> = listOf(
-            0xFF7B2DDC.toInt() to "Violet",
-            0xFFD32F2F.toInt() to "Red",
-            0xFFE91E63.toInt() to "Pink",
-            0xFF9C27B0.toInt() to "Purple",
-            0xFF673AB7.toInt() to "DeepPurple",
-            0xFF3F51B5.toInt() to "Indigo",
-            0xFF2196F3.toInt() to "Blue",
-            0xFF03A9F4.toInt() to "LightBlue",
-            0xFF00BCD4.toInt() to "Cyan",
-            0xFF009688.toInt() to "Teal",
-            0xFF4CAF50.toInt() to "Green",
-            0xFF8BC34A.toInt() to "LightGreen",
-            0xFFCDDC39.toInt() to "Lime",
-            0xFFE6C400.toInt() to "Yellow",
-            0xFFFFC107.toInt() to "Amber",
-            0xFFFF9800.toInt() to "Orange",
-            0xFFFF5722.toInt() to "DeepOrange",
-            0xFF795548.toInt() to "Brown",
-            0xFF9E9E9E.toInt() to "Gray",
-            0xFF607D8B.toInt() to "BlueGray",
+        val ICONS: List<LauncherIcon> = listOf(
+            LauncherIcon(0xFF7B2DDC.toInt(), "Violet", R.mipmap.ic_launcher_alias_violet),
+            LauncherIcon(0xFFD32F2F.toInt(), "Red", R.mipmap.ic_launcher_alias_red),
+            LauncherIcon(0xFFE91E63.toInt(), "Pink", R.mipmap.ic_launcher_alias_pink),
+            LauncherIcon(0xFF9C27B0.toInt(), "Purple", R.mipmap.ic_launcher_alias_purple),
+            LauncherIcon(0xFF673AB7.toInt(), "DeepPurple", R.mipmap.ic_launcher_alias_deep_purple),
+            LauncherIcon(0xFF3F51B5.toInt(), "Indigo", R.mipmap.ic_launcher_alias_indigo),
+            LauncherIcon(0xFF2196F3.toInt(), "Blue", R.mipmap.ic_launcher_alias_blue),
+            LauncherIcon(0xFF03A9F4.toInt(), "LightBlue", R.mipmap.ic_launcher_alias_light_blue),
+            LauncherIcon(0xFF00BCD4.toInt(), "Cyan", R.mipmap.ic_launcher_alias_cyan),
+            LauncherIcon(0xFF009688.toInt(), "Teal", R.mipmap.ic_launcher_alias_teal),
+            LauncherIcon(0xFF4CAF50.toInt(), "Green", R.mipmap.ic_launcher_alias_green),
+            LauncherIcon(0xFF8BC34A.toInt(), "LightGreen", R.mipmap.ic_launcher_alias_light_green),
+            LauncherIcon(0xFFCDDC39.toInt(), "Lime", R.mipmap.ic_launcher_alias_lime),
+            LauncherIcon(0xFFE6C400.toInt(), "Yellow", R.mipmap.ic_launcher_alias_yellow),
+            LauncherIcon(0xFFFFC107.toInt(), "Amber", R.mipmap.ic_launcher_alias_amber),
+            LauncherIcon(0xFFFF9800.toInt(), "Orange", R.mipmap.ic_launcher_alias_orange),
+            LauncherIcon(0xFFFF5722.toInt(), "DeepOrange", R.mipmap.ic_launcher_alias_deep_orange),
+            LauncherIcon(0xFF795548.toInt(), "Brown", R.mipmap.ic_launcher_alias_brown),
+            LauncherIcon(0xFF9E9E9E.toInt(), "Gray", R.mipmap.ic_launcher_alias_gray),
+            LauncherIcon(0xFF607D8B.toInt(), "BlueGray", R.mipmap.ic_launcher_alias_blue_gray),
         )
 
-        val DEFAULT_COLOR: Int = ICONS.first { it.second == DEFAULT_SUFFIX }.first
+        val SELECTABLE_ICONS = ICONS + listOf(
+            LauncherIcon(0xFF000000.toInt(), "Black", R.mipmap.ic_launcher_alias_black),
+            LauncherIcon(0xFFFFFFFF.toInt(), "White", R.mipmap.ic_launcher_alias_white),
+            LauncherIcon(0xFFDADCE0.toInt(), "Monochrome", R.mipmap.ic_launcher_alias_monochrome),
+        )
+
+        val DEFAULT_COLOR: Int = ICONS.first { it.suffix == DEFAULT_SUFFIX }.color
 
         /** The available colour perceptually closest to [color]. */
         fun nearestColor(color: Int): Int {
@@ -237,7 +180,7 @@ class LauncherIconManager(
                 minOf(hue, 360f - hue) +
                     abs(c[1] - target[1]) * 100f +
                     abs(c[2] - target[2]) * 100f
-            }?.first ?: DEFAULT_COLOR
+            }?.color ?: DEFAULT_COLOR
         }
     }
 }
