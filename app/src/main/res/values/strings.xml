@@ -350,8 +350,6 @@
     <string name="settings_interface_title">User interface</string>
     <string name="settings_group_color">Colour</string>
     <string name="settings_group_avatars">Avatars</string>
-    <string name="settings_app_icon_title">App icon</string>
-    <string name="app_icon_original_purple">Original purple</string>
     <string name="app_icon_black">Black</string>
     <string name="app_icon_white">White</string>
     <string name="app_icon_monochrome">Monochrome</string>
@@ -359,7 +357,6 @@
     <string name="app_icon_change_title">Change the app icon?</string>
     <string name="app_icon_change_message">AukDialer will close so your home screen can pick up the new icon. Open it again straight after.</string>
     <string name="app_icon_change_confirm">Change and close</string>
-    <string name="app_icon_change_cancel">Cancel</string>
     <string name="theme_color_change_title">Switch to system colours?</string>
     <string name="theme_color_change_message">AukDialer will close so it can pick up your wallpaper colours. Open it again straight after.</string>
     <string name="settings_group_shape_motion">Shape &amp; motion</string>

@@ -123,6 +123,7 @@ fun AukDialog(
     onDismissRequest: () -> Unit,
     title: String? = null,
     icon: ImageVector? = null,
+    header: (@Composable () -> Unit)? = null,
     confirmButton: (@Composable () -> Unit)? = null,
     dismissButton: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -220,7 +221,7 @@ fun AukDialog(
                     modifier = Modifier.padding(bottom = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    if (icon != null || title != null || supportingText != null) {
+                    if (icon != null || header != null || title != null || supportingText != null) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -228,7 +229,9 @@ fun AukDialog(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            if (icon != null) {
+                            if (header != null) {
+                                header()
+                            } else if (icon != null) {
                                 val headerMorph = rememberAukMorphShape(AukMaterialShapes.Cookie12Sided, AukMaterialShapes.Circle) { scale }
                                 Surface(
                                     modifier = Modifier.size(DialogHeaderTileSize),

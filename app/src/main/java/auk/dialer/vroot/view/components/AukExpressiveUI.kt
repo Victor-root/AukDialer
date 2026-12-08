@@ -955,9 +955,43 @@ object AukColorSwatchDefaults {
     val TrailingSize: Dp = 28.dp
 }
 
+/** Settings row for a colour choice: the current colour sits at the end of the row. */
+@Composable
+fun AukColorListItem(
+    headline: String,
+    selectedColor: Color?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    supporting: String? = null,
+    leadingIcon: ImageVector? = null,
+    enabled: Boolean = true
+) {
+    AukListItem(
+        headline = headline,
+        supporting = supporting,
+        leadingIcon = leadingIcon,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        trailingContent = {
+            AukColorSwatch(
+                color = selectedColor ?: MaterialTheme.colorScheme.primary,
+                selected = false,
+                size = AukColorSwatchDefaults.TrailingSize
+            )
+            Spacer(modifier = Modifier.width(AukListItemDefaults.TrailingSpacing))
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = stringResource(R.string.content_desc_select_option),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(AukListItemDefaults.TrailingIconSize)
+            )
+        }
+    )
+}
+
 /**
- * Settings row for a colour choice: the current colour sits at the end of the
- * row, and the palette itself opens in a dialog rather than taking up the
+ * Settings row for a colour choice whose palette opens in a dialog rather than taking up the
  * screen.
  */
 @Composable
@@ -976,27 +1010,14 @@ fun AukColorSelectListItem(
 ) {
     var showPicker by rememberSaveable { mutableStateOf(false) }
 
-    AukListItem(
+    AukColorListItem(
         headline = headline,
-        supporting = supporting,
-        leadingIcon = leadingIcon,
+        selectedColor = selectedColor,
         onClick = { showPicker = true },
         modifier = modifier,
-        enabled = enabled,
-        trailingContent = {
-            AukColorSwatch(
-                color = selectedColor ?: MaterialTheme.colorScheme.primary,
-                selected = false,
-                size = AukColorSwatchDefaults.TrailingSize
-            )
-            Spacer(modifier = Modifier.width(AukListItemDefaults.TrailingSpacing))
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = stringResource(R.string.content_desc_select_option),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(AukListItemDefaults.TrailingIconSize)
-            )
-        }
+        supporting = supporting,
+        leadingIcon = leadingIcon,
+        enabled = enabled
     )
 
     if (showPicker) {
