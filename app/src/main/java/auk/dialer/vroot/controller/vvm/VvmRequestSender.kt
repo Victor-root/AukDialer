@@ -2,6 +2,7 @@ package auk.dialer.vroot.controller.vvm
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.telephony.TelephonyManager
 import android.util.Log
 import auk.dialer.vroot.BuildConfig
@@ -26,12 +27,16 @@ object VvmRequestSender {
     private const val STATUS_REQUEST = "STATUS"
 
     /**
-     * OMTP activation request. The spec carries the protocol version the client
-     * speaks and a client type; carriers that do not care simply ignore them.
+     * OMTP activation request. The spec carries the protocol version the client speaks and a client
+     * type; carriers that do not care simply ignore them.
      */
     private const val ACTIVATE_REQUEST = "Activate"
     private const val PROTOCOL_VERSION = "13"
-    private const val CLIENT_TYPE = "aukdialer"
+
+    // What Android's own dialer asks with, for a carrier that does not name a client type: protocol
+    // 1.1 and the device as "manufacturer.model.release", which carriers are known to answer.
+    private const val DEFAULT_PROTOCOL_VERSION = "11"
+    private const val CLIENT_TYPE_MAX_LENGTH = 28
 
     private const val SEND_SMS_PERMISSION = "android.permission.SEND_SMS"
     private const val LOG_TAG = "VvmRequestSender"
@@ -48,8 +53,16 @@ object VvmRequestSender {
      */
     private fun request(context: Context, config: VvmCarrierConfig, keyword: String): String {
         val clientType = VvmKnownCarriers.clientType(context, config.subscriptionId)
-            ?: return if (keyword == STATUS_REQUEST) STATUS_REQUEST else "$keyword:pv=$PROTOCOL_VERSION;ct=$CLIENT_TYPE"
+            ?: return if (keyword == STATUS_REQUEST) STATUS_REQUEST else "$keyword:pv=$DEFAULT_PROTOCOL_VERSION;ct=${deviceClientType()}"
         return "$keyword:pv=$PROTOCOL_VERSION;ct=$clientType;pt=${config.portNumber};${config.clientPrefix}"
+    }
+
+    private fun deviceClientType(): String {
+        fun part(value: String, length: Int) = value.map { if (it in "=;. ") '_' else it }.joinToString("").take(length)
+        val manufacturer = part(Build.MANUFACTURER, 12)
+        val release = part(Build.VERSION.RELEASE, 8)
+        val model = part(Build.MODEL, CLIENT_TYPE_MAX_LENGTH - manufacturer.length - release.length)
+        return "$manufacturer.$model.$release"
     }
 
     private fun send(context: Context, config: VvmCarrierConfig, body: String): Result {

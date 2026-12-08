@@ -277,9 +277,15 @@ class VoicemailRepository(
         }
     }
 
-    override fun requestProvisioning(): List<VoicemailProbeResult> {
+    override fun requestProvisioning(): List<VoicemailProbeResult> = sendToEachSim(VvmRequestSender::sendStatus)
+
+    override fun requestActivation(): List<VoicemailProbeResult> = sendToEachSim(VvmRequestSender::sendActivate)
+
+    private fun sendToEachSim(
+        send: (Context, VvmCarrierConfig) -> VvmRequestSender.Result,
+    ): List<VoicemailProbeResult> {
         return VvmCarrierConfig.readAll(context).map { config ->
-            when (val result = VvmRequestSender.sendStatus(context, config)) {
+            when (val result = send(context, config)) {
                 is VvmRequestSender.Result.Sent -> VoicemailProbeResult(
                     config.subscriptionId,
                     config.carrierName,

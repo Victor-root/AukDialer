@@ -251,12 +251,22 @@ class VoicemailViewModel(
                     _carrierSetup.value = CarrierSetup.Failed(null)
                     return@launch
                 }
-                var timeout = CARRIER_ANSWER_TIMEOUT_MS
+                var timeout = CARRIER_STATUS_TIMEOUT_MS
+                var activationAsked = false
                 while (true) {
                     if (withTimeoutOrNull(timeout) { answers.receive() } == null) {
                         // An activation under way is left to finish: it says it can take minutes.
-                        if (_carrierSetup.value == CarrierSetup.Waiting) _carrierSetup.value = CarrierSetup.NoAnswer
-                        return@launch
+                        if (_carrierSetup.value != CarrierSetup.Waiting) return@launch
+                        if (activationAsked) {
+                            _carrierSetup.value = CarrierSetup.NoAnswer
+                            return@launch
+                        }
+                        // Some carriers stay silent to a status request until the mailbox is asked to
+                        // be switched on, as Android's own dialer does from the start.
+                        activationAsked = true
+                        withContext(Dispatchers.IO) { voicemailRepo.requestActivation() }
+                        timeout = CARRIER_ACTIVATION_ANSWER_TIMEOUT_MS
+                        continue
                     }
                     when (withContext(Dispatchers.IO) { voicemailRepo.getStatus() }) {
                         VoicemailStatus.ActivationPending -> {
@@ -353,7 +363,10 @@ class VoicemailViewModel(
 }
 
 /** How long a carrier usually takes to answer a settings request, by hidden SMS. */
-private const val CARRIER_ANSWER_TIMEOUT_MS = 90_000L
+private const val CARRIER_STATUS_TIMEOUT_MS = 30_000L
+
+/** How long the answer to a request to switch the mailbox on is waited for. */
+private const val CARRIER_ACTIVATION_ANSWER_TIMEOUT_MS = 60_000L
 
 /** How long a carrier switching a mailbox on is waited for, once it said it would. */
 private const val ACTIVATION_TIMEOUT_MS = 10 * 60_000L

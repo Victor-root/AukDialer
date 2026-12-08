@@ -22,6 +22,9 @@ interface IVoicemailRepository {
     /** Asks each carrier for the mailbox credentials. Requires SEND_SMS. */
     fun requestProvisioning(): List<VoicemailProbeResult>
 
+    /** Asks each carrier to switch the mailbox on, for one that stays silent to a mere status request. */
+    fun requestActivation(): List<VoicemailProbeResult>
+
     /** Runs a sync now and returns how many new messages were imported. */
     fun syncNow(): Result<Int>
 }
