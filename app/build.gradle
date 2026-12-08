@@ -72,6 +72,7 @@ android {
             signingConfig = hasReleaseKey ? signingConfigs.getByName('release') : null
             debuggable = false
             buildConfigField "boolean", "DEBUG_TOOLS", "false"
+            buildConfigField "boolean", "TRIAL", "false"
         }
         debug {
             // Built like release (R8, resource shrinking, not debuggable) so it
@@ -82,6 +83,14 @@ android {
             // Same key as release, so Run in Android Studio installs over an
             // existing release build instead of demanding an uninstall.
             signingConfig = hasReleaseKey ? signingConfigs.getByName('release') : signingConfigs.getByName('debug')
+        }
+        // A test build to hand to a user: the debug build under another package and name, so it
+        // installs next to the real app, with a badge on its icon and in its title bars.
+        trial {
+            initWith buildTypes.getByName('debug')
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            buildConfigField "boolean", "TRIAL", "true"
         }
     }
 
@@ -98,6 +107,14 @@ android {
                 "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
                 "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api"
             )
+        }
+    }
+
+    // The trial build carries the debug tools, which live in the debug source set.
+    sourceSets {
+        trial {
+            kotlin.srcDirs += 'src/debug/java'
+            manifest.srcFile 'src/debug/AndroidManifest.xml'
         }
     }
 

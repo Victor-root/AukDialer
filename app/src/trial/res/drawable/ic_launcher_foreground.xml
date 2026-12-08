@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The trial build's launcher foreground, on every icon colour: the handset, smaller and higher
+    than in the real app, and a "TEST" badge under it. All of it stays inside the adaptive icon's
+    66dp safe circle (centre 54,54); the white outline parts the amber badge from every colour.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:pivotX="0"
+        android:pivotY="0"
+        android:scaleX="1.9"
+        android:scaleY="1.9"
+        android:translateX="31.2"
+        android:translateY="22.2">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M20.01,15.38c-1.23,0 -2.42,-0.2 -3.53,-0.56 -0.35,-0.12 -0.74,-0.03 -1.01,0.24l-1.57,1.97c-2.83,-1.35 -5.48,-3.9 -6.89,-6.83l1.95,-1.66c0.27,-0.28 0.35,-0.67 0.24,-1.02 -0.37,-1.11 -0.56,-2.3 -0.56,-3.53 0,-0.54 -0.45,-0.99 -0.99,-0.99H4.19C3.65,3 3,3.24 3,3.99 3,13.28 10.73,21 20.01,21c0.71,0 0.99,-0.63 0.99,-1.18v-3.45c0,-0.54 -0.45,-0.99 -0.99,-0.99z" />
+    </group>
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,66.5 H66 A9.5,9.5 0 0 1 66,85.5 H42 A9.5,9.5 0 0 1 42,66.5 Z" />
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M42,68 H66 A8,8 0 0 1 66,84 H42 A8,8 0 0 1 42,68 Z" />
+    <path
+        android:fillColor="#1F1F1F"
+        android:pathData="M40,72 H46.5 V74 H44.25 V80 H42.25 V74 H40 Z
+            M48,72 H53 V74 H50 V75 H52.5 V77 H50 V78 H53 V80 H48 Z
+            M54.5,72 H60 V74 H56.5 V75 H60 V80 H54.5 V78 H58 V77 H54.5 Z
+            M61.5,72 H68 V74 H65.75 V80 H63.75 V74 H61.5 Z" />
+</vector>
