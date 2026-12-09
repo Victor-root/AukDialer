@@ -58,6 +58,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.unit.sp
@@ -405,8 +407,10 @@ fun ExpressiveCallScreen(
     }
 
     // A forwarded call says so in the status bubble itself, in the theme's colour: a round badge
-    // with an arrow ahead of the text, and the word after the status.
-    val statusPill: @Composable () -> Unit = {
+    // with an arrow ahead of the text, and the word after the status. With the keypad open there
+    // is no room for it.
+    val statusPill: @Composable (Boolean) -> Unit = { showForwarded ->
+        val forwarded = forwardedText.takeIf { showForwarded }
         val textColor = when (callState) {
             Call.STATE_ACTIVE -> MaterialTheme.colorScheme.onPrimaryContainer
             Call.STATE_HOLDING -> MaterialTheme.callColors.onHoldContainer
@@ -429,13 +433,13 @@ fun ExpressiveCallScreen(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(
-                    start = if (forwardedText != null) 4.dp else 18.dp,
+                    start = if (forwarded != null) 4.dp else 18.dp,
                     end = 18.dp,
-                    top = if (forwardedText != null) 4.dp else 8.dp,
-                    bottom = if (forwardedText != null) 4.dp else 8.dp
+                    top = if (forwarded != null) 4.dp else 8.dp,
+                    bottom = if (forwarded != null) 4.dp else 8.dp
                 )
             ) {
-                if (forwardedText != null) {
+                if (forwarded != null) {
                     Box(
                         modifier = Modifier
                             .size(30.dp)
@@ -454,10 +458,10 @@ fun ExpressiveCallScreen(
                 Text(
                     text = buildAnnotatedString {
                         append(statusText)
-                        if (forwardedText != null) {
+                        if (forwarded != null) {
                             if (statusText.isNotEmpty()) append(" · ")
                             withStyle(SpanStyle(color = forwardedColor, fontWeight = FontWeight.ExtraBold)) {
-                                append(forwardedText)
+                                append(forwarded)
                             }
                         }
                     },
@@ -493,97 +497,102 @@ fun ExpressiveCallScreen(
                     } else Modifier
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                statusPill()
+                statusPill(false)
             }
         } else {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                AnimatedVisibility(
-                    visible = showCallScreenAvatar,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically()
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (callState == Call.STATE_RINGING || callState == Call.STATE_DIALING) {
-                            PulsingAvatar(shownPhoto, isLandscape)
-                        } else {
-                            HeroAvatar(shownPhoto, isLandscape)
+            // The avatar gives up room, down to a smaller size, before the details run into the
+            // buttons below: a forwarded call and a SIM make them taller.
+            HeroFittingAvatar(
+                fullAvatarSize = heroAvatarSize(isLandscape),
+                avatar = {
+                    AnimatedVisibility(
+                        visible = showCallScreenAvatar,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically()
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (callState == Call.STATE_RINGING || callState == Call.STATE_DIALING) {
+                                PulsingAvatar(shownPhoto, isLandscape)
+                            } else {
+                                HeroAvatar(shownPhoto, isLandscape)
+                            }
+                            Spacer(modifier = Modifier.height(if (isLandscape) 12.dp else 20.dp))
                         }
-                        Spacer(modifier = Modifier.height(if (isLandscape) 12.dp else 20.dp))
                     }
-                }
+                },
+                details = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = shownName,
+                            style = if (isLandscape) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.displaySmallEmphasized,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
 
-                Text(
-                    text = shownName,
-                    style = if (isLandscape) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.displaySmallEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                if (!company.isNullOrBlank()) {
-                    ContactCompany(
-                        company = company,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-                        modifier = Modifier.padding(top = 6.dp)
-                    )
-                }
-
-                if (phoneNumber.isNotEmpty() && phoneNumber != contactName) {
-                    Text(
-                        text = shownNumber,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // The SIM sits beside the status bubble, which stays centred, or under it when the
-                // bubble leaves no room.
-                BesideCentered(
-                    beside = if (sim != null) {
-                        {
-                            SimBadgeWithName(
-                                sim = sim,
-                                showName = showSimName,
-                                textStyle = MaterialTheme.typography.labelLarge,
-                                height = 20.dp
+                        if (!company.isNullOrBlank()) {
+                            ContactCompany(
+                                company = company,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                                modifier = Modifier.padding(top = 6.dp)
                             )
                         }
-                    } else {
-                        null
-                    }
-                ) {
-                    statusPill()
-                }
 
-                if (isRecording) {
-                    Row(
-                        modifier = Modifier.padding(top = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Default.FiberManualRecord,
-                            contentDescription = null,
-                            tint = MaterialTheme.callColors.decline,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.call_recording_in_progress),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.callColors.decline
-                        )
+                        if (phoneNumber.isNotEmpty() && phoneNumber != contactName) {
+                            Text(
+                                text = shownNumber,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // The SIM sits beside the status bubble, which stays centred, or under it when the
+                        // bubble leaves no room.
+                        BesideCentered(
+                            beside = if (sim != null) {
+                                {
+                                    SimBadgeWithName(
+                                        sim = sim,
+                                        showName = showSimName,
+                                        textStyle = MaterialTheme.typography.labelLarge,
+                                        height = 20.dp
+                                    )
+                                }
+                            } else {
+                                null
+                            }
+                        ) {
+                            statusPill(true)
+                        }
+
+                        if (isRecording) {
+                            Row(
+                                modifier = Modifier.padding(top = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    Icons.Default.FiberManualRecord,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.callColors.decline,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.call_recording_in_progress),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.callColors.decline
+                                )
+                            }
+                        }
                     }
                 }
-            }
+            )
         }
     }
 
@@ -814,7 +823,7 @@ fun ExpressiveCallScreen(
 
                 if (showKeypad && !callHasEnded) {
                     Box(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp), contentAlignment = Alignment.Center) {
-                        keypadSection(shortScreen)
+                        keypadSection(shortScreen || otherCall != null)
                     }
                 }
 
@@ -935,8 +944,12 @@ fun FloatingParticles() {
 private fun isShortCallScreen(configuration: Configuration): Boolean =
     configuration.screenHeightDp / configuration.fontScale < 720f
 
+/** The size [HeroFittingAvatar] gives the avatar, where it had to be smaller than the full one. */
+private val LocalHeroAvatarSize = compositionLocalOf<Dp?> { null }
+
 @Composable
 private fun heroAvatarSize(isLandscape: Boolean): Dp {
+    LocalHeroAvatarSize.current?.let { return it }
     val configuration = LocalConfiguration.current
     val share = if (isShortCallScreen(configuration)) 0.15f else 0.22f
     return if (isLandscape) 120.dp
@@ -1695,6 +1708,45 @@ private fun BesideCentered(
                 } else {
                     side.placeRelative((width - side.width) / 2, main.height + BelowGap.roundToPx())
                 }
+            }
+        }
+    }
+}
+
+private val MinHeroAvatarSize = 72.dp
+
+/**
+ * The avatar above [details], at [fullAvatarSize] while both fit in the height given, smaller (down to
+ * a minimum) when they would not, so that what is under the details is never run into.
+ */
+@Composable
+private fun HeroFittingAvatar(
+    fullAvatarSize: Dp,
+    avatar: @Composable () -> Unit,
+    details: @Composable () -> Unit
+) {
+    SubcomposeLayout { constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
+        val detailsPlaceables = subcompose("details", details).map { it.measure(loose) }
+        val detailsHeight = detailsPlaceables.sumOf { it.height }
+        // The avatar is followed by its own spacing, 20.dp at most, and the details keep a little
+        // clear of what is under them.
+        val room = constraints.maxHeight - detailsHeight - 20.dp.roundToPx() - 12.dp.roundToPx()
+        val avatarSize = if (constraints.maxHeight == Constraints.Infinity) {
+            fullAvatarSize
+        } else {
+            room.toDp().coerceIn(MinHeroAvatarSize, fullAvatarSize)
+        }
+        val avatarPlaceables = subcompose("avatar") {
+            CompositionLocalProvider(LocalHeroAvatarSize provides avatarSize, content = avatar)
+        }.map { it.measure(loose) }
+        val avatarHeight = avatarPlaceables.sumOf { it.height }
+        val width = (avatarPlaceables + detailsPlaceables).maxOf { it.width }
+        layout(width, avatarHeight + detailsHeight) {
+            var y = 0
+            (avatarPlaceables + detailsPlaceables).forEach {
+                it.placeRelative((width - it.width) / 2, y)
+                y += it.height
             }
         }
     }

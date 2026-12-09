@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.components.DialKeySurface
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.content.Context
 import android.content.Intent
@@ -12,7 +13,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.input.key.type
@@ -53,7 +53,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -748,24 +747,12 @@ fun DialPadKey(
     compact: Boolean = false
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
     val prefs = koinInject<PreferenceManager>()
 
-    val cornerRadius by animateDpAsState(
-        targetValue = if (isPressed) 16.dp else 28.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessMedium),
-        label = "KeyCornerRadius"
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
-        animationSpec = spring(stiffness = Spring.StiffnessMedium),
-        label = "KeyScale"
-    )
-
-    Surface(
+    DialKeySurface(
+        interactionSource = interactionSource,
+        compact = compact,
         modifier = Modifier
-            .size(width = 96.dp, height = if (compact) 42.dp else 64.dp)
-            .scale(scale)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -779,10 +766,8 @@ fun DialPadKey(
                     onClick(number)
                 },
                 onLongClick = onLongClick?.let { { it(number) } }
-            ),
-        shape = RoundedCornerShape(cornerRadius),
-        color = if (isPressed) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-    ) {
+            )
+    ) { isPressed ->
         Column(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
