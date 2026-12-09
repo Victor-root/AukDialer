@@ -56,6 +56,7 @@ import auk.dialer.vroot.controller.util.PrivacyMask
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import org.koin.compose.koinInject
 import kotlin.math.abs
+import org.json.JSONObject
 
 const val KEY_CUSTOM_PRIMARY_COLOR: String = "custom_primary_color"
 /** The violet the app icon wears by default. */
@@ -79,6 +80,8 @@ private const val OemColorSaturationFloor = 0.15f
  */
 fun aukDynamicColorScheme(context: Context, darkTheme: Boolean): ColorScheme {
     val platformScheme = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    // A colour the user picked in Wallpaper & style is meant to differ from the wallpaper's.
+    if (systemColorsPickedByUser(context)) return platformScheme
 
     val wallpaperSeed = wallpaperColor(context) ?: return colorOsWallpaperColor(context)
         ?.let { aukColorSchemeFromSeed(it, darkTheme) }
@@ -106,6 +109,19 @@ fun aukDynamicColorScheme(context: Context, darkTheme: Boolean): ColorScheme {
  * is. Weighed against that stale palette, a wallpaper near blue, a violet say, would lose to it.
  */
 private const val ColorOsWallpaperSeedKey = "wall_paper_seed_color"
+
+/**
+ * Where Android's Wallpaper & style keeps the source of the system colours: "preset" when the user
+ * picked one of its colours rather than the wallpaper's, as stock Android and LineageOS allow.
+ */
+private const val ThemeCustomizationKey = "theme_customization_overlay_packages"
+private const val ColorSourceField = "android.theme.customization.color_source"
+private const val ColorSourcePreset = "preset"
+
+private fun systemColorsPickedByUser(context: Context): Boolean = runCatching {
+    Settings.Secure.getString(context.contentResolver, ThemeCustomizationKey)
+        ?.let { JSONObject(it).optString(ColorSourceField) == ColorSourcePreset }
+}.getOrNull() ?: false
 
 private fun wallpaperColor(context: Context): Int? = runCatching {
     WallpaperManager.getInstance(context)
