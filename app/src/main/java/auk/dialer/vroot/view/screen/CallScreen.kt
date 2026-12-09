@@ -54,13 +54,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -72,6 +73,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.SpanStyle
+import androidx.core.graphics.ColorUtils
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -84,6 +86,7 @@ import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
+import auk.dialer.vroot.view.components.FittedText
 import auk.dialer.vroot.view.components.SimBadgeWithName
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.LocalPrivacyMask
@@ -365,32 +368,26 @@ fun ExpressiveCallScreen(
                             Icon(
                                 if (ocIsHeld) Icons.Default.PauseCircle else Icons.Default.Call,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = readableOn(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surfaceVariant),
                                 modifier = Modifier.size(24.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                // The swap button leaves little room: a name goes on a second line, a number
-                                // (which does not break well) shrinks to be read whole.
+                                // The swap button leaves little room: a name goes on a second line, then
+                                // ends in an ellipsis; a number, which does not break well, shrinks to be
+                                // read whole.
                                 val isNumber = ocName.all { it.isDigit() || it in "+()-.*# " }
-                                BasicText(
+                                FittedText(
                                     text = ocName,
                                     style = MaterialTheme.typography.titleSmall.copy(color = MaterialTheme.colorScheme.onSurface),
+                                    minFontSize = OtherCallNameMinFontSize,
                                     maxLines = if (isNumber) 1 else 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    autoSize = if (isNumber) {
-                                        TextAutoSize.StepBased(
-                                            minFontSize = OtherCallNameMinFontSize,
-                                            maxFontSize = MaterialTheme.typography.titleSmall.fontSize
-                                        )
-                                    } else {
-                                        null
-                                    }
+                                    wholeText = isNumber
                                 )
                                 Text(
                                     text = ocStatus,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = readableOn(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surfaceVariant)
                                 )
                             }
                         }
@@ -424,7 +421,7 @@ fun ExpressiveCallScreen(
         }
         // On the filled bubbles the theme's colour would melt into them.
         val forwardedColor = if (callState == Call.STATE_RINGING || callState == Call.STATE_DIALING) {
-            MaterialTheme.colorScheme.primary
+            readableOn(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surfaceContainerHighest)
         } else {
             textColor
         }
@@ -434,60 +431,64 @@ fun ExpressiveCallScreen(
                 Call.STATE_HOLDING -> MaterialTheme.callColors.holdContainer
                 else -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f)
             },
-            shape = CircleShape
+            // Round ends on one line; on several, round corners that keep clear of the text.
+            shape = RoundedCornerShape(StatusPillCorner)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            StatusPillContent(
                 modifier = Modifier.padding(
                     start = if (forwarded != null) 4.dp else 18.dp,
                     end = 18.dp,
                     top = if (forwarded != null) 4.dp else 8.dp,
                     bottom = if (forwarded != null) 4.dp else 8.dp
-                )
-            ) {
-                if (forwarded != null) {
-                    Box(
-                        modifier = Modifier
-                            .size(30.dp)
-                            .background(MaterialTheme.colorScheme.primary, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.PhoneForwarded,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(18.dp)
+                ),
+                status = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (forwarded != null) {
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Outlined.PhoneForwarded,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(10.dp))
+                        }
+                        Text(
+                            text = buildAnnotatedString {
+                                append(statusText)
+                                if (forwarded != null) {
+                                    if (statusText.isNotEmpty()) append(" · ")
+                                    withStyle(SpanStyle(color = forwardedColor, fontWeight = FontWeight.ExtraBold)) {
+                                        append(forwarded)
+                                    }
+                                }
+                            },
+                            style = MaterialTheme.typography.titleSmallEmphasized,
+                            color = textColor,
+                            textAlign = TextAlign.Center,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Spacer(Modifier.width(10.dp))
+                },
+                sim = pillSim?.let {
+                    {
+                        SimBadgeWithName(
+                            sim = it,
+                            showName = showSimName,
+                            textStyle = MaterialTheme.typography.labelLarge,
+                            height = 20.dp,
+                            textColor = textColor
+                        )
+                    }
                 }
-                Text(
-                    text = buildAnnotatedString {
-                        append(statusText)
-                        if (forwarded != null) {
-                            if (statusText.isNotEmpty()) append(" · ")
-                            withStyle(SpanStyle(color = forwardedColor, fontWeight = FontWeight.ExtraBold)) {
-                                append(forwarded)
-                            }
-                        }
-                    },
-                    style = MaterialTheme.typography.titleSmallEmphasized,
-                    color = textColor,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (pillSim != null) {
-                    Spacer(Modifier.width(12.dp))
-                    SimBadgeWithName(
-                        sim = pillSim,
-                        showName = showSimName,
-                        textStyle = MaterialTheme.typography.labelLarge,
-                        height = 20.dp,
-                        textColor = textColor
-                    )
-                }
-            }
+            )
         }
     }
 
@@ -500,13 +501,11 @@ fun ExpressiveCallScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(
+                FittedText(
                     text = shownName,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center),
+                    minFontSize = MaterialTheme.typography.titleSmall.fontSize,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = if (BuildConfig.DEBUG_TOOLS) {
                         Modifier.onGloballyPositioned {
                             Log.d("AukCallDebug", "compactNameText: y=${it.positionInRoot().y} height=${it.size.height}")
@@ -539,13 +538,13 @@ fun ExpressiveCallScreen(
                 },
                 details = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
+                        // A long name shrinks to be read whole before it is cut.
+                        val nameStyle = if (isLandscape) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.displaySmallEmphasized
+                        FittedText(
                             text = shownName,
-                            style = if (isLandscape) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.displaySmallEmphasized,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            style = nameStyle.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center),
+                            minFontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                            maxLines = 2
                         )
 
                         if (!company.isNullOrBlank()) {
@@ -994,6 +993,22 @@ fun formatDuration(seconds: Long): String {
     val m = seconds / 60
     val s = seconds % 60
     return String.format(Locale.getDefault(), "%02d:%02d", m, s)
+}
+
+/**
+ * [color], brought towards the text colour of [background] until it reads on it: a theme colour made
+ * to fill buttons can be too dark on a dark surface, or too light on a light one.
+ */
+private fun readableOn(color: Color, background: Color, minContrast: Double = 4.5): Color {
+    val bg = background.copy(alpha = 1f)
+    val towards = if (bg.luminance() < 0.5f) Color.White else Color.Black
+    var step = 0
+    var candidate = color
+    while (step < 10 && ColorUtils.calculateContrast(candidate.toArgb(), bg.toArgb()) < minContrast) {
+        step++
+        candidate = lerp(color, towards, step / 10f)
+    }
+    return candidate
 }
 
 /**
@@ -1672,6 +1687,8 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
 
 private val OtherCallNameMinFontSize = 10.sp
 private val MinHeroAvatarSize = 72.dp
+// What the details keep clear of the buttons under them.
+private val HeroBottomClearance = 20.dp
 
 /**
  * The avatar above [details], at [fullAvatarSize] while both fit in the height given, smaller (down to
@@ -1689,15 +1706,25 @@ private fun HeroFittingAvatar(
         val detailsHeight = detailsPlaceables.sumOf { it.height }
         // The avatar is followed by its own spacing, 20.dp at most, and the details keep a little
         // clear of what is under them.
-        val room = constraints.maxHeight - detailsHeight - 20.dp.roundToPx() - 12.dp.roundToPx()
+        val room = constraints.maxHeight - detailsHeight - 20.dp.roundToPx() - HeroBottomClearance.roundToPx()
         val avatarSize = if (constraints.maxHeight == Constraints.Infinity) {
             fullAvatarSize
         } else {
             room.toDp().coerceIn(MinHeroAvatarSize, fullAvatarSize)
         }
-        val avatarPlaceables = subcompose("avatar") {
+        var avatarPlaceables = subcompose("avatar") {
             CompositionLocalProvider(LocalHeroAvatarSize provides avatarSize, content = avatar)
         }.map { it.measure(loose) }
+        // The avatar takes a little more than its size (the rings around it while it rings, its
+        // spacing): what still does not fit comes off it, in proportion.
+        val overflow = avatarPlaceables.sumOf { it.height } + detailsHeight + HeroBottomClearance.roundToPx() - constraints.maxHeight
+        if (constraints.maxHeight != Constraints.Infinity && overflow > 0 && avatarSize > MinHeroAvatarSize) {
+            val slot = avatarPlaceables.sumOf { it.height }.coerceAtLeast(1)
+            val smaller = (avatarSize * (1f - overflow.toFloat() / slot)).coerceIn(MinHeroAvatarSize, avatarSize)
+            avatarPlaceables = subcompose("avatarSmaller") {
+                CompositionLocalProvider(LocalHeroAvatarSize provides smaller, content = avatar)
+            }.map { it.measure(loose) }
+        }
         val avatarHeight = avatarPlaceables.sumOf { it.height }
         val width = (avatarPlaceables + detailsPlaceables).maxOf { it.width }
         layout(width, avatarHeight + detailsHeight) {
@@ -1705,6 +1732,57 @@ private fun HeroFittingAvatar(
             (avatarPlaceables + detailsPlaceables).forEach {
                 it.placeRelative((width - it.width) / 2, y)
                 y += it.height
+            }
+        }
+    }
+}
+
+private val StatusPillSimGap = 12.dp
+private val StatusPillCorner = 20.dp
+private val StatusPillLineGap = 6.dp
+
+/**
+ * The status bubble's content: [status], with [sim] at its end when that does not make the status
+ * take more lines, else under it, so that neither is squeezed into the other's room.
+ */
+@Composable
+private fun StatusPillContent(
+    status: @Composable () -> Unit,
+    sim: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    Layout(
+        content = {
+            status()
+            sim?.invoke()
+        },
+        modifier = modifier
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val simPlaceable = measurables.getOrNull(1)?.measure(loose)
+        val gap = StatusPillSimGap.roundToPx()
+        // Beside the status when that costs it no extra line, else under it.
+        val besides = simPlaceable == null || run {
+            val narrower = constraints.maxWidth - simPlaceable.width - gap
+            narrower > 0 && measurables[0].maxIntrinsicHeight(narrower) <= measurables[0].maxIntrinsicHeight(constraints.maxWidth)
+        }
+        if (besides) {
+            val statusPlaceable = measurables[0].measure(
+                loose.copy(maxWidth = constraints.maxWidth - (simPlaceable?.let { it.width + gap } ?: 0))
+            )
+            val width = statusPlaceable.width + (simPlaceable?.let { it.width + gap } ?: 0)
+            val height = maxOf(statusPlaceable.height, simPlaceable?.height ?: 0)
+            layout(width, height) {
+                statusPlaceable.placeRelative(0, (height - statusPlaceable.height) / 2)
+                simPlaceable?.placeRelative(statusPlaceable.width + gap, (height - simPlaceable.height) / 2)
+            }
+        } else {
+            val statusPlaceable = measurables[0].measure(loose)
+            val lineGap = StatusPillLineGap.roundToPx()
+            val width = maxOf(statusPlaceable.width, simPlaceable!!.width)
+            layout(width, statusPlaceable.height + lineGap + simPlaceable.height) {
+                statusPlaceable.placeRelative((width - statusPlaceable.width) / 2, 0)
+                simPlaceable.placeRelative((width - simPlaceable.width) / 2, statusPlaceable.height + lineGap)
             }
         }
     }
