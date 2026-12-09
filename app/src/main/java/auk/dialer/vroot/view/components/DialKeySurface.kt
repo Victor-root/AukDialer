@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 val DialKeyWidth = 96.dp
+val DialKeyHeight = 64.dp
+val DialKeyCompactHeight = 42.dp
 
 /**
  * The look of a dialpad key, for the dialpad and for the keypad during a call: a rounded rectangle
@@ -32,6 +34,7 @@ fun DialKeySurface(
     compact: Boolean,
     modifier: Modifier = Modifier,
     width: Dp = DialKeyWidth,
+    height: Dp = if (compact) DialKeyCompactHeight else DialKeyHeight,
     content: @Composable (isPressed: Boolean) -> Unit
 ) {
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -47,7 +50,7 @@ fun DialKeySurface(
     )
     Surface(
         modifier = Modifier
-            .size(width = width, height = if (compact) 42.dp else 64.dp)
+            .size(width = width, height = height)
             .scale(scale)
             .then(modifier),
         shape = RoundedCornerShape(cornerRadius),

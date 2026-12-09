@@ -816,8 +816,9 @@ fun ExpressiveCallScreen(
                     // the button grid leave it too little room; anchoring to the top when the keypad
                     // is open sends any overflow down into the keypad instead of behind the status bar.
                     verticalArrangement = if (showKeypad) Arrangement.Top else Arrangement.Center,
-                    modifier = Modifier
-                        .weight(1f)
+                    // With the keypad open, the header takes only its own height, and the keypad
+                    // the rest, its keys sized to it.
+                    modifier = (if (showKeypad) Modifier else Modifier.weight(1f))
                         .then(
                             if (BuildConfig.DEBUG_TOOLS) {
                                 Modifier.onGloballyPositioned {
@@ -830,8 +831,8 @@ fun ExpressiveCallScreen(
                 }
 
                 if (showKeypad && !callHasEnded) {
-                    Box(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp), contentAlignment = Alignment.Center) {
-                        keypadSection(shortScreen || otherCall != null)
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp), contentAlignment = Alignment.Center) {
+                        keypadSection(shortScreen)
                     }
                 }
 

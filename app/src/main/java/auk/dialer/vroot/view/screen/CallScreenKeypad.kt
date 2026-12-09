@@ -43,11 +43,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.DialKeySurface
+import auk.dialer.vroot.view.components.DialKeyCompactHeight
+import auk.dialer.vroot.view.components.DialKeyHeight
 import auk.dialer.vroot.view.components.DialKeyWidth
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val AUK_KEYPAD_ACCESSIBLE_TONE_MILLIS = 160L
+private val CompactDigitsBelow = 52.dp
 
 private val AUK_KEYPAD_ROWS: List<List<Char>> = listOf(
     listOf('1', '2', '3'),
@@ -80,12 +83,19 @@ fun InCallKeypad(
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         // Three keys across, with a little room between them on a narrow screen.
         val keyWidth = ((maxWidth - sidePadding * 2) / 3 - 8.dp).coerceAtMost(DialKeyWidth)
+        // Four rows down, as tall as the room given allows, the typed digits above them.
+        val rowSpacing = if (compact) 6.dp else 12.dp
+        val keyHeight = if (constraints.hasBoundedHeight) {
+            ((maxHeight - actionSize - rowSpacing * 4) / 4).coerceIn(DialKeyCompactHeight, DialKeyHeight)
+        } else {
+            if (compact) DialKeyCompactHeight else DialKeyHeight
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = sidePadding),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 12.dp)
+            verticalArrangement = Arrangement.spacedBy(rowSpacing)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -143,8 +153,8 @@ fun InCallKeypad(
                     keyRow.forEach { key ->
                         InCallKeypadKey(
                             key = key,
-                            compact = compact,
                             width = keyWidth,
+                            height = keyHeight,
                             onDown = {
                                 view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                 onDigitDown(key)
@@ -168,19 +178,22 @@ fun InCallKeypad(
 @Composable
 private fun InCallKeypadKey(
     key: Char,
-    compact: Boolean,
     width: Dp,
+    height: Dp,
     onDown: () -> Unit,
     onUp: () -> Unit,
     onAccessibleTap: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val keyLabel = stringResource(R.string.callkp_digit_desc, key.toString())
+    // A low key takes the smaller digits the compact dialpad has.
+    val compact = height < CompactDigitsBelow
 
     DialKeySurface(
         interactionSource = interactionSource,
         compact = compact,
         width = width,
+        height = height,
         modifier = Modifier
             .pointerInput(key) {
                 detectTapGestures(
