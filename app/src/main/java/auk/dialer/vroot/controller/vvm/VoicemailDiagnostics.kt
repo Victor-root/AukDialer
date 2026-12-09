@@ -48,6 +48,8 @@ object VoicemailDiagnostics {
         appendLine()
         appendVoicemails(context)
         appendLine()
+        appendAudioDownload(context)
+        appendLine()
         appendStatusRows(context)
         appendLine()
         appendVoicemailApps(context)
@@ -191,6 +193,29 @@ object VoicemailDiagnostics {
             appendLine("  maxGreetingS=${credentials.maxGreetingLengthSeconds ?: 0} maxMessageS=${credentials.maxVoicemailLengthSeconds ?: 0}")
             appendLine("  storedAt=${store.storedAtMs(subId) ?: 0}")
         }
+    }
+
+    /** Whether each app that listed messages downloads their audio when the dialer asks. */
+    private fun StringBuilder.appendAudioDownload(context: Context) {
+        appendLine("-- Audio download on request --")
+        val sources = try {
+            context.contentResolver.query(
+                VoicemailContract.Voicemails.CONTENT_URI,
+                arrayOf(VoicemailContract.Voicemails.SOURCE_PACKAGE),
+                null,
+                null,
+                null,
+            )?.use { cursor -> buildSet { while (cursor.moveToNext()) cursor.getString(0)?.let(::add) } }.orEmpty()
+        } catch (e: Exception) {
+            appendLine("query failed: ${e.javaClass.simpleName}: ${e.message}")
+            return
+        }
+        val others = sources - context.packageName
+        if (others.isEmpty()) {
+            appendLine("<no message from another app>")
+            return
+        }
+        others.forEach { appendLine("  $it offersDownload=${VoicemailFetchRequest.isOffered(context, it)}") }
     }
 
     private fun StringBuilder.appendVoicemails(context: Context) {

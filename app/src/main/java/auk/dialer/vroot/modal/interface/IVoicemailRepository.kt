@@ -14,6 +14,12 @@ interface IVoicemailRepository {
     fun delete(id: Long): Result<Unit>
 
     /**
+     * Asks the app [voicemail] came from to download its audio, which then arrives as a change to
+     * its row. False when that app takes no such request.
+     */
+    fun requestContent(voicemail: Voicemail): Boolean
+
+    /**
      * Registers the carrier SMS filter on every active SIM. Returns how many accepted it. With
      * [provisionMissing], a SIM with no mailbox settings yet asks its carrier for them.
      */

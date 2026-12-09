@@ -96,6 +96,7 @@ fun VoicemailScreenContent(
     val message by viewModel.message.collectAsState()
     val audioUnavailable by viewModel.audioUnavailable.collectAsState()
     val isSpeakerOn by viewModel.isSpeakerOn.collectAsState()
+    val downloadingId by viewModel.downloadingId.collectAsState()
     val status by viewModel.status.collectAsState()
     val syncFailed by viewModel.syncFailed.collectAsState()
     val syncFoundNothing by viewModel.syncFoundNothing.collectAsState()
@@ -303,6 +304,7 @@ fun VoicemailScreenContent(
                                                     voicemail = voicemail,
                                                     sim = voicemail.phoneAccountId?.let { sims[it] },
                                                     showSimName = showSimName,
+                                                    isDownloading = downloadingId == voicemail.id,
                                                     isCurrent = playingId == voicemail.id,
                                                     isPlaying = playerIsPlaying && playingId == voicemail.id,
                                                     positionMs = playingPositionMs,
@@ -343,6 +345,7 @@ private fun VoicemailRow(
     voicemail: Voicemail,
     sim: SimBadge?,
     showSimName: Boolean,
+    isDownloading: Boolean,
     isCurrent: Boolean,
     isPlaying: Boolean,
     positionMs: () -> Int,
@@ -371,7 +374,9 @@ private fun VoicemailRow(
             photoUri = voicemail.photoUri,
             avatarIcon = if (voicemail.contactName == null) Icons.Outlined.Voicemail else null,
             emphasized = !voicemail.isRead,
-            canPlay = voicemail.hasContent,
+            // Another app's message without its audio yet can be asked to download it.
+            canPlay = voicemail.hasContent || !voicemail.isOwnedBy(context.packageName),
+            isLoading = isDownloading,
             isCurrent = isCurrent,
             isPlaying = isPlaying,
             positionMs = positionMs,

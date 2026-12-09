@@ -8,8 +8,10 @@ import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.telephony.VisualVoicemailSmsFilterSettings
 import android.util.Log
+import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.vvm.ProvisioningState
+import auk.dialer.vroot.controller.vvm.VoicemailFetchRequest
 import auk.dialer.vroot.controller.vvm.VvmCarrierConfig
 import auk.dialer.vroot.controller.vvm.VvmCredentialsStore
 import auk.dialer.vroot.controller.vvm.VvmImapClient
@@ -189,6 +191,13 @@ class VoicemailRepository(
             }
             pushSeenFlagToServer(id, isRead)
         }
+    }
+
+    override fun requestContent(voicemail: Voicemail): Boolean {
+        val source = voicemail.sourcePackage ?: return false
+        val sent = VoicemailFetchRequest.send(context, voicemail.id, source)
+        if (BuildConfig.DEBUG_TOOLS) Log.d(LOG_TAG, "audio download asked of $source for ${voicemail.id}: sent=$sent")
+        return sent
     }
 
     override fun delete(id: Long): Result<Unit> {

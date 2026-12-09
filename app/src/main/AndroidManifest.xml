@@ -52,6 +52,11 @@
         <package android:name="com.google.android.apps.meetings" />
         <package android:name="us.zoom.videomeetings" />
         <package android:name="org.telegram.messenger" />
+        <!-- The phone's own visual voicemail, asked to download a message's audio. -->
+        <intent>
+            <action android:name="android.intent.action.FETCH_VOICEMAIL" />
+            <data android:mimeType="vnd.android.cursor.item/voicemail" />
+        </intent>
     </queries>
 
     <application

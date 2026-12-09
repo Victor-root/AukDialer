@@ -32,6 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -68,6 +70,8 @@ fun AudioMessageRow(
     actions: List<AudioRowAction>,
     // Shown after the details, such as the SIM a message came on.
     subtitleEnd: (@Composable () -> Unit)? = null,
+    // Its audio is still being fetched: a spinner stands in for the play button.
+    isLoading: Boolean = false,
     // Selecting several rows, as in the call log: a long press starts it, then a tap adds or
     // removes a row. Playback and the menu step aside meanwhile.
     selected: Boolean = false,
@@ -141,7 +145,17 @@ fun AudioMessageRow(
                 }
             }
 
-            if (canPlay && !selectionMode) {
+            if (isLoading && !selectionMode) {
+                val loadingDescription = stringResource(R.string.voicemail_audio_downloading)
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics { contentDescription = loadingDescription },
+                    contentAlignment = Alignment.Center
+                ) {
+                    AukSmallProgressIndicator()
+                }
+            } else if (canPlay && !selectionMode) {
                 IconButton(onClick = onToggle) {
                     Icon(
                         // Rounded variants: same glyphs with softened corners.

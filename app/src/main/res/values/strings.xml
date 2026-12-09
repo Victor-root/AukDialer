@@ -788,6 +788,9 @@
     <string name="voicemail_audio_unavailable">This recording is no longer available.</string>
     <string name="voicemail_delete_failed">Could not delete the voicemail. Check your connection and try again.</string>
     <string name="voicemail_playback_failed">This voicemail could not be played.</string>
+    <string name="voicemail_audio_downloading">Downloading the message</string>
+    <string name="voicemail_audio_not_offered">Your phone keeps this message’s audio to itself. Call your voicemail to listen to it.</string>
+    <string name="voicemail_audio_download_failed">The message’s audio did not arrive. Check your mobile data, or call your voicemail to listen to it.</string>
     <string name="voicemail_needs_default_dialer_title">Visual voicemail unavailable</string>
     <string name="voicemail_needs_default_dialer_description">AukDialer must be your default phone app to receive voicemails from your carrier.</string>
     <string name="notif_channel_voicemail">Voicemail</string>

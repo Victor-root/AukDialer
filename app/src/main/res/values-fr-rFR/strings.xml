@@ -616,6 +616,9 @@
     <string name="voicemail_audio_unavailable">Cet enregistrement n’est plus disponible.</string>
     <string name="voicemail_delete_failed">Impossible de supprimer le message vocal. Vérifiez votre connexion et réessayez.</string>
     <string name="voicemail_playback_failed">Ce message vocal n’a pas pu être lu.</string>
+    <string name="voicemail_audio_downloading">Téléchargement du message</string>
+    <string name="voicemail_audio_not_offered">Votre téléphone garde le son de ce message pour lui. Appelez votre messagerie pour l’écouter.</string>
+    <string name="voicemail_audio_download_failed">Le son du message n’est pas arrivé. Vérifiez vos données mobiles, ou appelez votre messagerie pour l’écouter.</string>
     <string name="voicemail_needs_default_dialer_title">Messagerie vocale visuelle indisponible</string>
     <string name="voicemail_needs_default_dialer_description">AukDialer doit être votre application de téléphone par défaut pour recevoir les messages vocaux de votre opérateur.</string>
     <string name="notif_channel_voicemail">Messagerie vocale</string>
