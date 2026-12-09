@@ -314,6 +314,12 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_SEARCH_MATCH_MODE = "search_match_mode"
         const val KEY_QUICK_RESPONSE_ENABLED = "quick_response_enabled"
         const val KEY_INCOMING_CALL_UI_MODE = "incoming_call_ui_mode"
+        // Whether a SIM's badge on calls and voicemail has its name beside it.
+        const val KEY_SIM_SHOW_NAME = "sim_show_name"
+        private const val SIM_NAME_PREFIX = "sim_name_"
+
+        /** Where the name the user gives the SIM kept under [simKey] is stored. */
+        fun simNameKey(simKey: String) = SIM_NAME_PREFIX + simKey
         const val KEY_CALL_BACKGROUND_STYLE = "call_background_style"
 
         // What the call screen shows behind it when no image is set for the call.

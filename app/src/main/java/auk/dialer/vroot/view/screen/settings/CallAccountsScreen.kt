@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.view.components.AukSelectionDialog
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukListItem
@@ -82,6 +83,8 @@ fun CallAccountsScreen(
     // Only the SIMs really in the phone, and no choice at all with a single one.
     val simAccounts = rememberCallCapablePhoneAccounts()
     val simLabels = rememberSimLabels(simAccounts)
+    val simCards = remember(settingsState) { SimBadges.all(context, prefs) }
+    val showSimName = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIM_SHOW_NAME, false) }
 
     var defaultCallBg by remember(settingsState) { mutableStateOf(CallBackgroundStore.defaultModel(context)) }
     var savingCallBg by remember { mutableStateOf(false) }
@@ -185,6 +188,12 @@ fun CallAccountsScreen(
                             }
                         }
                     )
+                }
+            }
+
+            if (simCards.isNotEmpty()) {
+                item {
+                    SimCardsSettings(simCards, prefs, showSimName)
                 }
             }
 

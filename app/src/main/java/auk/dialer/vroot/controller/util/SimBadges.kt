@@ -8,8 +8,9 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.data.SimBadge
 
 /**
- * The SIMs as Android's settings show them: slot number, colour and name. Only on a phone with more than
- * one SIM: with a single one, which SIM it was tells nothing.
+ * The SIMs as Android's settings show them: slot number, colour and name, the name one the user
+ * may replace in the app's settings. Only on a phone with more than one SIM: with a single one,
+ * which SIM it was tells nothing.
  */
 object SimBadges {
 
@@ -22,42 +23,67 @@ object SimBadges {
     /** The id of the debug test line, the one posing as [sim] when it is 1 or 2. */
     fun debugLineId(sim: Int): String = if (sim in 1..DebugSimColors.size) "${DEBUG_LINE_ID}_sim$sim" else DEBUG_LINE_ID
 
-    /**
-     * Keyed by both ids a phone account can carry: the SIM's iccId on some devices, its
-     * subscription id on others. Empty with a single SIM.
-     */
-    fun byAccountId(context: Context): Map<String, SimBadge> = try {
+    private fun debugSim(context: Context, prefs: PreferenceManager, sim: Int): SimBadge =
+        badge(prefs, debugLineId(sim), sim, DebugSimColors[sim - 1], context.getString(DebugSimNames[sim - 1]))
+
+    private fun badge(prefs: PreferenceManager, key: String, number: Int, color: Int, systemName: String?) = SimBadge(
+        key = key,
+        number = number,
+        color = color,
+        systemName = systemName,
+        name = prefs.getString(PreferenceManager.simNameKey(key), null)?.trim()?.takeIf { it.isNotEmpty() } ?: systemName
+    )
+
+    /** The phone's SIMs, each with its account ids: none with a single SIM. */
+    private fun phoneSims(context: Context, prefs: PreferenceManager): List<Pair<SimBadge, List<String>>> = try {
         val subs = context.getSystemService(SubscriptionManager::class.java)
             ?.activeSubscriptionInfoList
             ?.takeIf { it.size > 1 }
             .orEmpty()
-        buildMap {
-            subs.forEachIndexed { index, sub ->
+        subs.mapIndexed { index, sub ->
+            val sim = badge(
+                prefs = prefs,
+                key = sub.subscriptionId.toString(),
                 // An eSIM has no slot of its own: its place among the SIMs stands in.
-                val sim = SimBadge(
-                    number = (sub.simSlotIndex.takeIf { it >= 0 } ?: index) + 1,
-                    color = sub.iconTint,
-                    name = sub.displayName?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-                )
-                sub.iccId?.takeIf { it.isNotBlank() }?.let { put(it, sim) }
-                put(sub.subscriptionId.toString(), sim)
-            }
+                number = (sub.simSlotIndex.takeIf { it >= 0 } ?: index) + 1,
+                color = sub.iconTint,
+                systemName = sub.displayName?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            )
+            // A phone account carries the SIM's iccId on some devices, its subscription id on others.
+            sim to listOfNotNull(sub.iccId?.takeIf { it.isNotBlank() }, sub.subscriptionId.toString())
         }
     } catch (_: Exception) {
-        emptyMap()
+        emptyList()
+    }
+
+    /**
+     * The SIMs whose name can be changed in the settings. A debug build on a phone with a single
+     * SIM lists the simulated call's two test SIMs instead, so that the settings can be tried.
+     */
+    fun all(context: Context, prefs: PreferenceManager): List<SimBadge> {
+        val sims = phoneSims(context, prefs).map { it.first }
+        if (sims.isEmpty() && BuildConfig.DEBUG_TOOLS && !BuildConfig.TRIAL) {
+            return (1..DebugSimColors.size).map { debugSim(context, prefs, it) }
+        }
+        return sims
+    }
+
+    /** Keyed by every account id each SIM can go by. Empty with a single SIM. */
+    fun byAccountId(context: Context, prefs: PreferenceManager): Map<String, SimBadge> = buildMap {
+        phoneSims(context, prefs).forEach { (sim, ids) -> ids.forEach { put(it, sim) } }
     }
 
     /** The SIM a call came on or goes out on, null with a single SIM or when it cannot be told. */
-    fun forCall(context: Context, details: Call.Details): SimBadge? {
+    fun forCall(context: Context, prefs: PreferenceManager, details: Call.Details): SimBadge? {
         val accountId = details.accountHandle?.id ?: return null
         if (BuildConfig.DEBUG_TOOLS) {
             (1..DebugSimColors.size).firstOrNull { debugLineId(it) == accountId }
-                ?.let { return SimBadge(it, DebugSimColors[it - 1], context.getString(DebugSimNames[it - 1])) }
+                ?.let { return debugSim(context, prefs, it) }
         }
-        return byAccountId(context)[accountId]
+        return byAccountId(context, prefs)[accountId]
     }
 
-    /** What to call [sim] in words: the name it was given, else its slot number. */
+    /** What to call [sim] in words: its name, else its slot number. */
     fun label(context: Context, sim: SimBadge): String =
         sim.name ?: context.getString(R.string.call_screen_sim_label, sim.number.toString())
 }

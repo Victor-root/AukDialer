@@ -303,7 +303,7 @@ class CallService : InCallService() {
 
     /** "SIM 1" or "SIM 2", on a phone with more than one SIM. */
     private fun simLabelFor(call: Call): String? =
-        SimBadges.forCall(this, call.details)?.let { SimBadges.label(this, it) }
+        SimBadges.forCall(this, preferenceManager, call.details)?.let { SimBadges.label(this, it) }
 
     private fun updateForwarding(call: Call) {
         val numbers = call.details.extras?.getStringArrayList(Connection.EXTRA_LAST_FORWARDED_NUMBER).orEmpty()

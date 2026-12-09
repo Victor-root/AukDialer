@@ -75,7 +75,7 @@ import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
-import auk.dialer.vroot.view.components.SimBadgeIcon
+import auk.dialer.vroot.view.components.SimBadgeWithName
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import coil.compose.AsyncImage
@@ -164,7 +164,8 @@ fun ExpressiveCallScreen(
     }
 
     // Which SIM, on a phone with more than one.
-    val sim = remember(call) { SimBadges.forCall(context, call.details) }
+    val sim = remember(call) { SimBadges.forCall(context, preferenceManager, call.details) }
+    val showSimName = remember { preferenceManager.getBoolean(PreferenceManager.KEY_SIM_SHOW_NAME, false) }
     // A forwarded call says where it was forwarded from, by name when that number is a contact.
     val forwarding = CallService.forwarding.collectAsState().value[call]
     val forwardedNumber = forwarding?.from?.lastOrNull()
@@ -510,7 +511,13 @@ fun ExpressiveCallScreen(
                 }
 
                 if (sim != null) {
-                    SimBadgeIcon(sim, Modifier.padding(top = 10.dp), height = 20.dp)
+                    SimBadgeWithName(
+                        sim = sim,
+                        showName = showSimName,
+                        textStyle = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(top = 10.dp),
+                        height = 20.dp
+                    )
                 }
                 if (forwardedText != null) {
                     CallInfoPill(forwardedText)

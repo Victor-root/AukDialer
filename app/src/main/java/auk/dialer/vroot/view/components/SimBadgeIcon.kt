@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
@@ -15,7 +16,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.controller.util.SimBadges
@@ -59,6 +62,33 @@ fun SimBadgeIcon(sim: SimBadge, modifier: Modifier = Modifier, height: Dp = 15.d
             fontSize = fontSize,
             lineHeight = fontSize,
             fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+/** A SIM's badge, with its name beside it when the settings ask for it. */
+@Composable
+fun SimBadgeWithName(
+    sim: SimBadge,
+    showName: Boolean,
+    textStyle: TextStyle,
+    modifier: Modifier = Modifier,
+    height: Dp = 15.dp,
+    textColor: Color = Color.Unspecified
+) {
+    if (!showName) {
+        SimBadgeIcon(sim, modifier, height)
+        return
+    }
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        SimBadgeIcon(sim, height = height)
+        Text(
+            text = SimBadges.label(LocalContext.current, sim),
+            modifier = Modifier.padding(start = height * 0.35f),
+            style = textStyle,
+            color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

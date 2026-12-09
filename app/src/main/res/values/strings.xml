@@ -475,6 +475,13 @@
     <string name="settings_call_enabled">Enabled</string>
     <string name="settings_call_disabled">Disabled</string>
     <string name="settings_call_default_sim">Default SIM</string>
+    <string name="settings_sim_show_name">Show SIM names</string>
+    <string name="settings_sim_show_name_supporting">Beside the SIM icon, during calls and in voicemail</string>
+    <string name="settings_sim_rename_supporting">SIM %1$s · tap to rename</string>
+    <string name="settings_sim_rename_title">Rename SIM %1$s</string>
+    <string name="settings_sim_rename_label">Name</string>
+    <string name="settings_sim_rename_hint_android">Leave it empty to use the name set in Android: %1$s</string>
+    <string name="settings_sim_rename_hint_none">Leave it empty to show its slot number</string>
     <string name="settings_call_calling_accounts">Calling accounts</string>
     <string name="settings_call_calling_accounts_supporting">Configure carrier settings (Call Waiting, Forwarding, etc.)</string>
     <string name="settings_call_t9_dialing">T9 dialing</string>

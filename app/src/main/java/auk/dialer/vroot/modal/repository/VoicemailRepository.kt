@@ -19,7 +19,6 @@ import auk.dialer.vroot.controller.vvm.VvmSyncEngine
 import auk.dialer.vroot.controller.vvm.VvmSyncWorker
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.modal.`interface`.IVoicemailRepository
-import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.Voicemail
 import auk.dialer.vroot.modal.data.VoicemailProbeResult
@@ -91,7 +90,7 @@ class VoicemailRepository(
             // the selection outright; an unfiltered read beats no read at all.
             ?: queryVoicemails(null)
             ?: return emptyList()
-        return resolveContacts(withSims(preferOwnCopies(items)))
+        return resolveContacts(preferOwnCopies(items))
     }
 
     /**
@@ -117,17 +116,6 @@ class VoicemailRepository(
             if (sameMessage != null) sameMessage += item else copiesOfEach += mutableListOf(item)
         }
         return copiesOfEach.map { copies -> copies.firstOrNull { it.sourcePackage == ours } ?: copies.first() }
-    }
-
-    /** Attaches its SIM to each row, on a phone with more than one SIM. */
-    private fun withSims(items: List<Voicemail>): List<Voicemail> {
-        if (items.none { !it.phoneAccountId.isNullOrBlank() }) return items
-        val sims = SimBadges.byAccountId(context)
-        if (sims.isEmpty()) return items
-        return items.map { item ->
-            val sim = item.phoneAccountId?.let { sims[it] }
-            if (sim == null) item else item.copy(sim = sim)
-        }
     }
 
     /** Returns null when the query itself failed, as opposed to an empty mailbox. */

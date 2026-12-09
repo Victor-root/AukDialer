@@ -36,7 +36,9 @@ import auk.dialer.vroot.controller.util.formatDuration
 import auk.dialer.vroot.controller.util.formatTime
 import auk.dialer.vroot.controller.util.getDefaultDialerIntent
 import auk.dialer.vroot.controller.util.makeCall
-import auk.dialer.vroot.view.components.SimBadgeIcon
+import auk.dialer.vroot.controller.util.SimBadges
+import auk.dialer.vroot.modal.data.SimBadge
+import auk.dialer.vroot.view.components.SimBadgeWithName
 import auk.dialer.vroot.debug.VoicemailDebugMenu
 import auk.dialer.vroot.modal.data.Voicemail
 import auk.dialer.vroot.modal.data.VoicemailStatus
@@ -54,6 +56,7 @@ import auk.dialer.vroot.view.components.TopBar
 import auk.dialer.vroot.view.components.rememberHeaderSearchState
 import auk.dialer.vroot.view.components.navigationTabLabel
 import auk.dialer.vroot.controller.util.PreferenceManager
+import org.koin.compose.koinInject
 import auk.dialer.vroot.view.screen.transitions.NoTransitions
 import auk.dialer.vroot.view.theme.aukExceptBottom
 import com.ramcosta.composedestinations.annotation.Destination
@@ -96,6 +99,11 @@ fun VoicemailScreenContent(
     val status by viewModel.status.collectAsState()
     val syncFailed by viewModel.syncFailed.collectAsState()
     val syncFoundNothing by viewModel.syncFoundNothing.collectAsState()
+    // The SIM each message came on, on a phone with more than one, as the settings name it.
+    val prefs = koinInject<PreferenceManager>()
+    val settingsState by prefs.settingsChanged.collectAsState()
+    val sims = remember(settingsState) { SimBadges.byAccountId(context, prefs) }
+    val showSimName = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIM_SHOW_NAME, false) }
 
     var selectedIds by remember { mutableStateOf(setOf<Long>()) }
     val isSelecting = selectedIds.isNotEmpty()
@@ -293,6 +301,8 @@ fun VoicemailScreenContent(
                                             ) {
                                                 VoicemailRow(
                                                     voicemail = voicemail,
+                                                    sim = voicemail.phoneAccountId?.let { sims[it] },
+                                                    showSimName = showSimName,
                                                     isCurrent = playingId == voicemail.id,
                                                     isPlaying = playerIsPlaying && playingId == voicemail.id,
                                                     positionMs = playingPositionMs,
@@ -331,6 +341,8 @@ fun VoicemailScreenContent(
 @Composable
 private fun VoicemailRow(
     voicemail: Voicemail,
+    sim: SimBadge?,
+    showSimName: Boolean,
     isCurrent: Boolean,
     isPlaying: Boolean,
     positionMs: () -> Int,
@@ -390,7 +402,16 @@ private fun VoicemailRow(
                     onClick = onDelete
                 )
             ),
-            subtitleEnd = voicemail.sim?.let { sim -> { SimBadgeIcon(sim) } },
+            subtitleEnd = sim?.let {
+                {
+                    SimBadgeWithName(
+                        sim = it,
+                        showName = showSimName,
+                        textStyle = MaterialTheme.typography.bodySmall,
+                        textColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
             selected = selected,
             selectionMode = selectionMode,
             onToggleSelection = onToggleSelection
