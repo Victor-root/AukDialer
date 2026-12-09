@@ -340,6 +340,8 @@
     <string name="settings_debug_call_presentation_payphone">Cabine téléphonique</string>
     <string name="settings_debug_call_sim">Carte SIM</string>
     <string name="settings_debug_call_sim_line">Ligne de test, sans SIM</string>
+    <string name="settings_debug_call_sim_name_1">Perso</string>
+    <string name="settings_debug_call_sim_name_2">Pro</string>
     <string name="settings_debug_call_forwarding">Appel transféré</string>
     <string name="settings_debug_call_forwarding_none">Non</string>
     <string name="settings_debug_call_forwarding_notice">Signalé, sans le numéro</string>

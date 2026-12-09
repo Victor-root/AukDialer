@@ -12,20 +12,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.modal.data.SimBadge
 
 /** A SIM as a small plain card in the colour Android's settings give it, its slot number on it. */
 @Composable
 fun SimBadgeIcon(sim: SimBadge, modifier: Modifier = Modifier, height: Dp = 15.dp) {
     val color = Color(sim.color)
-    val description = stringResource(R.string.call_screen_sim_label, sim.number.toString())
+    val description = SimBadges.label(LocalContext.current, sim)
     val fontSize = with(LocalDensity.current) { (height * 0.6f).toSp() }
     Box(
         modifier = modifier

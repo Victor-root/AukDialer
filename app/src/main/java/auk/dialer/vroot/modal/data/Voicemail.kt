@@ -18,8 +18,11 @@ data class Voicemail(
     fun isOwnedBy(packageName: String): Boolean = sourcePackage == packageName
 }
 
-/** A SIM as Android's settings show it: its slot number and the colour picked for it there. */
-data class SimBadge(val number: Int, val color: Int)
+/**
+ * A SIM as Android's settings show it: its slot number, the colour picked for it there and the
+ * name given to it, null when it has none.
+ */
+data class SimBadge(val number: Int, val color: Int, val name: String? = null)
 
 /**
  * Why voicemail is or is not working, so the screen can say something more

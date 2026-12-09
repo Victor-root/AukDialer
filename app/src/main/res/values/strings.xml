@@ -354,6 +354,8 @@
     <string name="settings_debug_call_presentation_payphone">Payphone</string>
     <string name="settings_debug_call_sim">SIM</string>
     <string name="settings_debug_call_sim_line">Test line, no SIM</string>
+    <string name="settings_debug_call_sim_name_1">Personal</string>
+    <string name="settings_debug_call_sim_name_2">Work</string>
     <string name="settings_debug_call_forwarding">Forwarded call</string>
     <string name="settings_debug_call_forwarding_none">No</string>
     <string name="settings_debug_call_forwarding_notice">Said so, without the number</string>
