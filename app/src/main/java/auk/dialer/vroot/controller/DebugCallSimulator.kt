@@ -4,11 +4,14 @@ import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.util.Log
 import auk.dialer.vroot.BuildConfig
+import auk.dialer.vroot.controller.util.SimBadges
 
 /**
  * Backs the debug-only "Simulate an incoming call" Settings button. Guarded by BuildConfig.DEBUG_TOOLS so
@@ -16,18 +19,17 @@ import auk.dialer.vroot.BuildConfig
  */
 object DebugCallSimulator {
     private const val TAG = "AukCallDebug"
-    private const val ACCOUNT_ID = "auk_debug_test_call"
     private const val TEST_NUMBER = "0600000000"
 
-    fun simulateIncomingCall(context: Context, number: String = TEST_NUMBER) {
+    fun simulateIncomingCall(context: Context, scenario: DebugCallScenario) {
         Log.d(TAG, "simulateIncomingCall: called, BuildConfig.DEBUG_TOOLS=${BuildConfig.DEBUG_TOOLS}")
         if (!BuildConfig.DEBUG_TOOLS) return
 
-        val callerAddress = number.ifBlank { TEST_NUMBER }
+        val callerAddress = scenario.number.ifBlank { TEST_NUMBER }
         val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
         val handle = PhoneAccountHandle(
             ComponentName(context, DebugCallConnectionService::class.java),
-            ACCOUNT_ID
+            SimBadges.debugLineId(scenario.sim)
         )
 
         try {
@@ -41,14 +43,19 @@ object DebugCallSimulator {
             return
         }
 
-        try {
-            val extras = Bundle().apply {
-                putParcelable(TelecomManager.EXTRA_INCOMING_CALL_ADDRESS, Uri.fromParts("tel", callerAddress, null))
-            }
-            telecomManager.addNewIncomingCall(handle, extras)
-            Log.d(TAG, "simulateIncomingCall: addNewIncomingCall called")
-        } catch (e: Exception) {
-            Log.e(TAG, "simulateIncomingCall: addNewIncomingCall failed", e)
+        val extras = Bundle().apply {
+            putParcelable(TelecomManager.EXTRA_INCOMING_CALL_ADDRESS, Uri.fromParts("tel", callerAddress, null))
+            // Handed as they are to the line's onCreateIncomingConnection, in its request's extras.
+            putAll(scenario.toBundle())
         }
+        // A delay leaves time to lock the phone or leave the app, to see the call arrive there.
+        Handler(Looper.getMainLooper()).postDelayed({
+            try {
+                telecomManager.addNewIncomingCall(handle, extras)
+                Log.d(TAG, "simulateIncomingCall: addNewIncomingCall called")
+            } catch (e: Exception) {
+                Log.e(TAG, "simulateIncomingCall: addNewIncomingCall failed", e)
+            }
+        }, scenario.delaySeconds * 1000L)
     }
 }

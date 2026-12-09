@@ -4,7 +4,6 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.provider.VoicemailContract
-import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.telephony.VisualVoicemailSmsFilterSettings
@@ -20,9 +19,9 @@ import auk.dialer.vroot.controller.vvm.VvmSyncEngine
 import auk.dialer.vroot.controller.vvm.VvmSyncWorker
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.modal.`interface`.IVoicemailRepository
+import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.Voicemail
-import auk.dialer.vroot.modal.data.SimBadge
 import auk.dialer.vroot.modal.data.VoicemailProbeResult
 import auk.dialer.vroot.modal.data.VoicemailStatus
 import kotlin.math.abs
@@ -120,34 +119,14 @@ class VoicemailRepository(
         return copiesOfEach.map { copies -> copies.firstOrNull { it.sourcePackage == ours } ?: copies.first() }
     }
 
-    /**
-     * Attaches its SIM to each row, on a phone with more than one SIM: with a single one it tells
-     * nothing. The provider stores the phone account id, which is either the SIM's iccId or its
-     * subscription id depending on which app imported the message, so both are looked up.
-     */
+    /** Attaches its SIM to each row, on a phone with more than one SIM. */
     private fun withSims(items: List<Voicemail>): List<Voicemail> {
         if (items.none { !it.phoneAccountId.isNullOrBlank() }) return items
-        val sims = simsByAccountId()
+        val sims = SimBadges.byAccountId(context)
         if (sims.isEmpty()) return items
         return items.map { item ->
             val sim = item.phoneAccountId?.let { sims[it] }
             if (sim == null) item else item.copy(sim = sim)
-        }
-    }
-
-    private fun simsByAccountId(): Map<String, SimBadge> {
-        return try {
-            val subs = activeSubscriptions()?.takeIf { it.size > 1 } ?: return emptyMap()
-            buildMap {
-                subs.forEachIndexed { index, sub ->
-                    // An eSIM has no slot of its own: its place among the SIMs stands in.
-                    val sim = SimBadge((sub.simSlotIndex.takeIf { it >= 0 } ?: index) + 1, sub.iconTint)
-                    sub.iccId?.takeIf { it.isNotBlank() }?.let { put(it, sim) }
-                    put(sub.subscriptionId.toString(), sim)
-                }
-            }
-        } catch (_: Exception) {
-            emptyMap()
         }
     }
 
@@ -355,14 +334,6 @@ class VoicemailRepository(
      */
     private fun buildSmsFilterSettings(prefix: String): VisualVoicemailSmsFilterSettings =
         VisualVoicemailSmsFilterSettings.Builder().setClientPrefix(prefix).build()
-
-    private fun activeSubscriptions(): List<SubscriptionInfo>? {
-        return try {
-            context.getSystemService(SubscriptionManager::class.java)?.activeSubscriptionInfoList
-        } catch (_: Exception) {
-            null
-        }
-    }
 
     private fun pushSeenFlagToServer(rowId: Long, isRead: Boolean) {
         val meta = loadOwnedRowMeta(rowId) ?: return

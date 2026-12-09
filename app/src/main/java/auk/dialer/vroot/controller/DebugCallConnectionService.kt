@@ -1,5 +1,8 @@
 package auk.dialer.vroot.controller
 
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.telecom.Connection
 import android.telecom.ConnectionRequest
 import android.telecom.ConnectionService
@@ -55,6 +58,8 @@ class DebugCallConnectionService : ConnectionService() {
     }
 
     private fun createTestConnection(request: ConnectionRequest): Connection {
+        val scenario = DebugCallScenario.fromBundle(request.extras)
+        val handler = Handler(Looper.getMainLooper())
         return object : Connection() {
             override fun onAnswer(videoState: Int) {
                 d("connection.onAnswer")
@@ -63,20 +68,17 @@ class DebugCallConnectionService : ConnectionService() {
 
             override fun onReject(rejectReason: Int) {
                 d("connection.onReject")
-                setDisconnected(DisconnectCause(DisconnectCause.REJECTED))
-                destroy()
+                end(DisconnectCause.REJECTED)
             }
 
             override fun onDisconnect() {
                 d("connection.onDisconnect")
-                setDisconnected(DisconnectCause(DisconnectCause.LOCAL))
-                destroy()
+                end(DisconnectCause.LOCAL)
             }
 
             override fun onAbort() {
                 d("connection.onAbort")
-                setDisconnected(DisconnectCause(DisconnectCause.CANCELED))
-                destroy()
+                end(DisconnectCause.CANCELED)
             }
 
             override fun onHold() {
@@ -86,14 +88,48 @@ class DebugCallConnectionService : ConnectionService() {
             override fun onUnhold() {
                 setActive()
             }
+
+            fun end(cause: Int) {
+                handler.removeCallbacksAndMessages(null)
+                setDisconnected(DisconnectCause(cause))
+                destroy()
+            }
         }.apply {
-            setAddress(request.address, TelecomManager.PRESENTATION_ALLOWED)
+            setAddress(request.address, scenario.presentation)
             connectionCapabilities = Connection.CAPABILITY_HOLD or Connection.CAPABILITY_SUPPORT_HOLD or Connection.CAPABILITY_MUTE
             audioModeIsVoip = true
+            if (scenario.forwarding == DebugCallScenario.FORWARDING_FROM_NUMBER) {
+                putExtras(Bundle().apply {
+                    putStringArrayList(
+                        Connection.EXTRA_LAST_FORWARDED_NUMBER,
+                        arrayListOf(scenario.forwardedFrom.ifBlank { FORWARDED_FROM_NUMBER })
+                    )
+                })
+            }
+            // As a network does it: the notice comes once the call rings.
+            if (scenario.forwarding == DebugCallScenario.FORWARDING_NOTICE) {
+                handler.postDelayed({
+                    sendConnectionEvent(CallService.EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION, Bundle().apply {
+                        putInt(CallService.EXTRA_NOTIFICATION_TYPE, CallService.NOTIFICATION_TYPE_INCOMING_CALL)
+                        putInt(CallService.EXTRA_NOTIFICATION_CODE, CallService.NOTIFICATION_CODE_FORWARDED_CALL)
+                    })
+                }, FORWARDING_NOTICE_DELAY_MS)
+            }
+            if (scenario.hangUpAfterSeconds > 0) {
+                handler.postDelayed({
+                    d("caller hangs up")
+                    // Not answered, the call is missed; answered, the other side ends it.
+                    val cause = if (state == Connection.STATE_RINGING) DisconnectCause.MISSED else DisconnectCause.REMOTE
+                    setDisconnected(DisconnectCause(cause))
+                    destroy()
+                }, scenario.hangUpAfterSeconds * 1000L)
+            }
         }
     }
 
     private companion object {
         private const val TAG = "AukCallDebug"
+        private const val FORWARDED_FROM_NUMBER = "0412345678"
+        private const val FORWARDING_NOTICE_DELAY_MS = 1000L
     }
 }

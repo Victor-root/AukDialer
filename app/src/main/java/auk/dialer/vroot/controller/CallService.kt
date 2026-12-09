@@ -20,13 +20,13 @@ import android.telecom.CallAudioState
 import android.telecom.Connection
 import android.telecom.DisconnectCause
 import android.telecom.InCallService
-import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -97,11 +97,11 @@ class CallService : InCallService() {
 
         // Android's own names for the network's notice that an incoming call was forwarded: its public
         // API gives the forwarded numbers (Connection.EXTRA_LAST_FORWARDED_NUMBER) but not this notice.
-        private const val EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION = "android.telephony.event.EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION"
-        private const val EXTRA_NOTIFICATION_TYPE = "android.telephony.extra.NOTIFICATION_TYPE"
-        private const val EXTRA_NOTIFICATION_CODE = "android.telephony.extra.NOTIFICATION_CODE"
-        private const val NOTIFICATION_TYPE_INCOMING_CALL = 1
-        private const val NOTIFICATION_CODE_FORWARDED_CALL = 0
+        const val EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION = "android.telephony.event.EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION"
+        const val EXTRA_NOTIFICATION_TYPE = "android.telephony.extra.NOTIFICATION_TYPE"
+        const val EXTRA_NOTIFICATION_CODE = "android.telephony.extra.NOTIFICATION_CODE"
+        const val NOTIFICATION_TYPE_INCOMING_CALL = 1
+        const val NOTIFICATION_CODE_FORWARDED_CALL = 0
 
         private val _currentCallSession = MutableStateFlow<CallSession?>(null)
         val currentCallSession = _currentCallSession.asStateFlow()
@@ -300,6 +300,10 @@ class CallService : InCallService() {
         }
     }
 
+    /** "SIM 1" or "SIM 2", on a phone with more than one SIM. */
+    private fun simLabelFor(call: Call): String? =
+        SimBadges.forCall(this, call.details)?.let { getString(R.string.call_screen_sim_label, it.number.toString()) }
+
     private fun updateForwarding(call: Call) {
         val numbers = call.details.extras?.getStringArrayList(Connection.EXTRA_LAST_FORWARDED_NUMBER).orEmpty()
         if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "forwarding: numbers=$numbers flagged=${call in flaggedForwarded} extras=${call.details.extras}")
@@ -472,13 +476,8 @@ class CallService : InCallService() {
             ?: getString(R.string.label_unknown_number)
         val contactPhoto = getContactBitmap(privacy.photo(contact?.photoUri))
 
-        val telecomManager = getSystemService(Context.TELECOM_SERVICE) as TelecomManager
         // Which SIM took the call only means something when there is more than one.
-        val simLabel = call.details.accountHandle?.let {
-            try {
-                if (telecomManager.callCapablePhoneAccounts.size > 1) telecomManager.getPhoneAccount(it)?.label?.toString() else null
-            } catch (e: SecurityException) { null }
-        }
+        val simLabel = simLabelFor(call)
 
         val intent = Intent(this, auk.dialer.vroot.MainActivity::class.java).apply {
             action = "auk.dialer.vroot.ACTION_VIEW_RECENTS"
@@ -715,13 +714,7 @@ class CallService : InCallService() {
 
         val contactPhoto = getContactBitmap(privacy.photo(contact?.photoUri))
 
-        val telecomManager = getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-        val accountHandle = call.details.accountHandle
-        val simLabel = accountHandle?.let {
-            try {
-                telecomManager.getPhoneAccount(it)?.label?.toString()
-            } catch (e: SecurityException) { null }
-        }
+        val simLabel = simLabelFor(call)
         
         val isRinging = call.details.state == Call.STATE_RINGING
         val fullScreenIntent = Intent().setComponent(callScreenComponent).apply {

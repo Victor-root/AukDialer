@@ -11,23 +11,25 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.data.SimBadge
 
 /** A SIM as a small plain card in the colour Android's settings give it, its slot number on it. */
 @Composable
-fun SimBadgeIcon(sim: SimBadge, modifier: Modifier = Modifier) {
+fun SimBadgeIcon(sim: SimBadge, modifier: Modifier = Modifier, height: Dp = 15.dp) {
     val color = Color(sim.color)
     val description = stringResource(R.string.call_screen_sim_label, sim.number.toString())
+    val fontSize = with(LocalDensity.current) { (height * 0.6f).toSp() }
     Box(
         modifier = modifier
-            .size(width = 12.dp, height = 15.dp)
+            .size(width = height * 0.8f, height = height)
             .semantics { contentDescription = description }
             .drawBehind {
                 // The outline of a SIM card: rounded corners and its cut top right corner.
@@ -52,10 +54,10 @@ fun SimBadgeIcon(sim: SimBadge, modifier: Modifier = Modifier) {
         Text(
             text = sim.number.toString(),
             // A little low: the cut corner leaves the top of the card narrower.
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(top = height * 0.13f),
             color = if (color.luminance() > 0.5f) Color.Black else Color.White,
-            fontSize = 9.sp,
-            lineHeight = 9.sp,
+            fontSize = fontSize,
+            lineHeight = fontSize,
             fontWeight = FontWeight.Bold
         )
     }

@@ -346,6 +346,12 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_APP_ICON_COLOR = "app_icon_color"
         const val KEY_APPLY_COLOR_TO_ICON = "apply_color_to_icon"
         const val KEY_DEBUG_CALL_NUMBER = "debug_call_number"
+        const val KEY_DEBUG_CALL_PRESENTATION = "debug_call_presentation"
+        const val KEY_DEBUG_CALL_SIM = "debug_call_sim"
+        const val KEY_DEBUG_CALL_FORWARDING = "debug_call_forwarding"
+        const val KEY_DEBUG_CALL_FORWARDED_FROM = "debug_call_forwarded_from"
+        const val KEY_DEBUG_CALL_DELAY = "debug_call_delay"
+        const val KEY_DEBUG_CALL_HANG_UP = "debug_call_hang_up"
 
         const val TAB_RECENTS = 0
         const val TAB_FAVORITES = 1

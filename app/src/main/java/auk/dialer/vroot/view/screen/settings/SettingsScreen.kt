@@ -11,6 +11,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.*
+import auk.dialer.vroot.view.components.AukSelectListItem
+import auk.dialer.vroot.controller.DebugCallScenario
+import androidx.compose.material.icons.automirrored.outlined.PhoneForwarded
+import android.telecom.TelecomManager
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -46,8 +50,10 @@ fun SettingsScreen(
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
     var screenshotMode by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, false)) }
-    var debugCallNumber by remember {
-        mutableStateOf(prefs.getString(PreferenceManager.KEY_DEBUG_CALL_NUMBER, "") ?: "")
+    var debugCall by remember { mutableStateOf(DebugCallScenario.load(prefs)) }
+    fun setDebugCall(scenario: DebugCallScenario) {
+        debugCall = scenario
+        scenario.save(prefs)
     }
     var isDefaultDialer by remember { mutableStateOf(isAlreadyDefaultDialer(context)) }
     val defaultDialerLauncher = rememberLauncherForActivityResult(
@@ -181,24 +187,12 @@ fun SettingsScreen(
             if (BuildConfig.DEBUG_TOOLS) {
                 item {
                     AukExpressiveCard {
-                        OutlinedTextField(
-                            value = debugCallNumber,
-                            onValueChange = {
-                                debugCallNumber = it
-                                prefs.setString(PreferenceManager.KEY_DEBUG_CALL_NUMBER, it)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            label = { Text(stringResource(R.string.settings_debug_simulate_call_number_label)) },
-                            placeholder = { Text(stringResource(R.string.settings_debug_simulate_call_number_placeholder)) },
-                            singleLine = true
-                        )
+                        DebugCallSettings(debugCall, ::setDebugCall)
                         AukListItem(
                             headline = stringResource(R.string.settings_debug_simulate_call_headline),
                             supporting = stringResource(R.string.settings_debug_simulate_call_supporting),
                             leadingIcon = Icons.Outlined.BugReport,
-                            onClick = { DebugCallSimulator.simulateIncomingCall(context, debugCallNumber) }
+                            onClick = { DebugCallSimulator.simulateIncomingCall(context, debugCall) }
                         )
                     }
                 }
@@ -217,4 +211,95 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+/** Everything the simulated incoming call can be made to show, for the debug tools. */
+@Composable
+private fun DebugCallSettings(scenario: DebugCallScenario, onChange: (DebugCallScenario) -> Unit) {
+    val seconds = stringResource(R.string.settings_debug_call_seconds)
+    val presentations = listOf(
+        stringResource(R.string.settings_debug_call_presentation_shown) to TelecomManager.PRESENTATION_ALLOWED,
+        stringResource(R.string.settings_debug_call_presentation_hidden) to TelecomManager.PRESENTATION_RESTRICTED,
+        stringResource(R.string.settings_debug_call_presentation_unknown) to TelecomManager.PRESENTATION_UNKNOWN,
+        stringResource(R.string.settings_debug_call_presentation_payphone) to TelecomManager.PRESENTATION_PAYPHONE
+    )
+    val sims = listOf(
+        stringResource(R.string.settings_debug_call_sim_line) to 0,
+        stringResource(R.string.call_screen_sim_label, "1") to 1,
+        stringResource(R.string.call_screen_sim_label, "2") to 2
+    )
+    val forwardings = listOf(
+        stringResource(R.string.settings_debug_call_forwarding_none) to DebugCallScenario.FORWARDING_NONE,
+        stringResource(R.string.settings_debug_call_forwarding_notice) to DebugCallScenario.FORWARDING_NOTICE,
+        stringResource(R.string.settings_debug_call_forwarding_number) to DebugCallScenario.FORWARDING_FROM_NUMBER
+    )
+    val delays = listOf(stringResource(R.string.settings_debug_call_delay_none) to 0) +
+        listOf(5, 10, 30).map { String.format(seconds, it) to it }
+    val hangUps = listOf(stringResource(R.string.settings_debug_call_hang_up_never) to 0) +
+        listOf(5, 15, 30).map { String.format(seconds, it) to it }
+    // Each row shows its current choice.
+    fun List<Pair<String, Int>>.labelOf(value: Int) = firstOrNull { it.second == value }?.first
+
+    OutlinedTextField(
+        value = scenario.number,
+        onValueChange = { onChange(scenario.copy(number = it)) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        label = { Text(stringResource(R.string.settings_debug_simulate_call_number_label)) },
+        placeholder = { Text(stringResource(R.string.settings_debug_simulate_call_number_placeholder)) },
+        singleLine = true
+    )
+    AukSelectListItem(
+        headline = stringResource(R.string.settings_debug_call_presentation),
+        supporting = presentations.labelOf(scenario.presentation),
+        leadingIcon = Icons.Outlined.VisibilityOff,
+        options = presentations,
+        selectedValue = scenario.presentation,
+        onValueChange = { onChange(scenario.copy(presentation = it)) }
+    )
+    AukSelectListItem(
+        headline = stringResource(R.string.settings_debug_call_sim),
+        supporting = sims.labelOf(scenario.sim),
+        leadingIcon = Icons.Outlined.SimCard,
+        options = sims,
+        selectedValue = scenario.sim,
+        onValueChange = { onChange(scenario.copy(sim = it)) }
+    )
+    AukSelectListItem(
+        headline = stringResource(R.string.settings_debug_call_forwarding),
+        supporting = forwardings.labelOf(scenario.forwarding),
+        leadingIcon = Icons.AutoMirrored.Outlined.PhoneForwarded,
+        options = forwardings,
+        selectedValue = scenario.forwarding,
+        onValueChange = { onChange(scenario.copy(forwarding = it)) }
+    )
+    if (scenario.forwarding == DebugCallScenario.FORWARDING_FROM_NUMBER) {
+        OutlinedTextField(
+            value = scenario.forwardedFrom,
+            onValueChange = { onChange(scenario.copy(forwardedFrom = it)) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            label = { Text(stringResource(R.string.settings_debug_call_forwarded_from)) },
+            placeholder = { Text("0412345678") },
+            singleLine = true
+        )
+    }
+    AukSelectListItem(
+        headline = stringResource(R.string.settings_debug_call_delay),
+        supporting = delays.labelOf(scenario.delaySeconds),
+        leadingIcon = Icons.Outlined.Timer,
+        options = delays,
+        selectedValue = scenario.delaySeconds,
+        onValueChange = { onChange(scenario.copy(delaySeconds = it)) }
+    )
+    AukSelectListItem(
+        headline = stringResource(R.string.settings_debug_call_hang_up),
+        supporting = hangUps.labelOf(scenario.hangUpAfterSeconds),
+        leadingIcon = Icons.Outlined.CallEnd,
+        options = hangUps,
+        selectedValue = scenario.hangUpAfterSeconds,
+        onValueChange = { onChange(scenario.copy(hangUpAfterSeconds = it)) }
+    )
 }

@@ -8,7 +8,6 @@ import android.net.Uri
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.telecom.Call
-import android.telecom.TelecomManager
 import android.telecom.CallAudioState
 import android.telecom.VideoProfile
 import android.util.Log
@@ -74,6 +73,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.SimBadges
+import auk.dialer.vroot.view.components.SimBadgeIcon
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import coil.compose.AsyncImage
@@ -152,7 +153,6 @@ fun ExpressiveCallScreen(
             Toast.makeText(context, microphoneDeniedText, Toast.LENGTH_LONG).show()
         }
     }
-    val telecomManager = remember { context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager }
     
     val allCalls by CallService.allCalls.collectAsState()
     val otherCall = remember(allCalls, call) {
@@ -160,26 +160,8 @@ fun ExpressiveCallScreen(
         allCalls.find { it != call && it.state != Call.STATE_DISCONNECTED }
     }
 
-    val accountHandle = call.details.accountHandle
-    val simLabelFallback = accountHandle?.let { stringResource(R.string.call_screen_sim_label, it.id) }
-    val simLabel = remember(accountHandle, simLabelFallback) {
-        if (accountHandle != null) {
-            val account = try {
-                telecomManager.getPhoneAccount(accountHandle)
-            } catch (e: Exception) {
-                null
-            }
-
-            val label = account?.label?.toString()
-            if (!label.isNullOrEmpty()) {
-                label
-            } else {
-                simLabelFallback
-            }
-        } else {
-            null
-        }
-    }
+    // Which SIM, on a phone with more than one.
+    val sim = remember(call) { SimBadges.forCall(context, call.details) }
     // A forwarded call says where it was forwarded from, by name when that number is a contact.
     val forwarding = CallService.forwarding.collectAsState().value[call]
     val forwardedNumber = forwarding?.from?.lastOrNull()
@@ -522,8 +504,8 @@ fun ExpressiveCallScreen(
                     }
                 }
 
-                if (simLabel != null) {
-                    CallInfoPill(simLabel)
+                if (sim != null) {
+                    SimBadgeIcon(sim, Modifier.padding(top = 10.dp), height = 20.dp)
                 }
                 if (forwardedText != null) {
                     CallInfoPill(forwardedText)

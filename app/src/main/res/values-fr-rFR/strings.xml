@@ -332,6 +332,23 @@
     <string name="settings_about_supporting">Version, auteur et code source</string>
     <string name="settings_debug_simulate_call_number_label">Numéro ou texte de l’appelant</string>
     <string name="settings_debug_simulate_call_number_placeholder">0600000000</string>
+    <string name="settings_debug_call_seconds">%d s</string>
+    <string name="settings_debug_call_presentation">Affichage du numéro</string>
+    <string name="settings_debug_call_presentation_shown">Affiché</string>
+    <string name="settings_debug_call_presentation_hidden">Masqué</string>
+    <string name="settings_debug_call_presentation_unknown">Inconnu</string>
+    <string name="settings_debug_call_presentation_payphone">Cabine téléphonique</string>
+    <string name="settings_debug_call_sim">Carte SIM</string>
+    <string name="settings_debug_call_sim_line">Ligne de test, sans SIM</string>
+    <string name="settings_debug_call_forwarding">Appel transféré</string>
+    <string name="settings_debug_call_forwarding_none">Non</string>
+    <string name="settings_debug_call_forwarding_notice">Signalé, sans le numéro</string>
+    <string name="settings_debug_call_forwarding_number">Depuis un numéro</string>
+    <string name="settings_debug_call_forwarded_from">Transféré depuis</string>
+    <string name="settings_debug_call_delay">Sonne après</string>
+    <string name="settings_debug_call_delay_none">Tout de suite</string>
+    <string name="settings_debug_call_hang_up">L’appelant raccroche</string>
+    <string name="settings_debug_call_hang_up_never">Jamais</string>
     <string name="settings_debug_simulate_call_headline">Simuler un appel entrant</string>
     <string name="settings_debug_simulate_call_supporting">Teste l’écran d’appel sans passer un vrai appel (versions de test uniquement)</string>
     <!-- Settings > Interface -->
