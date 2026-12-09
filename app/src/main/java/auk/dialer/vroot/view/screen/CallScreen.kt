@@ -57,7 +57,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.text.BasicText
@@ -371,16 +370,22 @@ fun ExpressiveCallScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                // The swap button leaves little room: the name shrinks to be read whole.
+                                // The swap button leaves little room: a name goes on a second line, a number
+                                // (which does not break well) shrinks to be read whole.
+                                val isNumber = ocName.all { it.isDigit() || it in "+()-.*# " }
                                 BasicText(
                                     text = ocName,
                                     style = MaterialTheme.typography.titleSmall.copy(color = MaterialTheme.colorScheme.onSurface),
-                                    maxLines = 1,
+                                    maxLines = if (isNumber) 1 else 2,
                                     overflow = TextOverflow.Ellipsis,
-                                    autoSize = TextAutoSize.StepBased(
-                                        minFontSize = OtherCallNameMinFontSize,
-                                        maxFontSize = MaterialTheme.typography.titleSmall.fontSize
-                                    )
+                                    autoSize = if (isNumber) {
+                                        TextAutoSize.StepBased(
+                                            minFontSize = OtherCallNameMinFontSize,
+                                            maxFontSize = MaterialTheme.typography.titleSmall.fontSize
+                                        )
+                                    } else {
+                                        null
+                                    }
                                 )
                                 Text(
                                     text = ocStatus,
@@ -406,11 +411,12 @@ fun ExpressiveCallScreen(
         }
     }
 
-    // A forwarded call says so in the status bubble itself, in the theme's colour: a round badge
-    // with an arrow ahead of the text, and the word after the status. With the keypad open there
-    // is no room for it.
-    val statusPill: @Composable (Boolean) -> Unit = { showForwarded ->
-        val forwarded = forwardedText.takeIf { showForwarded }
+    // The status bubble also says what the call is: forwarded, in the theme's colour (a round badge
+    // with an arrow ahead of the text, and the word after the status), and which SIM, at its end.
+    // With the keypad open there is no room for either.
+    val statusPill: @Composable (Boolean) -> Unit = { showDetails ->
+        val forwarded = forwardedText.takeIf { showDetails }
+        val pillSim = sim.takeIf { showDetails }
         val textColor = when (callState) {
             Call.STATE_ACTIVE -> MaterialTheme.colorScheme.onPrimaryContainer
             Call.STATE_HOLDING -> MaterialTheme.callColors.onHoldContainer
@@ -467,9 +473,20 @@ fun ExpressiveCallScreen(
                     },
                     style = MaterialTheme.typography.titleSmallEmphasized,
                     color = textColor,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
+                if (pillSim != null) {
+                    Spacer(Modifier.width(12.dp))
+                    SimBadgeWithName(
+                        sim = pillSim,
+                        showName = showSimName,
+                        textStyle = MaterialTheme.typography.labelLarge,
+                        height = 20.dp,
+                        textColor = textColor
+                    )
+                }
             }
         }
     }
@@ -552,24 +569,7 @@ fun ExpressiveCallScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // The SIM sits beside the status bubble, which stays centred, or under it when the
-                        // bubble leaves no room.
-                        BesideCentered(
-                            beside = if (sim != null) {
-                                {
-                                    SimBadgeWithName(
-                                        sim = sim,
-                                        showName = showSimName,
-                                        textStyle = MaterialTheme.typography.labelLarge,
-                                        height = 20.dp
-                                    )
-                                }
-                            } else {
-                                null
-                            }
-                        ) {
-                            statusPill(true)
-                        }
+                        statusPill(true)
 
                         if (isRecording) {
                             Row(
@@ -1671,48 +1671,6 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
 }
 
 private val OtherCallNameMinFontSize = 10.sp
-private val BesideGap = 12.dp
-private val BelowGap = 10.dp
-
-/**
- * [content] centred, with [beside] to its right without moving it. With no room to its right,
- * [beside] goes under it instead.
- */
-@Composable
-private fun BesideCentered(
-    beside: (@Composable () -> Unit)?,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    Layout(
-        content = {
-            content()
-            beside?.invoke()
-        },
-        modifier = modifier.fillMaxWidth()
-    ) { measurables, constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val main = measurables[0].measure(loose)
-        val side = measurables.getOrNull(1)?.measure(loose)
-        val width = constraints.maxWidth
-        val mainX = (width - main.width) / 2
-        val gap = BesideGap.roundToPx()
-        val fitsBeside = side != null && side.width + gap <= (width - main.width) / 2
-        val below = side != null && !fitsBeside
-        val height = main.height + if (below) BelowGap.roundToPx() + side!!.height else 0
-        layout(width, height) {
-            main.placeRelative(mainX, 0)
-            if (side != null) {
-                if (fitsBeside) {
-                    side.placeRelative(mainX + main.width + gap, (main.height - side.height) / 2)
-                } else {
-                    side.placeRelative((width - side.width) / 2, main.height + BelowGap.roundToPx())
-                }
-            }
-        }
-    }
-}
-
 private val MinHeroAvatarSize = 72.dp
 
 /**
