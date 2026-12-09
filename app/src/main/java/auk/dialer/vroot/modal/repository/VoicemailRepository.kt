@@ -22,6 +22,7 @@ import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.modal.`interface`.IVoicemailRepository
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.Voicemail
+import auk.dialer.vroot.modal.data.SimBadge
 import auk.dialer.vroot.modal.data.VoicemailProbeResult
 import auk.dialer.vroot.modal.data.VoicemailStatus
 import kotlin.math.abs
@@ -91,7 +92,7 @@ class VoicemailRepository(
             // the selection outright; an unfiltered read beats no read at all.
             ?: queryVoicemails(null)
             ?: return emptyList()
-        return resolveContacts(withSimLabels(preferOwnCopies(items)))
+        return resolveContacts(withSims(preferOwnCopies(items)))
     }
 
     /**
@@ -120,30 +121,29 @@ class VoicemailRepository(
     }
 
     /**
-     * Attaches the SIM display name to each row. The provider stores the phone
-     * account id, which is either the SIM's iccId or its subscription id
-     * depending on which app imported the message, so both are looked up.
+     * Attaches its SIM to each row, on a phone with more than one SIM: with a single one it tells
+     * nothing. The provider stores the phone account id, which is either the SIM's iccId or its
+     * subscription id depending on which app imported the message, so both are looked up.
      */
-    private fun withSimLabels(items: List<Voicemail>): List<Voicemail> {
+    private fun withSims(items: List<Voicemail>): List<Voicemail> {
         if (items.none { !it.phoneAccountId.isNullOrBlank() }) return items
-        val labels = simLabelsByAccountId()
-        if (labels.isEmpty()) return items
+        val sims = simsByAccountId()
+        if (sims.isEmpty()) return items
         return items.map { item ->
-            val label = item.phoneAccountId?.let { labels[it] }
-            if (label == null) item else item.copy(simLabel = label)
+            val sim = item.phoneAccountId?.let { sims[it] }
+            if (sim == null) item else item.copy(sim = sim)
         }
     }
 
-    private fun simLabelsByAccountId(): Map<String, String> {
+    private fun simsByAccountId(): Map<String, SimBadge> {
         return try {
-            val subs = activeSubscriptions() ?: return emptyMap()
+            val subs = activeSubscriptions()?.takeIf { it.size > 1 } ?: return emptyMap()
             buildMap {
-                for (sub in subs) {
-                    val label = sub.displayName?.toString()?.takeIf { it.isNotBlank() }
-                        ?: sub.carrierName?.toString()?.takeIf { it.isNotBlank() }
-                        ?: continue
-                    sub.iccId?.takeIf { it.isNotBlank() }?.let { put(it, label) }
-                    put(sub.subscriptionId.toString(), label)
+                subs.forEachIndexed { index, sub ->
+                    // An eSIM has no slot of its own: its place among the SIMs stands in.
+                    val sim = SimBadge((sub.simSlotIndex.takeIf { it >= 0 } ?: index) + 1, sub.iconTint)
+                    sub.iccId?.takeIf { it.isNotBlank() }?.let { put(it, sim) }
+                    put(sub.subscriptionId.toString(), sim)
                 }
             }
         } catch (_: Exception) {

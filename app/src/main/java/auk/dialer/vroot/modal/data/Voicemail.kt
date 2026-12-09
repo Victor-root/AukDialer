@@ -11,12 +11,15 @@ data class Voicemail(
     val phoneAccountId: String?,
     val contactName: String? = null,
     val photoUri: String? = null,
-    /** Display name of the SIM this message arrived on, when it can be resolved. */
-    val simLabel: String? = null
+    /** The SIM this message arrived on, on a phone with more than one. */
+    val sim: SimBadge? = null
 ) {
     /** True when this row was imported by AukDialer rather than another voicemail app. */
     fun isOwnedBy(packageName: String): Boolean = sourcePackage == packageName
 }
+
+/** A SIM as Android's settings show it: its slot number and the colour picked for it there. */
+data class SimBadge(val number: Int, val color: Int)
 
 /**
  * Why voicemail is or is not working, so the screen can say something more

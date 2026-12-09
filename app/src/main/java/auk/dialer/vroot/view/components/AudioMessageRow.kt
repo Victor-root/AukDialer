@@ -66,6 +66,8 @@ fun AudioMessageRow(
     onSeek: (Int) -> Unit,
     onToggleSpeaker: () -> Unit,
     actions: List<AudioRowAction>,
+    // Shown after the details, such as the SIM a message came on.
+    subtitleEnd: (@Composable () -> Unit)? = null,
     // Selecting several rows, as in the call log: a long press starts it, then a tap adds or
     // removes a row. Playback and the menu step aside meanwhile.
     selected: Boolean = false,
@@ -123,13 +125,20 @@ fun AudioMessageRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = subtitle,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (subtitleEnd != null) {
+                        Spacer(Modifier.width(6.dp))
+                        subtitleEnd()
+                    }
+                }
             }
 
             if (canPlay && !selectionMode) {

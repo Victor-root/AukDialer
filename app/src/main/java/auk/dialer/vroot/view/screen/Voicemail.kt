@@ -36,6 +36,7 @@ import auk.dialer.vroot.controller.util.formatDuration
 import auk.dialer.vroot.controller.util.formatTime
 import auk.dialer.vroot.controller.util.getDefaultDialerIntent
 import auk.dialer.vroot.controller.util.makeCall
+import auk.dialer.vroot.view.components.SimBadgeIcon
 import auk.dialer.vroot.debug.VoicemailDebugMenu
 import auk.dialer.vroot.modal.data.Voicemail
 import auk.dialer.vroot.modal.data.VoicemailStatus
@@ -389,6 +390,7 @@ private fun VoicemailRow(
                     onClick = onDelete
                 )
             ),
+            subtitleEnd = voicemail.sim?.let { sim -> { SimBadgeIcon(sim) } },
             selected = selected,
             selectionMode = selectionMode,
             onToggleSelection = onToggleSelection
@@ -397,17 +399,13 @@ private fun VoicemailRow(
 }
 
 /**
- * Mirrors the call log's supporting line: SIM, then time. The day is omitted
- * because the group this row sits in already carries it.
+ * When, and how long: the day is left out, as the group this row sits in already carries it. The
+ * SIM the message came on follows as a badge.
  */
 private fun buildRowSubtitle(
     context: android.content.Context,
     voicemail: Voicemail
 ): String = buildString {
-    if (voicemail.simLabel != null) {
-        append(voicemail.simLabel)
-        append(" • ")
-    }
     append(formatTime(context, voicemail.date))
     if (voicemail.durationSeconds > 0) {
         append("  ·  ")
