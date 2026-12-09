@@ -284,7 +284,7 @@
 
     <!-- Call screen -->
     <string name="call_screen_sim_label">SIM %1$s</string>
-    <string name="call_forwarded">Forwarded call</string>
+    <string name="call_forwarded">Forwarded</string>
     <string name="call_forwarded_from">Forwarded from %1$s</string>
     <string name="call_status_ended">Call ended</string>
     <string name="call_status_on_hold">On hold</string>

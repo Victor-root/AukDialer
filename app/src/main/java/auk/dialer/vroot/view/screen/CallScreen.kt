@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.filled.Message
+import androidx.compose.material.icons.automirrored.outlined.PhoneForwarded
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -65,7 +66,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -391,7 +395,20 @@ fun ExpressiveCallScreen(
         }
     }
 
+    // A forwarded call says so in the status bubble itself, in the theme's colour: a round badge
+    // with an arrow ahead of the text, and the word after the status.
     val statusPill: @Composable () -> Unit = {
+        val textColor = when (callState) {
+            Call.STATE_ACTIVE -> MaterialTheme.colorScheme.onPrimaryContainer
+            Call.STATE_HOLDING -> MaterialTheme.callColors.onHoldContainer
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
+        // On the filled bubbles the theme's colour would melt into them.
+        val forwardedColor = if (callState == Call.STATE_RINGING || callState == Call.STATE_DIALING) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            textColor
+        }
         Surface(
             color = when (callState) {
                 Call.STATE_ACTIVE -> MaterialTheme.colorScheme.primaryContainer
@@ -400,16 +417,47 @@ fun ExpressiveCallScreen(
             },
             shape = CircleShape
         ) {
-            Text(
-                text = statusText,
-                style = MaterialTheme.typography.titleSmallEmphasized,
-                color = when (callState) {
-                    Call.STATE_ACTIVE -> MaterialTheme.colorScheme.onPrimaryContainer
-                    Call.STATE_HOLDING -> MaterialTheme.callColors.onHoldContainer
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(
+                    start = if (forwardedText != null) 4.dp else 18.dp,
+                    end = 18.dp,
+                    top = if (forwardedText != null) 4.dp else 8.dp,
+                    bottom = if (forwardedText != null) 4.dp else 8.dp
+                )
+            ) {
+                if (forwardedText != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Outlined.PhoneForwarded,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                }
+                Text(
+                    text = buildAnnotatedString {
+                        append(statusText)
+                        if (forwardedText != null) {
+                            if (statusText.isNotEmpty()) append(" · ")
+                            withStyle(SpanStyle(color = forwardedColor, fontWeight = FontWeight.ExtraBold)) {
+                                append(forwardedText)
+                            }
+                        }
+                    },
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    color = textColor,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 
@@ -518,9 +566,6 @@ fun ExpressiveCallScreen(
                         modifier = Modifier.padding(top = 10.dp),
                         height = 20.dp
                     )
-                }
-                if (forwardedText != null) {
-                    CallInfoPill(forwardedText)
                 }
             }
         }
@@ -1593,21 +1638,5 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
                 style = MaterialTheme.typography.labelLargeEmphasized
             )
         }
-    }
-}
-
-@Composable
-private fun CallInfoPill(text: String) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        shape = RoundedCornerShape(8.dp),
-        modifier = Modifier.padding(top = 8.dp)
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-        )
     }
 }
