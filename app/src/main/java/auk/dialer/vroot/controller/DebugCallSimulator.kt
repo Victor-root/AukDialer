@@ -20,6 +20,7 @@ import auk.dialer.vroot.controller.util.SimBadges
 object DebugCallSimulator {
     private const val TAG = "AukCallDebug"
     private const val TEST_NUMBER = "0600000000"
+    const val SECOND_CALLER_NUMBER = "0611111111"
 
     fun simulateIncomingCall(context: Context, scenario: DebugCallScenario) {
         Log.d(TAG, "simulateIncomingCall: called, BuildConfig.DEBUG_TOOLS=${BuildConfig.DEBUG_TOOLS}")

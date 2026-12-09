@@ -368,6 +368,9 @@
     <string name="settings_debug_call_delay_none">At once</string>
     <string name="settings_debug_call_hang_up">Caller hangs up</string>
     <string name="settings_debug_call_hang_up_never">Never</string>
+    <string name="settings_debug_call_second">Second call after answering</string>
+    <string name="settings_debug_call_second_never">None</string>
+    <string name="settings_debug_call_second_number">Second caller number</string>
     <string name="settings_debug_simulate_call_headline">Simulate an incoming call</string>
     <string name="settings_debug_simulate_call_supporting">Test the call screen without placing a real call (debug builds only)</string>
 

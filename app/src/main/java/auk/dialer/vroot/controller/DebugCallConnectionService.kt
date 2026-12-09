@@ -64,6 +64,18 @@ class DebugCallConnectionService : ConnectionService() {
             override fun onAnswer(videoState: Int) {
                 d("connection.onAnswer")
                 setActive()
+                // A second call, to try call waiting: it rings on the same line, once.
+                if (scenario.secondCallAfterSeconds > 0) {
+                    handler.postDelayed({
+                        DebugCallSimulator.simulateIncomingCall(
+                            applicationContext,
+                            DebugCallScenario(
+                                number = scenario.secondCallNumber.ifBlank { DebugCallSimulator.SECOND_CALLER_NUMBER },
+                                sim = scenario.sim
+                            )
+                        )
+                    }, scenario.secondCallAfterSeconds * 1000L)
+                }
             }
 
             override fun onReject(rejectReason: Int) {

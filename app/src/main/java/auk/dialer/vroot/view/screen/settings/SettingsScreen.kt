@@ -251,6 +251,8 @@ private fun DebugCallSettings(scenario: DebugCallScenario, onChange: (DebugCallS
         listOf(5, 10, 30).map { String.format(seconds, it) to it }
     val hangUps = listOf(stringResource(R.string.settings_debug_call_hang_up_never) to 0) +
         listOf(5, 15, 30).map { String.format(seconds, it) to it }
+    val secondCalls = listOf(stringResource(R.string.settings_debug_call_second_never) to 0) +
+        listOf(5, 10, 30).map { String.format(seconds, it) to it }
     // Each row shows its current choice.
     fun List<Pair<String, Int>>.labelOf(value: Int) = firstOrNull { it.second == value }?.first
 
@@ -316,4 +318,24 @@ private fun DebugCallSettings(scenario: DebugCallScenario, onChange: (DebugCallS
         selectedValue = scenario.hangUpAfterSeconds,
         onValueChange = { onChange(scenario.copy(hangUpAfterSeconds = it)) }
     )
+    AukSelectListItem(
+        headline = stringResource(R.string.settings_debug_call_second),
+        supporting = secondCalls.labelOf(scenario.secondCallAfterSeconds),
+        leadingIcon = Icons.Outlined.Call,
+        options = secondCalls,
+        selectedValue = scenario.secondCallAfterSeconds,
+        onValueChange = { onChange(scenario.copy(secondCallAfterSeconds = it)) }
+    )
+    if (scenario.secondCallAfterSeconds > 0) {
+        OutlinedTextField(
+            value = scenario.secondCallNumber,
+            onValueChange = { onChange(scenario.copy(secondCallNumber = it)) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            label = { Text(stringResource(R.string.settings_debug_call_second_number)) },
+            placeholder = { Text(DebugCallSimulator.SECOND_CALLER_NUMBER) },
+            singleLine = true
+        )
+    }
 }

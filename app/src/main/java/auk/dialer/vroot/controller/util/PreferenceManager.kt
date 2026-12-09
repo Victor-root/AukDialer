@@ -358,6 +358,8 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_DEBUG_CALL_FORWARDED_FROM = "debug_call_forwarded_from"
         const val KEY_DEBUG_CALL_DELAY = "debug_call_delay"
         const val KEY_DEBUG_CALL_HANG_UP = "debug_call_hang_up"
+        const val KEY_DEBUG_CALL_SECOND_AFTER = "debug_call_second_after"
+        const val KEY_DEBUG_CALL_SECOND_NUMBER = "debug_call_second_number"
 
         const val TAB_RECENTS = 0
         const val TAB_FAVORITES = 1

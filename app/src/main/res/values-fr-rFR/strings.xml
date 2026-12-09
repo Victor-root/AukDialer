@@ -354,6 +354,9 @@
     <string name="settings_debug_call_delay_none">Tout de suite</string>
     <string name="settings_debug_call_hang_up">L’appelant raccroche</string>
     <string name="settings_debug_call_hang_up_never">Jamais</string>
+    <string name="settings_debug_call_second">Second appel après avoir répondu</string>
+    <string name="settings_debug_call_second_never">Aucun</string>
+    <string name="settings_debug_call_second_number">Numéro du second appelant</string>
     <string name="settings_debug_simulate_call_headline">Simuler un appel entrant</string>
     <string name="settings_debug_simulate_call_supporting">Teste l’écran d’appel sans passer un vrai appel (versions de test uniquement)</string>
     <!-- Settings > Interface -->

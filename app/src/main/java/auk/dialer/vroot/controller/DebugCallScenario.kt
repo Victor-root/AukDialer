@@ -7,7 +7,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 /**
  * How the debug tools' simulated incoming call presents itself, set in Settings: who calls and how
  * the number shows, the SIM it seems to come on, whether it was forwarded, when it rings and when
- * the caller gives up. Travels to [DebugCallConnectionService] in the call's extras.
+ * the caller gives up, and a second call ringing while this one is answered. Travels to [DebugCallConnectionService] in the call's extras.
  */
 data class DebugCallScenario(
     val number: String = "",
@@ -19,7 +19,10 @@ data class DebugCallScenario(
     val forwardedFrom: String = "",
     val delaySeconds: Int = 0,
     /** 0 for never: the call then lasts until it is answered and hung up. */
-    val hangUpAfterSeconds: Int = 0
+    val hangUpAfterSeconds: Int = 0,
+    /** 0 for never, else how long after this call is answered a second one rings, on the same line. */
+    val secondCallAfterSeconds: Int = 0,
+    val secondCallNumber: String = ""
 ) {
     fun save(prefs: PreferenceManager) {
         prefs.setString(PreferenceManager.KEY_DEBUG_CALL_NUMBER, number)
@@ -29,6 +32,8 @@ data class DebugCallScenario(
         prefs.setString(PreferenceManager.KEY_DEBUG_CALL_FORWARDED_FROM, forwardedFrom)
         prefs.setInt(PreferenceManager.KEY_DEBUG_CALL_DELAY, delaySeconds)
         prefs.setInt(PreferenceManager.KEY_DEBUG_CALL_HANG_UP, hangUpAfterSeconds)
+        prefs.setInt(PreferenceManager.KEY_DEBUG_CALL_SECOND_AFTER, secondCallAfterSeconds)
+        prefs.setString(PreferenceManager.KEY_DEBUG_CALL_SECOND_NUMBER, secondCallNumber)
     }
 
     fun toBundle(): Bundle = Bundle().apply {
@@ -36,6 +41,9 @@ data class DebugCallScenario(
         putInt(KEY_FORWARDING, forwarding)
         putString(KEY_FORWARDED_FROM, forwardedFrom)
         putInt(KEY_HANG_UP, hangUpAfterSeconds)
+        putInt(KEY_SIM, sim)
+        putInt(KEY_SECOND_AFTER, secondCallAfterSeconds)
+        putString(KEY_SECOND_NUMBER, secondCallNumber)
     }
 
     companion object {
@@ -49,6 +57,9 @@ data class DebugCallScenario(
         private const val KEY_FORWARDING = "auk.dialer.vroot.debug.FORWARDING"
         private const val KEY_FORWARDED_FROM = "auk.dialer.vroot.debug.FORWARDED_FROM"
         private const val KEY_HANG_UP = "auk.dialer.vroot.debug.HANG_UP"
+        private const val KEY_SIM = "auk.dialer.vroot.debug.SIM"
+        private const val KEY_SECOND_AFTER = "auk.dialer.vroot.debug.SECOND_AFTER"
+        private const val KEY_SECOND_NUMBER = "auk.dialer.vroot.debug.SECOND_NUMBER"
 
         fun load(prefs: PreferenceManager) = DebugCallScenario(
             number = prefs.getString(PreferenceManager.KEY_DEBUG_CALL_NUMBER, "") ?: "",
@@ -57,7 +68,9 @@ data class DebugCallScenario(
             forwarding = prefs.getInt(PreferenceManager.KEY_DEBUG_CALL_FORWARDING, FORWARDING_NONE),
             forwardedFrom = prefs.getString(PreferenceManager.KEY_DEBUG_CALL_FORWARDED_FROM, "") ?: "",
             delaySeconds = prefs.getInt(PreferenceManager.KEY_DEBUG_CALL_DELAY, 0),
-            hangUpAfterSeconds = prefs.getInt(PreferenceManager.KEY_DEBUG_CALL_HANG_UP, 0)
+            hangUpAfterSeconds = prefs.getInt(PreferenceManager.KEY_DEBUG_CALL_HANG_UP, 0),
+            secondCallAfterSeconds = prefs.getInt(PreferenceManager.KEY_DEBUG_CALL_SECOND_AFTER, 0),
+            secondCallNumber = prefs.getString(PreferenceManager.KEY_DEBUG_CALL_SECOND_NUMBER, "") ?: ""
         )
 
         /** The part of the scenario the call itself needs, back from its extras. */
@@ -65,7 +78,10 @@ data class DebugCallScenario(
             presentation = extras?.getInt(KEY_PRESENTATION, TelecomManager.PRESENTATION_ALLOWED) ?: TelecomManager.PRESENTATION_ALLOWED,
             forwarding = extras?.getInt(KEY_FORWARDING, FORWARDING_NONE) ?: FORWARDING_NONE,
             forwardedFrom = extras?.getString(KEY_FORWARDED_FROM).orEmpty(),
-            hangUpAfterSeconds = extras?.getInt(KEY_HANG_UP, 0) ?: 0
+            hangUpAfterSeconds = extras?.getInt(KEY_HANG_UP, 0) ?: 0,
+            sim = extras?.getInt(KEY_SIM, 0) ?: 0,
+            secondCallAfterSeconds = extras?.getInt(KEY_SECOND_AFTER, 0) ?: 0,
+            secondCallNumber = extras?.getString(KEY_SECOND_NUMBER).orEmpty()
         )
     }
 }
