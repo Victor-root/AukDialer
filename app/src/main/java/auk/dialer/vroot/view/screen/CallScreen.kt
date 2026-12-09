@@ -393,10 +393,19 @@ fun ExpressiveCallScreen(
                         }
                         // Tapping the card swaps too, but a button says so.
                         if (canSwap) {
-                            FilledTonalButton(onClick = swapToOtherCall, contentPadding = PaddingValues(horizontal = 12.dp)) {
-                                Icon(Icons.Default.SwapCalls, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(stringResource(R.string.call_swap))
+                            // Its label leaves the name too little room on a narrow screen or with
+                            // large text: the icon alone then.
+                            val roomForLabel = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale >= SwapLabelMinWidthDp
+                            if (roomForLabel) {
+                                FilledTonalButton(onClick = swapToOtherCall, contentPadding = PaddingValues(horizontal = 12.dp)) {
+                                    Icon(Icons.Default.SwapCalls, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(stringResource(R.string.call_swap))
+                                }
+                            } else {
+                                FilledTonalIconButton(onClick = swapToOtherCall) {
+                                    Icon(Icons.Default.SwapCalls, contentDescription = stringResource(R.string.call_swap))
+                                }
                             }
                         }
                         IconButton(onClick = { oc.disconnect() }) {
@@ -471,9 +480,7 @@ fun ExpressiveCallScreen(
                             },
                             style = MaterialTheme.typography.titleSmallEmphasized,
                             color = textColor,
-                            textAlign = TextAlign.Center,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
+                            textAlign = TextAlign.Center
                         )
                     }
                 },
@@ -504,8 +511,9 @@ fun ExpressiveCallScreen(
                 FittedText(
                     text = shownName,
                     style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center),
-                    minFontSize = MaterialTheme.typography.titleSmall.fontSize,
-                    maxLines = 1,
+                    minFontSize = MaterialTheme.typography.labelLarge.fontSize,
+                    maxLines = 2,
+                    preferredLines = 1,
                     modifier = if (BuildConfig.DEBUG_TOOLS) {
                         Modifier.onGloballyPositioned {
                             Log.d("AukCallDebug", "compactNameText: y=${it.positionInRoot().y} height=${it.size.height}")
@@ -544,7 +552,8 @@ fun ExpressiveCallScreen(
                             text = shownName,
                             style = nameStyle.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center),
                             minFontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                            maxLines = 2
+                            maxLines = 3,
+                            preferredLines = 2
                         )
 
                         if (!company.isNullOrBlank()) {
@@ -1686,13 +1695,15 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
 }
 
 private val OtherCallNameMinFontSize = 10.sp
-private val MinHeroAvatarSize = 72.dp
+private const val SwapLabelMinWidthDp = 340f
+private val MinHeroAvatarSize = 56.dp
 // What the details keep clear of the buttons under them.
 private val HeroBottomClearance = 20.dp
 
 /**
  * The avatar above [details], at [fullAvatarSize] while both fit in the height given, smaller (down to
- * a minimum) when they would not, so that what is under the details is never run into.
+ * a minimum) when they would not, and left out when even that does not fit, so that what is under
+ * the details is never run into.
  */
 @Composable
 private fun HeroFittingAvatar(
@@ -1712,22 +1723,41 @@ private fun HeroFittingAvatar(
         } else {
             room.toDp().coerceIn(MinHeroAvatarSize, fullAvatarSize)
         }
-        var avatarPlaceables = subcompose("avatar") {
-            CompositionLocalProvider(LocalHeroAvatarSize provides avatarSize, content = avatar)
+        fun measureAvatar(key: String, size: Dp) = subcompose(key) {
+            CompositionLocalProvider(LocalHeroAvatarSize provides size, content = avatar)
         }.map { it.measure(loose) }
-        // The avatar takes a little more than its size (the rings around it while it rings, its
-        // spacing): what still does not fit comes off it, in proportion.
-        val overflow = avatarPlaceables.sumOf { it.height } + detailsHeight + HeroBottomClearance.roundToPx() - constraints.maxHeight
-        if (constraints.maxHeight != Constraints.Infinity && overflow > 0 && avatarSize > MinHeroAvatarSize) {
-            val slot = avatarPlaceables.sumOf { it.height }.coerceAtLeast(1)
-            val smaller = (avatarSize * (1f - overflow.toFloat() / slot)).coerceIn(MinHeroAvatarSize, avatarSize)
-            avatarPlaceables = subcompose("avatarSmaller") {
-                CompositionLocalProvider(LocalHeroAvatarSize provides smaller, content = avatar)
-            }.map { it.measure(loose) }
+        var avatarPlaceables = measureAvatar("avatar", avatarSize)
+        if (constraints.maxHeight != Constraints.Infinity) {
+            // The avatar takes a little more than its size (the rings around it while it rings, its
+            // spacing), in a part that grows with it and a part that does not: measured at two sizes,
+            // the size that fills the room exactly follows.
+            val target = constraints.maxHeight - detailsHeight - HeroBottomClearance.roundToPx()
+            val slot = avatarPlaceables.sumOf { it.height }
+            if (slot > target) {
+                val smallest = measureAvatar("avatarSmallest", MinHeroAvatarSize)
+                val smallestSlot = smallest.sumOf { it.height }
+                avatarPlaceables = when {
+                    // Even at its smallest it would run the details into the buttons: it gives way.
+                    smallestSlot > target -> emptyList()
+                    slot == smallestSlot || avatarSize <= MinHeroAvatarSize -> smallest
+                    else -> {
+                        val fitting = MinHeroAvatarSize + (avatarSize - MinHeroAvatarSize) *
+                            ((target - smallestSlot).toFloat() / (slot - smallestSlot))
+                        measureAvatar("avatarFitting", fitting.coerceIn(MinHeroAvatarSize, avatarSize))
+                    }
+                }
+            }
         }
         val avatarHeight = avatarPlaceables.sumOf { it.height }
         val width = (avatarPlaceables + detailsPlaceables).maxOf { it.width }
-        layout(width, avatarHeight + detailsHeight) {
+        // The clearance is part of the height, under the details: centred in its room, the block
+        // would otherwise split it between above and below.
+        val height = if (constraints.maxHeight == Constraints.Infinity) {
+            avatarHeight + detailsHeight
+        } else {
+            (avatarHeight + detailsHeight + HeroBottomClearance.roundToPx()).coerceAtMost(constraints.maxHeight)
+        }
+        layout(width, height) {
             var y = 0
             (avatarPlaceables + detailsPlaceables).forEach {
                 it.placeRelative((width - it.width) / 2, y)

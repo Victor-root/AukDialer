@@ -14,7 +14,8 @@ import androidx.compose.ui.unit.sp
 
 /**
  * [text] at the largest size, from [style]'s down to [minFontSize], at which no word is cut in two
- * across lines and, with [wholeText], at which it fits whole in [maxLines]. Without [wholeText], what
+ * across lines and, with [wholeText], at which it fits whole in [preferredLines]; only when even
+ * [minFontSize] is not enough does it take more lines, up to [maxLines]. Without [wholeText], what
  * does not fit at that size ends in an ellipsis rather than shrinking further.
  */
 @Composable
@@ -24,6 +25,7 @@ fun FittedText(
     minFontSize: TextUnit,
     maxLines: Int,
     modifier: Modifier = Modifier,
+    preferredLines: Int = maxLines,
     wholeText: Boolean = true
 ) {
     val measurer = rememberTextMeasurer()
@@ -34,30 +36,36 @@ fun FittedText(
             fontSize = size.sp,
             lineHeight = if (style.lineHeight.isSp) (style.lineHeight.value * size / style.fontSize.value).sp else style.lineHeight
         )
-        val fittedStyle = remember(text, style, minFontSize, maxLines, width, wholeText) {
+        val fitted = remember(text, style, minFontSize, maxLines, preferredLines, width, wholeText) {
             val max = style.fontSize.value
             val min = minFontSize.value.coerceAtMost(max)
-            var size = max
-            while (size > min) {
-                val layout = measurer.measure(
-                    text,
-                    sized(size),
-                    maxLines = maxLines,
-                    constraints = Constraints(maxWidth = width)
-                )
+            fun fits(size: Float, lines: Int): Boolean {
+                val layout = measurer.measure(text, sized(size), maxLines = lines, constraints = Constraints(maxWidth = width))
                 val wordCut = (0 until layout.lineCount - 1).any { line ->
                     val end = layout.getLineEnd(line)
                     end in 1 until text.length && text[end - 1].isLetterOrDigit() && text[end].isLetterOrDigit()
                 }
-                if (!wordCut && (!wholeText || !layout.hasVisualOverflow)) break
-                size -= 1f
+                return !wordCut && (!wholeText || !layout.hasVisualOverflow)
             }
-            sized(size.coerceAtLeast(min))
+            var lines = preferredLines.coerceAtMost(maxLines)
+            var size = max
+            while (!fits(size, lines)) {
+                if (size - 1f >= min) {
+                    size -= 1f
+                } else if (lines < maxLines) {
+                    // At the smallest size, as it did not fit in fewer lines even there.
+                    lines++
+                } else {
+                    size = min
+                    break
+                }
+            }
+            sized(size) to lines
         }
         BasicText(
             text = text,
-            style = fittedStyle,
-            maxLines = maxLines,
+            style = fitted.first,
+            maxLines = fitted.second,
             overflow = TextOverflow.Ellipsis
         )
     }
