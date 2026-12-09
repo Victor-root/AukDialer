@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.MarkEmailRead
 import androidx.compose.material.icons.outlined.MarkEmailUnread
@@ -34,6 +35,7 @@ import auk.dialer.vroot.controller.util.groupedByDay
 import auk.dialer.vroot.controller.util.formatDuration
 import auk.dialer.vroot.controller.util.formatTime
 import auk.dialer.vroot.controller.util.getDefaultDialerIntent
+import auk.dialer.vroot.controller.util.makeCall
 import auk.dialer.vroot.debug.VoicemailDebugMenu
 import auk.dialer.vroot.modal.data.Voicemail
 import auk.dialer.vroot.modal.data.VoicemailStatus
@@ -365,7 +367,15 @@ private fun VoicemailRow(
             onToggle = onToggle,
             onSeek = onSeek,
             onToggleSpeaker = onToggleSpeaker,
-            actions = listOf(
+            actions = listOfNotNull(
+                // A hidden caller leaves no number to call back.
+                voicemail.number?.takeIf { it.isNotBlank() }?.let { number ->
+                    AudioRowAction(
+                        label = stringResource(R.string.notif_action_call_back),
+                        icon = Icons.Outlined.Call,
+                        onClick = { makeCall(context, number) }
+                    )
+                },
                 AudioRowAction(
                     label = stringResource(
                         if (voicemail.isRead) R.string.voicemail_mark_unread else R.string.voicemail_mark_read
