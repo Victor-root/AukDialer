@@ -757,6 +757,7 @@
     <string name="voicemail_diagnostics_copied">Diagnostics copied</string>
     <string name="voicemail_status_open_settings">Voicemail settings</string>
     <string name="voicemail_audio_unavailable">This recording is no longer available.</string>
+    <string name="voicemail_delete_failed">Could not delete the voicemail. Check your connection and try again.</string>
     <string name="voicemail_playback_failed">This voicemail could not be played.</string>
     <string name="voicemail_needs_default_dialer_title">Visual voicemail unavailable</string>
     <string name="voicemail_needs_default_dialer_description">AukDialer must be your default phone app to receive voicemails from your carrier.</string>

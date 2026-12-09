@@ -30,6 +30,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -71,6 +72,9 @@ class VoicemailViewModel(
 ) : ViewModel() {
 
     private val _voicemails = MutableStateFlow<List<Voicemail>>(emptyList())
+    // The messages being deleted, kept off the list until that is done. Read and written on the main thread.
+    private val deleting = mutableSetOf<Long>()
+    private val deleteFailedMessage = context.getString(R.string.voicemail_delete_failed)
     val voicemails: StateFlow<List<Voicemail>> = _voicemails.asStateFlow()
 
     private val _isLoading = MutableStateFlow(true)
@@ -193,7 +197,8 @@ class VoicemailViewModel(
             PerfLog.timed("voicemails read") { voicemailRepo.getStatus() to voicemailRepo.getVoicemails() }
         }
         _status.value = status
-        _voicemails.value = rows
+        // A list read while messages are being deleted would bring them back for a moment.
+        _voicemails.value = rows.filterNot { it.id in deleting }
         _isLoading.value = false
     }
 
@@ -335,13 +340,22 @@ class VoicemailViewModel(
     }
 
     /** Deletes [ids], then reads the list again once. */
+    /**
+     * Takes the messages off the list at once, then deletes them: from the carrier's mailbox first,
+     * which goes over the network and can take many seconds. One that could not be deleted comes
+     * back, with a message saying so.
+     */
     fun delete(ids: Set<Long>) {
+        if (_playback.value.playingId in ids) {
+            player.release()
+        }
+        deleting += ids
+        _voicemails.update { rows -> rows.filterNot { it.id in ids } }
         viewModelScope.launch {
-            if (_playback.value.playingId in ids) {
-                player.release()
-            }
-            withContext(Dispatchers.IO) { ids.forEach { voicemailRepo.delete(it) } }
-            fetchVoicemails()
+            val failed = withContext(Dispatchers.IO) { ids.filter { voicemailRepo.delete(it).isFailure } }
+            deleting -= ids
+            if (failed.isNotEmpty()) _message.value = deleteFailedMessage
+            load()
         }
     }
 

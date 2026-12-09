@@ -585,6 +585,7 @@
     <string name="voicemail_diagnostics_copied">Diagnostic copié</string>
     <string name="voicemail_status_open_settings">Réglages de messagerie vocale</string>
     <string name="voicemail_audio_unavailable">Cet enregistrement n’est plus disponible.</string>
+    <string name="voicemail_delete_failed">Impossible de supprimer le message vocal. Vérifiez votre connexion et réessayez.</string>
     <string name="voicemail_playback_failed">Ce message vocal n’a pas pu être lu.</string>
     <string name="voicemail_needs_default_dialer_title">Messagerie vocale visuelle indisponible</string>
     <string name="voicemail_needs_default_dialer_description">AukDialer doit être votre application de téléphone par défaut pour recevoir les messages vocaux de votre opérateur.</string>
