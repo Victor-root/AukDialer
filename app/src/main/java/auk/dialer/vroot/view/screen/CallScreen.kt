@@ -111,6 +111,8 @@ fun ExpressiveCallScreen(
     // Nothing may be able to send a text (no SMS app), and the call screen must not go down for it.
     // A task of its own: the call screen removes its task when the call ends, and would take the
     // message being written with it.
+    // A withheld, unknown or payphone caller has no number to text back.
+    val canMessageCaller = remember(call) { hiddenCallerLabel(context, call.details) == null }
     fun openMessageToCaller() {
         runCatching {
             context.startActivity(
@@ -557,6 +559,7 @@ fun ExpressiveCallScreen(
                     if (callState == Call.STATE_HOLDING) call.unhold() else call.hold()
                 } catch (e: Exception) {}
             },
+            canMessage = canMessageCaller,
             onMessage = { openMessageToCaller() },
             onToggleRecording = {
                 when {
@@ -605,7 +608,7 @@ fun ExpressiveCallScreen(
                 )
             } else {
                 // The iOS style carries its own message button.
-                if (useCustomUI != 2) {
+                if (useCustomUI != 2 && canMessageCaller) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.Center,
@@ -633,10 +636,14 @@ fun ExpressiveCallScreen(
                     2 -> IPhoneSwipeToAnswer(
                         onAnswer = { try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (e: Exception) {} },
                         onDecline = onDeclineCallAction,
-                        onMessage = {
-                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            onDeclineCallAction()
-                            openMessageToCaller()
+                        onMessage = if (canMessageCaller) {
+                            {
+                                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                onDeclineCallAction()
+                                openMessageToCaller()
+                            }
+                        } else {
+                            null
                         }
                     )
                     3 -> VerticalSwipeToAnswer(
@@ -1265,7 +1272,7 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
 }
 
 @Composable
-fun IPhoneSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit, onMessage: () -> Unit) {
+fun IPhoneSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit, onMessage: (() -> Unit)?) {
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     
@@ -1331,29 +1338,31 @@ fun IPhoneSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit, onMessage: 
                 )
             }
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                IconButton(
-                    onClick = onMessage,
-                    modifier = Modifier
-                        .size(if (isLandscape) 48.dp else 60.dp)
-                        .background(
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.15f else 0.1f),
-                            CircleShape
+            if (onMessage != null) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    IconButton(
+                        onClick = onMessage,
+                        modifier = Modifier
+                            .size(if (isLandscape) 48.dp else 60.dp)
+                            .background(
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.15f else 0.1f),
+                                CircleShape
+                            )
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.Message,
+                            contentDescription = stringResource(R.string.action_message),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(24.dp)
                         )
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Message,
-                        contentDescription = stringResource(R.string.action_message),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(24.dp)
+                    }
+                    Text(
+                        stringResource(R.string.action_message),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
-                Text(
-                    stringResource(R.string.action_message),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                    modifier = Modifier.padding(top = 4.dp)
-                )
             }
         }
 

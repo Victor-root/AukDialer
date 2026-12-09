@@ -228,6 +228,7 @@ fun ActiveCallControls(
     onAudioClick: () -> Unit,
     onAddCall: () -> Unit,
     onToggleHold: () -> Unit,
+    canMessage: Boolean,
     onMessage: () -> Unit,
     onToggleRecording: () -> Unit,
     onEndCall: () -> Unit,
@@ -276,6 +277,7 @@ fun ActiveCallControls(
                         icon = Icons.AutoMirrored.Filled.Message,
                         isActive = false,
                         label = stringResource(R.string.action_message),
+                        enabled = canMessage,
                         compact = compact,
                         modifier = Modifier.weight(1f),
                         onClick = onMessage
