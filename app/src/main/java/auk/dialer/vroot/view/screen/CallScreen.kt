@@ -57,6 +57,10 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
@@ -365,11 +369,16 @@ fun ExpressiveCallScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text(
+                                // The swap button leaves little room: the name shrinks to be read whole.
+                                BasicText(
                                     text = ocName,
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = MaterialTheme.typography.titleSmall.copy(color = MaterialTheme.colorScheme.onSurface),
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
+                                    autoSize = TextAutoSize.StepBased(
+                                        minFontSize = OtherCallNameMinFontSize,
+                                        maxFontSize = MaterialTheme.typography.titleSmall.fontSize
+                                    )
                                 )
                                 Text(
                                     text = ocStatus,
@@ -380,7 +389,7 @@ fun ExpressiveCallScreen(
                         }
                         // Tapping the card swaps too, but a button says so.
                         if (canSwap) {
-                            FilledTonalButton(onClick = swapToOtherCall) {
+                            FilledTonalButton(onClick = swapToOtherCall, contentPadding = PaddingValues(horizontal = 12.dp)) {
                                 Icon(Icons.Default.SwapCalls, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(stringResource(R.string.call_swap))
@@ -536,7 +545,24 @@ fun ExpressiveCallScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                statusPill()
+                // The SIM sits beside the status bubble, which stays centred, or under it when the
+                // bubble leaves no room.
+                BesideCentered(
+                    beside = if (sim != null) {
+                        {
+                            SimBadgeWithName(
+                                sim = sim,
+                                showName = showSimName,
+                                textStyle = MaterialTheme.typography.labelLarge,
+                                height = 20.dp
+                            )
+                        }
+                    } else {
+                        null
+                    }
+                ) {
+                    statusPill()
+                }
 
                 if (isRecording) {
                     Row(
@@ -556,16 +582,6 @@ fun ExpressiveCallScreen(
                             color = MaterialTheme.callColors.decline
                         )
                     }
-                }
-
-                if (sim != null) {
-                    SimBadgeWithName(
-                        sim = sim,
-                        showName = showSimName,
-                        textStyle = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(top = 10.dp),
-                        height = 20.dp
-                    )
                 }
             }
         }
@@ -1637,6 +1653,49 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.labelLargeEmphasized
             )
+        }
+    }
+}
+
+private val OtherCallNameMinFontSize = 10.sp
+private val BesideGap = 12.dp
+private val BelowGap = 10.dp
+
+/**
+ * [content] centred, with [beside] to its right without moving it. With no room to its right,
+ * [beside] goes under it instead.
+ */
+@Composable
+private fun BesideCentered(
+    beside: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Layout(
+        content = {
+            content()
+            beside?.invoke()
+        },
+        modifier = modifier.fillMaxWidth()
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val main = measurables[0].measure(loose)
+        val side = measurables.getOrNull(1)?.measure(loose)
+        val width = constraints.maxWidth
+        val mainX = (width - main.width) / 2
+        val gap = BesideGap.roundToPx()
+        val fitsBeside = side != null && side.width + gap <= (width - main.width) / 2
+        val below = side != null && !fitsBeside
+        val height = main.height + if (below) BelowGap.roundToPx() + side!!.height else 0
+        layout(width, height) {
+            main.placeRelative(mainX, 0)
+            if (side != null) {
+                if (fitsBeside) {
+                    side.placeRelative(mainX + main.width + gap, (main.height - side.height) / 2)
+                } else {
+                    side.placeRelative((width - side.width) / 2, main.height + BelowGap.roundToPx())
+                }
+            }
         }
     }
 }
