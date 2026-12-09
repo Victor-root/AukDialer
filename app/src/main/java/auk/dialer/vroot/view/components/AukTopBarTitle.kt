@@ -26,7 +26,8 @@ import auk.dialer.vroot.R
 private val TitleMinFontSize = 16.sp
 
 // The orange of the ribbon on the trial build's launcher icon, the same whatever the app's theme.
-private val TrialBadgeColor = Color(0xFFFF8C00)
+// It also marks what only the debug and test builds have.
+internal val TrialBadgeColor = Color(0xFFFF8C00)
 
 /**
  * A top bar title kept within the bar, whatever the language or the name in it: one too long for

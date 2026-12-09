@@ -346,6 +346,9 @@
     <string name="settings_about_supporting">Version, author and source code</string>
     <string name="settings_debug_simulate_call_number_label">Caller number or text</string>
     <string name="settings_debug_simulate_call_number_placeholder">0600000000</string>
+    <string name="debug_only_badge">DEBUG</string>
+    <string name="settings_debug_section">Only in debug and test versions</string>
+    <string name="settings_sim_test_rename_supporting">Test SIM %1$s · tap to rename</string>
     <string name="settings_debug_call_seconds">%d s</string>
     <string name="settings_debug_call_presentation">How the number shows</string>
     <string name="settings_debug_call_presentation_shown">Shown</string>

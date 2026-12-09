@@ -83,6 +83,9 @@ object SimBadges {
         return byAccountId(context, prefs)[accountId]
     }
 
+    /** Whether [sim] is one of the debug tools' test SIMs, not one in the phone. */
+    fun isTestSim(sim: SimBadge): Boolean = sim.key.startsWith(DEBUG_LINE_ID)
+
     /** What to call [sim] in words: its name, else its slot number. */
     fun label(context: Context, sim: SimBadge): String =
         sim.name ?: context.getString(R.string.call_screen_sim_label, sim.number.toString())

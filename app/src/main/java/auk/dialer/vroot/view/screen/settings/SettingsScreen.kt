@@ -5,6 +5,7 @@ import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -31,6 +32,7 @@ import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
+import auk.dialer.vroot.view.components.DebugOnlyBadge
 import org.koin.compose.koinInject
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -187,6 +189,18 @@ fun SettingsScreen(
             if (BuildConfig.DEBUG_TOOLS) {
                 item {
                     AukExpressiveCard {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            DebugOnlyBadge()
+                            Text(
+                                text = stringResource(R.string.settings_debug_section),
+                                modifier = Modifier.padding(start = 8.dp),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         DebugCallSettings(debugCall, ::setDebugCall)
                         AukListItem(
                             headline = stringResource(R.string.settings_debug_simulate_call_headline),
