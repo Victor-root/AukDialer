@@ -80,15 +80,16 @@ private const val OemColorSaturationFloor = 0.15f
  */
 fun aukDynamicColorScheme(context: Context, darkTheme: Boolean): ColorScheme {
     val platformScheme = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    // A colour the user picked in Wallpaper & style is meant to differ from the wallpaper's.
-    if (systemColorsPickedByUser(context)) return platformScheme
+    val platformHsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(platformScheme.primary.toArgb(), platformHsv)
+    // A colour picked in Wallpaper & style is meant to differ from the wallpaper's, and the platform's
+    // scheme is then the right one.
+    if (platformFollowsSystemRecord(context, platformHsv)) return platformScheme
 
     val wallpaperSeed = wallpaperColor(context) ?: return colorOsWallpaperColor(context)
         ?.let { aukColorSchemeFromSeed(it, darkTheme) }
         ?: platformScheme
 
-    val platformHsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(platformScheme.primary.toArgb(), platformHsv)
     val wallpaperHsv = FloatArray(3)
     android.graphics.Color.colorToHSV(wallpaperSeed, wallpaperHsv)
 
@@ -111,17 +112,34 @@ fun aukDynamicColorScheme(context: Context, darkTheme: Boolean): ColorScheme {
 private const val ColorOsWallpaperSeedKey = "wall_paper_seed_color"
 
 /**
- * Where Android's Wallpaper & style keeps the source of the system colours: "preset" when the user
- * picked one of its colours rather than the wallpaper's, as stock Android and LineageOS allow.
+ * Where Android's Wallpaper & style records the colours it applied, as stock Android and LineageOS
+ * do: where they come from ("preset" for one of its fixed colours, else the wallpaper) and the colour
+ * picked. The user may pick any of the colours it draws from the wallpaper, not only the dominant one.
  */
 private const val ThemeCustomizationKey = "theme_customization_overlay_packages"
 private const val ColorSourceField = "android.theme.customization.color_source"
 private const val ColorSourcePreset = "preset"
+private const val SystemPaletteField = "android.theme.customization.system_palette"
+private const val AccentColorField = "android.theme.customization.accent_color"
 
-private fun systemColorsPickedByUser(context: Context): Boolean = runCatching {
-    Settings.Secure.getString(context.contentResolver, ThemeCustomizationKey)
-        ?.let { JSONObject(it).optString(ColorSourceField) == ColorSourcePreset }
-}.getOrNull() ?: false
+/**
+ * Whether the platform's scheme is the one Wallpaper & style applied: a fixed colour it picked, or a
+ * colour drawn from the wallpaper that the platform scheme is close to. Without such a record, as on
+ * skins that keep their own, nothing says the platform's scheme can be trusted.
+ */
+private fun platformFollowsSystemRecord(context: Context, platformHsv: FloatArray): Boolean = runCatching {
+    val record = Settings.Secure.getString(context.contentResolver, ThemeCustomizationKey)
+        ?.let(::JSONObject) ?: return@runCatching false
+    if (record.optString(ColorSourceField) == ColorSourcePreset) return@runCatching true
+    val picked = listOf(SystemPaletteField, AccentColorField)
+        .firstNotNullOfOrNull { record.optString(it).removePrefix("#").toLongOrNull(16)?.toInt() }
+        ?: return@runCatching false
+    val pickedHsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(picked or 0xFF000000.toInt(), pickedHsv)
+    val hueGap = abs(platformHsv[0] - pickedHsv[0]).let { minOf(it, 360f - it) }
+    // A colourless pick has no hue to compare.
+    platformHsv[1] <= OemColorSaturationFloor || pickedHsv[1] <= OemColorSaturationFloor || hueGap <= OemHueMismatchDegrees
+}.getOrDefault(false)
 
 private fun wallpaperColor(context: Context): Int? = runCatching {
     WallpaperManager.getInstance(context)
