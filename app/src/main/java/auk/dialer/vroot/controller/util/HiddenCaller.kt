@@ -2,6 +2,7 @@ package auk.dialer.vroot.controller.util
 
 import android.content.Context
 import android.provider.CallLog
+import android.telecom.Call
 import auk.dialer.vroot.R
 
 /**
@@ -18,3 +19,7 @@ fun hiddenCallerLabel(context: Context, number: String?, presentation: Int): Str
         context.getString(R.string.label_unknown_number)
     else -> null
 }
+
+/** The same for a call under way, from what Telecom says of its caller. */
+fun hiddenCallerLabel(context: Context, details: Call.Details): String? =
+    hiddenCallerLabel(context, details.handle?.schemeSpecificPart, details.handlePresentation)

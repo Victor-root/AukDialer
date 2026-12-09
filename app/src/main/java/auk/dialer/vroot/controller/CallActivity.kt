@@ -33,11 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.AukHaptics
 import auk.dialer.vroot.controller.util.CallBackgroundStore
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import androidx.compose.ui.graphics.luminance
 import auk.dialer.vroot.view.theme.LocalAccentBarColor
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -247,12 +246,13 @@ class CallActivity : ComponentActivity() {
     @Composable
     private fun rememberCallIdentity(call: Call, settingsState: Int): CallIdentity {
         val context = LocalContext.current
-        val unknownLabel = stringResource(R.string.label_unknown)
         val number = remember(call) { call.details?.handle?.schemeSpecificPart.orEmpty() }
+        // A withheld, unknown or payphone caller is named as such, not by a number Telecom may still pass.
+        val hiddenLabel = remember(call) { hiddenCallerLabel(context, call.details) }
 
-        var identity by remember(number, unknownLabel) {
+        var identity by remember(number, hiddenLabel) {
             val base = cachedIdentity(number, settingsState)
-                ?: CallIdentity(number, number.ifEmpty { unknownLabel }, null, null)
+                ?: CallIdentity(number, hiddenLabel ?: number, null, null)
             mutableStateOf(
                 if (base.backgroundUri == null) {
                     base.copy(backgroundUri = CallBackgroundStore.defaultModel(context))
@@ -300,7 +300,7 @@ class CallActivity : ComponentActivity() {
                 number = number,
                 name = contact?.name?.takeIf { it.isNotBlank() }
                     ?: identity.name.takeIf { contactFailed && it.isNotBlank() }
-                    ?: number.ifEmpty { unknownLabel },
+                    ?: hiddenLabel ?: number,
                 photoUri = contact?.photoUri ?: identity.photoUri.takeIf { contactFailed },
                 backgroundUri = background,
                 company = contact?.company ?: identity.company.takeIf { contactFailed }

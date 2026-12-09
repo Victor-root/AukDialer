@@ -27,6 +27,7 @@ import androidx.core.graphics.drawable.IconCompat
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
+import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -321,7 +322,7 @@ class CallService : InCallService() {
             val name = if (number.isNotEmpty()) {
                 try { contactsRepository.getContactByNumber(number)?.name } catch (e: Exception) { null } ?: number
             } else {
-                getString(R.string.label_unknown_number)
+                hiddenCallerLabel(this@CallService, call.details) ?: number
             }
             CallRecorder.start(this@CallService, name)
         }
@@ -472,8 +473,8 @@ class CallService : InCallService() {
 
         val privacy = PrivacyMask.of(this, preferenceManager)
         val contactName = contact?.name?.let { privacy.name(it) }
-            ?: number.ifEmpty { null }?.let { privacy.number(it) }
-            ?: getString(R.string.label_unknown_number)
+            ?: hiddenCallerLabel(this, call.details)
+            ?: privacy.number(number)
         val contactPhoto = getContactBitmap(privacy.photo(contact?.photoUri))
 
         // Which SIM took the call only means something when there is more than one.
@@ -708,8 +709,7 @@ class CallService : InCallService() {
         val privacy = PrivacyMask.of(this, preferenceManager)
         val contactName = when {
             contact != null -> privacy.name(contact.name)
-            number.isNotEmpty() -> privacy.number(number)
-            else -> getString(R.string.label_unknown_number)
+            else -> hiddenCallerLabel(this, call.details) ?: privacy.number(number)
         }
 
         val contactPhoto = getContactBitmap(privacy.photo(contact?.photoUri))

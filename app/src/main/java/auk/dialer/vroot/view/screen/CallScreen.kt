@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
+import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.view.components.SimBadgeIcon
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.LocalPrivacyMask
@@ -295,9 +296,11 @@ fun ExpressiveCallScreen(
             exit = fadeOut() + shrinkVertically()
         ) {
             otherCall?.let { oc ->
-                val unknownLabel = stringResource(R.string.label_unknown)
-                var ocName by remember(oc, unknownLabel) {
-                    mutableStateOf(oc.details.handle?.schemeSpecificPart?.let { privacy.number(it) } ?: unknownLabel)
+                var ocName by remember(oc, privacy) {
+                    mutableStateOf(
+                        hiddenCallerLabel(context, oc.details)
+                            ?: privacy.number(oc.details.handle?.schemeSpecificPart.orEmpty())
+                    )
                 }
                 LaunchedEffect(oc) {
                     val number = oc.details.handle?.schemeSpecificPart ?: ""
