@@ -20,6 +20,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -72,6 +73,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.core.graphics.ColorUtils
 import androidx.compose.ui.text.buildAnnotatedString
@@ -342,6 +345,7 @@ fun ExpressiveCallScreen(
                         try { oc.unhold() } catch (e2: Exception) {}
                     }
                 }
+                val swapDescription = stringResource(R.string.call_swap)
                 val ocStatus = when (ocState) {
                     Call.STATE_HOLDING -> stringResource(R.string.call_status_on_hold)
                     Call.STATE_ACTIVE -> stringResource(R.string.call_status_active)
@@ -391,25 +395,48 @@ fun ExpressiveCallScreen(
                                 )
                             }
                         }
-                        // Tapping the card swaps too, but a button says so.
+                        // Tapping the card swaps too, but a button says so. Swap and hang up make
+                        // one pill: green to swap, red to end.
                         if (canSwap) {
                             // Its label leaves the name too little room on a narrow screen or with
                             // large text: the icon alone then.
                             val roomForLabel = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale >= SwapLabelMinWidthDp
-                            if (roomForLabel) {
-                                FilledTonalButton(onClick = swapToOtherCall, contentPadding = PaddingValues(horizontal = 12.dp)) {
-                                    Icon(Icons.Default.SwapCalls, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.call_swap))
+                            val callColors = MaterialTheme.callColors
+                            Row(
+                                modifier = Modifier.height(40.dp).clip(CircleShape),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxHeight()
+                                        .background(callColors.answer)
+                                        .clickable(onClick = swapToOtherCall)
+                                        .semantics { contentDescription = swapDescription }
+                                        .padding(horizontal = if (roomForLabel) 14.dp else 13.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Default.SwapCalls, contentDescription = null, tint = callColors.onAnswer, modifier = Modifier.size(18.dp))
+                                    if (roomForLabel) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(swapDescription, color = callColors.onAnswer, style = MaterialTheme.typography.labelLarge)
+                                    }
                                 }
-                            } else {
-                                FilledTonalIconButton(onClick = swapToOtherCall) {
-                                    Icon(Icons.Default.SwapCalls, contentDescription = stringResource(R.string.call_swap))
+                                Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(callColors.onAnswer.copy(alpha = 0.35f)))
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxHeight()
+                                        .background(callColors.decline)
+                                        .clickable { oc.disconnect() }
+                                        .padding(horizontal = 13.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Default.CallEnd, contentDescription = stringResource(R.string.action_end), tint = callColors.onDecline, modifier = Modifier.size(20.dp))
                                 }
                             }
-                        }
-                        IconButton(onClick = { oc.disconnect() }) {
-                            Icon(Icons.Default.CallEnd, contentDescription = stringResource(R.string.action_end), tint = MaterialTheme.callColors.decline)
+                        } else {
+                            IconButton(onClick = { oc.disconnect() }) {
+                                Icon(Icons.Default.CallEnd, contentDescription = stringResource(R.string.action_end), tint = MaterialTheme.callColors.decline)
+                            }
                         }
                     }
                 }
