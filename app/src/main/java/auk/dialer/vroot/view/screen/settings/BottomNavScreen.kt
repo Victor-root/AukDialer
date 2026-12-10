@@ -102,7 +102,9 @@ fun BottomNavScreen(
 
             if (!sideMenu) {
                 item {
-                    BottomNavigationPreview(visibleTabs, iconOnly, floating, defaultTab)
+                    AukExpressiveCard(title = stringResource(R.string.settings_bottom_nav_preview)) {
+                        BottomNavigationPreview(visibleTabs, iconOnly, floating, defaultTab)
+                    }
                 }
             }
 

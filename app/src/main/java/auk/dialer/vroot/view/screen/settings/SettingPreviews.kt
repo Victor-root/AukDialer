@@ -15,10 +15,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -29,29 +27,20 @@ import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
-import auk.dialer.vroot.view.components.AukExpressiveCard
-import auk.dialer.vroot.view.components.FloatingHeaderSurface
 import auk.dialer.vroot.view.components.MainNavigationBar
-import auk.dialer.vroot.view.theme.LocalHeaderColor
-import auk.dialer.vroot.view.theme.LocalOnHeaderColor
 import auk.dialer.vroot.view.theme.aukAvatarShape
 import auk.dialer.vroot.view.theme.callColors
 
@@ -191,53 +180,18 @@ fun CardRoundnessPreview(roundnessDp: Int) {
 }
 
 @Composable
-internal fun HeaderStylePreview(style: Int) {
-    val sample: @Composable () -> Unit = {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(22.dp).padding(horizontal = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                Modifier.size(width = 12.dp, height = 3.dp)
-                    .background(LocalContentColor.current, MaterialTheme.shapes.extraSmall)
-            )
-            Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(12.dp))
-        }
-    }
-
-    Surface(
-        modifier = Modifier.width(56.dp).height(32.dp),
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.background
-    ) {
-        Box {
-            if (style == PreferenceManager.TOP_BAR_FLOATING) {
-                FloatingHeaderSurface(Modifier.padding(horizontal = 4.dp, vertical = 3.dp), content = sample)
-            } else if (style == PreferenceManager.TOP_BAR_MINIMAL) {
-                sample()
-            } else {
-                Surface(color = LocalHeaderColor.current, contentColor = LocalOnHeaderColor.current, content = sample)
-            }
-        }
-    }
-}
-
-@Composable
 internal fun BottomNavigationPreview(visibleTabs: List<Int>, iconOnly: Boolean, floating: Boolean, defaultTab: Int) {
     var previewTab by rememberSaveable(defaultTab) { mutableIntStateOf(defaultTab) }
     val selected = previewTab.takeIf { it in visibleTabs } ?: visibleTabs.first()
-    AukExpressiveCard(title = stringResource(R.string.settings_bottom_nav_preview)) {
-        MainNavigationBar(
-            tabIds = visibleTabs,
-            selectedTab = selected,
-            iconOnly = iconOnly,
-            floating = floating,
-            onDialpadClick = if (floating && PreferenceManager.TAB_RECENTS in visibleTabs) {
-                {}
-            } else null,
-            onTabSelected = { previewTab = it },
-            windowInsets = WindowInsets(0)
-        )
-    }
+    MainNavigationBar(
+        tabIds = visibleTabs,
+        selectedTab = selected,
+        iconOnly = iconOnly,
+        floating = floating,
+        onDialpadClick = if (floating && PreferenceManager.TAB_RECENTS in visibleTabs) {
+            {}
+        } else null,
+        onTabSelected = { previewTab = it },
+        windowInsets = WindowInsets(0)
+    )
 }

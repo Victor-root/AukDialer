@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -265,13 +266,14 @@ private fun FloatingSplitDock(
         Row(
             modifier = Modifier
                 .padding(horizontal = margin, vertical = 8.dp)
+                .height(dockHeight)
                 .widthIn(max = 520.dp)
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                modifier = Modifier.weight(1f).height(dockHeight),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 shape = shape,
                 color = MaterialTheme.colorScheme.surfaceContainer
             ) {
@@ -343,7 +345,7 @@ private fun FloatingSplitDock(
             if (onDialpadClick != null) {
                 MainDialpadButton(
                     onClick = onDialpadClick,
-                    modifier = Modifier.size(width = 56.dp, height = dockHeight),
+                    modifier = Modifier.width(56.dp).fillMaxHeight(),
                     shape = shape
                 )
             }

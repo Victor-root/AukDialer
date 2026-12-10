@@ -1,11 +1,22 @@
 package auk.dialer.vroot.view.screen.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
+import auk.dialer.vroot.view.components.TopBar
+import auk.dialer.vroot.view.components.rememberHeaderSearchState
+import auk.dialer.vroot.view.components.AukSectionHeader
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.ViewAgenda
-import androidx.compose.material.icons.outlined.ViewStream
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -13,10 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
-import auk.dialer.vroot.view.components.AukDivider
-import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukScaffold
-import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
@@ -66,46 +74,100 @@ fun NavigationStylesScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding.aukExceptBottom()),
-            contentPadding = aukScrollContentPadding(16.dp, padding),
+                .padding(padding.aukExceptBottom())
+                .consumeWindowInsets(padding.aukExceptBottom()),
+            contentPadding = aukScrollContentPadding(0.dp, padding),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item {
-                AukExpressiveCard {
-                    AukSelectListItem(
-                        headline = stringResource(R.string.settings_top_bar_style),
-                        supporting = topOptions.first { it.second == topStyle }.first,
-                        leadingIcon = Icons.Outlined.ViewAgenda,
-                        options = topOptions,
-                        selectedValue = topStyle,
-                        onValueChange = {
-                            topStyle = it
-                            prefs.setInt(PreferenceManager.KEY_TOP_BAR_STYLE, it)
-                        },
-                        preview = { HeaderStylePreview(it) }
-                    )
-                    AukDivider(Modifier.padding(horizontal = 16.dp))
-                    AukSelectListItem(
-                        headline = stringResource(R.string.settings_bottom_nav_style),
-                        supporting = if (sideMenu) {
-                            stringResource(R.string.settings_bottom_nav_style_side_menu)
-                        } else {
-                            styleOptions[if (floating) 1 else 0].first
-                        },
-                        leadingIcon = Icons.Outlined.ViewStream,
-                        options = styleOptions,
-                        selectedValue = if (floating) 1 else 0,
-                        enabled = !sideMenu,
-                        onValueChange = {
-                            floating = it == 1
-                            prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, floating)
-                        }
+                StyleSelector(
+                    title = stringResource(R.string.settings_top_bar_style),
+                    options = topOptions,
+                    selected = topStyle,
+                    onSelect = {
+                        topStyle = it
+                        prefs.setInt(PreferenceManager.KEY_TOP_BAR_STYLE, it)
+                    }
+                ) {
+                    Box(Modifier.clearAndSetSemantics {}) {
+                        TopBar(
+                            navigator = navigator,
+                            title = stringResource(R.string.nav_recents),
+                            search = rememberHeaderSearchState(),
+                            style = topStyle,
+                            onMenuClick = if (sideMenu) ({}) else null,
+                            actionsEnabled = false,
+                            animate = false
+                        )
+                    }
+                }
+            }
+            item {
+                StyleSelector(
+                    title = stringResource(R.string.settings_bottom_nav_style),
+                    options = styleOptions,
+                    selected = if (floating) 1 else 0,
+                    enabled = !sideMenu,
+                    onSelect = {
+                        floating = it == 1
+                        prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, floating)
+                    }
+                ) {
+                    BottomNavigationPreview(visibleTabs, iconOnly, floating, defaultTab)
+                }
+                if (sideMenu) {
+                    Text(
+                        stringResource(R.string.settings_bottom_nav_style_side_menu),
+                        Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
             }
-            if (!sideMenu) {
-                item {
-                    BottomNavigationPreview(visibleTabs, iconOnly, floating, defaultTab)
+        }
+    }
+}
+
+@Composable
+private fun StyleSelector(
+    title: String,
+    options: List<Pair<String, Int>>,
+    selected: Int,
+    enabled: Boolean = true,
+    onSelect: (Int) -> Unit,
+    preview: @Composable () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+    val labelHeight = with(LocalDensity.current) { MaterialTheme.typography.labelMedium.lineHeight.toDp() }
+    val previewHeight = maxOf(80.dp, 56.dp + labelHeight)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AukSectionHeader(title = title, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp))
+        Box(
+            Modifier.fillMaxWidth().heightIn(min = previewHeight).background(colors.background),
+            contentAlignment = Alignment.Center
+        ) { preview() }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                .height(IntrinsicSize.Min).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            options.forEach { (label, value) ->
+                val active = selected == value
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().heightIn(min = 84.dp)
+                        .clip(shape)
+                        .background(if (active) colors.secondaryContainer else colors.surface)
+                        .border(if (active) 2.dp else 1.dp, if (active) colors.primary else colors.outlineVariant, shape)
+                        .selectable(active, enabled = enabled, role = Role.RadioButton, onClick = { onSelect(value) })
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (active) colors.onSecondaryContainer else colors.onSurface,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }

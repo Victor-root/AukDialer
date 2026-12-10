@@ -80,10 +80,12 @@ fun TopBar(
     onMenuClick: (() -> Unit)? = null,
     style: Int = PreferenceManager.TOP_BAR_ATTACHED,
     animate: Boolean = true,
+    actionsEnabled: Boolean = true,
     filterBar: (@Composable () -> Unit)? = null
 ) {
     val prefs = koinInject<PreferenceManager>()
-    val filtersVisible by prefs.showHeaderFilters.collectAsState()
+    val savedFiltersVisible by prefs.showHeaderFilters.collectAsState()
+    val filtersVisible = actionsEnabled && savedFiltersVisible
     val showFilters = hasFilters && filtersVisible && !search.expanded
     val compact = style != PreferenceManager.TOP_BAR_ATTACHED
     val actionSize = if (compact) 48.dp else TopBarActionButtonSize
@@ -119,7 +121,8 @@ fun TopBar(
                         icon = Icons.Default.Menu,
                         contentDescription = stringResource(R.string.content_desc_open_menu),
                         onClick = it,
-                        size = actionSize
+                        size = actionSize,
+                        enabled = actionsEnabled
                     )
                 }
                 AukTopBarTitle(
@@ -132,7 +135,8 @@ fun TopBar(
                     icon = Icons.Default.Search,
                     contentDescription = stringResource(R.string.top_bar_search_placeholder),
                     onClick = search::open,
-                    size = actionSize
+                    size = actionSize,
+                    enabled = actionsEnabled
                 )
 
                 if (hasFilters) {
@@ -140,6 +144,7 @@ fun TopBar(
                         onClick = {
                             prefs.setShowHeaderFilters(!filtersVisible)
                         },
+                        enabled = actionsEnabled,
                         modifier = Modifier.size(actionSize),
                         shape = CircleShape,
                         color = when {
@@ -170,7 +175,8 @@ fun TopBar(
                         icon = Icons.Default.Tune,
                         contentDescription = stringResource(R.string.settings_title),
                         onClick = { navigator.navigate(SettingsScreenDestination) },
-                        size = actionSize
+                        size = actionSize,
+                        enabled = actionsEnabled
                     )
                 }
             }
@@ -247,10 +253,12 @@ private fun TopBarAction(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
-    size: Dp
+    size: Dp,
+    enabled: Boolean = true
 ) {
     Surface(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier.size(size),
         shape = CircleShape,
         color = LocalHeaderColor.current,
