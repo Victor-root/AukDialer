@@ -1,5 +1,25 @@
 # 📋 Changelog
 
+## 🚀 v0.9.5-alpha (2026-12-11)
+
+A fuller call screen: SIM names, forwarded and withheld callers, and nothing cut off, even with long names. Material You follows the color you picked, and visual voicemail plays on more phones.
+
+### ✨ Added
+- **SIM names**: the call screen, notifications and screen readers say a SIM by the name set in Android's settings. The settings can show that name beside each SIM's icon and rename every SIM.
+- **Withheld, unknown and payphone callers are named as such**, on the call screen, in notifications and in recordings, and there is no Message button when there is no number to text back.
+- **Forwarded calls in the status bubble**, with a round badge in the theme's color, and the SIM beside the call duration.
+- **Call back a voicemail's sender** from its menu.
+
+### 🐛 Fixed
+- **Material You ignored the color you picked** in Android's style settings and took the wallpaper's instead. Thanks to [RagibHasin](https://github.com/RagibHasin).
+- **Visual voicemail audio did not play on some phones**, such as Honor with Bouygues Telecom: the app now asks the phone's own voicemail service to download the message first. Thanks to [nesquix](https://github.com/nesquix).
+- **Nothing is cut or overlaps on the call screen** with long names, large text, small screens, two calls, forwarding or SIM names, in light and dark.
+
+### 🔄 Changed
+- **The in-call keypad fills the room under its header**, with keys shaped like the dial pad's.
+- **The other call's card is simpler**: only hang up stays on it, and tapping the card swaps calls.
+- A deleted voicemail leaves the list at once, and its SIM shows as a small card in its color, only with two SIMs.
+
 ## 🚀 v0.9.4-alpha (2026-12-08)
 
 Visual voicemail listens to more carriers, and the app icon can be black, white or monochrome.
