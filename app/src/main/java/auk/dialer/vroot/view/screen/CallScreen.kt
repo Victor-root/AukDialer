@@ -20,7 +20,6 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -73,8 +72,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.core.graphics.ColorUtils
 import androidx.compose.ui.text.buildAnnotatedString
@@ -345,7 +342,6 @@ fun ExpressiveCallScreen(
                         try { oc.unhold() } catch (e2: Exception) {}
                     }
                 }
-                val swapDescription = stringResource(R.string.call_swap)
                 val ocStatus = when (ocState) {
                     Call.STATE_HOLDING -> stringResource(R.string.call_status_on_hold)
                     Call.STATE_ACTIVE -> stringResource(R.string.call_status_active)
@@ -377,7 +373,7 @@ fun ExpressiveCallScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                // The swap button leaves little room: a name goes on a second line, then
+                                // A name goes on a second line, then
                                 // ends in an ellipsis; a number, which does not break well, shrinks to be
                                 // read whole.
                                 val isNumber = ocName.all { it.isDigit() || it in "+()-.*# " }
@@ -395,41 +391,8 @@ fun ExpressiveCallScreen(
                                 )
                             }
                         }
-                        // Tapping the card swaps too, but a button says so. Swap and hang up make
-                        // one pill: green to swap, red to end.
-                        if (canSwap) {
-                            val callColors = MaterialTheme.callColors
-                            Row(
-                                modifier = Modifier.height(40.dp).clip(CircleShape),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .background(callColors.answer)
-                                        .clickable(onClick = swapToOtherCall)
-                                        .semantics { contentDescription = swapDescription }
-                                        .padding(horizontal = 13.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.SwapCalls, contentDescription = null, tint = callColors.onAnswer, modifier = Modifier.size(20.dp))
-                                }
-                                Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(callColors.onAnswer.copy(alpha = 0.35f)))
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .background(callColors.decline)
-                                        .clickable { oc.disconnect() }
-                                        .padding(horizontal = 13.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(Icons.Default.CallEnd, contentDescription = stringResource(R.string.action_end), tint = callColors.onDecline, modifier = Modifier.size(20.dp))
-                                }
-                            }
-                        } else {
-                            IconButton(onClick = { oc.disconnect() }) {
-                                Icon(Icons.Default.CallEnd, contentDescription = stringResource(R.string.action_end), tint = MaterialTheme.callColors.decline)
-                            }
+                        IconButton(onClick = { oc.disconnect() }) {
+                            Icon(Icons.Default.CallEnd, contentDescription = stringResource(R.string.action_end), tint = MaterialTheme.callColors.decline)
                         }
                     }
                 }
