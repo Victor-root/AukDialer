@@ -43,3 +43,18 @@ fun List<CallLogEntry>.groupedConsecutive(): List<CallLogEntry> {
     }
     return grouped
 }
+
+/**
+ * One row per contact, or per number for a caller who is not one, the newest call's, which carries
+ * the types and ids of all of them. For the recents list only, like [groupedConsecutive]. Meant for
+ * calls newest first.
+ */
+fun List<CallLogEntry>.foldedByCaller(): List<CallLogEntry> {
+    val folded = LinkedHashMap<String, CallLogEntry>()
+    for (call in this) {
+        val key = call.contactId ?: call.number
+        val first = folded[key]
+        folded[key] = if (first == null) call else first.copy(types = first.types + call.types, ids = first.ids + call.ids)
+    }
+    return folded.values.toList()
+}

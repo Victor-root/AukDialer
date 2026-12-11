@@ -341,6 +341,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_VISIBLE_ACCOUNTS = "visible_accounts"
         const val KEY_CONTACT_SORT_ORDER = "contact_sort_order"
         const val KEY_CONTACT_DISPLAY_ORDER = "contact_display_order"
+        const val KEY_CALL_LOG_SORT_ORDER = "call_log_sort_order"
         const val KEY_CALL_RECORDING = "call_recording"
         const val KEY_CALL_RECORDING_AUTO = "call_recording_auto"
         const val KEY_RECORDING_LOCATION = "recording_location"

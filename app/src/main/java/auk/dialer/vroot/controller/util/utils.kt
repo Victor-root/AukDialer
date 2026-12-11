@@ -17,6 +17,7 @@ import android.text.format.DateUtils
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import auk.dialer.vroot.R
+import auk.dialer.vroot.modal.data.CallLogEntry
 import auk.dialer.vroot.modal.data.Contact
 import java.text.Collator
 import java.text.Normalizer
@@ -156,6 +157,26 @@ fun String.withoutAccents(): String = Normalizer.normalize(this, Normalizer.Form
 fun indexLetter(name: String): Char {
     val first = name.withoutAccents().firstOrNull()?.uppercaseChar() ?: return '#'
     return if (first.isLetter()) first else '#'
+}
+
+/**
+ * The calls under a header per initial, the callers in name order. A caller with no name goes by
+ * number under '#', after the others. [byLastName] files them by the last word of the name, as the
+ * contact list does for a contact with no separate last name.
+ */
+fun List<CallLogEntry>.groupedByInitial(byLastName: Boolean): Map<String, List<CallLogEntry>> {
+    fun nameOf(call: CallLogEntry): String? = call.name?.trim()?.takeIf { it.isNotEmpty() && it != call.number }
+    fun keyOf(call: CallLogEntry): String = nameOf(call)?.let { if (byLastName) it.substringAfterLast(' ') else it } ?: call.number
+    val collator = nameCollator()
+    val sorted = sortedWith(compareBy<CallLogEntry> { nameOf(it) == null }.thenBy(collator) { keyOf(it) })
+    val grouped = LinkedHashMap<String, MutableList<CallLogEntry>>()
+    for (call in sorted) {
+        val initial = if (nameOf(call) == null) '#' else indexLetter(keyOf(call))
+        grouped.getOrPut(initial.toString()) { mutableListOf() } += call
+    }
+    val others = grouped.remove("#")
+    if (others != null) grouped["#"] = others
+    return grouped
 }
 
 /** Orders names the way the user's language does, accented letters with their base letter. */

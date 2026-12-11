@@ -840,4 +840,19 @@
         <item>Grey</item>
         <item>Blue grey</item>
     </string-array>
+    <string name="sort_group_by">Sort by</string>
+    <string name="sort_group_display">Display</string>
+    <string name="contact_sort_title">Sort contacts</string>
+    <string name="contact_sort_first_name">First name</string>
+    <string name="contact_sort_last_name">Last name</string>
+    <string name="contact_display_first_last">First Last</string>
+    <string name="contact_display_last_first">Last, First</string>
+    <string name="call_sort_title">Sort calls</string>
+    <string name="call_sort_newest">Newest first</string>
+    <string name="call_sort_newest_hint">Grouped by day</string>
+    <string name="call_sort_oldest">Oldest first</string>
+    <string name="call_sort_most_called">Most called</string>
+    <string name="call_sort_most_called_hint">One row per caller, with call count</string>
+    <string name="call_sort_name">Name (A to Z)</string>
+    <string name="call_sort_name_hint">One row per caller</string>
 </resources>

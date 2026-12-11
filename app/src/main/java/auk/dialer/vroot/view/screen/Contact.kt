@@ -48,6 +48,9 @@ import auk.dialer.vroot.view.components.AukDialog
 import auk.dialer.vroot.view.components.ConfirmDeleteContactsDialog
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukFilterChip
+import auk.dialer.vroot.view.components.AukSortChip
+import auk.dialer.vroot.view.components.ContactSortSheet
+import auk.dialer.vroot.view.components.contactSortLabel
 import auk.dialer.vroot.view.components.AukLoadingIndicatorView
 import auk.dialer.vroot.view.components.AukPullToRefreshIndicator
 import auk.dialer.vroot.view.components.ScrollToTopButton
@@ -88,12 +91,13 @@ fun ContactScreenContent(
     val prefs = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.PreferenceManager>()
     val filtersVisible by prefs.showHeaderFilters.collectAsState()
 
-    // Another filter is another list, read from its top. Kept where the last one was scrolled to,
+    // Another filter or order is another list, read from its top. Kept where the last one was scrolled to,
     // it would hide its first contacts, and an empty one would still offer to scroll back up.
     val selectedAccount by contactsVM.selectedAccount.collectAsState()
     val showPrivateOnly by contactsVM.showPrivateOnly.collectAsState()
     val showLocalOnly by contactsVM.showLocalOnly.collectAsState()
-    val filter = Triple(selectedAccount, showPrivateOnly, showLocalOnly)
+    val sortOrder by contactsVM.sortOrder.collectAsState()
+    val filter = listOf(selectedAccount, showPrivateOnly, showLocalOnly, sortOrder)
     var shownFilter by remember { mutableStateOf(filter) }
     LaunchedEffect(filter) {
         if (filter != shownFilter) {
@@ -246,8 +250,24 @@ fun AccountFilterBar(viewModel: ContactsViewModel) {
     val selectedAccount by viewModel.selectedAccount.collectAsState()
     val showPrivateOnly by viewModel.showPrivateOnly.collectAsState()
     val showLocalOnly by viewModel.showLocalOnly.collectAsState()
+    val sortOrder by viewModel.sortOrder.collectAsState()
+    val displayOrder by viewModel.displayOrder.collectAsState()
+    var showSortSheet by remember { mutableStateOf(false) }
+
+    if (showSortSheet) {
+        ContactSortSheet(
+            sortOrder = sortOrder,
+            displayOrder = displayOrder,
+            onSortOrder = viewModel::setSortOrder,
+            onDisplayOrder = viewModel::setDisplayOrder,
+            onDismissRequest = { showSortSheet = false }
+        )
+    }
 
     AukAccentFilterBar {
+        item {
+            AukSortChip(contactSortLabel(sortOrder)) { showSortSheet = true }
+        }
         item {
             AukFilterChip(stringResource(R.string.filter_all), selectedAccount == null && !showPrivateOnly && !showLocalOnly, {
                 viewModel.selectAccount(null)

@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import auk.dialer.vroot.modal.data.CallLogEntry
 import auk.dialer.vroot.modal.data.CallLogFilter
+import auk.dialer.vroot.modal.data.CallLogSort
+import auk.dialer.vroot.controller.util.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -22,7 +24,8 @@ import android.provider.CallLog
 
 class CallLogViewModel(
     private val callLogRepo: ICallLogRepository,
-    private val contentResolver: ContentResolver
+    private val contentResolver: ContentResolver,
+    private val preferenceManager: PreferenceManager
 ) : ViewModel() {
 
     /** One entry per call, for anything showing or deleting single calls. */
@@ -34,6 +37,9 @@ class CallLogViewModel(
 
     private val _selectedFilter = MutableStateFlow(CallLogFilter.All)
     val selectedFilter = _selectedFilter.asStateFlow()
+
+    private val _sortOrder = MutableStateFlow(CallLogSort.fromOrdinal(preferenceManager.getInt(PreferenceManager.KEY_CALL_LOG_SORT_ORDER, 0)))
+    val sortOrder = _sortOrder.asStateFlow()
 
     // The system writes the log several times as a call ends: those changes are taken as one.
     private val contentObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -63,6 +69,11 @@ class CallLogViewModel(
 
     fun setFilter(newFilter: CallLogFilter) {
         _selectedFilter.value = newFilter
+    }
+
+    fun setSortOrder(order: CallLogSort) {
+        preferenceManager.setInt(PreferenceManager.KEY_CALL_LOG_SORT_ORDER, order.ordinal)
+        _sortOrder.value = order
     }
 
     fun fetchLogs() = reload(0)

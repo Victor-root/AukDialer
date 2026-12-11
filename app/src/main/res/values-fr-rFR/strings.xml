@@ -811,4 +811,19 @@
         <item>Gris</item>
         <item>Gris bleu</item>
     </string-array>
+    <string name="sort_group_by">Classer par</string>
+    <string name="sort_group_display">Affichage</string>
+    <string name="contact_sort_title">Trier les contacts</string>
+    <string name="contact_sort_first_name">Prénom</string>
+    <string name="contact_sort_last_name">Nom de famille</string>
+    <string name="contact_display_first_last">Prénom Nom</string>
+    <string name="contact_display_last_first">Nom, Prénom</string>
+    <string name="call_sort_title">Trier les appels</string>
+    <string name="call_sort_newest">Plus récents d\'abord</string>
+    <string name="call_sort_newest_hint">Groupés par jour</string>
+    <string name="call_sort_oldest">Plus anciens d\'abord</string>
+    <string name="call_sort_most_called">Les plus appelés</string>
+    <string name="call_sort_most_called_hint">Total par correspondant</string>
+    <string name="call_sort_name">Nom (A à Z)</string>
+    <string name="call_sort_name_hint">Une ligne par correspondant</string>
 </resources>
