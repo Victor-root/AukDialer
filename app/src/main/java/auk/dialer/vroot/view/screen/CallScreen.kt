@@ -398,9 +398,6 @@ fun ExpressiveCallScreen(
                         // Tapping the card swaps too, but a button says so. Swap and hang up make
                         // one pill: green to swap, red to end.
                         if (canSwap) {
-                            // Its label leaves the name too little room on a narrow screen or with
-                            // large text: the icon alone then.
-                            val roomForLabel = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale >= SwapLabelMinWidthDp
                             val callColors = MaterialTheme.callColors
                             Row(
                                 modifier = Modifier.height(40.dp).clip(CircleShape),
@@ -412,14 +409,10 @@ fun ExpressiveCallScreen(
                                         .background(callColors.answer)
                                         .clickable(onClick = swapToOtherCall)
                                         .semantics { contentDescription = swapDescription }
-                                        .padding(horizontal = if (roomForLabel) 14.dp else 13.dp),
+                                        .padding(horizontal = 13.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Default.SwapCalls, contentDescription = null, tint = callColors.onAnswer, modifier = Modifier.size(18.dp))
-                                    if (roomForLabel) {
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(swapDescription, color = callColors.onAnswer, style = MaterialTheme.typography.labelLarge)
-                                    }
+                                    Icon(Icons.Default.SwapCalls, contentDescription = null, tint = callColors.onAnswer, modifier = Modifier.size(20.dp))
                                 }
                                 Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(callColors.onAnswer.copy(alpha = 0.35f)))
                                 Box(
@@ -1723,7 +1716,6 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
 }
 
 private val OtherCallNameMinFontSize = 10.sp
-private const val SwapLabelMinWidthDp = 340f
 private val MinHeroAvatarSize = 56.dp
 // What the details keep clear of the buttons under them.
 private val HeroBottomClearance = 20.dp
