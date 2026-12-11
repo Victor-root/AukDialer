@@ -33,6 +33,8 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.util.makeCall
 import auk.dialer.vroot.controller.vvm.VvmNotifier
+import auk.dialer.vroot.view.screen.LocalMainScreenSnapshot
+import auk.dialer.vroot.view.screen.MainScreenSnapshot
 import auk.dialer.vroot.view.screen.onboarding.OnboardingScreen
 import auk.dialer.vroot.view.components.navigationTabRoute
 import auk.dialer.vroot.view.screen.transitions.AppTransitions
@@ -113,12 +115,15 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 } else {
-                    DestinationsNavHost(
-                        navGraph = NavGraphs.root,
-                        navController = navController,
-                        modifier = Modifier.fillMaxSize(),
-                        defaultTransitions = getAppTransition(transitionStyle)
-                    )
+                    val mainScreenSnapshot = remember { MainScreenSnapshot() }
+                    CompositionLocalProvider(LocalMainScreenSnapshot provides mainScreenSnapshot) {
+                        DestinationsNavHost(
+                            navGraph = NavGraphs.root,
+                            navController = navController,
+                            modifier = Modifier.fillMaxSize(),
+                            defaultTransitions = getAppTransition(transitionStyle)
+                        )
+                    }
 
                     LaunchedEffect(Unit) {
                         if (!isAlreadyDefaultDialer(this@MainActivity)) {

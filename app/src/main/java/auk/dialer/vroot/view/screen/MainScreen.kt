@@ -43,7 +43,11 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import auk.dialer.vroot.controller.CallRecordingsViewModel
@@ -73,6 +77,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import kotlin.math.abs
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -108,6 +113,24 @@ fun MainScreen(
     // next to it, not on screen yet, wait for the slide to end: built then, they would stall it.
     val returning = remember { navController.visibleEntries.value.size > 1 }
     val settled = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.RESUMED)
+    // Coming back, the picture of the screen as it was left stands in for it until the slide is over.
+    val snapshot = LocalMainScreenSnapshot.current
+    var pictureOfLeavingScreen by remember { mutableStateOf(snapshot.image.takeIf { initialTab == null && !settled }) }
+    val captureLayer = rememberGraphicsLayer()
+    val capture = remember(captureLayer) { MainScreenCapture(captureLayer) }
+    val wasSettled = remember { booleanArrayOf(false) }
+    LaunchedEffect(settled) {
+        if (settled) {
+            wasSettled[0] = true
+            pictureOfLeavingScreen = null
+            snapshot.image = null
+        } else if (wasSettled[0] && navController.visibleEntries.value.size > 1) {
+            // Late in the slide over it, where the frames drawn move little, and while it is still
+            // there: the picture takes a few frames of its own.
+            delay(CAPTURE_DELAY_MILLIS)
+            snapshot.image = capture.take()
+        }
+    }
     val scope = rememberCoroutineScope()
     // Fades the pages through when a tab is picked from the bottom bar.
     val pagerAlpha = remember { Animatable(1f) }
@@ -349,48 +372,61 @@ fun MainScreen(
         }
     } }
 
-    if (sideMenu) {
-        // The open menu lies behind both system bars, as VFiles' does: their icons read on it.
-        if (drawerState.targetValue == DrawerValue.Open) {
-            AukPlainStatusBar()
-            AukPlainNavigationBar()
-        }
-        BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
-        val edgeToEdge = LocalEdgeToEdge.current
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            gesturesEnabled = swipeOpensMenu || drawerState.isOpen,
-            drawerContent = {
-                AukNavigationDrawer(
-                    tabs = visibleTabs,
-                    currentTab = currentTab,
-                    onTabSelected = { tab ->
-                        scope.launch { drawerState.close() }
-                        selectPage(visibleTabs.indexOf(tab))
-                    },
-                    onOpen = { direction ->
-                        scope.launch { drawerState.close() }
-                        navigator.navigate(direction)
-                    }
-                )
+    val content: @Composable () -> Unit = {
+        if (sideMenu) {
+            // The open menu lies behind both system bars, as VFiles' does: their icons read on it.
+            if (drawerState.targetValue == DrawerValue.Open) {
+                AukPlainStatusBar()
+                AukPlainNavigationBar()
             }
-        ) {
-            Box {
-                screen()
-                // Without edge to edge, the header-coloured band over the navigation bar, under the
-                // menu: the theme's own band, drawn over everything, gives way while the menu is open.
-                if (!edgeToEdge) {
-                    Box(
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .windowInsetsBottomHeight(WindowInsets.navigationBars)
-                            .background(LocalHeaderColor.current)
+            BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
+            val edgeToEdge = LocalEdgeToEdge.current
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                gesturesEnabled = swipeOpensMenu || drawerState.isOpen,
+                drawerContent = {
+                    AukNavigationDrawer(
+                        tabs = visibleTabs,
+                        currentTab = currentTab,
+                        onTabSelected = { tab ->
+                            scope.launch { drawerState.close() }
+                            selectPage(visibleTabs.indexOf(tab))
+                        },
+                        onOpen = { direction ->
+                            scope.launch { drawerState.close() }
+                            navigator.navigate(direction)
+                        }
                     )
                 }
+            ) {
+                Box {
+                    screen()
+                    // Without edge to edge, the header-coloured band over the navigation bar, under the
+                    // menu: the theme's own band, drawn over everything, gives way while the menu is open.
+                    if (!edgeToEdge) {
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .windowInsetsBottomHeight(WindowInsets.navigationBars)
+                                .background(LocalHeaderColor.current)
+                        )
+                    }
+                }
             }
+        } else {
+            screen()
         }
+    }
+
+    val picture = pictureOfLeavingScreen
+    if (picture != null) {
+        Box(Modifier.fillMaxSize().drawBehind {
+            drawImage(picture, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
+        })
     } else {
-        screen()
+        Box(Modifier.fillMaxSize().then(if (capture.requested) capture.modifier else Modifier)) { content() }
     }
 }
+
+private const val CAPTURE_DELAY_MILLIS = 250L
