@@ -68,6 +68,9 @@ import auk.dialer.vroot.view.theme.LocalHeaderColor
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.drop
@@ -100,6 +103,11 @@ fun MainScreen(
     val startPage = visibleTabs.indexOf(requestedTab).coerceAtLeast(0)
 
     val pagerState = rememberPagerState(initialPage = startPage) { visibleTabs.size }
+    // Coming back from another screen, the one leaving still slides away over this one, which is
+    // built as it starts. The page shown follows a frame behind the header and bar, and the pages
+    // next to it, not on screen yet, wait for the slide to end: built then, they would stall it.
+    val returning = remember { navController.visibleEntries.value.size > 1 }
+    val settled = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.RESUMED)
     val scope = rememberCoroutineScope()
     // Fades the pages through when a tab is picked from the bottom bar.
     val pagerAlpha = remember { Animatable(1f) }
@@ -274,11 +282,20 @@ fun MainScreen(
                         val inReach by remember(page) {
                             derivedStateOf { abs(pagerState.currentPage - page) <= 1 }
                         }
-                        var built by remember(page) { mutableStateOf(page == pagerState.currentPage) }
-                        LaunchedEffect(inReach) {
+                        var built by remember(page) { mutableStateOf(page == pagerState.currentPage && !returning) }
+                        val wanted = settled || pagerState.isScrollInProgress
+                        LaunchedEffect(inReach, wanted) {
                             if (inReach && !built) {
                                 val current = pagerState.currentPage
-                                repeat(if (page == current) 0 else if (page < current) 1 else 2) { withFrameNanos { } }
+                                if (page == current) {
+                                    // Under the screen sliding away, which covers it for its first frames:
+                                    // the frame that starts the slide has the header and bar to build already.
+                                    withFrameNanos { }
+                                } else if (wanted) {
+                                    repeat(if (page < current) 1 else 2) { withFrameNanos { } }
+                                } else {
+                                    return@LaunchedEffect
+                                }
                                 built = true
                             }
                         }
