@@ -135,7 +135,10 @@ fun ContactDetailsScreen(
     // The voicemail line stands in for a contact but is none: no favorite, edit, ringtone, storage
     // or delete applies to it, and the contacts database would refuse each of them.
     val isVoicemailEntry = fullContact?.id == "voicemail"
-    var isFullLoading by remember { mutableStateOf(fullContact == null) }
+    // A number with no contact behind it has nothing to wait for: the page is its number and its
+    // calls, shown at once, and a contact the number turns out to belong to replaces them.
+    val isNumberOnly = contactId == null || contactId == "null"
+    var isFullLoading by remember { mutableStateOf(fullContact == null && !(isNumberOnly && phoneNumber != null)) }
     val scope = rememberCoroutineScope()
 
     suspend fun loadContact(): Contact? {
