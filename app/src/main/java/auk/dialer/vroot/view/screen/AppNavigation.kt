@@ -22,7 +22,6 @@ import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
 import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
-import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * The navigation, with the main screen under it instead of in it. The main screen is the heaviest to
@@ -30,8 +29,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * the way back, as that screen slid out. Here it stays built: the navigation's own destination for it
  * is empty, and the other screens come over the real one.
  *
- * While another screen is on top the main screen takes no touch and is not read out, and once that
- * screen has fully come over it, it is no longer drawn. Its lifecycle is its navigation entry's, so
+ * While another screen is on top the main screen takes no touch and is not read out, and it is drawn
+ * only while that screen is coming over it or leaving it. Its lifecycle is its navigation entry's, so
  * what depends on it being the screen in front (the tabs' refresh, the playback, the back handlers,
  * the missed-call notifications cleared when Recents is seen) follows the entry as before.
  */
@@ -45,11 +44,11 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
 
     Box(Modifier.fillMaxSize()) {
         if (mainEntry != null) {
-            val currentState by remember(current) {
-                current?.lifecycle?.currentStateFlow ?: MutableStateFlow(Lifecycle.State.INITIALIZED)
-            }.collectAsState()
-            // The screen over it, once it has finished coming over it, hides it completely.
-            val covered = !onMain && currentState == Lifecycle.State.RESUMED
+            // The navigation keeps an entry started only while a screen shows it or one coming over it
+            // or leaving it: otherwise nothing it draws is seen, and drawing it would show through
+            // another screen fading in or out, as the settings do over each other.
+            val mainState by remember(mainEntry) { mainEntry.lifecycle.currentStateFlow }.collectAsState()
+            val hidden = !mainState.isAtLeast(Lifecycle.State.STARTED)
             val tabRequest = remember(mainEntry.id) {
                 MainScreenDestination.argsFrom(mainEntry.arguments).initialTab?.let { MainTabRequest(mainEntry.id, it) }
             }
@@ -58,7 +57,7 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
                     Modifier
                         .fillMaxSize()
                         // Not drawn at all at zero opacity, which is what a screen nobody sees costs.
-                        .graphicsLayer { alpha = if (covered) 0f else 1f }
+                        .graphicsLayer { alpha = if (hidden) 0f else 1f }
                         .then(if (onMain) Modifier else Modifier.clearAndSetSemantics {})
                 ) {
                     MainScreenContent(navController, navigator, tabRequest)
