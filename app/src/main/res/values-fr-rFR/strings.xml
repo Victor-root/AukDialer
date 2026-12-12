@@ -826,4 +826,5 @@
     <string name="call_sort_most_called_hint">Total par correspondant</string>
     <string name="call_sort_name">Nom (A à Z)</string>
     <string name="call_sort_name_hint">Une ligne par correspondant</string>
+    <string name="contact_filter_title">Filtrer les contacts</string>
 </resources>

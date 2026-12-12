@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Schedule
@@ -20,11 +23,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import android.accounts.Account
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.ContactUtils
 import auk.dialer.vroot.modal.data.CallLogSort
 import kotlinx.coroutines.launch
 
@@ -75,7 +81,7 @@ fun AukSortChip(label: String, onClick: () -> Unit) {
 /** A sheet that folds away before it is dismissed, so choosing one of its rows does not cut it short. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SortSheet(
+private fun ChoiceSheet(
     title: String,
     onDismissRequest: () -> Unit,
     content: @Composable (close: () -> Unit) -> Unit
@@ -117,7 +123,7 @@ fun ContactSortSheet(
     onDisplayOrder: (Int) -> Unit,
     onDismissRequest: () -> Unit
 ) {
-    SortSheet(stringResource(R.string.contact_sort_title), onDismissRequest) { _ ->
+    ChoiceSheet(stringResource(R.string.contact_sort_title), onDismissRequest) { _ ->
         SortGroupLabel(stringResource(R.string.sort_group_by))
         SortOption(stringResource(R.string.contact_sort_first_name), Icons.Default.Person, sortOrder == ContactSort.FIRST_NAME) {
             onSortOrder(ContactSort.FIRST_NAME)
@@ -152,7 +158,7 @@ fun CallLogSortSheet(
     onSort: (CallLogSort) -> Unit,
     onDismissRequest: () -> Unit
 ) {
-    SortSheet(stringResource(R.string.call_sort_title), onDismissRequest) { close ->
+    ChoiceSheet(stringResource(R.string.call_sort_title), onDismissRequest) { close ->
         CallLogSort.entries.forEach { option ->
             SortOption(
                 label = callLogSortLabel(option),
@@ -173,6 +179,48 @@ fun CallLogSortSheet(
                 onSort(option)
                 close()
             }
+        }
+    }
+}
+
+@Composable
+fun contactFilterLabel(selectedAccount: Account?, showLocalOnly: Boolean, showPrivateOnly: Boolean): String = when {
+    showLocalOnly -> stringResource(R.string.label_local_memory)
+    showPrivateOnly -> stringResource(R.string.contact_filter_private)
+    selectedAccount != null -> ContactUtils.getFriendlyAccountName(LocalContext.current, selectedAccount, LocalPrivacyMask.current)
+    else -> stringResource(R.string.filter_all)
+}
+
+/** Which contacts the list shows: all of them, the phone's own memory, the private ones, or one account's. */
+@Composable
+fun ContactFilterSheet(
+    accounts: List<Account>,
+    selectedAccount: Account?,
+    showLocalOnly: Boolean,
+    showPrivateOnly: Boolean,
+    onAll: () -> Unit,
+    onLocalOnly: () -> Unit,
+    onPrivateOnly: () -> Unit,
+    onAccount: (Account) -> Unit,
+    onDismissRequest: () -> Unit
+) {
+    val context = LocalContext.current
+    val privacy = LocalPrivacyMask.current
+    ChoiceSheet(stringResource(R.string.contact_filter_title), onDismissRequest) { close ->
+        SortOption(
+            label = stringResource(R.string.filter_all),
+            icon = Icons.Default.Groups,
+            selected = selectedAccount == null && !showLocalOnly && !showPrivateOnly
+        ) { onAll(); close() }
+        SortOption(stringResource(R.string.label_local_memory), Icons.Default.PhoneAndroid, showLocalOnly) { onLocalOnly(); close() }
+        SortOption(stringResource(R.string.contact_filter_private), Icons.Default.Lock, showPrivateOnly) { onPrivateOnly(); close() }
+        accounts.forEach { account ->
+            SortOption(
+                label = ContactUtils.getAccountTitle(context, account, privacy),
+                icon = ContactUtils.getAccountIcon(account),
+                selected = selectedAccount == account,
+                supporting = ContactUtils.getAccountSubtitle(context, account, privacy)
+            ) { onAccount(account); close() }
         }
     }
 }

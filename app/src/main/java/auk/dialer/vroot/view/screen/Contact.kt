@@ -49,7 +49,9 @@ import auk.dialer.vroot.view.components.ConfirmDeleteContactsDialog
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukFilterChip
 import auk.dialer.vroot.view.components.AukSortChip
+import auk.dialer.vroot.view.components.ContactFilterSheet
 import auk.dialer.vroot.view.components.ContactSortSheet
+import auk.dialer.vroot.view.components.contactFilterLabel
 import auk.dialer.vroot.view.components.contactSortLabel
 import auk.dialer.vroot.view.components.AukLoadingIndicatorView
 import auk.dialer.vroot.view.components.AukPullToRefreshIndicator
@@ -264,31 +266,37 @@ fun AccountFilterBar(viewModel: ContactsViewModel) {
         )
     }
 
+    var showFilterSheet by remember { mutableStateOf(false) }
+    if (showFilterSheet) {
+        ContactFilterSheet(
+            accounts = accounts,
+            selectedAccount = selectedAccount,
+            showLocalOnly = showLocalOnly,
+            showPrivateOnly = showPrivateOnly,
+            onAll = {
+                viewModel.selectAccount(null)
+                viewModel.setShowPrivateOnly(false)
+                viewModel.setShowLocalOnly(false)
+            },
+            onLocalOnly = { viewModel.setShowLocalOnly(true) },
+            onPrivateOnly = { viewModel.setShowPrivateOnly(true) },
+            onAccount = viewModel::selectAccount,
+            onDismissRequest = { showFilterSheet = false }
+        )
+    }
+
     AukAccentFilterBar {
         item {
             AukSortChip(contactSortLabel(sortOrder)) { showSortSheet = true }
         }
         item {
-            AukFilterChip(stringResource(R.string.filter_all), selectedAccount == null && !showPrivateOnly && !showLocalOnly, {
-                viewModel.selectAccount(null)
-                viewModel.setShowPrivateOnly(false)
-                viewModel.setShowLocalOnly(false)
-            }, isAllFilter = true, onAccentBar = true)
-        }
-        item {
-            AukFilterChip(stringResource(R.string.label_local_memory), showLocalOnly, {
-                viewModel.setShowLocalOnly(true)
-            }, onAccentBar = true)
-        }
-        item {
-            AukFilterChip(stringResource(R.string.contact_filter_private), showPrivateOnly, {
-                viewModel.setShowPrivateOnly(true)
-            }, onAccentBar = true)
-        }
-        items(accounts) { account ->
-            AukFilterChip(ContactUtils.getFriendlyAccountName(LocalContext.current, account, LocalPrivacyMask.current), selectedAccount == account, {
-                viewModel.selectAccount(account)
-            }, onAccentBar = true)
+            AukFilterChip(
+                label = contactFilterLabel(selectedAccount, showLocalOnly, showPrivateOnly),
+                selected = selectedAccount != null || showLocalOnly || showPrivateOnly,
+                onClick = { showFilterSheet = true },
+                isAllFilter = true,
+                onAccentBar = true
+            )
         }
     }
 }
