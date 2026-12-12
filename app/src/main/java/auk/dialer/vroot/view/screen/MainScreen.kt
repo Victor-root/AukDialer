@@ -44,11 +44,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.unit.IntSize
-import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import auk.dialer.vroot.controller.CallRecordingsViewModel
@@ -73,23 +69,29 @@ import auk.dialer.vroot.view.theme.LocalHeaderColor
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import kotlin.math.abs
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 
+/**
+ * The start destination, with nothing of its own: the main screen is [MainScreenContent], kept under
+ * the navigation by [AppNavigation] so that coming back to it has nothing to build.
+ */
 @Destination<RootGraph>(start = true, style = NoTransitions::class)
 @Composable
-fun MainScreen(
+fun MainScreen(initialTab: Int? = null) = Unit
+
+/** The tab a navigation to the main screen asked for, and the entry that asked, so it is shown once. */
+data class MainTabRequest(val id: String, val tab: Int)
+
+@Composable
+fun MainScreenContent(
     navController: NavController,
     navigator: DestinationsNavigator,
-    initialTab: Int? = null
+    tabRequest: MainTabRequest?
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -105,33 +107,10 @@ fun MainScreen(
     val swipeOpensMenu = sideMenu && sideMenuSwipe
     val drawerSwipeOpener = rememberDrawerSwipeOpener(drawerState)
 
-    val requestedTab = initialTab ?: defaultTab
+    val requestedTab = tabRequest?.tab ?: defaultTab
     val startPage = visibleTabs.indexOf(requestedTab).coerceAtLeast(0)
 
     val pagerState = rememberPagerState(initialPage = startPage) { visibleTabs.size }
-    // Coming back from another screen, the one leaving still slides away over this one, which is
-    // built as it starts. The page shown follows a frame behind the header and bar, and the pages
-    // next to it, not on screen yet, wait for the slide to end: built then, they would stall it.
-    val returning = remember { navController.visibleEntries.value.size > 1 }
-    val settled = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.RESUMED)
-    // Coming back, the picture of the screen as it was left stands in for it until the slide is over.
-    val snapshot = LocalMainScreenSnapshot.current
-    var pictureOfLeavingScreen by remember { mutableStateOf(snapshot.image.takeIf { initialTab == null && !settled }) }
-    val captureLayer = rememberGraphicsLayer()
-    val capture = remember(captureLayer) { MainScreenCapture(captureLayer) }
-    val wasSettled = remember { booleanArrayOf(false) }
-    LaunchedEffect(settled) {
-        if (settled) {
-            wasSettled[0] = true
-            pictureOfLeavingScreen = null
-            snapshot.image = null
-        } else if (wasSettled[0] && navController.visibleEntries.value.size > 1) {
-            // Late in the slide over it, where the frames drawn move little, and while it is still
-            // there: the picture takes a few frames of its own.
-            delay(CAPTURE_DELAY_MILLIS)
-            snapshot.image = capture.take()
-        }
-    }
     val scope = rememberCoroutineScope()
     // Fades the pages through when a tab is picked from the bottom bar.
     val pagerAlpha = remember { Animatable(1f) }
@@ -177,13 +156,13 @@ fun MainScreen(
         }
     }
 
-    // A requested tab is shown once; coming back from another screen keeps the one the user picked since.
-    var initialTabApplied by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(initialTab, visibleTabs) {
+    // A requested tab is shown once; the tab the user picked since stays.
+    var appliedRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(tabRequest?.id, visibleTabs) {
         val target = visibleTabs.indexOf(requestedTab)
         val shownIndex = visibleTabs.indexOf(shownTab)
-        if (initialTab != null && !initialTabApplied && target >= 0) {
-            initialTabApplied = true
+        if (tabRequest != null && appliedRequest != tabRequest.id && target >= 0) {
+            appliedRequest = tabRequest.id
             if (pagerState.currentPage != target) pagerState.scrollToPage(target)
         } else if (shownIndex >= 0 && pagerState.currentPage != shownIndex) {
             pagerState.scrollToPage(shownIndex)
@@ -298,20 +277,11 @@ fun MainScreen(
                         val inReach by remember(page) {
                             derivedStateOf { abs(pagerState.currentPage - page) <= 1 }
                         }
-                        var built by remember(page) { mutableStateOf(page == pagerState.currentPage && !returning) }
-                        val wanted = settled || pagerState.isScrollInProgress
-                        LaunchedEffect(inReach, wanted) {
+                        var built by remember(page) { mutableStateOf(page == pagerState.currentPage) }
+                        LaunchedEffect(inReach) {
                             if (inReach && !built) {
                                 val current = pagerState.currentPage
-                                if (page == current) {
-                                    // Under the screen sliding away, which covers it for its first frames:
-                                    // the frame that starts the slide has the header and bar to build already.
-                                    withFrameNanos { }
-                                } else if (wanted) {
-                                    repeat(if (page < current) 1 else 2) { withFrameNanos { } }
-                                } else {
-                                    return@LaunchedEffect
-                                }
+                                repeat(if (page == current) 0 else if (page < current) 1 else 2) { withFrameNanos { } }
                                 built = true
                             }
                         }
@@ -368,61 +338,48 @@ fun MainScreen(
         }
     } }
 
-    val content: @Composable () -> Unit = {
-        if (sideMenu) {
-            // The open menu lies behind both system bars, as VFiles' does: their icons read on it.
-            if (drawerState.targetValue == DrawerValue.Open) {
-                AukPlainStatusBar()
-                AukPlainNavigationBar()
+    if (sideMenu) {
+        // The open menu lies behind both system bars, as VFiles' does: their icons read on it.
+        if (drawerState.targetValue == DrawerValue.Open) {
+            AukPlainStatusBar()
+            AukPlainNavigationBar()
+        }
+        BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
+        val edgeToEdge = LocalEdgeToEdge.current
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            gesturesEnabled = swipeOpensMenu || drawerState.isOpen,
+            drawerContent = {
+                AukNavigationDrawer(
+                    tabs = visibleTabs,
+                    currentTab = currentTab,
+                    onTabSelected = { tab ->
+                        scope.launch { drawerState.close() }
+                        selectPage(visibleTabs.indexOf(tab))
+                    },
+                    onOpen = { direction ->
+                        scope.launch { drawerState.close() }
+                        navigator.navigate(direction)
+                    }
+                )
             }
-            BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
-            val edgeToEdge = LocalEdgeToEdge.current
-            ModalNavigationDrawer(
-                drawerState = drawerState,
-                gesturesEnabled = swipeOpensMenu || drawerState.isOpen,
-                drawerContent = {
-                    AukNavigationDrawer(
-                        tabs = visibleTabs,
-                        currentTab = currentTab,
-                        onTabSelected = { tab ->
-                            scope.launch { drawerState.close() }
-                            selectPage(visibleTabs.indexOf(tab))
-                        },
-                        onOpen = { direction ->
-                            scope.launch { drawerState.close() }
-                            navigator.navigate(direction)
-                        }
+        ) {
+            Box {
+                screen()
+                // Without edge to edge, the header-coloured band over the navigation bar, under the
+                // menu: the theme's own band, drawn over everything, gives way while the menu is open.
+                if (!edgeToEdge) {
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .windowInsetsBottomHeight(WindowInsets.navigationBars)
+                            .background(LocalHeaderColor.current)
                     )
                 }
-            ) {
-                Box {
-                    screen()
-                    // Without edge to edge, the header-coloured band over the navigation bar, under the
-                    // menu: the theme's own band, drawn over everything, gives way while the menu is open.
-                    if (!edgeToEdge) {
-                        Box(
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .windowInsetsBottomHeight(WindowInsets.navigationBars)
-                                .background(LocalHeaderColor.current)
-                        )
-                    }
-                }
             }
-        } else {
-            screen()
         }
-    }
-
-    val picture = pictureOfLeavingScreen
-    if (picture != null) {
-        Box(Modifier.fillMaxSize().drawBehind {
-            drawImage(picture, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
-        })
     } else {
-        Box(Modifier.fillMaxSize().then(if (capture.requested) capture.modifier else Modifier)) { content() }
+        screen()
     }
 }
-
-private const val CAPTURE_DELAY_MILLIS = 250L
