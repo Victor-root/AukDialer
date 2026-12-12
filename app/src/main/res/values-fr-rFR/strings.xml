@@ -838,4 +838,6 @@
     <string name="favorites_sort_title">Trier les favoris</string>
     <string name="favorites_sort_manual">Mon ordre</string>
     <string name="favorites_sort_manual_hint">L\'ordre choisi en les déplaçant</string>
+    <string name="favorites_layout_grid">Grille</string>
+    <string name="favorites_layout_list">Liste</string>
 </resources>

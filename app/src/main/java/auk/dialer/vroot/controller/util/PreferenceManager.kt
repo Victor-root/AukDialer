@@ -345,6 +345,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_VOICEMAIL_SORT_ORDER = "voicemail_sort_order"
         const val KEY_RECORDINGS_SORT_ORDER = "recordings_sort_order"
         const val KEY_FAVORITES_SORT_ORDER = "favorites_sort_order"
+        const val KEY_FAVORITES_LAYOUT = "favorites_layout"
         const val KEY_CALL_RECORDING = "call_recording"
         const val KEY_CALL_RECORDING_AUTO = "call_recording_auto"
         const val KEY_RECORDING_LOCATION = "recording_location"

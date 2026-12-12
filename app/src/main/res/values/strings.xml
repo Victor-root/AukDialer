@@ -867,4 +867,6 @@
     <string name="favorites_sort_title">Sort favorites</string>
     <string name="favorites_sort_manual">My order</string>
     <string name="favorites_sort_manual_hint">The order you set by dragging</string>
+    <string name="favorites_layout_grid">Grid</string>
+    <string name="favorites_layout_list">List</string>
 </resources>

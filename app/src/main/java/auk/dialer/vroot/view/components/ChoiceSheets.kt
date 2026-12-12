@@ -9,6 +9,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Timer
@@ -43,6 +45,7 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.ContactUtils
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.CallLogSort
+import auk.dialer.vroot.modal.data.FavoritesLayout
 import auk.dialer.vroot.modal.data.FavoritesSort
 import auk.dialer.vroot.modal.data.RecordingSort
 import auk.dialer.vroot.modal.data.VoicemailSort
@@ -281,4 +284,41 @@ fun rememberSortByLastName(): Boolean {
     val prefs = koinInject<PreferenceManager>()
     val changed by prefs.settingsChanged.collectAsState()
     return remember(changed) { prefs.getInt(PreferenceManager.KEY_CONTACT_SORT_ORDER, 0) == ContactSort.LAST_NAME }
+}
+
+/** The favorites' order, and whether they show as a grid or as rows. */
+@Composable
+fun FavoritesSortSheet(
+    sort: FavoritesSort,
+    onSort: (FavoritesSort) -> Unit,
+    layout: FavoritesLayout,
+    onLayout: (FavoritesLayout) -> Unit,
+    onDismissRequest: () -> Unit
+) {
+    ChoiceSheet(stringResource(R.string.favorites_sort_title), onDismissRequest) { _ ->
+        SortGroupLabel(stringResource(R.string.sort_group_by))
+        favoritesSortChoices().forEach { choice ->
+            SortOption(choice.label, choice.icon, sort == choice.value, choice.hint) { onSort(choice.value) }
+        }
+        SortGroupLabel(stringResource(R.string.sort_group_display))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            AukToggleButton(
+                checked = layout == FavoritesLayout.Grid,
+                onCheckedChange = { onLayout(FavoritesLayout.Grid) },
+                label = stringResource(R.string.favorites_layout_grid),
+                icon = Icons.Default.GridView,
+                modifier = Modifier.weight(1f)
+            )
+            AukToggleButton(
+                checked = layout == FavoritesLayout.List,
+                onCheckedChange = { onLayout(FavoritesLayout.List) },
+                label = stringResource(R.string.favorites_layout_list),
+                icon = Icons.AutoMirrored.Filled.ViewList,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
 }

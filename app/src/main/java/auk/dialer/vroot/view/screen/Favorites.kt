@@ -17,6 +17,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.*
@@ -41,9 +44,13 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.CallLogViewModel
 import auk.dialer.vroot.controller.ContactsViewModel
 import auk.dialer.vroot.controller.util.nameCollator
+import auk.dialer.vroot.controller.util.subtitle
+import auk.dialer.vroot.modal.data.FavoritesLayout
 import auk.dialer.vroot.modal.data.FavoritesSort
+import auk.dialer.vroot.view.components.AukExpressiveCardSegment
+import auk.dialer.vroot.view.components.AukListItem
+import auk.dialer.vroot.view.components.FavoritesSortSheet
 import auk.dialer.vroot.modal.data.sortingLastName
-import auk.dialer.vroot.view.components.SortChoiceSheet
 import auk.dialer.vroot.view.components.SortOnlyFilterBar
 import auk.dialer.vroot.view.components.favoritesSortChoices
 import auk.dialer.vroot.view.components.rememberSortByLastName
@@ -85,9 +92,9 @@ fun FavoritesScreenContent(
     LaunchedEffect(Unit) {
         onFilterBarChange?.invoke {
             val current = rememberTabSort(PreferenceManager.KEY_FAVORITES_SORT_ORDER, FavoritesSort.entries)
-            val choices = favoritesSortChoices()
-            SortOnlyFilterBar(choices.first { it.value == current.value }.label) { dismiss ->
-                SortChoiceSheet(stringResource(R.string.favorites_sort_title), choices, current.value, current.set, dismiss)
+            val layout = rememberTabSort(PreferenceManager.KEY_FAVORITES_LAYOUT, FavoritesLayout.entries)
+            SortOnlyFilterBar(favoritesSortChoices().first { it.value == current.value }.label) { dismiss ->
+                FavoritesSortSheet(current.value, current.set, layout.value, layout.set, dismiss)
             }
         }
     }
@@ -167,7 +174,9 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
             }
         }
     }
-    val canReorder = sort.value == FavoritesSort.Manual
+    val layout = rememberTabSort(PreferenceManager.KEY_FAVORITES_LAYOUT, FavoritesLayout.entries)
+    // Rows have no dragging: the order of a grid is set by moving its pictures.
+    val canReorder = sort.value == FavoritesSort.Manual && layout.value == FavoritesLayout.Grid
 
     val items = remember { mutableStateListOf<Contact>() }
     LaunchedEffect(favorites) { items.syncWith(favorites) }
@@ -189,6 +198,11 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
 
     if (items.isEmpty()) {
         EmptyFavoritesState()
+        return
+    }
+
+    if (layout.value == FavoritesLayout.List) {
+        FavoritesList(items, displayOrder, navigator)
         return
     }
 
@@ -349,6 +363,48 @@ private fun FavoriteGridItem(
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface
         )
+    }
+}
+
+@Composable
+private fun FavoritesList(items: List<Contact>, displayOrder: Int, navigator: DestinationsNavigator) {
+    val callLauncher = rememberCallLauncher()
+    val privacy = LocalPrivacyMask.current
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 8.dp, bottom = mainPageBottom(100.dp))
+    ) {
+        itemsIndexed(items, key = { _, contact -> contact.id }) { index, contact ->
+            val isLast = index == items.lastIndex
+            AukExpressiveCardSegment(
+                isFirst = index == 0,
+                isLast = isLast,
+                isCompact = true,
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = if (isLast) 8.dp else 0.dp)
+            ) {
+                AukListItem(
+                    headline = privacy.name(contact.name, ContactUtils.formatContactName(contact.name, displayOrder)),
+                    supporting = contact.subtitle?.let(privacy::text),
+                    headlineMaxLines = 2,
+                    avatarName = contact.name,
+                    photoUri = contact.photoUri,
+                    onClick = { navigator.navigate(ContactDetailsScreenDestination(contactId = contact.id)) },
+                    isCompact = true,
+                    trailingContent = {
+                        IconButton(onClick = { callLauncher.dial("", contact) }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Call,
+                                contentDescription = stringResource(R.string.action_call),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                )
+            }
+        }
     }
 }
 

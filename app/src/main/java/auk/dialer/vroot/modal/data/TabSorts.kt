@@ -7,4 +7,7 @@ enum class RecordingSort { Newest, Oldest, Longest, Name }
 
 enum class FavoritesSort { Manual, Name, MostCalled }
 
+/** Favorites as a grid of pictures, or as rows like the contacts'. */
+enum class FavoritesLayout { Grid, List }
+
 fun <E : Enum<E>> List<E>.atOrFirst(ordinal: Int): E = getOrElse(ordinal) { first() }
