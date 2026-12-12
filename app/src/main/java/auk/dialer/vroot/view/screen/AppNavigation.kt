@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -30,7 +29,7 @@ import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
  * is empty, and the other screens come over the real one.
  *
  * While another screen is on top the main screen takes no touch and is not read out, and it is drawn
- * only while that screen is coming over it or leaving it. Its lifecycle is its navigation entry's, so
+ * only while the navigation itself shows it: when that screen is coming over it or leaving it. Its lifecycle is its navigation entry's, so
  * what depends on it being the screen in front (the tabs' refresh, the playback, the back handlers,
  * the missed-call notifications cleared when Recents is seen) follows the entry as before.
  */
@@ -44,11 +43,11 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
 
     Box(Modifier.fillMaxSize()) {
         if (mainEntry != null) {
-            // The navigation keeps an entry started only while a screen shows it or one coming over it
-            // or leaving it: otherwise nothing it draws is seen, and drawing it would show through
-            // another screen fading in or out, as the settings do over each other.
-            val mainState by remember(mainEntry) { mainEntry.lifecycle.currentStateFlow }.collectAsState()
-            val hidden = !mainState.isAtLeast(Lifecycle.State.STARTED)
+            // What the navigation itself shows: the screen in front, and with it the one coming over it
+            // or leaving it. Any other is seen through nothing, and drawing it would show through
+            // a screen fading in or out, as the settings do over each other.
+            val visibleEntries by navController.visibleEntries.collectAsState()
+            val hidden = visibleEntries.none { it.id == mainEntry.id }
             val tabRequest = remember(mainEntry.id) {
                 MainScreenDestination.argsFrom(mainEntry.arguments).initialTab?.let { MainTabRequest(mainEntry.id, it) }
             }
