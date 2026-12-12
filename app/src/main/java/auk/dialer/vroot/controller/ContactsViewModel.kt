@@ -67,6 +67,9 @@ class ContactsViewModel(
     fun cachedContact(contactId: String): Contact? =
         fullContacts[contactId] ?: _allContacts.value.find { it.id == contactId }
 
+    /** [contactId] in full as last loaded or saved, without a query, if it was. */
+    fun cachedFullContact(contactId: String): Contact? = fullContacts[contactId]
+
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
