@@ -14,6 +14,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.rounded.VerticalAlignBottom
+import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -386,7 +388,7 @@ fun InterfaceScreen(
                         AukSelectListItem(
                             headline = stringResource(R.string.settings_interface_sheet_position),
                             supporting = stringResource(R.string.settings_interface_sheet_position_supporting),
-                            leadingIcon = Icons.Outlined.VerticalAlignTop,
+                            leadingIcon = Icons.Rounded.VerticalAlignTop,
                             options = sheetPositionOptions,
                             selectedValue = sheetPosition,
                             onValueChange = {
@@ -395,7 +397,7 @@ fun InterfaceScreen(
                             },
                             preview = { value ->
                                 OptionIconPreview(
-                                    if (value == PreferenceManager.SHEET_POSITION_TOP) Icons.Outlined.VerticalAlignTop else Icons.Outlined.VerticalAlignBottom
+                                    if (value == PreferenceManager.SHEET_POSITION_TOP) Icons.Rounded.VerticalAlignTop else Icons.Rounded.VerticalAlignBottom
                                 )
                             }
                         )

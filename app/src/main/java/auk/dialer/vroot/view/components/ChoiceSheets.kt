@@ -6,21 +6,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.filled.DragHandle
-import androidx.compose.material.icons.automirrored.filled.ViewList
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.MarkEmailUnread
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.SortByAlpha
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MarkEmailUnread
+import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.SortByAlpha
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -78,7 +78,7 @@ fun AukSortChip(label: String, onClick: () -> Unit) {
         onClick = { onClick() },
         leadingIcon = {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.Sort,
+                imageVector = Icons.AutoMirrored.Rounded.Sort,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
             )
@@ -144,10 +144,10 @@ fun ContactSortSheet(
 ) {
     ChoiceSheet(stringResource(R.string.contact_sort_title), onDismissRequest) { _ ->
         SortGroupLabel(stringResource(R.string.sort_group_by))
-        SortOption(stringResource(R.string.contact_sort_first_name), Icons.Default.Person, sortOrder == ContactSort.FIRST_NAME) {
+        SortOption(stringResource(R.string.contact_sort_first_name), Icons.Rounded.Person, sortOrder == ContactSort.FIRST_NAME) {
             onSortOrder(ContactSort.FIRST_NAME)
         }
-        SortOption(stringResource(R.string.contact_sort_last_name), Icons.Default.Badge, sortOrder == ContactSort.LAST_NAME) {
+        SortOption(stringResource(R.string.contact_sort_last_name), Icons.Rounded.Badge, sortOrder == ContactSort.LAST_NAME) {
             onSortOrder(ContactSort.LAST_NAME)
         }
         SortGroupLabel(stringResource(R.string.sort_group_display))
@@ -195,33 +195,33 @@ fun <T> SortChoiceSheet(
 
 @Composable
 fun callLogSortChoices(): List<SortChoice<CallLogSort>> = listOf(
-    SortChoice(CallLogSort.Newest, stringResource(R.string.call_sort_newest), Icons.Default.Schedule, stringResource(R.string.call_sort_newest_hint)),
-    SortChoice(CallLogSort.Oldest, stringResource(R.string.call_sort_oldest), Icons.Default.History),
-    SortChoice(CallLogSort.MostCalled, stringResource(R.string.call_sort_most_called), Icons.Default.TrendingUp, stringResource(R.string.call_sort_most_called_hint)),
-    SortChoice(CallLogSort.Name, stringResource(R.string.call_sort_name), Icons.Default.SortByAlpha, stringResource(R.string.call_sort_name_hint))
+    SortChoice(CallLogSort.Newest, stringResource(R.string.call_sort_newest), Icons.Rounded.ArrowDownward, stringResource(R.string.call_sort_newest_hint)),
+    SortChoice(CallLogSort.Oldest, stringResource(R.string.call_sort_oldest), Icons.Rounded.ArrowUpward),
+    SortChoice(CallLogSort.MostCalled, stringResource(R.string.call_sort_most_called), Icons.Rounded.TrendingUp, stringResource(R.string.call_sort_most_called_hint)),
+    SortChoice(CallLogSort.Name, stringResource(R.string.call_sort_name), Icons.Rounded.SortByAlpha, stringResource(R.string.call_sort_name_hint))
 )
 
 @Composable
 fun voicemailSortChoices(): List<SortChoice<VoicemailSort>> = listOf(
-    SortChoice(VoicemailSort.Newest, stringResource(R.string.call_sort_newest), Icons.Default.Schedule, stringResource(R.string.call_sort_newest_hint)),
-    SortChoice(VoicemailSort.Oldest, stringResource(R.string.call_sort_oldest), Icons.Default.History),
-    SortChoice(VoicemailSort.Unread, stringResource(R.string.sort_unread_first), Icons.Default.MarkEmailUnread, stringResource(R.string.sort_unread_first_hint)),
-    SortChoice(VoicemailSort.Name, stringResource(R.string.voicemail_sort_name), Icons.Default.SortByAlpha)
+    SortChoice(VoicemailSort.Newest, stringResource(R.string.call_sort_newest), Icons.Rounded.ArrowDownward, stringResource(R.string.call_sort_newest_hint)),
+    SortChoice(VoicemailSort.Oldest, stringResource(R.string.call_sort_oldest), Icons.Rounded.ArrowUpward),
+    SortChoice(VoicemailSort.Unread, stringResource(R.string.sort_unread_first), Icons.Rounded.MarkEmailUnread, stringResource(R.string.sort_unread_first_hint)),
+    SortChoice(VoicemailSort.Name, stringResource(R.string.voicemail_sort_name), Icons.Rounded.SortByAlpha)
 )
 
 @Composable
 fun recordingSortChoices(): List<SortChoice<RecordingSort>> = listOf(
-    SortChoice(RecordingSort.Newest, stringResource(R.string.call_sort_newest), Icons.Default.Schedule, stringResource(R.string.call_sort_newest_hint)),
-    SortChoice(RecordingSort.Oldest, stringResource(R.string.call_sort_oldest), Icons.Default.History),
-    SortChoice(RecordingSort.Longest, stringResource(R.string.sort_longest_first), Icons.Default.Timer),
-    SortChoice(RecordingSort.Name, stringResource(R.string.call_sort_name), Icons.Default.SortByAlpha)
+    SortChoice(RecordingSort.Newest, stringResource(R.string.call_sort_newest), Icons.Rounded.ArrowDownward, stringResource(R.string.call_sort_newest_hint)),
+    SortChoice(RecordingSort.Oldest, stringResource(R.string.call_sort_oldest), Icons.Rounded.ArrowUpward),
+    SortChoice(RecordingSort.Longest, stringResource(R.string.sort_longest_first), Icons.Rounded.Timer),
+    SortChoice(RecordingSort.Name, stringResource(R.string.call_sort_name), Icons.Rounded.SortByAlpha)
 )
 
 @Composable
 fun favoritesSortChoices(): List<SortChoice<FavoritesSort>> = listOf(
-    SortChoice(FavoritesSort.Manual, stringResource(R.string.favorites_sort_manual), Icons.Default.DragHandle, stringResource(R.string.favorites_sort_manual_hint)),
-    SortChoice(FavoritesSort.Name, stringResource(R.string.call_sort_name), Icons.Default.SortByAlpha),
-    SortChoice(FavoritesSort.MostCalled, stringResource(R.string.call_sort_most_called), Icons.Default.TrendingUp)
+    SortChoice(FavoritesSort.Manual, stringResource(R.string.favorites_sort_manual), Icons.Rounded.SwapVert, stringResource(R.string.favorites_sort_manual_hint)),
+    SortChoice(FavoritesSort.Name, stringResource(R.string.call_sort_name), Icons.Rounded.SortByAlpha),
+    SortChoice(FavoritesSort.MostCalled, stringResource(R.string.call_sort_most_called), Icons.Rounded.TrendingUp)
 )
 
 /** A tab's saved order, read where the tab and its sort chip are, which then follow the same setting. */
@@ -272,11 +272,11 @@ fun ContactFilterSheet(
     ChoiceSheet(stringResource(R.string.contact_filter_title), onDismissRequest) { close ->
         SortOption(
             label = stringResource(R.string.filter_all),
-            icon = Icons.Default.Groups,
+            icon = Icons.Rounded.People,
             selected = selectedAccount == null && !showLocalOnly && !showPrivateOnly
         ) { onAll(); close() }
-        SortOption(stringResource(R.string.label_local_memory), Icons.Default.PhoneAndroid, showLocalOnly) { onLocalOnly(); close() }
-        SortOption(stringResource(R.string.contact_filter_private), Icons.Default.Lock, showPrivateOnly) { onPrivateOnly(); close() }
+        SortOption(stringResource(R.string.label_local_memory), Icons.Rounded.PhoneAndroid, showLocalOnly) { onLocalOnly(); close() }
+        SortOption(stringResource(R.string.contact_filter_private), Icons.Rounded.Lock, showPrivateOnly) { onPrivateOnly(); close() }
         accounts.forEach { account ->
             SortOption(
                 label = ContactUtils.getAccountTitle(context, account, privacy),
@@ -319,14 +319,14 @@ fun FavoritesSortSheet(
                 checked = layout == FavoritesLayout.Grid,
                 onCheckedChange = { onLayout(FavoritesLayout.Grid) },
                 label = stringResource(R.string.favorites_layout_grid),
-                icon = Icons.Default.GridView,
+                icon = Icons.Rounded.GridView,
                 modifier = Modifier.weight(1f)
             )
             AukToggleButton(
                 checked = layout == FavoritesLayout.List,
                 onCheckedChange = { onLayout(FavoritesLayout.List) },
                 label = stringResource(R.string.favorites_layout_list),
-                icon = Icons.AutoMirrored.Filled.ViewList,
+                icon = Icons.Rounded.ViewAgenda,
                 modifier = Modifier.weight(1f)
             )
         }
