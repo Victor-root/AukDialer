@@ -87,24 +87,14 @@ fun AukSortChip(label: String, onClick: () -> Unit) {
     )
 }
 
-/** A sheet that folds away before it is dismissed, so choosing one of its rows does not cut it short. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The sheet every choice here is made in: it comes down from the top and plays its way out before it is dismissed. */
 @Composable
 private fun ChoiceSheet(
     title: String,
     onDismissRequest: () -> Unit,
     content: @Composable (close: () -> Unit) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
-    val close: () -> Unit = {
-        scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
-    }
-    AukBottomSheet(
-        onDismissRequest = onDismissRequest,
-        title = title,
-        sheetState = sheetState
-    ) {
+    AukTopSheet(onDismissRequest = onDismissRequest, title = title) { close ->
         content(close)
     }
 }
