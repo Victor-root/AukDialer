@@ -164,15 +164,17 @@ fun RecentScreenContent(
         val sort by viewModel.sortOrder.collectAsState()
         var showSortSheet by remember { mutableStateOf(false) }
         if (showSortSheet) {
-            CallLogSortSheet(
-                sort = sort,
-                onSort = viewModel::setSortOrder,
+            SortChoiceSheet(
+                title = stringResource(R.string.call_sort_title),
+                choices = callLogSortChoices(),
+                selected = sort,
+                onSelect = viewModel::setSortOrder,
                 onDismissRequest = { showSortSheet = false }
             )
         }
         AukAccentFilterBar {
             item {
-                AukSortChip(callLogSortLabel(sort)) { showSortSheet = true }
+                AukSortChip(callLogSortChoices().first { it.value == sort }.label) { showSortSheet = true }
             }
             items(CallLogFilter.entries) { filter ->
                 AukFilterChip(
@@ -510,9 +512,7 @@ fun CallLogFullContent(
         }
 
         val today = rememberCurrentDay()
-        val sortByLastName = remember(settingsState) {
-            prefs.getInt(auk.dialer.vroot.controller.util.PreferenceManager.KEY_CONTACT_SORT_ORDER, 0) == ContactSort.LAST_NAME
-        }
+        val sortByLastName = rememberSortByLastName()
         val groupedLogs = remember(filteredLogs, today, sort, sortByLastName) {
             when (sort) {
                 CallLogSort.Newest, CallLogSort.Oldest -> filteredLogs.groupedByDay(context) { it.date }

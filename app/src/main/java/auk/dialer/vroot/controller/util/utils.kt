@@ -160,24 +160,31 @@ fun indexLetter(name: String): Char {
 }
 
 /**
- * The calls under a header per initial, the callers in name order. A caller with no name goes by
- * number under '#', after the others. [byLastName] files them by the last word of the name, as the
- * contact list does for a contact with no separate last name.
+ * The items under a header per initial, in name order. An item with no [nameOf] goes by its
+ * [fallbackOf] under '#', after the others. [byLastName] files them by the last word of the name,
+ * as the contact list does for a contact with no separate last name.
  */
-fun List<CallLogEntry>.groupedByInitial(byLastName: Boolean): Map<String, List<CallLogEntry>> {
-    fun nameOf(call: CallLogEntry): String? = call.name?.trim()?.takeIf { it.isNotEmpty() && it != call.number }
-    fun keyOf(call: CallLogEntry): String = nameOf(call)?.let { if (byLastName) it.substringAfterLast(' ') else it } ?: call.number
+fun <T> List<T>.groupedByInitial(
+    byLastName: Boolean,
+    nameOf: (T) -> String?,
+    fallbackOf: (T) -> String
+): Map<String, List<T>> {
+    fun keyOf(item: T): String = nameOf(item)?.let { if (byLastName) it.substringAfterLast(' ') else it } ?: fallbackOf(item)
     val collator = nameCollator()
-    val sorted = sortedWith(compareBy<CallLogEntry> { nameOf(it) == null }.thenBy(collator) { keyOf(it) })
-    val grouped = LinkedHashMap<String, MutableList<CallLogEntry>>()
-    for (call in sorted) {
-        val initial = if (nameOf(call) == null) '#' else indexLetter(keyOf(call))
-        grouped.getOrPut(initial.toString()) { mutableListOf() } += call
+    val sorted = sortedWith(compareBy<T> { nameOf(it) == null }.thenBy(collator) { keyOf(it) })
+    val grouped = LinkedHashMap<String, MutableList<T>>()
+    for (item in sorted) {
+        val initial = if (nameOf(item) == null) '#' else indexLetter(keyOf(item))
+        grouped.getOrPut(initial.toString()) { mutableListOf() } += item
     }
     val others = grouped.remove("#")
     if (others != null) grouped["#"] = others
     return grouped
 }
+
+/** The calls under a header per initial; a caller with no name goes by number. */
+fun List<CallLogEntry>.groupedByInitial(byLastName: Boolean): Map<String, List<CallLogEntry>> =
+    groupedByInitial(byLastName, { call -> call.name?.trim()?.takeIf { it.isNotEmpty() && it != call.number } }, { it.number })
 
 /** Orders names the way the user's language does, accented letters with their base letter. */
 fun nameCollator(): Collator = Collator.getInstance(Locale.getDefault())

@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.MarkEmailUnread
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.History
@@ -22,6 +25,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
@@ -31,7 +41,13 @@ import androidx.compose.ui.unit.dp
 import android.accounts.Account
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.ContactUtils
+import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.CallLogSort
+import auk.dialer.vroot.modal.data.FavoritesSort
+import auk.dialer.vroot.modal.data.RecordingSort
+import auk.dialer.vroot.modal.data.VoicemailSort
+import auk.dialer.vroot.modal.data.atOrFirst
+import org.koin.compose.koinInject
 import kotlinx.coroutines.launch
 
 /** Contacts are sorted by first name, or by last name; [ContactDisplay] is only how a name reads. */
@@ -48,16 +64,6 @@ object ContactDisplay {
 @Composable
 fun contactSortLabel(sortOrder: Int): String = stringResource(
     if (sortOrder == ContactSort.LAST_NAME) R.string.contact_sort_last_name else R.string.contact_sort_first_name
-)
-
-@Composable
-fun callLogSortLabel(sort: CallLogSort): String = stringResource(
-    when (sort) {
-        CallLogSort.Newest -> R.string.call_sort_newest
-        CallLogSort.Oldest -> R.string.call_sort_oldest
-        CallLogSort.MostCalled -> R.string.call_sort_most_called
-        CallLogSort.Name -> R.string.call_sort_name
-    }
 )
 
 /** The chip that opens the sort sheet, first in the header's row of filters, named after the current order. */
@@ -152,34 +158,78 @@ fun ContactSortSheet(
     }
 }
 
+/** One way to order a list, as a sort sheet shows it and as the chip that opens the sheet names it. */
+@Immutable
+class SortChoice<T>(val value: T, val label: String, val icon: ImageVector, val hint: String? = null)
+
 @Composable
-fun CallLogSortSheet(
-    sort: CallLogSort,
-    onSort: (CallLogSort) -> Unit,
+fun <T> SortChoiceSheet(
+    title: String,
+    choices: List<SortChoice<T>>,
+    selected: T,
+    onSelect: (T) -> Unit,
     onDismissRequest: () -> Unit
 ) {
-    ChoiceSheet(stringResource(R.string.call_sort_title), onDismissRequest) { close ->
-        CallLogSort.entries.forEach { option ->
-            SortOption(
-                label = callLogSortLabel(option),
-                icon = when (option) {
-                    CallLogSort.Newest -> Icons.Default.Schedule
-                    CallLogSort.Oldest -> Icons.Default.History
-                    CallLogSort.MostCalled -> Icons.Default.TrendingUp
-                    CallLogSort.Name -> Icons.Default.SortByAlpha
-                },
-                selected = sort == option,
-                supporting = when (option) {
-                    CallLogSort.Newest -> stringResource(R.string.call_sort_newest_hint)
-                    CallLogSort.MostCalled -> stringResource(R.string.call_sort_most_called_hint)
-                    CallLogSort.Name -> stringResource(R.string.call_sort_name_hint)
-                    CallLogSort.Oldest -> null
-                }
-            ) {
-                onSort(option)
+    ChoiceSheet(title, onDismissRequest) { close ->
+        choices.forEach { choice ->
+            SortOption(choice.label, choice.icon, selected == choice.value, choice.hint) {
+                onSelect(choice.value)
                 close()
             }
         }
+    }
+}
+
+@Composable
+fun callLogSortChoices(): List<SortChoice<CallLogSort>> = listOf(
+    SortChoice(CallLogSort.Newest, stringResource(R.string.call_sort_newest), Icons.Default.Schedule, stringResource(R.string.call_sort_newest_hint)),
+    SortChoice(CallLogSort.Oldest, stringResource(R.string.call_sort_oldest), Icons.Default.History),
+    SortChoice(CallLogSort.MostCalled, stringResource(R.string.call_sort_most_called), Icons.Default.TrendingUp, stringResource(R.string.call_sort_most_called_hint)),
+    SortChoice(CallLogSort.Name, stringResource(R.string.call_sort_name), Icons.Default.SortByAlpha, stringResource(R.string.call_sort_name_hint))
+)
+
+@Composable
+fun voicemailSortChoices(): List<SortChoice<VoicemailSort>> = listOf(
+    SortChoice(VoicemailSort.Newest, stringResource(R.string.call_sort_newest), Icons.Default.Schedule, stringResource(R.string.call_sort_newest_hint)),
+    SortChoice(VoicemailSort.Oldest, stringResource(R.string.call_sort_oldest), Icons.Default.History),
+    SortChoice(VoicemailSort.Unread, stringResource(R.string.sort_unread_first), Icons.Default.MarkEmailUnread, stringResource(R.string.sort_unread_first_hint)),
+    SortChoice(VoicemailSort.Name, stringResource(R.string.voicemail_sort_name), Icons.Default.SortByAlpha)
+)
+
+@Composable
+fun recordingSortChoices(): List<SortChoice<RecordingSort>> = listOf(
+    SortChoice(RecordingSort.Newest, stringResource(R.string.call_sort_newest), Icons.Default.Schedule, stringResource(R.string.call_sort_newest_hint)),
+    SortChoice(RecordingSort.Oldest, stringResource(R.string.call_sort_oldest), Icons.Default.History),
+    SortChoice(RecordingSort.Longest, stringResource(R.string.sort_longest_first), Icons.Default.Timer),
+    SortChoice(RecordingSort.Name, stringResource(R.string.call_sort_name), Icons.Default.SortByAlpha)
+)
+
+@Composable
+fun favoritesSortChoices(): List<SortChoice<FavoritesSort>> = listOf(
+    SortChoice(FavoritesSort.Manual, stringResource(R.string.favorites_sort_manual), Icons.Default.DragHandle, stringResource(R.string.favorites_sort_manual_hint)),
+    SortChoice(FavoritesSort.Name, stringResource(R.string.call_sort_name), Icons.Default.SortByAlpha),
+    SortChoice(FavoritesSort.MostCalled, stringResource(R.string.call_sort_most_called), Icons.Default.TrendingUp)
+)
+
+/** A tab's saved order, read where the tab and its sort chip are, which then follow the same setting. */
+@Stable
+class TabSort<E : Enum<E>>(val value: E, val set: (E) -> Unit)
+
+@Composable
+fun <E : Enum<E>> rememberTabSort(key: String, entries: List<E>): TabSort<E> {
+    val prefs = koinInject<PreferenceManager>()
+    val changed by prefs.settingsChanged.collectAsState()
+    val value = remember(changed) { entries.atOrFirst(prefs.getInt(key, 0)) }
+    return remember(value) { TabSort(value) { prefs.setInt(key, it.ordinal) } }
+}
+
+/** The header's row of a tab with nothing to filter: the sort chip alone, and the sheet it opens. */
+@Composable
+fun SortOnlyFilterBar(label: String, sheet: @Composable (dismiss: () -> Unit) -> Unit) {
+    var showSheet by remember { mutableStateOf(false) }
+    if (showSheet) sheet { showSheet = false }
+    AukAccentFilterBar {
+        item { AukSortChip(label) { showSheet = true } }
     }
 }
 
@@ -223,4 +273,12 @@ fun ContactFilterSheet(
             ) { onAccount(account); close() }
         }
     }
+}
+
+/** Whether names are filed by last name, as the contacts' sort says. */
+@Composable
+fun rememberSortByLastName(): Boolean {
+    val prefs = koinInject<PreferenceManager>()
+    val changed by prefs.settingsChanged.collectAsState()
+    return remember(changed) { prefs.getInt(PreferenceManager.KEY_CONTACT_SORT_ORDER, 0) == ContactSort.LAST_NAME }
 }

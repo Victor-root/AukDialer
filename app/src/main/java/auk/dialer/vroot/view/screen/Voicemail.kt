@@ -32,6 +32,13 @@ import auk.dialer.vroot.view.components.rememberCurrentDay
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.VoicemailViewModel
 import auk.dialer.vroot.controller.util.groupedByDay
+import auk.dialer.vroot.controller.util.groupedByInitial
+import auk.dialer.vroot.modal.data.VoicemailSort
+import auk.dialer.vroot.view.components.SortChoiceSheet
+import auk.dialer.vroot.view.components.SortOnlyFilterBar
+import auk.dialer.vroot.view.components.rememberSortByLastName
+import auk.dialer.vroot.view.components.rememberTabSort
+import auk.dialer.vroot.view.components.voicemailSortChoices
 import auk.dialer.vroot.controller.util.formatDuration
 import auk.dialer.vroot.controller.util.formatTime
 import auk.dialer.vroot.controller.util.getDefaultDialerIntent
@@ -79,10 +86,22 @@ fun VoicemailScreenContent(
     // False while another tab of the main screen is shown: the pager keeps this one composed.
     isShown: Boolean = true,
     // Hosted by the main screen, which shows the selection header in its own collapsing header.
-    onSelectionStateChange: ((Boolean, (@Composable () -> Unit)?) -> Unit)? = null
+    onSelectionStateChange: ((Boolean, (@Composable () -> Unit)?) -> Unit)? = null,
+    onFilterBarChange: ((@Composable () -> Unit) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val viewModel: VoicemailViewModel = koinActivityViewModel()
+    val sort = rememberTabSort(PreferenceManager.KEY_VOICEMAIL_SORT_ORDER, VoicemailSort.entries)
+    val sortByLastName = rememberSortByLastName()
+    LaunchedEffect(Unit) {
+        onFilterBarChange?.invoke {
+            val current = rememberTabSort(PreferenceManager.KEY_VOICEMAIL_SORT_ORDER, VoicemailSort.entries)
+            val choices = voicemailSortChoices()
+            SortOnlyFilterBar(choices.first { it.value == current.value }.label) { dismiss ->
+                SortChoiceSheet(stringResource(R.string.voicemail_sort_title), choices, current.value, current.set, dismiss)
+            }
+        }
+    }
 
     val voicemails by viewModel.voicemails.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
@@ -272,8 +291,19 @@ fun VoicemailScreenContent(
                                 )
                             } else {
                                 val today = rememberCurrentDay()
-                                val groupedVoicemails = remember(voicemails, today) {
-                                    voicemails.groupedByDay(context) { it.date }
+                                val groupedVoicemails = remember(voicemails, today, sort.value, sortByLastName) {
+                                    when (sort.value) {
+                                        VoicemailSort.Newest -> voicemails.sortedByDescending { it.date }.groupedByDay(context) { it.date }
+                                        VoicemailSort.Oldest -> voicemails.sortedBy { it.date }.groupedByDay(context) { it.date }
+                                        VoicemailSort.Unread -> voicemails.sortedByDescending { it.date }.groupBy { it.isRead }
+                                            .toSortedMap()
+                                            .mapKeys { (isRead, _) -> context.getString(if (isRead) R.string.sort_header_heard else R.string.sort_header_unread) }
+                                        VoicemailSort.Name -> voicemails.groupedByInitial(
+                                            sortByLastName,
+                                            { it.contactName?.trim()?.takeIf { name -> name.isNotEmpty() } },
+                                            { it.number.orEmpty() }
+                                        )
+                                    }
                                 }
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),

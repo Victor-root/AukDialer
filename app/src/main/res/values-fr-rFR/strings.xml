@@ -827,4 +827,15 @@
     <string name="call_sort_name">Nom (A à Z)</string>
     <string name="call_sort_name_hint">Une ligne par correspondant</string>
     <string name="contact_filter_title">Filtrer les contacts</string>
+    <string name="sort_unread_first">Non lus d\'abord</string>
+    <string name="sort_unread_first_hint">Puis ceux déjà écoutés</string>
+    <string name="sort_header_unread">Non lus</string>
+    <string name="sort_header_heard">Écoutés</string>
+    <string name="sort_longest_first">Plus longs d\'abord</string>
+    <string name="voicemail_sort_name">Appelant (A à Z)</string>
+    <string name="voicemail_sort_title">Trier les messages</string>
+    <string name="recordings_sort_title">Trier les enregistrements</string>
+    <string name="favorites_sort_title">Trier les favoris</string>
+    <string name="favorites_sort_manual">Mon ordre</string>
+    <string name="favorites_sort_manual_hint">L\'ordre choisi en les déplaçant</string>
 </resources>

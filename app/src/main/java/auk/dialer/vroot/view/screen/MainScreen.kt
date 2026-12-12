@@ -33,6 +33,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -151,10 +152,10 @@ fun MainScreen(
     var recordingsActionBar by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     var isSelectingRecents by remember { mutableStateOf(false) }
     var recentsActionBar by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
-    var recentsFilterBar by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     var isSelectingContacts by remember { mutableStateOf(false) }
     var contactsActionBar by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
-    var contactsFilterBar by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
+    // The row of chips under each tab's header, given by the tab once it is built.
+    val filterBars = remember { mutableStateMapOf<Int, @Composable () -> Unit>() }
 
     val currentTab = visibleTabs.getOrNull(pagerState.currentPage)
     val isSelecting = when (currentTab) {
@@ -202,10 +203,6 @@ fun MainScreen(
 
     val headerSearch = rememberHeaderSearchState()
     val headerTitle = navigationTabLabel(currentTab ?: defaultTab)
-    // Only these two tabs have a filter row.
-    val tabHasFilters = (currentTab ?: defaultTab).let {
-        it == PreferenceManager.TAB_RECENTS || it == PreferenceManager.TAB_CONTACTS
-    }
 
     val selectPage: (Int) -> Unit = { page ->
         PerfLog.d("tab tapped: page $page")
@@ -247,21 +244,17 @@ fun MainScreen(
                         PreferenceManager.TAB_VOICEMAIL -> voicemailActionBar?.invoke()
                         PreferenceManager.TAB_RECORDINGS -> recordingsActionBar?.invoke()
                         PreferenceManager.TAB_CONTACTS -> contactsActionBar?.invoke()
-                        else -> TopBar(navigator, headerTitle, headerSearch, hasFilters = tabHasFilters, onMenuClick = openMenu)
+                        else -> TopBar(navigator, headerTitle, headerSearch, onMenuClick = openMenu)
                     }
                 } else {
                     Column {
-                        TopBar(navigator, headerTitle, headerSearch, hasFilters = tabHasFilters, onMenuClick = openMenu)
+                        TopBar(navigator, headerTitle, headerSearch, onMenuClick = openMenu)
                         AnimatedVisibility(
                             visible = filtersVisible && !headerSearch.expanded,
                             enter = fadeIn() + expandVertically(),
                             exit = fadeOut() + shrinkVertically()
                         ) {
-                            when (currentTab) {
-                                PreferenceManager.TAB_RECENTS -> recentsFilterBar?.invoke()
-                                PreferenceManager.TAB_CONTACTS -> contactsFilterBar?.invoke()
-                                else -> {}
-                            }
+                            filterBars[currentTab ?: defaultTab]?.invoke()
                         }
                     }
                 }
@@ -332,13 +325,14 @@ fun MainScreen(
                                     isSelectingRecents = selecting
                                     recentsActionBar = actionBar
                                 },
-                                onFilterBarChange = { filterBar -> recentsFilterBar = filterBar },
+                                onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_RECENTS] = filterBar },
                                 isShown = pagerState.currentPage == page
                             )
                             PreferenceManager.TAB_FAVORITES -> FavoritesScreenContent(
                                 navController = navController,
                                 navigator = navigator,
-                                showTopBar = false
+                                showTopBar = false,
+                                onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_FAVORITES] = filterBar }
                             )
                             PreferenceManager.TAB_CONTACTS -> ContactScreenContent(
                                 navController = navController,
@@ -347,7 +341,7 @@ fun MainScreen(
                                     isSelectingContacts = selecting
                                     contactsActionBar = actionBar
                                 },
-                                onFilterBarChange = { filterBar -> contactsFilterBar = filterBar }
+                                onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_CONTACTS] = filterBar }
                             )
                             PreferenceManager.TAB_VOICEMAIL -> VoicemailScreenContent(
                                 navigator = navigator,
@@ -356,14 +350,16 @@ fun MainScreen(
                                 onSelectionStateChange = { selecting, actionBar ->
                                     isSelectingVoicemail = selecting
                                     voicemailActionBar = actionBar
-                                }
+                                },
+                                onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_VOICEMAIL] = filterBar }
                             )
                             PreferenceManager.TAB_RECORDINGS -> CallRecordingsContent(
                                 isShown = pagerState.currentPage == page,
                                 onSelectionStateChange = { selecting, actionBar ->
                                     isSelectingRecordings = selecting
                                     recordingsActionBar = actionBar
-                                }
+                                },
+                                onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_RECORDINGS] = filterBar }
                             )
                         }
                     }

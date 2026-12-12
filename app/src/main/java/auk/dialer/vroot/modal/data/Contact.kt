@@ -61,3 +61,6 @@ data class Contact(
     val isPrivate: Boolean = false,
     val notes: String? = null
 )
+
+/** What the list files a contact under when it is sorted by last name: the last word of the name, with no separate last name. */
+fun Contact.sortingLastName(): String = familyName ?: name.split(" ").lastOrNull() ?: name

@@ -856,4 +856,15 @@
     <string name="call_sort_name">Name (A to Z)</string>
     <string name="call_sort_name_hint">One row per caller</string>
     <string name="contact_filter_title">Filter contacts</string>
+    <string name="sort_unread_first">Unread first</string>
+    <string name="sort_unread_first_hint">Then the ones already heard</string>
+    <string name="sort_header_unread">Unread</string>
+    <string name="sort_header_heard">Heard</string>
+    <string name="sort_longest_first">Longest first</string>
+    <string name="voicemail_sort_name">Caller (A to Z)</string>
+    <string name="voicemail_sort_title">Sort voicemails</string>
+    <string name="recordings_sort_title">Sort recordings</string>
+    <string name="favorites_sort_title">Sort favorites</string>
+    <string name="favorites_sort_manual">My order</string>
+    <string name="favorites_sort_manual_hint">The order you set by dragging</string>
 </resources>

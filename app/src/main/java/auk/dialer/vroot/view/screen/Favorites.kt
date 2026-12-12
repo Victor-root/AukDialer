@@ -38,7 +38,16 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.CallLogViewModel
 import auk.dialer.vroot.controller.ContactsViewModel
+import auk.dialer.vroot.controller.util.nameCollator
+import auk.dialer.vroot.modal.data.FavoritesSort
+import auk.dialer.vroot.modal.data.sortingLastName
+import auk.dialer.vroot.view.components.SortChoiceSheet
+import auk.dialer.vroot.view.components.SortOnlyFilterBar
+import auk.dialer.vroot.view.components.favoritesSortChoices
+import auk.dialer.vroot.view.components.rememberSortByLastName
+import auk.dialer.vroot.view.components.rememberTabSort
 import auk.dialer.vroot.controller.util.ContactUtils
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.Contact
@@ -70,8 +79,18 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
 fun FavoritesScreenContent(
     navController: NavController,
     navigator: DestinationsNavigator,
-    showTopBar: Boolean = true
+    showTopBar: Boolean = true,
+    onFilterBarChange: ((@Composable () -> Unit) -> Unit)? = null
 ) {
+    LaunchedEffect(Unit) {
+        onFilterBarChange?.invoke {
+            val current = rememberTabSort(PreferenceManager.KEY_FAVORITES_SORT_ORDER, FavoritesSort.entries)
+            val choices = favoritesSortChoices()
+            SortOnlyFilterBar(choices.first { it.value == current.value }.label) { dismiss ->
+                SortChoiceSheet(stringResource(R.string.favorites_sort_title), choices, current.value, current.set, dismiss)
+            }
+        }
+    }
     val permState = rememberPermissionState(Manifest.permission.READ_CONTACTS)
     val isGranted = permState.status == PermissionStatus.Granted
 
@@ -122,21 +141,40 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
         prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0)
     }
 
-    val favorites = remember(allContacts, settingsState) {
-        val favContacts = allContacts.filter { it.isFavorite }
-        val order = prefs.getFavoritesOrder()
-        favContacts.sortedWith(compareBy<Contact> { contact ->
-            val index = order.indexOf(contact.id)
-            if (index != -1) index else Int.MAX_VALUE
-        }.thenBy { it.name })
+    val sort = rememberTabSort(PreferenceManager.KEY_FAVORITES_SORT_ORDER, FavoritesSort.entries)
+    val sortByLastName = rememberSortByLastName()
+    val callLogVM: CallLogViewModel = koinActivityViewModel()
+    val calls by callLogVM.allCalls.collectAsState()
+    LaunchedEffect(sort.value) {
+        if (sort.value == FavoritesSort.MostCalled) callLogVM.fetchLogs()
     }
+
+    val favorites = remember(allContacts, settingsState, sort.value, sortByLastName, calls) {
+        val favContacts = allContacts.filter { it.isFavorite }
+        val collator = nameCollator()
+        when (sort.value) {
+            FavoritesSort.Manual -> {
+                val order = prefs.getFavoritesOrder()
+                favContacts.sortedWith(compareBy<Contact> { contact ->
+                    val index = order.indexOf(contact.id)
+                    if (index != -1) index else Int.MAX_VALUE
+                }.thenBy { it.name })
+            }
+            FavoritesSort.Name -> favContacts.sortedWith(compareBy(collator) { if (sortByLastName) it.sortingLastName() else it.name })
+            FavoritesSort.MostCalled -> {
+                val callCount = calls.groupingBy { it.contactId }.eachCount()
+                favContacts.sortedWith(compareByDescending<Contact> { callCount[it.id] ?: 0 }.thenBy(collator) { it.name })
+            }
+        }
+    }
+    val canReorder = sort.value == FavoritesSort.Manual
 
     val items = remember { mutableStateListOf<Contact>() }
     LaunchedEffect(favorites) { items.syncWith(favorites) }
 
     var isEditing by remember { mutableStateOf(false) }
-    LaunchedEffect(items.isEmpty()) {
-        if (items.isEmpty()) isEditing = false
+    LaunchedEffect(items.isEmpty(), canReorder) {
+        if (items.isEmpty() || !canReorder) isEditing = false
     }
 
     val dragDropState = rememberGridDragDropState(gridState) { from, to ->
@@ -172,16 +210,18 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
-            TextButton(onClick = {
-                if (isEditing) prefs.setFavoritesOrder(items.map { it.id })
-                isEditing = !isEditing
-            }) {
-                Text(
-                    text = if (isEditing) stringResource(R.string.action_done) else stringResource(R.string.action_edit),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+            if (canReorder) {
+                TextButton(onClick = {
+                    if (isEditing) prefs.setFavoritesOrder(items.map { it.id })
+                    isEditing = !isEditing
+                }) {
+                    Text(
+                        text = if (isEditing) stringResource(R.string.action_done) else stringResource(R.string.action_edit),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         }
 

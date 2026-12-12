@@ -39,7 +39,15 @@ import auk.dialer.vroot.controller.CallRecordingsViewModel
 import auk.dialer.vroot.controller.RecordingEntry
 import auk.dialer.vroot.controller.RecordingStorage
 import auk.dialer.vroot.controller.util.SpeechPlayer
+import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.groupedByDay
+import auk.dialer.vroot.controller.util.groupedByInitial
+import auk.dialer.vroot.modal.data.RecordingSort
+import auk.dialer.vroot.view.components.SortChoiceSheet
+import auk.dialer.vroot.view.components.SortOnlyFilterBar
+import auk.dialer.vroot.view.components.recordingSortChoices
+import auk.dialer.vroot.view.components.rememberSortByLastName
+import auk.dialer.vroot.view.components.rememberTabSort
 import auk.dialer.vroot.controller.util.formatDuration
 import auk.dialer.vroot.controller.util.formatTime
 import auk.dialer.vroot.view.components.AudioMessageRow
@@ -75,10 +83,22 @@ fun CallRecordingsContent(
     // False while another tab of the main screen is shown: the pager keeps this one composed.
     isShown: Boolean = true,
     // Hosted by the main screen, which shows the selection header in its own collapsing header.
-    onSelectionStateChange: ((Boolean, (@Composable () -> Unit)?) -> Unit)? = null
+    onSelectionStateChange: ((Boolean, (@Composable () -> Unit)?) -> Unit)? = null,
+    onFilterBarChange: ((@Composable () -> Unit) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val viewModel: CallRecordingsViewModel = koinActivityViewModel()
+    val sort = rememberTabSort(PreferenceManager.KEY_RECORDINGS_SORT_ORDER, RecordingSort.entries)
+    val sortByLastName = rememberSortByLastName()
+    LaunchedEffect(Unit) {
+        onFilterBarChange?.invoke {
+            val current = rememberTabSort(PreferenceManager.KEY_RECORDINGS_SORT_ORDER, RecordingSort.entries)
+            val choices = recordingSortChoices()
+            SortOnlyFilterBar(choices.first { it.value == current.value }.label) { dismiss ->
+                SortChoiceSheet(stringResource(R.string.recordings_sort_title), choices, current.value, current.set, dismiss)
+            }
+        }
+    }
     val recordings by viewModel.recordings.collectAsState()
     var pendingDelete by remember { mutableStateOf<CallRecorder.Recording?>(null) }
     val shareTitle = stringResource(R.string.call_recordings_share)
@@ -207,15 +227,29 @@ fun CallRecordingsContent(
                     }
                     LaunchedEffect(list) { if (wasAtTop) listState.scrollToItem(0) }
                     val today = rememberCurrentDay()
-                    val grouped = remember(list, today) { list.groupedByDay(context) { it.recording.startedAt } }
+                    val grouped = remember(list, today, sort.value, sortByLastName) {
+                        when (sort.value) {
+                            RecordingSort.Newest -> list.sortedByDescending { it.recording.startedAt }.groupedByDay(context) { it.recording.startedAt }
+                            RecordingSort.Oldest -> list.sortedBy { it.recording.startedAt }.groupedByDay(context) { it.recording.startedAt }
+                            // One list under no header: the order is the point, not a day or a letter.
+                            RecordingSort.Longest -> mapOf("" to list.sortedByDescending { it.recording.durationMs })
+                            RecordingSort.Name -> list.groupedByInitial(
+                                sortByLastName,
+                                { it.name.takeIf { name -> name.any(Char::isLetter) } },
+                                { it.name }
+                            )
+                        }
+                    }
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(top = 8.dp, bottom = mainPageBottom(16.dp + padding.calculateBottomPadding()))
                     ) {
                         grouped.forEach { (header, group) ->
-                            item(key = "header:$header", contentType = "header") {
-                                AukSectionHeader(title = header)
+                            if (header.isNotEmpty()) {
+                                item(key = "header:$header", contentType = "header") {
+                                    AukSectionHeader(title = header)
+                                }
                             }
                             itemsIndexed(
                                 group,

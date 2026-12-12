@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import auk.dialer.vroot.controller.util.indexLetter
+import auk.dialer.vroot.modal.data.sortingLastName
 import auk.dialer.vroot.controller.util.nameCollator
 import auk.dialer.vroot.controller.util.PerfLog
 
@@ -427,4 +428,3 @@ class ContactsViewModel(
 }
 
 /** The name a contact is filed under when sorting by last name: its family name, else its last word. */
-private fun Contact.sortingLastName(): String = familyName ?: name.split(" ").lastOrNull() ?: name
