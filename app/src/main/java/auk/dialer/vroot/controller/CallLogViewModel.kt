@@ -4,6 +4,7 @@ import auk.dialer.vroot.modal.`interface`.ICallLogRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import auk.dialer.vroot.modal.data.CallLogEntry
+import auk.dialer.vroot.modal.data.CallLogIndex
 import auk.dialer.vroot.modal.data.CallLogFilter
 import auk.dialer.vroot.modal.data.CallLogSort
 import auk.dialer.vroot.controller.util.PreferenceManager
@@ -31,6 +32,10 @@ class CallLogViewModel(
     /** One entry per call, for anything showing or deleting single calls. */
     private val _allCalls = MutableStateFlow<List<CallLogEntry>>(emptyList())
     val allCalls: StateFlow<List<CallLogEntry>> = _allCalls.asStateFlow()
+
+    /** The same calls, looked up by contact and number. */
+    private val _callIndex = MutableStateFlow(CallLogIndex())
+    val callIndex: StateFlow<CallLogIndex> = _callIndex.asStateFlow()
 
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -87,7 +92,9 @@ class CallLogViewModel(
                 _isLoading.value = true
             }
             val calls = callLogRepo.getCalls()
+            val index = CallLogIndex(calls)
             ensureActive()
+            _callIndex.value = index
             _allCalls.value = calls
             _isLoading.value = false
         }

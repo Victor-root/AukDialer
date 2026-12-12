@@ -1,5 +1,7 @@
 package auk.dialer.vroot.modal.data
 
+import auk.dialer.vroot.controller.util.areNumbersEqual
+import auk.dialer.vroot.controller.util.numberMatchKey
 import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalDate
@@ -57,4 +59,36 @@ fun List<CallLogEntry>.foldedByCaller(): List<CallLogEntry> {
         folded[key] = if (first == null) call else first.copy(types = first.types + call.types, ids = first.ids + call.ids)
     }
     return folded.values.toList()
+}
+
+/**
+ * The log looked up by contact and by number, built off the main thread when the log loads: one
+ * person's calls, filtered from the whole log as their page opened, took milliseconds on a long log
+ * and stalled the page as it slid in.
+ */
+class CallLogIndex(private val calls: List<CallLogEntry> = emptyList()) {
+    private val byContact = HashMap<String, MutableList<Int>>()
+    private val byNumber = HashMap<String, MutableList<Int>>()
+
+    init {
+        calls.forEachIndexed { index, call ->
+            call.contactId?.let { byContact.getOrPut(it) { mutableListOf() }.add(index) }
+            byNumber.getOrPut(numberMatchKey(call.number)) { mutableListOf() }.add(index)
+        }
+    }
+
+    /** In log order, the calls of [contactId] and those with one of [numbers]. */
+    fun callsOf(contactId: String?, numbers: Collection<String>): List<CallLogEntry> {
+        val found = java.util.TreeSet<Int>()
+        contactId?.let { byContact[it]?.let(found::addAll) }
+        for (number in numbers) {
+            val key = numberMatchKey(number)
+            // A number too short for a key could match any call: those are all checked.
+            val candidates = if (key.isEmpty()) calls.indices else byNumber[key].orEmpty() + byNumber[""].orEmpty()
+            for (index in candidates) {
+                if (index !in found && areNumbersEqual(calls[index].number, number)) found += index
+            }
+        }
+        return found.map(calls::get)
+    }
 }

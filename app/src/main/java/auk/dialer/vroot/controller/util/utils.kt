@@ -224,6 +224,22 @@ fun areNumbersEqual(num1: String?, num2: String?): Boolean {
     return PhoneNumberUtils.compare(num1, num2)
 }
 
+/**
+ * The last four digits of [number], which two numbers [areNumbersEqual] matches always share, or ""
+ * when it has fewer: a key to narrow a search to a few candidates, each still checked with
+ * [areNumbersEqual]. Digits after a pause or wait are the extension, which the comparison ignores.
+ */
+fun numberMatchKey(number: String): String {
+    val end = number.indexOfAny(charArrayOf(',', ';')).let { if (it < 0) number.length else it }
+    val key = StringBuilder(4)
+    var i = end - 1
+    while (i >= 0 && key.length < 4) {
+        if (number[i].isDigit()) key.append(number[i])
+        i--
+    }
+    return if (key.length == 4) key.reverse().toString() else ""
+}
+
 /** The number chosen as [contact]'s default, as long as the contact still has it. */
 fun PreferenceManager.favoriteNumberOf(contact: Contact): String? =
     getFavoriteNumber(contact.id)?.takeIf { favorite -> contact.phoneNumbers.any { areNumbersEqual(it, favorite) } }

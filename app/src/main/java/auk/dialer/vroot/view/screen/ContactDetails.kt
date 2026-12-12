@@ -126,7 +126,7 @@ fun ContactDetailsScreen(
     val callLogViewModel: CallLogViewModel = koinActivityViewModel()
     val copyToClipboard = rememberClipboardCopy()
 
-    val allLogs by callLogViewModel.allCalls.collectAsState()
+    val callIndex by callLogViewModel.callIndex.collectAsState()
 
     // What is already known of the contact, so the page slides in whole rather than loading.
     var fullContact by remember {
@@ -288,11 +288,8 @@ fun ContactDetailsScreen(
         }
     }
 
-    val contactLogs = remember(fullContact, phoneNumber, allLogs) {
-        allLogs.filter { log ->
-            (fullContact != null && (log.contactId == fullContact!!.id || fullContact!!.phoneNumbers.any { num -> areNumbersEqual(log.number, num) })) ||
-                    (phoneNumber != null && areNumbersEqual(log.number, phoneNumber))
-        }
+    val contactLogs = remember(fullContact, phoneNumber, callIndex) {
+        callIndex.callsOf(fullContact?.id, fullContact?.phoneNumbers.orEmpty() + listOfNotNull(phoneNumber))
     }
 
     val isFavorite = fullContact?.isFavorite ?: false
