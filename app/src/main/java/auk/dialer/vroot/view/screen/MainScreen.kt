@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +46,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import auk.dialer.vroot.controller.CallRecordingsViewModel
 import auk.dialer.vroot.controller.util.PerfLog
@@ -72,6 +76,7 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
@@ -114,6 +119,7 @@ fun MainScreenContent(
     val scope = rememberCoroutineScope()
     // Fades the pages through when a tab is picked from the bottom bar.
     val pagerAlpha = remember { Animatable(1f) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     // The tab switch under way. Taps come faster than a switch ends, and the pager only reaches the
     // new page halfway through, so each tap is weighed against where the last one is heading.
     var tabSwitch by remember { mutableStateOf<Job?>(null) }
@@ -233,7 +239,7 @@ fun MainScreenContent(
                             enter = fadeIn() + expandVertically(),
                             exit = fadeOut() + shrinkVertically()
                         ) {
-                            filterBars[currentTab ?: defaultTab]?.invoke()
+                            TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars)
                         }
                     }
                 }
@@ -262,30 +268,30 @@ fun MainScreenContent(
         CompositionLocalProvider(LocalMainPageBottomInset provides pageBottomInset) {
             HeaderSearchContent(headerSearch, navigator, Modifier.padding(innerPadding).fillMaxSize()) {
                 Box(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerAlpha.value }) {
-                    // Every page is kept, but only filled once it comes within a page of the current one,
-                    // as before. Dropping a page when it went out of reach meant building it again each
-                    // time it came back, which on a phone took a whole tab's worth of work in one frame,
-                    // in the middle of the page animation. The page on screen is built at once, each
-                    // neighbour in a frame of its own after it: coming back to this screen otherwise
-                    // built three tabs in the frame that starts the animation.
+                    // Every page is built once and kept: building one is a whole tab's worth of work in
+                    // one frame. The page on screen is built at once, the others one per frame after
+                    // it, nearest first, and only while nothing moves: a page built as it came within
+                    // reach was built in the middle of a tab change or a swipe.
                     HorizontalPager(
                         state = pagerState,
                         modifier = Modifier.fillMaxSize()
                             .then(if (swipeOpensMenu) Modifier.nestedScroll(drawerSwipeOpener) else Modifier),
                         beyondViewportPageCount = visibleTabs.size
                     ) { page ->
-                        val inReach by remember(page) {
-                            derivedStateOf { abs(pagerState.currentPage - page) <= 1 }
-                        }
-                        var built by remember(page) { mutableStateOf(page == pagerState.currentPage) }
-                        LaunchedEffect(inReach) {
-                            if (inReach && !built) {
-                                val current = pagerState.currentPage
-                                repeat(if (page == current) 0 else if (page < current) 1 else 2) { withFrameNanos { } }
-                                built = true
+                        val isCurrent by remember(page) { derivedStateOf { pagerState.currentPage == page } }
+                        var built by remember(page) { mutableStateOf(isCurrent) }
+                        LaunchedEffect(isCurrent) { if (isCurrent) built = true }
+                        LaunchedEffect(page) {
+                            if (built) return@LaunchedEffect
+                            val current = pagerState.currentPage
+                            val rank = abs(page - current) * 2 - if (page > current) 1 else 0
+                            repeat(rank) {
+                                awaitCalm(lifecycle) { pagerAlpha.value == 1f && !pagerState.isScrollInProgress }
+                                withFrameNanos { }
                             }
+                            built = true
                         }
-                        if (!built) return@HorizontalPager
+                        if (!built && !isCurrent) return@HorizontalPager
                         LaunchedEffect(Unit) { PerfLog.d("page $page built") }
                         when (visibleTabs.getOrNull(page)) {
                             PreferenceManager.TAB_RECENTS -> RecentScreenContent(
@@ -382,4 +388,26 @@ fun MainScreenContent(
     } else {
         screen()
     }
+}
+
+/**
+ * Each tab's row of chips, all kept composed and only the current tab's measured and shown. One slot
+ * swapped between the tabs built the new tab's row from scratch, in the frame of a tab change.
+ */
+@Composable
+private fun TabFilterBars(tabs: List<Int>, current: Int, bars: Map<Int, @Composable () -> Unit>) {
+    Layout(content = {
+        tabs.forEach { tab -> key(tab) { Box { bars[tab]?.invoke() } } }
+    }) { measurables, constraints ->
+        val shown = measurables.getOrNull(tabs.indexOf(current))?.measure(constraints)
+        layout(shown?.width ?: 0, shown?.height ?: 0) { shown?.place(0, 0) }
+    }
+}
+
+/** Waits for this screen to be on top and settled, with [still] true. */
+private suspend fun awaitCalm(lifecycle: Lifecycle, still: () -> Boolean) {
+    do {
+        lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+        snapshotFlow(still).first { it }
+    } while (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
 }
