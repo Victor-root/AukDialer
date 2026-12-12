@@ -87,15 +87,35 @@ fun AukSortChip(label: String, onClick: () -> Unit) {
     )
 }
 
-/** The sheet every choice here is made in: it comes down from the top and plays its way out before it is dismissed. */
+/**
+ * The sheet every choice here is made in, from the top or the bottom of the screen as the settings
+ * say; either plays its way out before it is dismissed.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChoiceSheet(
     title: String,
     onDismissRequest: () -> Unit,
     content: @Composable (close: () -> Unit) -> Unit
 ) {
-    AukTopSheet(onDismissRequest = onDismissRequest, title = title) { close ->
-        content(close)
+    val prefs = koinInject<PreferenceManager>()
+    val changed by prefs.settingsChanged.collectAsState()
+    val fromTop = remember(changed) {
+        prefs.getInt(PreferenceManager.KEY_SORT_SHEET_POSITION, PreferenceManager.SHEET_POSITION_TOP) == PreferenceManager.SHEET_POSITION_TOP
+    }
+    if (fromTop) {
+        AukTopSheet(onDismissRequest = onDismissRequest, title = title) { close ->
+            content(close)
+        }
+    } else {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val scope = rememberCoroutineScope()
+        val close: () -> Unit = {
+            scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
+        }
+        AukBottomSheet(onDismissRequest = onDismissRequest, title = title, sheetState = sheetState) {
+            content(close)
+        }
     }
 }
 

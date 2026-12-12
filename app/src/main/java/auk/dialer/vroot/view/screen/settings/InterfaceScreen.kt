@@ -90,6 +90,7 @@ fun InterfaceScreen(
     var sideMenu by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false)) }
     var sideMenuSwipe by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false)) }
     var transitionStyle by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_TRANSITION_STYLE, 0)) }
+    var sheetPosition by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_SORT_SHEET_POSITION, PreferenceManager.SHEET_POSITION_TOP)) }
     var customPrimaryColor by remember { mutableStateOf(prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, DEFAULT_PRIMARY_COLOR)) }
     var cardRoundness by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_CARD_ROUNDNESS, 28)) }
     var showRoundnessDialog by rememberSaveable { mutableStateOf(false) }
@@ -179,6 +180,10 @@ fun InterfaceScreen(
         stringResource(R.string.settings_interface_transition_zoom) to 1,
         stringResource(R.string.settings_interface_transition_fade) to 2,
         stringResource(R.string.settings_interface_transition_none) to 3
+    )
+    val sheetPositionOptions = listOf(
+        stringResource(R.string.settings_interface_sheet_top) to PreferenceManager.SHEET_POSITION_TOP,
+        stringResource(R.string.settings_interface_sheet_bottom) to PreferenceManager.SHEET_POSITION_BOTTOM
     )
     val bottomBarOptions = listOf(
         stringResource(R.string.nav_recents) to PreferenceManager.TAB_RECENTS,
@@ -376,6 +381,23 @@ fun InterfaceScreen(
                                 showRestartPrompt()
                             },
                             preview = { value -> OptionIconPreview(transitionStyleIcon(value)) }
+                        )
+                        AukDivider(Modifier.padding(horizontal = 16.dp))
+                        AukSelectListItem(
+                            headline = stringResource(R.string.settings_interface_sheet_position),
+                            supporting = stringResource(R.string.settings_interface_sheet_position_supporting),
+                            leadingIcon = Icons.Outlined.VerticalAlignTop,
+                            options = sheetPositionOptions,
+                            selectedValue = sheetPosition,
+                            onValueChange = {
+                                sheetPosition = it
+                                prefs.setInt(PreferenceManager.KEY_SORT_SHEET_POSITION, it)
+                            },
+                            preview = { value ->
+                                OptionIconPreview(
+                                    if (value == PreferenceManager.SHEET_POSITION_TOP) Icons.Outlined.VerticalAlignTop else Icons.Outlined.VerticalAlignBottom
+                                )
+                            }
                         )
                     }
                 }

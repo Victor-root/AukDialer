@@ -869,4 +869,8 @@
     <string name="favorites_sort_manual_hint">The order you set by dragging</string>
     <string name="favorites_layout_grid">Grid</string>
     <string name="favorites_layout_list">List</string>
+    <string name="settings_interface_sheet_position">Sort and filter menus</string>
+    <string name="settings_interface_sheet_position_supporting">Where they open from</string>
+    <string name="settings_interface_sheet_top">Top</string>
+    <string name="settings_interface_sheet_bottom">Bottom</string>
 </resources>

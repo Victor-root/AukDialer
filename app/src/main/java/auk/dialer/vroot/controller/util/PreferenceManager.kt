@@ -287,6 +287,9 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_SHOW_DIVIDERS = "show_dividers"
         const val KEY_SHOW_HEADER_FILTERS = "show_header_filters"
         const val KEY_TRANSITION_STYLE = "transition_animation_style"
+        const val KEY_SORT_SHEET_POSITION = "sort_sheet_position"
+        const val SHEET_POSITION_TOP = 0
+        const val SHEET_POSITION_BOTTOM = 1
         const val KEY_DIALPAD_STYLE = "dialpad_style"
         const val KEY_VOICEMAIL_NUMBER = "voicemail_number"
         const val KEY_VOICEMAIL_VIBRATION = "voicemail_vibration"
