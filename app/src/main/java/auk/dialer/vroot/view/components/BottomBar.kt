@@ -96,7 +96,8 @@ fun BottomBar(
     navigator: DestinationsNavigator,
     pagerState: PagerState? = null,
     onPageSelected: ((Int) -> Unit)? = null,
-    visibleTabs: List<Int>? = null
+    visibleTabs: List<Int>? = null,
+    selectedPage: Int? = null
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -147,7 +148,7 @@ fun BottomBar(
     ) {
         tabs.forEach { tab ->
             val isSelected = if (pagerState != null) {
-                pagerState.currentPage == tab.value
+                (selectedPage ?: pagerState.currentPage) == tab.value
             } else {
                 currentDestination?.hierarchy?.any { it.route == tab.route } == true
             }

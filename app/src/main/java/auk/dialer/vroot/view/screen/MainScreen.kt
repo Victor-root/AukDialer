@@ -259,7 +259,10 @@ fun MainScreenContent(
                         navigator = navigator,
                         pagerState = pagerState,
                         visibleTabs = visibleTabs,
-                        onPageSelected = selectPage
+                        onPageSelected = selectPage,
+                        // The tab picked shows as soon as it is tapped, not halfway through the switch
+                        // when the pager gets there.
+                        selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null
                     )
                 }
             }
