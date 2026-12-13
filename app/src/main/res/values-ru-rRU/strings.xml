@@ -268,6 +268,8 @@
     <string name="settings_interface_default_bottom_bar_supporting">Вкладка при запуске</string>
     <string name="settings_interface_icon_only_bar">Иконки без подписей</string>
     <string name="settings_interface_icon_only_bar_supporting">Скрывает подписи на панели навигации</string>
+    <string name="settings_interface_glass_bar">Стеклянная нижняя панель</string>
+    <string name="settings_interface_glass_bar_supporting">Плавающая панель с эффектом стекла, сквозь которую виден список</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Звук &amp; вибрация</string>
     <string name="settings_sound_dtmf_tone">Тоновый набор (DTMF)</string>

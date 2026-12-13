@@ -1,6 +1,10 @@
 package auk.dialer.vroot.view.screen
 
 import androidx.activity.compose.BackHandler
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.expandVertically
@@ -210,6 +214,12 @@ fun MainScreenContent(
         0.dp
     }
 
+    // The bottom bar floats over the pages as glass, so they run on behind it and keep clear of its height.
+    val glassBar = remember(settingsState, sideMenu) { !sideMenu && prefs.getBoolean(PreferenceManager.KEY_GLASS_BAR, false) }
+    val glassBackdrop = rememberLayerBackdrop()
+    val density = LocalDensity.current
+    var glassBarHeight by remember { mutableStateOf(0.dp) }
+
     val screen: @Composable () -> Unit = { AukScaffold(
         scrollBehavior = scrollBehavior,
         contentWindowInsets = WindowInsets(0),
@@ -241,7 +251,7 @@ fun MainScreenContent(
             }
         },
         bottomBar = {
-            Column {
+            if (!glassBar) Column {
                 OngoingCallBanner()
                 if (sideMenu) {
                     if (!pagesBehindNavigationBar) {
@@ -263,8 +273,16 @@ fun MainScreenContent(
             }
         }
     ) { innerPadding ->
-        CompositionLocalProvider(LocalMainPageBottomInset provides pageBottomInset) {
-            HeaderSearchContent(headerSearch, navigator, Modifier.padding(innerPadding).fillMaxSize()) {
+        Box(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(
+            LocalMainPageBottomInset provides if (glassBar) glassBarHeight else pageBottomInset
+        ) {
+            HeaderSearchContent(
+                headerSearch,
+                navigator,
+                Modifier.padding(innerPadding).fillMaxSize()
+                    .then(if (glassBar) Modifier.layerBackdrop(glassBackdrop) else Modifier)
+            ) {
                 Box(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerAlpha.value }) {
                     // Every page is built once and kept: building one is a whole tab's worth of work in
                     // one frame. The page on screen is built at once, the others one per frame after
@@ -339,6 +357,25 @@ fun MainScreenContent(
                     }
                 }
             }
+        }
+        if (glassBar) {
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged { glassBarHeight = with(density) { it.height.toDp() } }
+            ) {
+                OngoingCallBanner()
+                BottomBar(
+                    navController = navController,
+                    navigator = navigator,
+                    pagerState = pagerState,
+                    visibleTabs = visibleTabs,
+                    onPageSelected = selectPage,
+                    selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
+                    glassBackdrop = glassBackdrop
+                )
+            }
+        }
         }
     } }
 

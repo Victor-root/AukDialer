@@ -442,6 +442,8 @@
     <string name="settings_interface_default_bottom_bar_supporting">Select which tab opens initially</string>
     <string name="settings_interface_icon_only_bar">Icon-only bottom bar</string>
     <string name="settings_interface_icon_only_bar_supporting">Removes text labels from navigation</string>
+    <string name="settings_interface_glass_bar">Glass bottom bar</string>
+    <string name="settings_interface_glass_bar_supporting">A floating bar that lets the list show through, with a glass effect</string>
 
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Sound &amp; vibration</string>

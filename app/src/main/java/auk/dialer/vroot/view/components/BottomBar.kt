@@ -1,6 +1,15 @@
 package auk.dialer.vroot.view.components
 
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
@@ -16,6 +25,10 @@ import androidx.compose.material.icons.outlined.Voicemail
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarDefaults
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
@@ -48,6 +61,13 @@ import org.koin.compose.koinInject
 private val LabelMinFontSize = 8.sp
 private val LabelSideMargin = 6.dp
 private val LabelMaxFontSize = 12.sp
+private val GlassBarSideMargin = 16.dp
+private val GlassBarBottomMargin = 8.dp
+private val GlassBarCorner = 32.dp
+private val GlassBarBlur = 2.dp
+private val GlassBarRefractionHeight = 12.dp
+private val GlassBarRefractionAmount = 24.dp
+private const val GlassBarSurfaceAlpha = 0.55f
 
 data class NavigationTab(
     val id: Int,
@@ -97,7 +117,8 @@ fun BottomBar(
     pagerState: PagerState? = null,
     onPageSelected: ((Int) -> Unit)? = null,
     visibleTabs: List<Int>? = null,
-    selectedPage: Int? = null
+    selectedPage: Int? = null,
+    glassBackdrop: Backdrop? = null
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -143,8 +164,29 @@ fun BottomBar(
         (baseSize.value * ratio).coerceAtLeast(LabelMinFontSize.value).sp
     }
 
+    val surface = MaterialTheme.colorScheme.surfaceContainer
+    val glass = if (glassBackdrop == null) {
+        Modifier
+    } else {
+        Modifier
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = GlassBarSideMargin)
+            .padding(bottom = GlassBarBottomMargin)
+            .drawBackdrop(
+                backdrop = glassBackdrop,
+                shape = { RoundedCornerShape(GlassBarCorner) },
+                effects = {
+                    vibrancy()
+                    blur(GlassBarBlur.toPx())
+                    lens(GlassBarRefractionHeight.toPx(), GlassBarRefractionAmount.toPx())
+                },
+                onDrawSurface = { drawRect(surface.copy(alpha = GlassBarSurfaceAlpha)) }
+            )
+    }
     ShortNavigationBar(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = glass,
+        windowInsets = if (glassBackdrop == null) ShortNavigationBarDefaults.windowInsets else WindowInsets(0),
+        containerColor = if (glassBackdrop == null) surface else Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         tabs.forEach { tab ->
