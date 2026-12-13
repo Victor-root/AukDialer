@@ -55,8 +55,6 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 
 private val LabelMinFontSize = 8.sp
-// The floating bar is narrower, and its longest label still has to fit.
-private val GlassLabelMinFontSize = 7.sp
 private val LabelSideMargin = 6.dp
 private val LabelMaxFontSize = 12.sp
 private val GlassBarSideMargin = 12.dp
@@ -153,13 +151,16 @@ fun BottomBar(
     // A floating bar is narrower than the screen by its side margins.
     val barWidth = if (glassBackdrop == null) maxWidth else maxWidth - GlassBarSideMargin * 2
     val slotWidthPx = with(density) { (barWidth / tabs.size.coerceAtLeast(1) - LabelSideMargin * 2).toPx() }
-    val minFontSize = if (glassBackdrop == null) LabelMinFontSize else GlassLabelMinFontSize
-    val labelFontSize = remember(tabs, labelStyle, slotWidthPx, minFontSize) {
+    val fittingFontSize = remember(tabs, labelStyle, slotWidthPx) {
         val baseSize = if (labelStyle.fontSize.isSpecified) labelStyle.fontSize else LabelMaxFontSize
         val widest = tabs.maxOfOrNull { textMeasurer.measure(it.label, labelStyle, maxLines = 1, softWrap = false).size.width } ?: 0
         val ratio = if (widest > slotWidthPx) slotWidthPx / widest else 1f
-        (baseSize.value * ratio).coerceAtLeast(minFontSize.value).sp
+        baseSize.value * ratio
     }
+    val labelFontSize = fittingFontSize.coerceAtLeast(LabelMinFontSize.value).sp
+    // The floating bar is narrower: where its longest label would need less than the smallest size,
+    // it keeps the icons alone rather than labels squeezed against its edge.
+    val showLabels = !iconOnly && (glassBackdrop == null || fittingFontSize >= LabelMinFontSize.value)
 
     val surface = MaterialTheme.colorScheme.surfaceContainer
     val glass = if (glassBackdrop == null) {
@@ -202,10 +203,10 @@ fun BottomBar(
                 icon = {
                     Icon(
                         imageVector = if (isSelected) tab.icon else navigationTabUnselectedIcon(tab.id),
-                        contentDescription = if (iconOnly) tab.label else null
+                        contentDescription = if (showLabels) null else tab.label
                     )
                 },
-                label = if (iconOnly) null else ({
+                label = if (!showLabels) null else ({
                     // Even at the smallest size, a long label may not fit a narrow slot with large
                     // text: it then ends in an ellipsis rather than being cut off mid letter.
                     Text(
