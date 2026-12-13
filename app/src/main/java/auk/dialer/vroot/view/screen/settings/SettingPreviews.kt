@@ -33,8 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.view.theme.aukAvatarShape
 import auk.dialer.vroot.view.theme.callColors
@@ -69,7 +68,7 @@ fun IncomingCallUiPreview(mode: Int) {
         ) {
             Box(
                 modifier = Modifier
-                    .offset { IntOffset(slideAnim.dp.roundToPx(), 0) }
+                    .offset(x = slideAnim.dp)
                     .size(20.dp)
                     .background(answer, CircleShape),
                 contentAlignment = Alignment.Center
@@ -90,7 +89,7 @@ fun IncomingCallUiPreview(mode: Int) {
             Box(
                 modifier = Modifier
                     .size(20.dp)
-                    .graphicsLayer { scaleX = pulseAnim; scaleY = pulseAnim }
+                    .scale(pulseAnim)
                     .background(answer, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
@@ -106,7 +105,7 @@ fun IncomingCallUiPreview(mode: Int) {
         ) {
             Box(
                 modifier = Modifier
-                    .offset { IntOffset(slideAnim.dp.roundToPx(), 0) }
+                    .offset(x = slideAnim.dp)
                     .size(18.dp)
                     .background(scheme.primary, CircleShape)
             )
@@ -129,7 +128,7 @@ fun IncomingCallUiPreview(mode: Int) {
             Icon(Icons.Filled.ArrowUpward, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
             Box(
                 modifier = Modifier
-                    .offset { IntOffset(0, (-slideAnim).dp.roundToPx()) }
+                    .offset(y = (-slideAnim).dp)
                     .size(20.dp)
                     .background(answer, CircleShape),
                 contentAlignment = Alignment.Center
