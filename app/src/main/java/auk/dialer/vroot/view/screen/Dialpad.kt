@@ -91,8 +91,11 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
@@ -176,13 +179,17 @@ fun DialPadScreen(
         }
     }
 
-    val toneGenerator = remember { DialpadTones.generator(DialpadTones.volume(prefs)) }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            // Release talks to the audio service over binder and can briefly block; running it on
-            // a background thread keeps that off the screen's closing slide-down animation.
-            toneGenerator?.let { thread { it.release() } }
+    // Made and released off the main thread: both talk to the audio service over binder and can
+    // briefly block, made in the frame that opened the dialpad, released in its closing slide.
+    val toneGenerator by produceState<ToneGenerator?>(null) {
+        val generator = withContext(NonCancellable + Dispatchers.IO) {
+            DialpadTones.generator(DialpadTones.volume(prefs))
+        }
+        try {
+            value = generator
+            awaitCancellation()
+        } finally {
+            generator?.let { thread { it.release() } }
         }
     }
 
