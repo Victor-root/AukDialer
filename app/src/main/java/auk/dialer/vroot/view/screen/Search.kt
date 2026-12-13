@@ -4,6 +4,10 @@ import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.Manifest
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -16,6 +20,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -41,14 +49,42 @@ fun HeaderSearchContent(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    BackHandler(enabled = search.expanded) { search.close() }
-    AnimatedContent(
-        targetState = search.expanded,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
-        modifier = modifier,
-        label = "HeaderSearchContent"
-    ) { searching ->
-        if (searching) {
+    // The screen's own content stays built under the results, out of sight, touch and accessibility:
+    // replaced by them, it was built again whole as the search closed, every tab of the main screen
+    // in one frame.
+    val transition = updateTransition(search.expanded, label = "HeaderSearchContent")
+    val contentAlpha by transition.animateFloat(
+        transitionSpec = { spring(stiffness = Spring.StiffnessMediumLow) },
+        label = "HeaderSearchContentAlpha"
+    ) { searching -> if (searching) 0f else 1f }
+    // While the search is open or on its way, the content keeps the size it had without it, at the
+    // bottom: the header growing and shrinking around it otherwise measured every tab again in each
+    // frame of its animation.
+    val heldConstraints = remember { arrayOfNulls<Constraints>(1) }
+    Box(modifier) {
+        Layout(
+            content = {
+                Box(
+                    Modifier
+                        .graphicsLayer { alpha = contentAlpha }
+                        .then(if (search.expanded) Modifier.clearAndSetSemantics {} else Modifier)
+                ) {
+                    content()
+                    if (search.expanded) TouchBlocker()
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        ) { measurables, constraints ->
+            val held = heldConstraints[0]
+            val searching = transition.currentState || transition.targetState
+            val used = if (searching && held != null && held.maxWidth == constraints.maxWidth) held else constraints
+            heldConstraints[0] = used
+            val placeable = measurables.first().measure(Constraints.fixed(used.maxWidth, used.maxHeight))
+            layout(constraints.maxWidth, constraints.maxHeight) {
+                placeable.place(0, constraints.maxHeight - placeable.height)
+            }
+        }
+        transition.AnimatedVisibility(visible = { it }, enter = fadeIn(), exit = fadeOut()) {
             val permState = rememberPermissionState(Manifest.permission.READ_CONTACTS)
             ContactSearchResults(
                 query = search.query,
@@ -56,10 +92,10 @@ fun HeaderSearchContent(
                 isGranted = permState.status == PermissionStatus.Granted,
                 onRequestPermission = { permState.launchPermissionRequest() }
             )
-        } else {
-            content()
         }
     }
+    // After the content, so it comes before the content's own when Back is pressed.
+    BackHandler(enabled = search.expanded) { search.close() }
 }
 
 @Composable

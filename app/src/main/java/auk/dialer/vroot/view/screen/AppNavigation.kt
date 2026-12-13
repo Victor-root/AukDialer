@@ -9,13 +9,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import auk.dialer.vroot.view.components.TouchBlocker
 import auk.dialer.vroot.view.screen.transitions.getAppTransition
 import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.generated.NavGraphs
@@ -60,7 +59,7 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
                         .then(if (onMain) Modifier else Modifier.clearAndSetSemantics {})
                 ) {
                     MainScreenContent(navController, navigator, tabRequest)
-                    if (!onMain) Box(Modifier.matchParentSize().consumeAllPointerInput())
+                    if (!onMain) TouchBlocker()
                 }
             }
         }
@@ -70,14 +69,5 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
             modifier = Modifier.fillMaxSize(),
             defaultTransitions = getAppTransition(transitionStyle)
         )
-    }
-}
-
-/** Takes every touch for itself, so none reaches what is under it. */
-private fun Modifier.consumeAllPointerInput(): Modifier = pointerInput(Unit) {
-    awaitPointerEventScope {
-        while (true) {
-            awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-        }
     }
 }

@@ -302,7 +302,7 @@ fun MainScreenContent(
                                     recentsActionBar = actionBar
                                 },
                                 onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_RECENTS] = filterBar },
-                                isShown = pagerState.currentPage == page
+                                isShown = pagerState.currentPage == page && !headerSearch.expanded
                             )
                             PreferenceManager.TAB_FAVORITES -> FavoritesScreenContent(
                                 navController = navController,
@@ -322,7 +322,7 @@ fun MainScreenContent(
                             PreferenceManager.TAB_VOICEMAIL -> VoicemailScreenContent(
                                 navigator = navigator,
                                 showTopBar = false,
-                                isShown = pagerState.currentPage == page,
+                                isShown = pagerState.currentPage == page && !headerSearch.expanded,
                                 onSelectionStateChange = { selecting, actionBar ->
                                     isSelectingVoicemail = selecting
                                     voicemailActionBar = actionBar
@@ -330,7 +330,7 @@ fun MainScreenContent(
                                 onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_VOICEMAIL] = filterBar }
                             )
                             PreferenceManager.TAB_RECORDINGS -> CallRecordingsContent(
-                                isShown = pagerState.currentPage == page,
+                                isShown = pagerState.currentPage == page && !headerSearch.expanded,
                                 onSelectionStateChange = { selecting, actionBar ->
                                     isSelectingRecordings = selecting
                                     recordingsActionBar = actionBar
