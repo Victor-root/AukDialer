@@ -1,5 +1,20 @@
 # 📋 Changelog
 
+## 🚀 v0.9.6-alpha (2026-12-13)
+
+Sort your lists, and a much smoother app.
+
+### ✨ Added
+- **Sorting** for Recents, Contacts, Favorites, Voicemail and Recordings, in a menu that opens from the top or the bottom of the screen, as you choose. Contacts' storage and account filters moved into it too. Contacts can be sorted by last name. Thanks to [Rorschach1010](https://github.com/Rorschach1010), [#5](https://github.com/Victor-root/AukDialer/issues/5).
+- **Favorites can be shown as rows**, like the contacts.
+- Callers known only by number get a color of their own.
+
+### 🔄 Changed
+- **Smoother transitions** between screens, tabs, search and contact pages, and a header that grows and shrinks in one movement.
+
+### 🐛 Fixed
+- Various fixes.
+
 ## 🚀 v0.9.5-alpha (2026-12-11)
 
 A fuller call screen: SIM names, forwarded and withheld callers, and nothing cut off, even with long names. Material You follows the color you picked, and visual voicemail plays on more phones.
