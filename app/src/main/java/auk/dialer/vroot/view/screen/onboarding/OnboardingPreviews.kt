@@ -262,6 +262,7 @@ internal fun RecentsPreview(showBottomBar: Boolean = true) {
                 navigator = EmptyDestinationsNavigator,
                 title = stringResource(R.string.nav_recents),
                 search = rememberHeaderSearchState(),
+                filters = {},
                 onMenuClick = if (showBottomBar) null else ({})
             )
         }

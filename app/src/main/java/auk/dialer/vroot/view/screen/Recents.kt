@@ -93,7 +93,6 @@ fun RecentScreenContent(
     val context = LocalContext.current
     val viewModel: CallLogViewModel = koinActivityViewModel()
     val prefs = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.PreferenceManager>()
-    val filtersVisible by prefs.showHeaderFilters.collectAsState()
 
     var selectedEntries by remember { mutableStateOf(setOf<CallLogEntry>()) }
 
@@ -209,16 +208,12 @@ fun RecentScreenContent(
                     label = "TopBarTransition"
                 ) { selecting ->
                     if (!selecting) {
-                        Column {
-                            TopBar(navigator, navigationTabLabel(PreferenceManager.TAB_RECENTS), headerSearch)
-                            AnimatedVisibility(
-                                visible = filtersVisible && !headerSearch.expanded,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically()
-                            ) {
-                                filterChipsRow()
-                            }
-                        }
+                        TopBar(
+                            navigator,
+                            navigationTabLabel(PreferenceManager.TAB_RECENTS),
+                            headerSearch,
+                            filters = filterChipsRow
+                        )
                     } else {
                         batchActionBar()
                     }

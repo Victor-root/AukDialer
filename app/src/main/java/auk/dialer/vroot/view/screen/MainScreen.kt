@@ -2,7 +2,6 @@ package auk.dialer.vroot.view.screen
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -105,7 +104,6 @@ fun MainScreenContent(
     val defaultTab = remember(settingsState) {
         prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)
     }
-    val filtersVisible by prefs.showHeaderFilters.collectAsState()
     val sideMenu = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false) }
     val sideMenuSwipe = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -232,16 +230,13 @@ fun MainScreenContent(
                         else -> TopBar(navigator, headerTitle, headerSearch, onMenuClick = openMenu)
                     }
                 } else {
-                    Column {
-                        TopBar(navigator, headerTitle, headerSearch, onMenuClick = openMenu)
-                        AnimatedVisibility(
-                            visible = filtersVisible && !headerSearch.expanded,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically()
-                        ) {
-                            TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars)
-                        }
-                    }
+                    TopBar(
+                        navigator,
+                        headerTitle,
+                        headerSearch,
+                        filters = { TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars) },
+                        onMenuClick = openMenu
+                    )
                 }
             }
         },

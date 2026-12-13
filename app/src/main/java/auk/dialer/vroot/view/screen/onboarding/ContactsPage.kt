@@ -44,8 +44,7 @@ private fun ContactsPreview() {
             TopBar(
                 navigator = EmptyDestinationsNavigator,
                 title = stringResource(R.string.nav_contacts),
-                search = rememberHeaderSearchState(),
-                hasFilters = false
+                search = rememberHeaderSearchState()
             )
         }
     ) {

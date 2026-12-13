@@ -107,7 +107,7 @@ fun FavoritesScreenContent(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             if (showTopBar) {
-                TopBar(navigator, navigationTabLabel(PreferenceManager.TAB_FAVORITES), headerSearch, hasFilters = false)
+                TopBar(navigator, navigationTabLabel(PreferenceManager.TAB_FAVORITES), headerSearch)
             }
         },
         contentWindowInsets = WindowInsets(0)

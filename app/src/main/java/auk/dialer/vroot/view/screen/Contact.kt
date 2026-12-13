@@ -90,8 +90,6 @@ fun ContactScreenContent(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val contactsVM: ContactsViewModel = koinActivityViewModel()
-    val prefs = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.PreferenceManager>()
-    val filtersVisible by prefs.showHeaderFilters.collectAsState()
 
     // Another filter or order is another list, read from its top. Kept where the last one was scrolled to,
     // it would hide its first contacts, and an empty one would still offer to scroll back up.
@@ -177,16 +175,12 @@ fun ContactScreenContent(
                         label = "TopBarTransition"
                     ) { selecting ->
                         if (!selecting) {
-                            Column {
-                                TopBar(navigator, navigationTabLabel(PreferenceManager.TAB_CONTACTS), headerSearch)
-                                AnimatedVisibility(
-                                    visible = filtersVisible && !headerSearch.expanded,
-                                    enter = fadeIn() + expandVertically(),
-                                    exit = fadeOut() + shrinkVertically()
-                                ) {
-                                    filterBar()
-                                }
-                            }
+                            TopBar(
+                                navigator,
+                                navigationTabLabel(PreferenceManager.TAB_CONTACTS),
+                                headerSearch,
+                                filters = filterBar
+                            )
                         } else {
                             batchActionBar()
                         }
