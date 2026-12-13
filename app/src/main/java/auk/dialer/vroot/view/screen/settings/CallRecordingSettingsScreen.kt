@@ -1,8 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
 import android.net.Uri
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.Dispatchers
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,7 +65,7 @@ fun CallRecordingSettingsScreen(
     }
     val sharedReadPermission = rememberPermissionState(RecordingStorage.sharedReadPermission)
     val shizukuStatus by ShizukuBridge.status.collectAsState()
-    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { ShizukuBridge.refresh() } }
+    LaunchedEffect(Unit) { ShizukuBridge.refresh() }
 
     AukScaffold(
         topBar = {

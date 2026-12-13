@@ -1,10 +1,6 @@
 package auk.dialer.vroot
 
 import android.content.Intent
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
-import auk.dialer.vroot.controller.ShizukuBridge
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.util.Log
@@ -100,9 +96,6 @@ class MainActivity : ComponentActivity() {
 
         PerfLog.watchFrames(window)
         MainThreadSampler.start()
-        // Shizuku's first use asks its server over binder: done here, off the main thread, not when the
-        // call recording settings first ask for it.
-        lifecycleScope.launch(Dispatchers.IO) { ShizukuBridge.refresh() }
 
         setContent {
             AukTheme {

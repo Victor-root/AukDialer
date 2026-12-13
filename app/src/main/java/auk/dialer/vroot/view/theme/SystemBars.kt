@@ -30,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -48,7 +47,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 import android.graphics.Color as AndroidColor
@@ -248,7 +246,7 @@ class StatusBarSampler internal constructor(internal val layer: GraphicsLayer) {
  * left fully transparent.
  *
  * While the header still covers most of the bar there is nothing to do. Past that, what the screen
- * draws behind the bar is sampled once the content is still, and the icons turn white over dark content
+ * draws behind the bar is sampled a few times a second, and the icons turn white over dark content
  * and black over light content. The screen records that content with [aukSampleStatusBarContent].
  */
 @Composable
@@ -277,11 +275,7 @@ fun rememberStatusBarSampler(scrollBehavior: TopAppBarScrollBehavior, enabled: B
         }
         sampler.isSampling = true
         try {
-            // Read once the content has stopped moving, not on a timer: reading takes the main thread
-            // for over ten milliseconds, which on a list kept hidden under the header repeated every
-            // fifth of a second, scrolling or not.
-            snapshotFlow { scrollBehavior.state.contentOffset }.collectLatest {
-                delay(SETTLE_MILLIS)
+            while (true) {
                 val request = ++sampler.requestedRecording
                 // One frame for the request to invalidate the content, the next for it to be drawn.
                 withFrameNanos {}
@@ -301,6 +295,7 @@ fun rememberStatusBarSampler(scrollBehavior: TopAppBarScrollBehavior, enabled: B
                     }
                     contentColor = if (isDark) Color.Black else Color.White
                 }
+                delay(SAMPLING_INTERVAL_MILLIS)
             }
         } finally {
             sampler.isSampling = false
@@ -331,8 +326,7 @@ fun Modifier.aukSampleStatusBarContent(sampler: StatusBarSampler): Modifier =
         }
     }
 
-// How long the content must stay still before the icons are chosen again.
-private const val SETTLE_MILLIS = 150L
+private const val SAMPLING_INTERVAL_MILLIS = 200L
 private const val DARK_LUMINANCE_MAX = 0.4f
 private const val LIGHT_LUMINANCE_MIN = 0.6f
 
