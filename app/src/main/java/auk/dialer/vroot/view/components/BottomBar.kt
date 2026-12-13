@@ -7,12 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.kyant.backdrop.Backdrop
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Mic
@@ -63,16 +57,9 @@ import org.koin.compose.koinInject
 private val LabelMinFontSize = 8.sp
 private val LabelSideMargin = 6.dp
 private val LabelMaxFontSize = 12.sp
-private const val LabelSizeStep = 0.25f
-private val GlassBarSideMargin = 12.dp
+private val GlassBarSideMargin = 16.dp
 private val GlassBarBottomMargin = 8.dp
 private val GlassBarCorner = 32.dp
-private val GlassBarMinHeight = 64.dp
-// A tab never gets narrower than its indicator.
-private val GlassItemMinWidth = 56.dp
-// The room each label keeps around it, and the largest it grows to in the floating bar.
-private val GlassLabelPadding = 16.dp
-private val GlassLabelMaxFontSize = 10.sp
 
 data class NavigationTab(
     val id: Int,
@@ -156,120 +143,77 @@ fun BottomBar(
         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
-    val tabItem: @Composable (NavigationTab, Modifier, TextUnit) -> Unit = { tab, modifier, labelFontSize ->
-        val isSelected = if (pagerState != null) {
-            (selectedPage ?: pagerState.currentPage) == tab.value
-        } else {
-            currentDestination?.hierarchy?.any { it.route == tab.route } == true
-        }
-
-        ShortNavigationBarItem(
-            selected = isSelected,
-            onClick = {
-                if (onPageSelected != null && pagerState != null) {
-                    onPageSelected(tab.value)
-                } else {
-                    navController.navigate(tab.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
-            },
-            icon = {
-                Icon(
-                    imageVector = if (isSelected) tab.icon else navigationTabUnselectedIcon(tab.id),
-                    contentDescription = if (iconOnly) tab.label else null
-                )
-            },
-            label = if (iconOnly) null else ({
-                // Even at the smallest size, a long label may not fit a narrow slot with large
-                // text: it then ends in an ellipsis rather than being cut off mid letter.
-                Text(
-                    text = tab.label,
-                    fontSize = labelFontSize,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }),
-            modifier = modifier,
-            colors = itemColors
-        )
-    }
-
     BoxWithConstraints {
+    // Every label takes the size the longest one needs to fit its slot, so they stay alike.
     val labelStyle = MaterialTheme.typography.labelMedium
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val baseSize = if (labelStyle.fontSize.isSpecified) labelStyle.fontSize.value else LabelMaxFontSize.value
-    val labelWidths = remember(tabs, labelStyle) {
-        tabs.map { textMeasurer.measure(it.label, labelStyle, maxLines = 1, softWrap = false).size.width }
+    val slotWidthPx = with(density) { (maxWidth / tabs.size.coerceAtLeast(1) - LabelSideMargin * 2).toPx() }
+    val labelFontSize = remember(tabs, labelStyle, slotWidthPx) {
+        val baseSize = if (labelStyle.fontSize.isSpecified) labelStyle.fontSize else LabelMaxFontSize
+        val widest = tabs.maxOfOrNull { textMeasurer.measure(it.label, labelStyle, maxLines = 1, softWrap = false).size.width } ?: 0
+        val ratio = if (widest > slotWidthPx) slotWidthPx / widest else 1f
+        (baseSize.value * ratio).coerceAtLeast(LabelMinFontSize.value).sp
     }
+
     val surface = MaterialTheme.colorScheme.surfaceContainer
-
-    if (glassBackdrop == null) {
-        // Every label takes the size the longest one needs to fit its slot, so they stay alike.
-        val slotWidthPx = with(density) { (maxWidth / tabs.size.coerceAtLeast(1) - LabelSideMargin * 2).toPx() }
-        val labelFontSize = remember(labelWidths, slotWidthPx) {
-            val widest = labelWidths.maxOrNull() ?: 0
-            val ratio = if (widest > slotWidthPx) slotWidthPx / widest else 1f
-            (baseSize * ratio).coerceAtLeast(LabelMinFontSize.value).sp
-        }
-        ShortNavigationBar(
-            containerColor = surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ) {
-            tabs.forEach { tabItem(it, Modifier, labelFontSize) }
-        }
+    val glass = if (glassBackdrop == null) {
+        Modifier
     } else {
-        // The floating bar is narrower than the screen by its margins, and gives each tab the width
-        // its label needs rather than the same to all: one long label then no longer squeezes the
-        // others, or ends against the bar's edge.
-        val barWidthPx = with(density) { (maxWidth - GlassBarSideMargin * 2).toPx() }
-        val minItemPx = with(density) { GlassItemMinWidth.toPx() }
-        val paddingPx = with(density) { GlassLabelPadding.toPx() }
-        val fit = remember(labelWidths, barWidthPx, iconOnly) {
-            if (iconOnly) {
-                GlassLabelFit(minOf(baseSize, GlassLabelMaxFontSize.value).sp, List(labelWidths.size) { 1f })
+        Modifier
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = GlassBarSideMargin)
+            .padding(bottom = GlassBarBottomMargin)
+            .glass(glassBackdrop, RoundedCornerShape(GlassBarCorner), surface, GlassNeutralAlpha)
+    }
+    ShortNavigationBar(
+        modifier = glass,
+        windowInsets = if (glassBackdrop == null) ShortNavigationBarDefaults.windowInsets else WindowInsets(0),
+        containerColor = if (glassBackdrop == null) surface else Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
+        tabs.forEach { tab ->
+            val isSelected = if (pagerState != null) {
+                (selectedPage ?: pagerState.currentPage) == tab.value
             } else {
-                fitInWeightedSlots(labelWidths, baseSize, barWidthPx, minItemPx, paddingPx)
+                currentDestination?.hierarchy?.any { it.route == tab.route } == true
             }
-        }
-        Row(
-            modifier = Modifier
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = GlassBarSideMargin)
-                .padding(bottom = GlassBarBottomMargin)
-                .glass(glassBackdrop, RoundedCornerShape(GlassBarCorner), surface, GlassNeutralAlpha)
-                .defaultMinSize(minHeight = GlassBarMinHeight)
-                .height(IntrinsicSize.Max)
-        ) {
-            tabs.forEachIndexed { index, tab ->
-                tabItem(tab, Modifier.weight(fit.weights[index]).fillMaxHeight(), fit.fontSize)
-            }
+
+            ShortNavigationBarItem(
+                selected = isSelected,
+                onClick = {
+                    if (onPageSelected != null && pagerState != null) {
+                        onPageSelected(tab.value)
+                    } else {
+                        navController.navigate(tab.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                },
+                icon = {
+                    Icon(
+                        imageVector = if (isSelected) tab.icon else navigationTabUnselectedIcon(tab.id),
+                        contentDescription = if (iconOnly) tab.label else null
+                    )
+                },
+                label = if (iconOnly) null else ({
+                    // Even at the smallest size, a long label may not fit a narrow slot with large
+                    // text: it then ends in an ellipsis rather than being cut off mid letter.
+                    Text(
+                        text = tab.label,
+                        fontSize = labelFontSize,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }),
+                colors = itemColors
+            )
         }
     }
     }
-}
-
-private class GlassLabelFit(val fontSize: TextUnit, val weights: List<Float>)
-
-/**
- * Each tab as wide as its label needs, the labels as large as the bar allows: the width left over is
- * shared out in proportion. Where even the smallest size does not fit, the widths shrink together.
- */
-private fun fitInWeightedSlots(
-    labelWidths: List<Int>,
-    measuredAtSize: Float,
-    barPx: Float,
-    minItemPx: Float,
-    paddingPx: Float
-): GlassLabelFit {
-    fun needs(size: Float) = labelWidths.map { maxOf(minItemPx, it * size / measuredAtSize + paddingPx) }
-    var size = minOf(measuredAtSize, GlassLabelMaxFontSize.value)
-    while (size > LabelMinFontSize.value && needs(size).sum() > barPx) size -= LabelSizeStep
-    return GlassLabelFit(size.sp, needs(size))
 }
