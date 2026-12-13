@@ -1,6 +1,8 @@
 package auk.dialer.vroot.view.screen.settings
 
 import auk.dialer.vroot.view.components.LocalPrivacyMask
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import auk.dialer.vroot.view.components.AukScaffold
 import android.content.Context
 import android.telecom.TelecomManager
@@ -95,7 +97,7 @@ fun BlockedNumbersScreen(
     }
 
     LaunchedEffect(refreshKey) {
-        blockedNumbers = BlockedNumbersManager.getAll(context)
+        blockedNumbers = withContext(Dispatchers.IO) { BlockedNumbersManager.getAll(context) }
         contactsVM.fetchContacts()
     }
 
