@@ -1,6 +1,8 @@
 package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.components.LocalMainPageBottomInset
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import auk.dialer.vroot.view.components.mainPageBottom
 import auk.dialer.vroot.view.components.rememberVoicemailDiagnosticsCopy
 import auk.dialer.vroot.view.components.LocalPrivacyMask
@@ -122,7 +124,10 @@ fun VoicemailScreenContent(
     // The SIM each message came on, on a phone with more than one, as the settings name it.
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
-    val sims = remember(settingsState) { SimBadges.byAccountId(context, prefs) }
+    // Asked of the telephony service, a call out of the process: not on the main thread.
+    val sims by produceState(emptyMap(), settingsState) {
+        value = withContext(Dispatchers.IO) { SimBadges.byAccountId(context, prefs) }
+    }
     val showSimName = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIM_SHOW_NAME, false) }
 
     var selectedIds by remember { mutableStateOf(setOf<Long>()) }
