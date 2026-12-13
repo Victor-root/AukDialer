@@ -55,9 +55,11 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 
 private val LabelMinFontSize = 8.sp
+// The floating bar is narrower, and its longest label still has to fit.
+private val GlassLabelMinFontSize = 7.sp
 private val LabelSideMargin = 6.dp
 private val LabelMaxFontSize = 12.sp
-private val GlassBarSideMargin = 16.dp
+private val GlassBarSideMargin = 12.dp
 private val GlassBarBottomMargin = 8.dp
 private val GlassBarCorner = 32.dp
 
@@ -148,12 +150,15 @@ fun BottomBar(
     val labelStyle = MaterialTheme.typography.labelMedium
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val slotWidthPx = with(density) { (maxWidth / tabs.size.coerceAtLeast(1) - LabelSideMargin * 2).toPx() }
-    val labelFontSize = remember(tabs, labelStyle, slotWidthPx) {
+    // A floating bar is narrower than the screen by its side margins.
+    val barWidth = if (glassBackdrop == null) maxWidth else maxWidth - GlassBarSideMargin * 2
+    val slotWidthPx = with(density) { (barWidth / tabs.size.coerceAtLeast(1) - LabelSideMargin * 2).toPx() }
+    val minFontSize = if (glassBackdrop == null) LabelMinFontSize else GlassLabelMinFontSize
+    val labelFontSize = remember(tabs, labelStyle, slotWidthPx, minFontSize) {
         val baseSize = if (labelStyle.fontSize.isSpecified) labelStyle.fontSize else LabelMaxFontSize
         val widest = tabs.maxOfOrNull { textMeasurer.measure(it.label, labelStyle, maxLines = 1, softWrap = false).size.width } ?: 0
         val ratio = if (widest > slotWidthPx) slotWidthPx / widest else 1f
-        (baseSize.value * ratio).coerceAtLeast(LabelMinFontSize.value).sp
+        (baseSize.value * ratio).coerceAtLeast(minFontSize.value).sp
     }
 
     val surface = MaterialTheme.colorScheme.surfaceContainer
