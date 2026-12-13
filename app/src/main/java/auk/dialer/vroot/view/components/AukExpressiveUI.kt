@@ -838,7 +838,7 @@ fun AukToggleButton(
         onCheckedChange = onCheckedChange,
         modifier = modifier,
         enabled = enabled,
-        shapes = ToggleButtonDefaults.shapes(
+        shapes = ToggleButtonShapes(
             shape = MaterialTheme.shapes.largeIncreased,
             pressedShape = MaterialTheme.shapes.small,
             checkedShape = MaterialTheme.shapes.extraLarge

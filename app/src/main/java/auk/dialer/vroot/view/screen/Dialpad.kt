@@ -137,7 +137,7 @@ fun DialPadScreen(
         navigator.navigateUp()
         if (activity != null) {
             val inOwnTask = activity.getSystemService(android.app.ActivityManager::class.java)
-                .appTasks.any { it.taskInfo.taskId == activity.taskId }
+                .appTasks.any { it.taskInfo?.taskId == activity.taskId }
             // A copy stacked for this link (over the other app's screen, or over this app's
             // own) closes; this app's own window then steps aside, kept as the user left it.
             if (!activity.isTaskRoot) activity.finish()

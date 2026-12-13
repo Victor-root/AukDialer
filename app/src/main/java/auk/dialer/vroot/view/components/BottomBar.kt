@@ -123,7 +123,8 @@ fun BottomBar(
 
     val itemColors = ShortNavigationBarItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        selectedTextColor = MaterialTheme.colorScheme.onSurface,
+        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
         selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
