@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.components.mainPageBottom
+import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.LocalMainPageBottomInset
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.Manifest
@@ -40,7 +41,6 @@ import auk.dialer.vroot.view.components.*
 import auk.dialer.vroot.controller.util.PreferenceManager
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -412,6 +412,7 @@ fun CallLogFullContent(
     if (isGranted) {
         val viewModel: CallLogViewModel = koinActivityViewModel()
         val contactsVM: ContactsViewModel = koinActivityViewModel()
+        val contactPage = rememberContactPageOpener(navigator)
         val prefs = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.PreferenceManager>()
         val settingsState by prefs.settingsChanged.collectAsState()
         ListScrollHaptics(listState, prefs)
@@ -738,12 +739,7 @@ fun CallLogFullContent(
                                             if (selectedEntries.isNotEmpty()) {
                                                 onToggleSelection(log)
                                             } else if (log.number.isNotEmpty()) {
-                                                navigator.navigate(
-                                                    ContactDetailsScreenDestination(
-                                                        contactId = log.contactId ?: "null",
-                                                        phoneNumber = log.number
-                                                    )
-                                                )
+                                                contactPage.open(log.contactId ?: "null", log.number)
                                             }
                                         },
                                         onButtonClick = { log ->

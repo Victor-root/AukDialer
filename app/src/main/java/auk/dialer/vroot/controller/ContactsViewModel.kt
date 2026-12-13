@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import auk.dialer.vroot.controller.util.indexLetter
 import auk.dialer.vroot.modal.data.sortingLastName
 import auk.dialer.vroot.controller.util.nameCollator
@@ -213,6 +214,15 @@ class ContactsViewModel(
         return withContext(Dispatchers.IO) {
             contactsRepo.getContactById(contactId)?.also { fullContacts[contactId] = it }
         }
+    }
+
+    /**
+     * Puts [contactId] in full in the cache, unless it is there already, waiting a moment at most: its
+     * page then opens on its details rather than on its list entry, which lacks most of them.
+     */
+    suspend fun prefetchFullContact(contactId: String) {
+        if (fullContacts.containsKey(contactId)) return
+        withTimeoutOrNull(PREFETCH_WAIT_MS) { getFullContactById(contactId) }
     }
 
     suspend fun getFullContactByNumber(number: String): Contact? {
@@ -427,6 +437,8 @@ class ContactsViewModel(
 
     private companion object {
         const val CHANGE_DEBOUNCE_MS = 500L
+        // A contact loads in a few milliseconds: this only bounds a database slow to answer.
+        const val PREFETCH_WAIT_MS = 150L
     }
 }
 

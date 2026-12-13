@@ -35,7 +35,6 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.ContactsViewModel
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.*
-import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
@@ -122,6 +121,7 @@ private fun ContactSearchResults(
     LaunchedEffect(Unit) { contactsVM.fetchContacts() }
     val prefs = koinInject<PreferenceManager>()
     val callLauncher = rememberCallLauncher()
+    val contactPage = rememberContactPageOpener(navigator)
     val settingsState by prefs.settingsChanged.collectAsState()
     val roundness = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CARD_ROUNDNESS, 28) }
     val listState = rememberLazyListState()
@@ -244,7 +244,7 @@ private fun ContactSearchResults(
                                                     avatarName = contact.name,
                                                     photoUri = contact.photoUri,
                                                     onClick = {
-                                                        navigator.navigate(ContactDetailsScreenDestination(contactId = contact.id))
+                                                        contactPage.open(contact.id)
                                                     }
                                                 )
                                             }

@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.components.mainPageBottom
+import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.Manifest
 import android.view.HapticFeedbackConstants
@@ -69,7 +70,6 @@ import auk.dialer.vroot.view.components.aukWiggle
 import auk.dialer.vroot.view.screen.transitions.NoTransitions
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
@@ -133,6 +133,7 @@ fun FavoritesScreenContent(
 @Composable
 private fun FavoritesGridContent(navigator: DestinationsNavigator) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
+    val contactPage = rememberContactPageOpener(navigator)
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
     val allContacts by contactsVM.allContacts.collectAsState()
@@ -289,9 +290,7 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                     isEditing = isEditing,
                     isDragging = dragging,
                     onUnfavorite = { contactsVM.toggleFavorite(contact) },
-                    onOpen = {
-                        navigator.navigate(ContactDetailsScreenDestination(contactId = contact.id))
-                    },
+                    onOpen = { contactPage.open(contact.id) },
                     onCall = {
                         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                         callLauncher.dial("", contact)
@@ -369,6 +368,7 @@ private fun FavoriteGridItem(
 @Composable
 private fun FavoritesList(items: List<Contact>, displayOrder: Int, navigator: DestinationsNavigator) {
     val callLauncher = rememberCallLauncher()
+    val contactPage = rememberContactPageOpener(navigator)
     val privacy = LocalPrivacyMask.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -390,7 +390,7 @@ private fun FavoritesList(items: List<Contact>, displayOrder: Int, navigator: De
                     headlineMaxLines = 2,
                     avatarName = contact.name,
                     photoUri = contact.photoUri,
-                    onClick = { navigator.navigate(ContactDetailsScreenDestination(contactId = contact.id)) },
+                    onClick = { contactPage.open(contact.id) },
                     isCompact = true,
                     trailingContent = {
                         IconButton(onClick = { callLauncher.dial("", contact) }) {

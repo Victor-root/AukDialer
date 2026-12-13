@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.components.DialKeySurface
+import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.content.Context
 import android.content.Intent
@@ -88,7 +89,6 @@ import auk.dialer.vroot.view.theme.callColors
 import kotlin.concurrent.thread
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.Dispatchers
@@ -258,6 +258,7 @@ fun DialPadScreen(
     }
 
     val callLauncher = rememberCallLauncher()
+    val contactPage = rememberContactPageOpener(navigator)
 
     val searchableContacts by contactsVM.searchableContacts.collectAsState()
     val searchResults = remember(number, searchableContacts, t9Enabled) {
@@ -410,13 +411,7 @@ fun DialPadScreen(
                                                 supportingMaxLines = 2,
                                                 avatarName = contact.name,
                                                 photoUri = contact.photoUri,
-                                                onClick = {
-                                                    navigator.navigate(
-                                                        ContactDetailsScreenDestination(
-                                                            contactId = contact.id
-                                                        )
-                                                    )
-                                                }
+                                                onClick = { contactPage.open(contact.id) }
                                             )
                                         }
                                         contactNumber?.let { num ->

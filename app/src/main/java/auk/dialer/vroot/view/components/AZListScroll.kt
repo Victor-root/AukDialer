@@ -30,7 +30,6 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.controller.util.ContactUtils
 import auk.dialer.vroot.controller.util.PreferenceManager
-import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.coroutineScope
@@ -48,6 +47,7 @@ fun AZListScroll(
     onToggleSelection: (String) -> Unit = {},
     grouped: Map<Char, List<Contact>>? = null
 ) {
+    val contactPage = rememberContactPageOpener(navigator)
     val prefs = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
 
@@ -147,7 +147,7 @@ fun AZListScroll(
                                 if (selectedIds.isNotEmpty()) {
                                     onToggleSelection(contact.id)
                                 } else {
-                                    navigator.navigate(ContactDetailsScreenDestination(contactId = contact.id))
+                                    contactPage.open(contact.id)
                                 }
                             },
                             onLongClick = {
