@@ -19,6 +19,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import auk.dialer.vroot.controller.util.PerfLog
 import auk.dialer.vroot.view.components.TouchBlocker
 import auk.dialer.vroot.view.screen.transitions.getAppTransition
+import auk.dialer.vroot.view.screen.transitions.rememberAppNavHostEngine
 import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
@@ -80,7 +81,8 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
             navGraph = NavGraphs.root,
             navController = navController,
             modifier = Modifier.fillMaxSize(),
-            defaultTransitions = getAppTransition(transitionStyle)
+            defaultTransitions = getAppTransition(transitionStyle),
+            engine = rememberAppNavHostEngine()
         )
     }
 }
