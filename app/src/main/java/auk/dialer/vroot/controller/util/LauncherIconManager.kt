@@ -2,6 +2,7 @@ package auk.dialer.vroot.controller.util
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
@@ -49,14 +50,13 @@ class LauncherIconManager(
 
     private fun currentIcon(): LauncherIcon? = enabledIcons(context.packageManager).firstOrNull()
 
-    private fun enabledIcons(pm: PackageManager): List<LauncherIcon> =
-        SELECTABLE_ICONS.filter { icon ->
-            when (pm.getComponentEnabledSetting(aliasComponent(icon.suffix))) {
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon.suffix == DEFAULT_SUFFIX
-                else -> false
-            }
-        }
+    // The aliases in effect, from one query of the launcher entries: asking each alias in turn took a
+    // binder call per colour, over a millisecond on the main thread as the interface settings opened.
+    private fun enabledIcons(pm: PackageManager): List<LauncherIcon> {
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(context.packageName)
+        val enabled = pm.queryIntentActivities(launcher, 0).mapTo(HashSet()) { it.activityInfo.name }
+        return SELECTABLE_ICONS.filter { aliasComponent(it.suffix).className in enabled }
+    }
 
     fun isChangeNeeded(color: Int): Boolean = color != currentColor()
 
