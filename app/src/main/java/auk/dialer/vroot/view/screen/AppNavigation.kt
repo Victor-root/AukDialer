@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -15,6 +16,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import auk.dialer.vroot.controller.util.PerfLog
 import auk.dialer.vroot.view.components.TouchBlocker
 import auk.dialer.vroot.view.screen.transitions.getAppTransition
 import com.ramcosta.composedestinations.DestinationsNavHost
@@ -41,6 +43,11 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
     val backStack by navController.currentBackStack.collectAsState()
     val mainEntry = backStack.lastOrNull { it.destination.route == MainScreenDestination.route }
     val onMain = current != null && current?.id == mainEntry?.id
+    val route = current?.destination?.route
+    LaunchedEffect(route) {
+        PerfLog.screen = route?.substringBefore('?')?.substringBefore('/') ?: "?"
+        PerfLog.d("screen now ${PerfLog.screen}")
+    }
 
     Box(Modifier.fillMaxSize()) {
         if (mainEntry != null) {

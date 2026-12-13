@@ -12,6 +12,10 @@ import auk.dialer.vroot.BuildConfig
 object PerfLog {
     const val TAG = "AukPerf"
 
+    /** The screen in front, named in each late frame so its lines can be told apart. */
+    @Volatile
+    var screen: String = "?"
+
     fun d(message: String) {
         if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, message)
     }
@@ -36,7 +40,8 @@ object PerfLog {
             val deadline = ms(FrameMetrics.DEADLINE)
             if (total > deadline + 1) {
                 d(
-                    "late frame %.1f ms for %.1f: input %.1f, animation %.1f, layout %.1f, draw %.1f, sync %.1f, gpu %.1f, delay %.1f".format(
+                    "late frame [%s] %.1f ms for %.1f: input %.1f, animation %.1f, layout %.1f, draw %.1f, sync %.1f, gpu %.1f, delay %.1f".format(
+                        screen,
                         total,
                         deadline,
                         ms(FrameMetrics.INPUT_HANDLING_DURATION),
