@@ -161,10 +161,11 @@ base {
     archivesName = "AukDialer-${android.defaultConfig.versionName}"
 }
 
-// Non-debuggable builds ship an ART baseline profile: the libraries' own, plus the whole app
-// (src/main/baseline-prof.txt). The phone compiles what it lists ahead of time at its next
-// maintenance, screens not opened yet included, where it would otherwise only compile what the
-// user happened to run, and the first use of every other screen stutters until then.
+// Non-debuggable builds ship an ART baseline profile: the libraries' own, plus the whole app and
+// the libraries its screens run on (src/main/baseline-prof.txt). The phone compiles what it lists
+// ahead of time at its next maintenance, screens not opened yet included, where it would otherwise
+// only compile what the user happened to run, and the first use of every other screen stutters
+// until then.
 //
 // Run from Android Studio is the exception: Studio installs the profile beside the APK as a
 // separate .dm file, a step some devices refuse with INSTALL_BASELINE_PROFILE_FAILED, failing the
