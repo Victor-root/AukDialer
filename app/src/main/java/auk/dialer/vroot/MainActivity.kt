@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.rememberNavController
+import auk.dialer.vroot.controller.util.MainThreadSampler
 import auk.dialer.vroot.controller.util.PerfLog
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
@@ -94,6 +95,7 @@ class MainActivity : ComponentActivity() {
         }
 
         PerfLog.watchFrames(window)
+        MainThreadSampler.start()
 
         setContent {
             AukTheme {
