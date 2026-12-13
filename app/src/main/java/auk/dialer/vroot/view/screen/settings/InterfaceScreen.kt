@@ -89,7 +89,7 @@ fun InterfaceScreen(
     var defaultBottomBar by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)) }
     var mergeFavorites by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MERGE_FAVORITES_RECENTS, true)) }
     var iconOnlyNav by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, false)) }
-    var glassBar by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_GLASS_BAR, false)) }
+    var glassEffect by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_GLASS_EFFECT, false)) }
     var sideMenu by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false)) }
     var sideMenuSwipe by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false)) }
     var transitionStyle by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_TRANSITION_STYLE, 0)) }
@@ -464,14 +464,13 @@ fun InterfaceScreen(
                         )
                         AukDivider(Modifier.padding(horizontal = 16.dp))
                         AukSwitchListItem(
-                            headline = stringResource(R.string.settings_interface_glass_bar),
-                            supporting = stringResource(R.string.settings_interface_glass_bar_supporting),
-                            leadingIcon = Icons.Outlined.ViewStream,
-                            checked = glassBar,
-                            enabled = !sideMenu,
+                            headline = stringResource(R.string.settings_interface_glass_effect),
+                            supporting = stringResource(R.string.settings_interface_glass_effect_supporting),
+                            leadingIcon = Icons.Outlined.BlurOn,
+                            checked = glassEffect,
                             onCheckedChange = {
-                                glassBar = it
-                                prefs.setBoolean(PreferenceManager.KEY_GLASS_BAR, it)
+                                glassEffect = it
+                                prefs.setBoolean(PreferenceManager.KEY_GLASS_EFFECT, it)
                             }
                         )
                         AukDivider(Modifier.padding(horizontal = 16.dp))

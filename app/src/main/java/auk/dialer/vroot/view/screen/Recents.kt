@@ -2,6 +2,9 @@ package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.components.mainPageBottom
 import auk.dialer.vroot.view.components.rememberContactPageOpener
+import auk.dialer.vroot.view.components.AukFloatingActionButton
+import auk.dialer.vroot.view.components.Buttons
+import auk.dialer.vroot.view.components.rememberGlassPage
 import auk.dialer.vroot.view.components.LocalMainPageBottomInset
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.Manifest
@@ -192,6 +195,7 @@ fun RecentScreenContent(
     }
 
     val headerSearch = rememberHeaderSearchState()
+    val glassPage = rememberGlassPage()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -221,34 +225,35 @@ fun RecentScreenContent(
             }
         },
         floatingActionButton = {
-            Column(
-                modifier = Modifier.padding(bottom = LocalMainPageBottomInset.current),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(ScrollToTopFabGap)
-            ) {
-                ScrollToTopButton(
-                    visible = showButton && selectedEntries.isEmpty(),
-                    onClick = {
-                        scope.launch {
-                            listState.scrollBackToTop()
+            glassPage.Buttons {
+                Column(
+                    modifier = Modifier.padding(bottom = LocalMainPageBottomInset.current),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(ScrollToTopFabGap)
+                ) {
+                    ScrollToTopButton(
+                        visible = showButton && selectedEntries.isEmpty(),
+                        onClick = {
+                            scope.launch {
+                                listState.scrollBackToTop()
+                            }
                         }
-                    }
-                )
-                if (selectedEntries.isEmpty()) {
-                    FloatingActionButton(
-                        onClick = { navigator.navigate(DialPadScreenDestination()) },
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        shape = RoundedCornerShape(20.dp),
-                        elevation = FloatingActionButtonDefaults.elevation(0.dp)
-                    ) {
-                        Icon(Icons.Default.Dialpad, stringResource(R.string.content_desc_dialpad))
+                    )
+                    if (selectedEntries.isEmpty()) {
+                        AukFloatingActionButton(
+                            onClick = { navigator.navigate(DialPadScreenDestination()) },
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            shape = RoundedCornerShape(20.dp)
+                        ) {
+                            Icon(Icons.Default.Dialpad, stringResource(R.string.content_desc_dialpad))
+                        }
                     }
                 }
             }
         }
     ) { innerPadding ->
-        HeaderSearchContent(headerSearch, navigator, Modifier.padding(innerPadding).fillMaxSize()) {
+        HeaderSearchContent(headerSearch, navigator, Modifier.padding(innerPadding).fillMaxSize().then(glassPage.contentModifier)) {
             Box(modifier = Modifier.fillMaxSize()) {
                 CallLogFullContent(
                     navigator = navigator,

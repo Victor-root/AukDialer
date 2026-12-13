@@ -1,6 +1,9 @@
 package auk.dialer.vroot.view.components
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,13 +37,27 @@ fun AukSelectionActionBar(
     onClearSelection: () -> Unit,
     actions: @Composable RowScope.() -> Unit
 ) {
-    AukAccentHeader {
+    val glassBackdrop = LocalGlassBackdrop.current
+    val shape = RoundedCornerShape(28.dp)
+    val container = MaterialTheme.colorScheme.secondaryContainer
+    val bar: @Composable () -> Unit = {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer,
+                .then(
+                    if (glassBackdrop == null) {
+                        Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    } else {
+                        // Floating: clear of the navigation bar, and of the screen's edges.
+                        Modifier
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 8.dp)
+                            .glass(glassBackdrop, shape, container)
+                    }
+                ),
+            shape = shape,
+            color = glassContainerColor(glassBackdrop, container),
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
         ) {
             Row(
@@ -69,6 +86,7 @@ fun AukSelectionActionBar(
             }
         }
     }
+    if (glassBackdrop == null) AukAccentHeader { bar() } else bar()
 }
 
 /** A selection header whose one action deletes the selected rows, once confirmed. */

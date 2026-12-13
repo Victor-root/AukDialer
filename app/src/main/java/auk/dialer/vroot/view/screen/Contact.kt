@@ -1,5 +1,8 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.components.AukFloatingActionButton
+import auk.dialer.vroot.view.components.Buttons
+import auk.dialer.vroot.view.components.rememberGlassPage
 import auk.dialer.vroot.view.components.LocalMainPageBottomInset
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.Manifest
@@ -159,6 +162,7 @@ fun ContactScreenContent(
     }
 
     val headerSearch = rememberHeaderSearchState()
+    val glassPage = rememberGlassPage()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -189,37 +193,38 @@ fun ContactScreenContent(
             }
         },
         floatingActionButton = {
-            Column(
-                modifier = Modifier.padding(bottom = LocalMainPageBottomInset.current),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(ScrollToTopFabGap)
-            ) {
-                ScrollToTopButton(
-                    visible = showButton && selectedIds.isEmpty(),
-                    onClick = {
-                        scope.launch {
-                            listState.scrollBackToTop()
-                        }
-                    }
-                )
-                if (selectedIds.isEmpty()) {
-                    FloatingActionButton(
+            glassPage.Buttons {
+                Column(
+                    modifier = Modifier.padding(bottom = LocalMainPageBottomInset.current),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(ScrollToTopFabGap)
+                ) {
+                    ScrollToTopButton(
+                        visible = showButton && selectedIds.isEmpty(),
                         onClick = {
-                            navigator.navigate(ContactEditScreenDestination())
-                        },
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        shape = RoundedCornerShape(24.dp),
-                        elevation = FloatingActionButtonDefaults.elevation(0.dp)
-                    ) {
-                        Icon(Icons.Default.PersonAdd, stringResource(R.string.action_add_contact))
+                            scope.launch {
+                                listState.scrollBackToTop()
+                            }
+                        }
+                    )
+                    if (selectedIds.isEmpty()) {
+                        AukFloatingActionButton(
+                            onClick = {
+                                navigator.navigate(ContactEditScreenDestination())
+                            },
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            shape = RoundedCornerShape(24.dp)
+                        ) {
+                            Icon(Icons.Default.PersonAdd, stringResource(R.string.action_add_contact))
+                        }
                     }
                 }
             }
         },
         contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
-        HeaderSearchContent(headerSearch, navigator, Modifier.padding(innerPadding).fillMaxSize()) {
+        HeaderSearchContent(headerSearch, navigator, Modifier.padding(innerPadding).fillMaxSize().then(glassPage.contentModifier)) {
             Box(modifier = Modifier.fillMaxSize()) {
                 ContactContent(
                     navigator = navigator,

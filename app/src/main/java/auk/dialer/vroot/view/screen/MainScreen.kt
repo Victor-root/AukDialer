@@ -5,6 +5,8 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
+import auk.dialer.vroot.view.components.LocalGlassBackdrop
+import auk.dialer.vroot.view.components.rememberGlassEnabled
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.expandVertically
@@ -214,9 +216,19 @@ fun MainScreenContent(
         0.dp
     }
 
-    // The bottom bar floats over the pages as glass, so they run on behind it and keep clear of its height.
-    val glassBar = remember(settingsState, sideMenu) { !sideMenu && prefs.getBoolean(PreferenceManager.KEY_GLASS_BAR, false) }
+    // The bottom bar floats over the pages as glass, so they run on behind it and keep clear of its
+    // height; while rows are selected, the selection bar takes its place.
+    val glass = rememberGlassEnabled()
+    val glassBar = glass && !sideMenu
     val glassBackdrop = rememberLayerBackdrop()
+    val selectionBar: @Composable () -> Unit = {
+        when (currentTab) {
+            PreferenceManager.TAB_RECENTS -> recentsActionBar?.invoke()
+            PreferenceManager.TAB_VOICEMAIL -> voicemailActionBar?.invoke()
+            PreferenceManager.TAB_RECORDINGS -> recordingsActionBar?.invoke()
+            PreferenceManager.TAB_CONTACTS -> contactsActionBar?.invoke()
+        }
+    }
     val density = LocalDensity.current
     var glassBarHeight by remember { mutableStateOf(0.dp) }
 
@@ -225,7 +237,7 @@ fun MainScreenContent(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             AnimatedContent(
-                targetState = isSelecting,
+                targetState = isSelecting && !glassBar,
                 transitionSpec = {
                     (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
                 },
@@ -233,10 +245,8 @@ fun MainScreenContent(
             ) { selecting ->
                 if (selecting) {
                     when (currentTab) {
-                        PreferenceManager.TAB_RECENTS -> recentsActionBar?.invoke()
-                        PreferenceManager.TAB_VOICEMAIL -> voicemailActionBar?.invoke()
-                        PreferenceManager.TAB_RECORDINGS -> recordingsActionBar?.invoke()
-                        PreferenceManager.TAB_CONTACTS -> contactsActionBar?.invoke()
+                        PreferenceManager.TAB_RECENTS, PreferenceManager.TAB_VOICEMAIL,
+                        PreferenceManager.TAB_RECORDINGS, PreferenceManager.TAB_CONTACTS -> selectionBar()
                         else -> TopBar(navigator, headerTitle, headerSearch, onMenuClick = openMenu)
                     }
                 } else {
@@ -275,13 +285,13 @@ fun MainScreenContent(
     ) { innerPadding ->
         Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(
-            LocalMainPageBottomInset provides if (glassBar) glassBarHeight else pageBottomInset
+            LocalMainPageBottomInset provides if (glassBar) maxOf(glassBarHeight, pageBottomInset) else pageBottomInset
         ) {
             HeaderSearchContent(
                 headerSearch,
                 navigator,
                 Modifier.padding(innerPadding).fillMaxSize()
-                    .then(if (glassBar) Modifier.layerBackdrop(glassBackdrop) else Modifier)
+                    .then(if (glass) Modifier.layerBackdrop(glassBackdrop) else Modifier)
             ) {
                 Box(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerAlpha.value }) {
                     // Every page is built once and kept: building one is a whole tab's worth of work in
@@ -365,15 +375,19 @@ fun MainScreenContent(
                     .onSizeChanged { glassBarHeight = with(density) { it.height.toDp() } }
             ) {
                 OngoingCallBanner()
-                BottomBar(
-                    navController = navController,
-                    navigator = navigator,
-                    pagerState = pagerState,
-                    visibleTabs = visibleTabs,
-                    onPageSelected = selectPage,
-                    selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
-                    glassBackdrop = glassBackdrop
-                )
+                if (isSelecting) {
+                    CompositionLocalProvider(LocalGlassBackdrop provides glassBackdrop) { selectionBar() }
+                } else {
+                    BottomBar(
+                        navController = navController,
+                        navigator = navigator,
+                        pagerState = pagerState,
+                        visibleTabs = visibleTabs,
+                        onPageSelected = selectPage,
+                        selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
+                        glassBackdrop = glassBackdrop
+                    )
+                }
             }
         }
         }

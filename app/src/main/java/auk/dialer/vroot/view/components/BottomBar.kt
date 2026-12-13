@@ -6,10 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.effects.vibrancy
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
@@ -64,10 +60,6 @@ private val LabelMaxFontSize = 12.sp
 private val GlassBarSideMargin = 16.dp
 private val GlassBarBottomMargin = 8.dp
 private val GlassBarCorner = 32.dp
-private val GlassBarBlur = 2.dp
-private val GlassBarRefractionHeight = 12.dp
-private val GlassBarRefractionAmount = 24.dp
-private const val GlassBarSurfaceAlpha = 0.55f
 
 data class NavigationTab(
     val id: Int,
@@ -172,16 +164,7 @@ fun BottomBar(
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(horizontal = GlassBarSideMargin)
             .padding(bottom = GlassBarBottomMargin)
-            .drawBackdrop(
-                backdrop = glassBackdrop,
-                shape = { RoundedCornerShape(GlassBarCorner) },
-                effects = {
-                    vibrancy()
-                    blur(GlassBarBlur.toPx())
-                    lens(GlassBarRefractionHeight.toPx(), GlassBarRefractionAmount.toPx())
-                },
-                onDrawSurface = { drawRect(surface.copy(alpha = GlassBarSurfaceAlpha)) }
-            )
+            .glass(glassBackdrop, RoundedCornerShape(GlassBarCorner), surface, GlassNeutralAlpha)
     }
     ShortNavigationBar(
         modifier = glass,

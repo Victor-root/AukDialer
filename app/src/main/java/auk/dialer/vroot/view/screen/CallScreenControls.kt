@@ -56,6 +56,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import auk.dialer.vroot.R
+import auk.dialer.vroot.view.components.GlassColouredAlpha
+import auk.dialer.vroot.view.components.GlassNeutralAlpha
+import auk.dialer.vroot.view.components.LocalGlassBackdrop
+import auk.dialer.vroot.view.components.glass
+import auk.dialer.vroot.view.components.glassContainerColor
 import auk.dialer.vroot.view.theme.callColors
 
 @Composable
@@ -128,6 +133,8 @@ fun CallActionButton(
     val buttonHeight = if (compact) 76.dp else 84.dp
     val iconSize = if (compact) 22.dp else 26.dp
 
+    val glassBackdrop = LocalGlassBackdrop.current
+    val shape = RoundedCornerShape(cornerRadius.dp)
     Surface(
         onClick = {
             if (enabled) {
@@ -137,10 +144,11 @@ fun CallActionButton(
         },
         modifier = modifier
             .heightIn(min = buttonHeight)
-            .scale(scale),
+            .scale(scale)
+            .glass(glassBackdrop, shape, containerColor, if (isActive) GlassColouredAlpha else GlassNeutralAlpha),
         enabled = enabled,
-        shape = RoundedCornerShape(cornerRadius.dp),
-        color = containerColor,
+        shape = shape,
+        color = glassContainerColor(glassBackdrop, containerColor),
         contentColor = contentColor,
         interactionSource = interactionSource
     ) {
@@ -188,6 +196,8 @@ private fun EndCallButton(compact: Boolean, onEndCall: () -> Unit) {
     )
 
     val barHeight = if (compact) 58.dp else 68.dp
+    val glassBackdrop = LocalGlassBackdrop.current
+    val decline = MaterialTheme.callColors.decline
 
     Surface(
         onClick = {
@@ -198,9 +208,10 @@ private fun EndCallButton(compact: Boolean, onEndCall: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = if (compact) 24.dp else 48.dp)
             .height(barHeight)
-            .scale(buttonScale),
+            .scale(buttonScale)
+            .glass(glassBackdrop, CircleShape, decline),
         shape = CircleShape,
-        color = MaterialTheme.callColors.decline,
+        color = glassContainerColor(glassBackdrop, decline),
         contentColor = MaterialTheme.callColors.onDecline,
         interactionSource = interactionSource
     ) {

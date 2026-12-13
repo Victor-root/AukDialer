@@ -267,8 +267,8 @@
     <string name="settings_interface_default_bottom_bar_supporting">Wybierz, która karta ma się otwierać jako pierwsza</string>
     <string name="settings_interface_icon_only_bar">Dolny pasek z samymi ikonami</string>
     <string name="settings_interface_icon_only_bar_supporting">Usuwa etykiety tekstowe z nawigacji dolnej</string>
-    <string name="settings_interface_glass_bar">Szklany dolny pasek</string>
-    <string name="settings_interface_glass_bar_supporting">Pływający pasek, przez który widać listę, z efektem szkła</string>
+    <string name="settings_interface_glass_effect">Efekt szkła</string>
+    <string name="settings_interface_glass_effect_supporting">Dolny pasek, pływające przyciski, pasek zaznaczenia i przyciski połączenia ze szkła, nad tym, co jest za nimi</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Dźwięk i wibracje</string>
     <string name="settings_sound_dtmf_tone">Tony DTMF</string>

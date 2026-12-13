@@ -268,7 +268,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_GRADIENT_AVATARS = "gradient_avatars"
         const val KEY_SHOW_PICTURE = "show_picture"
         const val KEY_ICON_ONLY_NAV = "icon_only_nav"
-        const val KEY_GLASS_BAR = "glass_bar"
+        const val KEY_GLASS_EFFECT = "glass_effect"
         const val KEY_FLIP_BOTTOM_NAV = "flip_bottom_nav"
         const val KEY_DEFAULT_BOTTOM_NAV = "default_bottom_nav"
         const val KEY_DTMF_TONE = "dtmf_tone"

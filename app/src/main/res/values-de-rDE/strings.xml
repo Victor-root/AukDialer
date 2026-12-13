@@ -263,8 +263,8 @@
     <string name="settings_interface_default_bottom_bar_supporting">Auswahl des Start-Tabs</string>
     <string name="settings_interface_icon_only_bar">Untere Leiste: nur Icons</string>
     <string name="settings_interface_icon_only_bar_supporting">Entfernt Text-Labels</string>
-    <string name="settings_interface_glass_bar">Untere Leiste aus Glas</string>
-    <string name="settings_interface_glass_bar_supporting">Eine schwebende Leiste, durch die die Liste mit Glaseffekt zu sehen ist</string>
+    <string name="settings_interface_glass_effect">Glaseffekt</string>
+    <string name="settings_interface_glass_effect_supporting">Untere Leiste, schwebende Schaltflächen, Auswahlleiste und Anruftasten aus Glas, über dem, was dahinter liegt</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Töne &amp; Vibration</string>
     <string name="settings_sound_dtmf_tone">DTMF-Ton</string>

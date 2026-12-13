@@ -87,6 +87,8 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.view.components.FittedText
+import auk.dialer.vroot.view.components.LocalGlassBackdrop
+import auk.dialer.vroot.view.components.rememberGlassPage
 import auk.dialer.vroot.view.components.SimBadgeWithName
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.LocalPrivacyMask
@@ -727,109 +729,112 @@ fun ExpressiveCallScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        ExpressiveBackground(shownPhoto, privacy.photo(backgroundUri), backgroundStyle)
+    val glassCall = rememberGlassPage()
+    CompositionLocalProvider(LocalGlassBackdrop provides glassCall.backdrop) {
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+            ExpressiveBackground(shownPhoto, privacy.photo(backgroundUri), backgroundStyle, glassCall.contentModifier)
 
-        if (isLandscape) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
-                    .navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
+            if (isLandscape) {
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    otherCallCard()
-                    heroSection()
-                    // Under the caller rather than in place of the controls: those keep the hang up
-                    // button, and the button that closes the keypad again.
-                    if (showKeypad && !callHasEnded) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        keypadSection(true)
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        otherCallCard()
+                        heroSection()
+                        // Under the caller rather than in place of the controls: those keep the hang up
+                        // button, and the button that closes the keypad again.
+                        if (showKeypad && !callHasEnded) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            keypadSection(true)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        when {
+                            callHasEnded -> {}
+                            callState == Call.STATE_RINGING -> incomingControls(true)
+                            else -> activeControls(true)
+                        }
                     }
                 }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
+            } else {
                 Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    when {
-                        callHasEnded -> {}
-                        callState == Call.STATE_RINGING -> incomingControls(true)
-                        else -> activeControls(true)
-                    }
-                }
-            }
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
-                    .navigationBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 16.dp)
-                    .then(
-                        if (BuildConfig.DEBUG_TOOLS) {
-                            Modifier.onGloballyPositioned {
-                                Log.d("AukCallDebug", "outerColumn: y=${it.positionInRoot().y} height=${it.size.height} width=${it.size.width}")
-                            }
-                        } else Modifier
-                    ),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                otherCallCard()
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    // Centering can push the header above the top of this box once the keypad and
-                    // the button grid leave it too little room; anchoring to the top when the keypad
-                    // is open sends any overflow down into the keypad instead of behind the status bar.
-                    verticalArrangement = if (showKeypad) Arrangement.Top else Arrangement.Center,
-                    // With the keypad open, the header takes only its own height, and the keypad
-                    // the rest, its keys sized to it.
-                    modifier = (if (showKeypad) Modifier else Modifier.weight(1f))
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
+                        .navigationBarsPadding()
+                        .padding(horizontal = 24.dp, vertical = 16.dp)
                         .then(
                             if (BuildConfig.DEBUG_TOOLS) {
                                 Modifier.onGloballyPositioned {
-                                    Log.d("AukCallDebug", "heroBox: y=${it.positionInRoot().y} height=${it.size.height} showKeypad=$showKeypad")
+                                    Log.d("AukCallDebug", "outerColumn: y=${it.positionInRoot().y} height=${it.size.height} width=${it.size.width}")
                                 }
                             } else Modifier
-                        )
-                ) {
-                    heroSection()
-                }
-
-                if (showKeypad && !callHasEnded) {
-                    Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp), contentAlignment = Alignment.Center) {
-                        keypadSection(shortScreen)
-                    }
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
+                        ),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Bottom
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    when {
-                        callHasEnded -> {}
-                        callState == Call.STATE_RINGING -> incomingControls(shortScreen)
-                        else -> activeControls(shortScreen)
+                    otherCallCard()
+
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        // Centering can push the header above the top of this box once the keypad and
+                        // the button grid leave it too little room; anchoring to the top when the keypad
+                        // is open sends any overflow down into the keypad instead of behind the status bar.
+                        verticalArrangement = if (showKeypad) Arrangement.Top else Arrangement.Center,
+                        // With the keypad open, the header takes only its own height, and the keypad
+                        // the rest, its keys sized to it.
+                        modifier = (if (showKeypad) Modifier else Modifier.weight(1f))
+                            .then(
+                                if (BuildConfig.DEBUG_TOOLS) {
+                                    Modifier.onGloballyPositioned {
+                                        Log.d("AukCallDebug", "heroBox: y=${it.positionInRoot().y} height=${it.size.height} showKeypad=$showKeypad")
+                                    }
+                                } else Modifier
+                            )
+                    ) {
+                        heroSection()
+                    }
+
+                    if (showKeypad && !callHasEnded) {
+                        Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp), contentAlignment = Alignment.Center) {
+                            keypadSection(shortScreen)
+                        }
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Bottom
+                    ) {
+                        when {
+                            callHasEnded -> {}
+                            callState == Call.STATE_RINGING -> incomingControls(shortScreen)
+                            else -> activeControls(shortScreen)
+                        }
                     }
                 }
             }

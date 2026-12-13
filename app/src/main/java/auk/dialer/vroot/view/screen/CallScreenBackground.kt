@@ -229,7 +229,12 @@ private fun Aurora() {
 }
 
 @Composable
-fun ExpressiveBackground(photoUri: String?, backgroundUri: String? = null, style: Int = PreferenceManager.CALL_BACKGROUND_ANIMATED) {
+fun ExpressiveBackground(
+    photoUri: String?,
+    backgroundUri: String? = null,
+    style: Int = PreferenceManager.CALL_BACKGROUND_ANIMATED,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val surface = scheme.surface
@@ -259,7 +264,7 @@ fun ExpressiveBackground(photoUri: String?, backgroundUri: String? = null, style
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(surface)) {
+    Box(modifier = modifier.fillMaxSize().background(surface)) {
         if (!customVisible) {
             when (shownStyle) {
                 PreferenceManager.CALL_BACKGROUND_ANIMATED -> AmbientBlobs()

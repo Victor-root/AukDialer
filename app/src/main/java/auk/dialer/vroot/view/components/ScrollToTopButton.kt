@@ -76,6 +76,7 @@ fun ScrollToTopButton(
 ) {
     val header = LocalCollapsingHeader.current
     val scope = rememberCoroutineScope()
+    val glassBackdrop = LocalGlassBackdrop.current
     AnimatedVisibility(
         visible = visible,
         enter = scaleIn(tween(ScrollToTopAnimationMillis), initialScale = ScrollToTopHiddenScale) +
@@ -96,11 +97,13 @@ fun ScrollToTopButton(
                     }
                     onClick()
                 },
-                modifier = Modifier.size(ScrollToTopSize),
+                modifier = Modifier
+                    .size(ScrollToTopSize)
+                    .glass(glassBackdrop, CircleShape, LocalAccentBarColor.current),
                 shape = CircleShape,
-                color = LocalAccentBarColor.current,
+                color = glassContainerColor(glassBackdrop, LocalAccentBarColor.current),
                 contentColor = LocalOnAccentBarColor.current,
-                shadowElevation = 8.dp
+                shadowElevation = if (glassBackdrop == null) 8.dp else 0.dp
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
