@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -28,9 +29,10 @@ import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
  * is empty, and the other screens come over the real one.
  *
  * While another screen is on top the main screen takes no touch and is not read out, and it is drawn
- * only while the navigation itself shows it: when that screen is coming over it or leaving it. Its lifecycle is its navigation entry's, so
- * what depends on it being the screen in front (the tabs' refresh, the playback, the back handlers,
- * the missed-call notifications cleared when Recents is seen) follows the entry as before.
+ * only while the navigation itself shows it: when that screen is coming over it or leaving it, a
+ * back gesture included. Its lifecycle is its navigation entry's, so what depends on it being the
+ * screen in front (the tabs' refresh, the playback, the back handlers, the missed-call
+ * notifications cleared when Recents is seen) follows the entry as before.
  */
 @Composable
 fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
@@ -46,7 +48,11 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
             // or leaving it. Any other is seen through nothing, and drawing it would show through
             // a screen fading in or out, as the settings do over each other.
             val visibleEntries by navController.visibleEntries.collectAsState()
-            val hidden = visibleEntries.none { it.id == mainEntry.id }
+            // A back gesture under way shows it too: the navigation then raises its entry to STARTED,
+            // and lists it among the visible ones only once the gesture is let go. Left out, the
+            // screen being swiped away uncovered a blank page.
+            val mainState by mainEntry.lifecycle.currentStateFlow.collectAsState()
+            val hidden = visibleEntries.none { it.id == mainEntry.id } && !mainState.isAtLeast(Lifecycle.State.STARTED)
             val tabRequest = remember(mainEntry.id) {
                 MainScreenDestination.argsFrom(mainEntry.arguments).initialTab?.let { MainTabRequest(mainEntry.id, it) }
             }
