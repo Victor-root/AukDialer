@@ -373,7 +373,7 @@ fun ExpressiveCallScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                // The swap button leaves little room: a name goes on a second line, then
+                                // A name goes on a second line, then
                                 // ends in an ellipsis; a number, which does not break well, shrinks to be
                                 // read whole.
                                 val isNumber = ocName.all { it.isDigit() || it in "+()-.*# " }
@@ -389,23 +389,6 @@ fun ExpressiveCallScreen(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = readableOn(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.surfaceVariant)
                                 )
-                            }
-                        }
-                        // Tapping the card swaps too, but a button says so.
-                        if (canSwap) {
-                            // Its label leaves the name too little room on a narrow screen or with
-                            // large text: the icon alone then.
-                            val roomForLabel = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale >= SwapLabelMinWidthDp
-                            if (roomForLabel) {
-                                FilledTonalButton(onClick = swapToOtherCall, contentPadding = PaddingValues(horizontal = 12.dp)) {
-                                    Icon(Icons.Default.SwapCalls, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.call_swap))
-                                }
-                            } else {
-                                FilledTonalIconButton(onClick = swapToOtherCall) {
-                                    Icon(Icons.Default.SwapCalls, contentDescription = stringResource(R.string.call_swap))
-                                }
                             }
                         }
                         IconButton(onClick = { oc.disconnect() }) {
@@ -1696,7 +1679,6 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
 }
 
 private val OtherCallNameMinFontSize = 10.sp
-private const val SwapLabelMinWidthDp = 340f
 private val MinHeroAvatarSize = 56.dp
 // What the details keep clear of the buttons under them.
 private val HeroBottomClearance = 20.dp

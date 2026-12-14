@@ -38,7 +38,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,7 +53,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import auk.dialer.vroot.controller.CallRecordingsViewModel
 import auk.dialer.vroot.controller.util.PerfLog
@@ -79,16 +84,28 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 
+/**
+ * The start destination, with nothing of its own: the main screen is [MainScreenContent], kept under
+ * the navigation by [AppNavigation] so that coming back to it has nothing to build.
+ */
 @Destination<RootGraph>(start = true, style = NoTransitions::class)
 @Composable
-fun MainScreen(
+fun MainScreen(initialTab: Int? = null) = Unit
+
+/** The tab a navigation to the main screen asked for, and the entry that asked, so it is shown once. */
+data class MainTabRequest(val id: String, val tab: Int)
+
+@Composable
+fun MainScreenContent(
     navController: NavController,
     navigator: DestinationsNavigator,
-    initialTab: Int? = null
+    tabRequest: MainTabRequest?,
+    onMain: Boolean
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -111,13 +128,14 @@ fun MainScreen(
     val swipeOpensMenu = sideMenu && sideMenuSwipe
     val drawerSwipeOpener = rememberDrawerSwipeOpener(drawerState)
 
-    val requestedTab = initialTab ?: defaultTab
+    val requestedTab = tabRequest?.tab ?: defaultTab
     val startPage = visibleTabs.indexOf(requestedTab).coerceAtLeast(0)
 
     val pagerState = rememberPagerState(initialPage = startPage) { visibleTabs.size }
     val scope = rememberCoroutineScope()
     // Fades the pages through when a tab is picked from the bottom bar.
     val pagerAlpha = remember { Animatable(1f) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     // The tab switch under way. Taps come faster than a switch ends, and the pager only reaches the
     // new page halfway through, so each tap is weighed against where the last one is heading.
     var tabSwitch by remember { mutableStateOf<Job?>(null) }
@@ -135,10 +153,10 @@ fun MainScreen(
     var recordingsActionBar by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     var isSelectingRecents by remember { mutableStateOf(false) }
     var recentsActionBar by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
-    var recentsFilterBar by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     var isSelectingContacts by remember { mutableStateOf(false) }
     var contactsActionBar by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
-    var contactsFilterBar by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
+    // The row of chips under each tab's header, given by the tab once it is built.
+    val filterBars = remember { mutableStateMapOf<Int, @Composable () -> Unit>() }
 
     val currentTab = visibleTabs.getOrNull(pagerState.currentPage)
     val isSelecting = when (currentTab) {
@@ -160,13 +178,13 @@ fun MainScreen(
         }
     }
 
-    // A requested tab is shown once; coming back from another screen keeps the one the user picked since.
-    var initialTabApplied by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(initialTab, visibleTabs) {
+    // A requested tab is shown once; the tab the user picked since stays.
+    var appliedRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(tabRequest?.id, visibleTabs) {
         val target = visibleTabs.indexOf(requestedTab)
         val shownIndex = visibleTabs.indexOf(shownTab)
-        if (initialTab != null && !initialTabApplied && target >= 0) {
-            initialTabApplied = true
+        if (tabRequest != null && appliedRequest != tabRequest.id && target >= 0) {
+            appliedRequest = tabRequest.id
             if (pagerState.currentPage != target) pagerState.scrollToPage(target)
         } else if (shownIndex >= 0 && pagerState.currentPage != shownIndex) {
             pagerState.scrollToPage(shownIndex)
@@ -186,10 +204,6 @@ fun MainScreen(
     }
 
     val headerTitle = navigationTabLabel(currentTab ?: defaultTab)
-    // Only these two tabs have a filter row.
-    val tabHasFilters = (currentTab ?: defaultTab).let {
-        it == PreferenceManager.TAB_RECENTS || it == PreferenceManager.TAB_CONTACTS
-    }
 
     val selectPage: (Int) -> Unit = { page ->
         PerfLog.d("tab tapped: page $page")
@@ -216,8 +230,8 @@ fun MainScreen(
     }
 
     val drawerOpening = sideMenu && drawerState.targetValue == DrawerValue.Open
-    if (compactTop || drawerOpening) AukPlainStatusBar()
-    if (floatingBottom || drawerOpening) AukPlainNavigationBar()
+    if (onMain && (compactTop || drawerOpening)) AukPlainStatusBar()
+    if (onMain && (floatingBottom || drawerOpening)) AukPlainNavigationBar()
 
     val screen: @Composable () -> Unit = { AukScaffold(
         modifier = if (compactTop) {
@@ -228,7 +242,7 @@ fun MainScreen(
         },
         scrollBehavior = scrollBehavior,
         collapsing = !keepHeaderVisible,
-        sampleStatusBar = !compactTop,
+        sampleStatusBar = onMain && !compactTop,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             val selectionBar = when (currentTab) {
@@ -256,15 +270,10 @@ fun MainScreen(
                         navigator = navigator,
                         title = headerTitle,
                         search = headerSearch,
-                        hasFilters = tabHasFilters,
                         onMenuClick = openMenu,
                         style = topBarStyle,
                         animate = animateChrome,
-                        filterBar = when (currentTab) {
-                            PreferenceManager.TAB_RECENTS -> recentsFilterBar
-                            PreferenceManager.TAB_CONTACTS -> contactsFilterBar
-                            else -> null
-                        }
+                        filters = { TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars) }
                     )
                 }
             }
@@ -291,10 +300,14 @@ fun MainScreen(
                         pagerState = pagerState,
                         visibleTabs = visibleTabs,
                         onPageSelected = selectPage,
+                        // The tab picked shows as soon as it is tapped, not halfway through the switch
+                        // when the pager gets there.
+                        selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
                         floating = floatingBottom,
                         onDialpadClick = if (showDialpad) {
                             {
                                 tabSwitch?.cancel()
+                                scope.launch { pagerAlpha.snapTo(1f) }
                                 shownTab = visibleTabs.getOrNull(pagerState.currentPage)
                                 navigator.navigate(DialPadScreenDestination())
                             }
@@ -314,30 +327,30 @@ fun MainScreen(
                 animate = animateChrome
             ) {
                 Box(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerAlpha.value }) {
-                    // Every page is kept, but only filled once it comes within a page of the current one,
-                    // as before. Dropping a page when it went out of reach meant building it again each
-                    // time it came back, which on a phone took a whole tab's worth of work in one frame,
-                    // in the middle of the page animation. The page on screen is built at once, each
-                    // neighbour in a frame of its own after it: coming back to this screen otherwise
-                    // built three tabs in the frame that starts the animation.
+                    // Every page is built once and kept: building one is a whole tab's worth of work in
+                    // one frame. The page on screen is built at once, the others one per frame after
+                    // it, nearest first, and only while nothing moves: a page built as it came within
+                    // reach was built in the middle of a tab change or a swipe.
                     HorizontalPager(
                         state = pagerState,
                         modifier = Modifier.fillMaxSize()
                             .then(if (swipeOpensMenu) Modifier.nestedScroll(drawerSwipeOpener) else Modifier),
                         beyondViewportPageCount = visibleTabs.size
                     ) { page ->
-                        val inReach by remember(page) {
-                            derivedStateOf { abs(pagerState.currentPage - page) <= 1 }
-                        }
-                        var built by remember(page) { mutableStateOf(page == pagerState.currentPage) }
-                        LaunchedEffect(inReach) {
-                            if (inReach && !built) {
-                                val current = pagerState.currentPage
-                                repeat(if (page == current) 0 else if (page < current) 1 else 2) { withFrameNanos { } }
-                                built = true
+                        val isCurrent by remember(page) { derivedStateOf { pagerState.currentPage == page } }
+                        var built by remember(page) { mutableStateOf(isCurrent) }
+                        LaunchedEffect(isCurrent) { if (isCurrent) built = true }
+                        LaunchedEffect(page) {
+                            if (built) return@LaunchedEffect
+                            val current = pagerState.currentPage
+                            val rank = abs(page - current) * 2 - if (page > current) 1 else 0
+                            repeat(rank) {
+                                awaitCalm(lifecycle) { pagerAlpha.value == 1f && !pagerState.isScrollInProgress }
+                                withFrameNanos { }
                             }
+                            built = true
                         }
-                        if (!built) return@HorizontalPager
+                        if (!built && !isCurrent) return@HorizontalPager
                         LaunchedEffect(Unit) { PerfLog.d("page $page built") }
                         when (visibleTabs.getOrNull(page)) {
                             PreferenceManager.TAB_RECENTS -> RecentScreenContent(
@@ -347,14 +360,15 @@ fun MainScreen(
                                     isSelectingRecents = selecting
                                     recentsActionBar = actionBar
                                 },
-                                onFilterBarChange = { filterBar -> recentsFilterBar = filterBar },
-                                isShown = pagerState.currentPage == page,
+                                onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_RECENTS] = filterBar },
+                                isShown = pagerState.currentPage == page && !headerSearch.expanded,
                                 showDialpadButton = !floatingBottom
                             )
                             PreferenceManager.TAB_FAVORITES -> FavoritesScreenContent(
                                 navController = navController,
                                 navigator = navigator,
-                                showTopBar = false
+                                showTopBar = false,
+                                onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_FAVORITES] = filterBar }
                             )
                             PreferenceManager.TAB_CONTACTS -> ContactScreenContent(
                                 navController = navController,
@@ -363,23 +377,25 @@ fun MainScreen(
                                     isSelectingContacts = selecting
                                     contactsActionBar = actionBar
                                 },
-                                onFilterBarChange = { filterBar -> contactsFilterBar = filterBar }
+                                onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_CONTACTS] = filterBar }
                             )
                             PreferenceManager.TAB_VOICEMAIL -> VoicemailScreenContent(
                                 navigator = navigator,
                                 showTopBar = false,
-                                isShown = pagerState.currentPage == page,
+                                isShown = pagerState.currentPage == page && !headerSearch.expanded,
                                 onSelectionStateChange = { selecting, actionBar ->
                                     isSelectingVoicemail = selecting
                                     voicemailActionBar = actionBar
-                                }
+                                },
+                                onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_VOICEMAIL] = filterBar }
                             )
                             PreferenceManager.TAB_RECORDINGS -> CallRecordingsContent(
-                                isShown = pagerState.currentPage == page,
+                                isShown = pagerState.currentPage == page && !headerSearch.expanded,
                                 onSelectionStateChange = { selecting, actionBar ->
                                     isSelectingRecordings = selecting
                                     recordingsActionBar = actionBar
-                                }
+                                },
+                                onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_RECORDINGS] = filterBar }
                             )
                         }
                     }
@@ -427,4 +443,26 @@ fun MainScreen(
     } else {
         screen()
     }
+}
+
+/**
+ * Each tab's row of chips, all kept composed and only the current tab's measured and shown. One slot
+ * swapped between the tabs built the new tab's row from scratch, in the frame of a tab change.
+ */
+@Composable
+private fun TabFilterBars(tabs: List<Int>, current: Int, bars: Map<Int, @Composable () -> Unit>) {
+    Layout(content = {
+        tabs.forEach { tab -> key(tab) { Box { bars[tab]?.invoke() } } }
+    }) { measurables, constraints ->
+        val shown = measurables.getOrNull(tabs.indexOf(current))?.measure(constraints)
+        layout(shown?.width ?: 0, shown?.height ?: 0) { shown?.place(0, 0) }
+    }
+}
+
+/** Waits for this screen to be on top and settled, with [still] true. */
+private suspend fun awaitCalm(lifecycle: Lifecycle, still: () -> Boolean) {
+    do {
+        lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+        snapshotFlow(still).first { it }
+    } while (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
 }

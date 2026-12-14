@@ -50,7 +50,7 @@ val appModule = module {
         LauncherIconManager(androidContext(), get())
     }
     viewModel { ContactsViewModel(get(), get(), androidContext().contentResolver) }
-    viewModel { CallLogViewModel(get(), androidContext().contentResolver) }
+    viewModel { CallLogViewModel(get(), androidContext().contentResolver, get()) }
     viewModel { BackupViewModel(get(), get()) }
     viewModel { VoicemailViewModel(get(), androidContext().contentResolver, androidContext()) }
     viewModel { CallRecordingsViewModel(androidContext(), get(), get(), get()) }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -65,44 +67,45 @@ import org.koin.compose.koinInject
 private val TopBarActionButtonSize = 44.dp
 private const val SearchRevealMillis = 300
 
+/** What the attached header keeps under the title row when its filter row is hidden. */
+private val HiddenFiltersGap = 8.dp
+
 /**
  * The tabs' header: the section's [title] and its actions. The magnifier unrolls a search field over
- * the whole row from the right edge, and rolls it back the same way; the screen shows the results
- * while [search] is open. The filter button only shows where [hasFilters] says there is a filter
- * row for it to show.
+ * the whole row from the right edge, and rolls it back the same way. The screen shows the results
+ * while [search] is open. The filter button toggles [filters] when supplied.
  */
 @Composable
 fun TopBar(
     navigator: DestinationsNavigator,
     title: String,
     search: HeaderSearchState,
-    hasFilters: Boolean = true,
+    filters: (@Composable () -> Unit)? = null,
     onMenuClick: (() -> Unit)? = null,
     style: Int = PreferenceManager.TOP_BAR_ATTACHED,
     animate: Boolean = true,
-    actionsEnabled: Boolean = true,
-    filterBar: (@Composable () -> Unit)? = null
+    actionsEnabled: Boolean = true
 ) {
     val prefs = koinInject<PreferenceManager>()
     val savedFiltersVisible by prefs.showHeaderFilters.collectAsState()
     val filtersVisible = actionsEnabled && savedFiltersVisible
-    val showFilters = hasFilters && filtersVisible && !search.expanded
+    val showFilters = filtersVisible && !search.expanded
     val compact = style != PreferenceManager.TOP_BAR_ATTACHED
     val actionSize = if (compact) 48.dp else TopBarActionButtonSize
     val rowPadding = if (compact) {
         PaddingValues(start = 12.dp, end = 8.dp, top = 0.dp, bottom = 0.dp)
     } else {
-        PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (showFilters) 4.dp else 12.dp)
+        PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (filters != null) 4.dp else 12.dp)
     }
 
-    val filters: @Composable () -> Unit = {
-        if (filterBar != null) {
+    val compactFilters: @Composable () -> Unit = {
+        if (filters != null) {
             AnimatedVisibility(
                 visible = showFilters,
                 enter = if (animate) fadeIn() + expandVertically() else EnterTransition.None,
                 exit = if (animate) fadeOut() + shrinkVertically() else ExitTransition.None
             ) {
-                filterBar()
+                filters()
             }
         }
     }
@@ -139,7 +142,7 @@ fun TopBar(
                     enabled = actionsEnabled
                 )
 
-                if (hasFilters) {
+                if (filters != null) {
                     Surface(
                         onClick = {
                             prefs.setShowHeaderFilters(!filtersVisible)
@@ -203,7 +206,7 @@ fun TopBar(
         ) {
             Column {
                 actions()
-                filters()
+                compactFilters()
             }
         }
     } else if (compact) {
@@ -214,12 +217,35 @@ fun TopBar(
         ) {
             Column {
                 actions()
-                filters()
+                compactFilters()
             }
         }
     } else {
         Column {
             AukAccentHeader { actions() }
+            if (filters != null) HeaderFilters(showFilters, animate, filters)
+        }
+    }
+}
+
+/**
+ * The filter row under the header row. It unrolls from the gap it leaves when hidden and rolls back
+ * into it, so the header grows and shrinks in one movement.
+ */
+@Composable
+private fun HeaderFilters(visible: Boolean, animate: Boolean, filters: @Composable () -> Unit) {
+    val gap = with(LocalDensity.current) { HiddenFiltersGap.roundToPx() }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(LocalHeaderColor.current)
+            .heightIn(min = HiddenFiltersGap)
+    ) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = if (animate) fadeIn() + expandVertically(initialHeight = { gap }) else EnterTransition.None,
+            exit = if (animate) fadeOut() + shrinkVertically(targetHeight = { gap }) else ExitTransition.None
+        ) {
             filters()
         }
     }

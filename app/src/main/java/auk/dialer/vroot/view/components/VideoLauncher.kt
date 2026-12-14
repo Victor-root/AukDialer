@@ -80,12 +80,12 @@ fun rememberVideoLauncher(): VideoLauncher {
         stringResource(R.string.brand_zoom) to "us.zoom.videomeetings",
         stringResource(R.string.brand_telegram) to TELEGRAM_PACKAGE
     )
-    val installedApps = remember(videoApps) {
-        videoApps.filter { (_, pkg) -> context.packageManager.getLaunchIntentForPackage(pkg) != null }
-    }
+    // Asked when a video call is started, not as each page using the launcher opens.
+    var installedApps by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
 
-    val videoLauncher = remember(installedApps) {
+    val videoLauncher = remember(videoApps) {
         VideoLauncher { number, _ ->
+            installedApps = videoApps.filter { (_, pkg) -> context.packageManager.getLaunchIntentForPackage(pkg) != null }
             if (installedApps.isEmpty()) {
                 launchSystemVideoCall(number)
             } else {

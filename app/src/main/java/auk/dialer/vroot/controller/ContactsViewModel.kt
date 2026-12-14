@@ -30,7 +30,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import auk.dialer.vroot.controller.util.indexLetter
+import auk.dialer.vroot.modal.data.sortingLastName
 import auk.dialer.vroot.controller.util.nameCollator
 import auk.dialer.vroot.controller.util.PerfLog
 
@@ -65,6 +67,9 @@ class ContactsViewModel(
     /** What is known of [contactId] without a query: its full details if loaded before, else its list entry. */
     fun cachedContact(contactId: String): Contact? =
         fullContacts[contactId] ?: _allContacts.value.find { it.id == contactId }
+
+    /** [contactId] in full as last loaded or saved, without a query, if it was. */
+    fun cachedFullContact(contactId: String): Contact? = fullContacts[contactId]
 
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -209,6 +214,15 @@ class ContactsViewModel(
         return withContext(Dispatchers.IO) {
             contactsRepo.getContactById(contactId)?.also { fullContacts[contactId] = it }
         }
+    }
+
+    /**
+     * Puts [contactId] in full in the cache, unless it is there already, waiting a moment at most: its
+     * page then opens on its details rather than on its list entry, which lacks most of them.
+     */
+    suspend fun prefetchFullContact(contactId: String) {
+        if (fullContacts.containsKey(contactId)) return
+        withTimeoutOrNull(PREFETCH_WAIT_MS) { getFullContactById(contactId) }
     }
 
     suspend fun getFullContactByNumber(number: String): Contact? {
@@ -423,8 +437,9 @@ class ContactsViewModel(
 
     private companion object {
         const val CHANGE_DEBOUNCE_MS = 500L
+        // A contact loads in a few milliseconds: this only bounds a database slow to answer.
+        const val PREFETCH_WAIT_MS = 150L
     }
 }
 
 /** The name a contact is filed under when sorting by last name: its family name, else its last word. */
-private fun Contact.sortingLastName(): String = familyName ?: name.split(" ").lastOrNull() ?: name

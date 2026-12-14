@@ -1,6 +1,10 @@
 package auk.dialer.vroot
 
 import android.content.Intent
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import auk.dialer.vroot.controller.ShizukuBridge
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.util.Log
@@ -28,11 +32,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.rememberNavController
+import auk.dialer.vroot.controller.util.MainThreadSampler
 import auk.dialer.vroot.controller.util.PerfLog
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.util.makeCall
 import auk.dialer.vroot.controller.vvm.VvmNotifier
+import auk.dialer.vroot.view.screen.AppNavigation
 import auk.dialer.vroot.view.screen.onboarding.OnboardingScreen
 import auk.dialer.vroot.view.components.navigationTabRoute
 import auk.dialer.vroot.view.screen.transitions.AppTransitions
@@ -93,6 +99,10 @@ class MainActivity : ComponentActivity() {
         }
 
         PerfLog.watchFrames(window)
+        MainThreadSampler.start()
+        // Shizuku's first use asks its server over binder: done here, off the main thread, not when the
+        // call recording settings first ask for it.
+        lifecycleScope.launch(Dispatchers.IO) { ShizukuBridge.refresh() }
 
         setContent {
             AukTheme {
@@ -113,12 +123,7 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 } else {
-                    DestinationsNavHost(
-                        navGraph = NavGraphs.root,
-                        navController = navController,
-                        modifier = Modifier.fillMaxSize(),
-                        defaultTransitions = getAppTransition(transitionStyle)
-                    )
+                    AppNavigation(navController, transitionStyle)
 
                     LaunchedEffect(Unit) {
                         if (!isAlreadyDefaultDialer(this@MainActivity)) {

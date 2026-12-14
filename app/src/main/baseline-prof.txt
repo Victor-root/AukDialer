@@ -2,3 +2,16 @@
 # first use, not only the ones already opened when the phone next compiles.
 HSPLauk/dialer/vroot/**;->**(**)**
 Lauk/dialer/vroot/**;
+# The libraries its screens run on, whole too. Their own profiles leave out much of what a screen
+# change runs (the navigation's animation, the frame clock, coroutine channels), which then ran
+# interpreted: the first frame of a screen took about a third longer. About 4 MB more compiled.
+HSPLandroidx/compose/**;->**(**)**
+HSPLkotlinx/coroutines/**;->**(**)**
+HSPLandroidx/navigation/**;->**(**)**
+HSPLandroidx/lifecycle/**;->**(**)**
+HSPLandroidx/activity/**;->**(**)**
+HSPLandroidx/collection/**;->**(**)**
+HSPLcom/ramcosta/composedestinations/**;->**(**)**
+HSPLorg/koin/**;->**(**)**
+HSPLcoil/**;->**(**)**
+HSPLkotlin/**;->**(**)**

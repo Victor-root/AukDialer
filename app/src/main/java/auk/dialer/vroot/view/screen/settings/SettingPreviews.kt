@@ -37,7 +37,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.MainNavigationBar
@@ -74,7 +75,7 @@ fun IncomingCallUiPreview(mode: Int) {
         ) {
             Box(
                 modifier = Modifier
-                    .offset(x = slideAnim.dp)
+                    .offset { IntOffset(slideAnim.dp.roundToPx(), 0) }
                     .size(20.dp)
                     .background(answer, CircleShape),
                 contentAlignment = Alignment.Center
@@ -95,7 +96,7 @@ fun IncomingCallUiPreview(mode: Int) {
             Box(
                 modifier = Modifier
                     .size(20.dp)
-                    .scale(pulseAnim)
+                    .graphicsLayer { scaleX = pulseAnim; scaleY = pulseAnim }
                     .background(answer, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
@@ -111,7 +112,7 @@ fun IncomingCallUiPreview(mode: Int) {
         ) {
             Box(
                 modifier = Modifier
-                    .offset(x = slideAnim.dp)
+                    .offset { IntOffset(slideAnim.dp.roundToPx(), 0) }
                     .size(18.dp)
                     .background(scheme.primary, CircleShape)
             )
@@ -134,7 +135,7 @@ fun IncomingCallUiPreview(mode: Int) {
             Icon(Icons.Filled.ArrowUpward, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
             Box(
                 modifier = Modifier
-                    .offset(y = (-slideAnim).dp)
+                    .offset { IntOffset(0, (-slideAnim).dp.roundToPx()) }
                     .size(20.dp)
                     .background(answer, CircleShape),
                 contentAlignment = Alignment.Center

@@ -17,6 +17,7 @@ import android.text.format.DateUtils
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import auk.dialer.vroot.R
+import auk.dialer.vroot.modal.data.CallLogEntry
 import auk.dialer.vroot.modal.data.Contact
 import java.text.Collator
 import java.text.Normalizer
@@ -158,6 +159,33 @@ fun indexLetter(name: String): Char {
     return if (first.isLetter()) first else '#'
 }
 
+/**
+ * The items under a header per initial, in name order. An item with no [nameOf] goes by its
+ * [fallbackOf] under '#', after the others. [byLastName] files them by the last word of the name,
+ * as the contact list does for a contact with no separate last name.
+ */
+fun <T> List<T>.groupedByInitial(
+    byLastName: Boolean,
+    nameOf: (T) -> String?,
+    fallbackOf: (T) -> String
+): Map<String, List<T>> {
+    fun keyOf(item: T): String = nameOf(item)?.let { if (byLastName) it.substringAfterLast(' ') else it } ?: fallbackOf(item)
+    val collator = nameCollator()
+    val sorted = sortedWith(compareBy<T> { nameOf(it) == null }.thenBy(collator) { keyOf(it) })
+    val grouped = LinkedHashMap<String, MutableList<T>>()
+    for (item in sorted) {
+        val initial = if (nameOf(item) == null) '#' else indexLetter(keyOf(item))
+        grouped.getOrPut(initial.toString()) { mutableListOf() } += item
+    }
+    val others = grouped.remove("#")
+    if (others != null) grouped["#"] = others
+    return grouped
+}
+
+/** The calls under a header per initial; a caller with no name goes by number. */
+fun List<CallLogEntry>.groupedByInitial(byLastName: Boolean): Map<String, List<CallLogEntry>> =
+    groupedByInitial(byLastName, { call -> call.name?.trim()?.takeIf { it.isNotEmpty() && it != call.number } }, { it.number })
+
 /** Orders names the way the user's language does, accented letters with their base letter. */
 fun nameCollator(): Collator = Collator.getInstance(Locale.getDefault())
 
@@ -194,6 +222,22 @@ fun phoneLookupKey(number: String): String {
 fun areNumbersEqual(num1: String?, num2: String?): Boolean {
     if (num1 == null || num2 == null) return false
     return PhoneNumberUtils.compare(num1, num2)
+}
+
+/**
+ * The last four digits of [number], which two numbers [areNumbersEqual] matches always share, or ""
+ * when it has fewer: a key to narrow a search to a few candidates, each still checked with
+ * [areNumbersEqual]. Digits after a pause or wait are the extension, which the comparison ignores.
+ */
+fun numberMatchKey(number: String): String {
+    val end = number.indexOfAny(charArrayOf(',', ';')).let { if (it < 0) number.length else it }
+    val key = StringBuilder(4)
+    var i = end - 1
+    while (i >= 0 && key.length < 4) {
+        if (number[i].isDigit()) key.append(number[i])
+        i--
+    }
+    return if (key.length == 4) key.reverse().toString() else ""
 }
 
 /** The number chosen as [contact]'s default, as long as the contact still has it. */

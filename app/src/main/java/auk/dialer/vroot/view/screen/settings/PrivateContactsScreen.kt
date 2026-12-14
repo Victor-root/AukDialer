@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen.settings
 
 import auk.dialer.vroot.view.components.LocalPrivacyMask
+import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.AukScaffold
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,7 +45,6 @@ import auk.dialer.vroot.view.components.AukListItem
 import auk.dialer.vroot.view.components.AukLoadingIndicatorView
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactSelectionScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -66,6 +66,7 @@ fun PrivateContactsScreen(
 ) {
     val context = LocalContext.current
     val viewModel: ContactsViewModel = koinActivityViewModel()
+    val contactPage = rememberContactPageOpener(navigator)
     val allContacts by viewModel.allContacts.collectAsState()
     val privateContacts = remember(allContacts) { allContacts.filter { it.isPrivate } }
     val availableAccounts by viewModel.availableAccounts.collectAsState()
@@ -381,7 +382,7 @@ fun PrivateContactsScreen(
                                         selectedContactIds + contact.id
                                     }
                                 } else {
-                                    navigator.navigate(ContactDetailsScreenDestination(contactId = contact.id))
+                                    contactPage.open(contact.id)
                                 }
                             },
                             onCall = {

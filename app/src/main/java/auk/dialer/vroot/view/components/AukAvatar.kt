@@ -161,6 +161,20 @@ fun aukAvatarStyle(): AukAvatarStyle {
     return rememberAukAvatarStyle()
 }
 
+/**
+ * What an avatar's colour is worked out from: the name, or for a caller known only by number, the
+ * number's last nine digits, so the same line gets the same colour however it was written
+ * ("+33 4 76 28 90 70" and "04 76 28 90 70"). Null when there is neither.
+ */
+fun aukAvatarColorKey(name: String): String? {
+    if (name.any { it.isLetter() }) return name
+    val digits = name.filter { it.isDigit() }
+    return if (digits.length >= MinDigitsForNumberColor) digits.takeLast(NumberColorDigits) else null
+}
+
+private const val MinDigitsForNumberColor = 3
+private const val NumberColorDigits = 9
+
 fun aukAvatarHueIndex(name: String): Int =
     (abs(name.hashCode().toLong()) % AukAvatarDefaults.HueCount).toInt()
 
@@ -210,13 +224,14 @@ private fun aukTintedAvatarColors(name: String, dark: Boolean, vivid: Boolean): 
 @Composable
 fun aukAvatarColors(name: String, colorful: Boolean = true, vivid: Boolean = aukAvatarStyle().vivid): AukAvatarColors {
     val scheme = MaterialTheme.colorScheme
-    val tinted = colorful && name.any { it.isLetter() }
+    val colorKey = aukAvatarColorKey(name)
+    val tinted = colorful && colorKey != null
     val dark = scheme.surface.luminance() < 0.5f
     val neutralContainer = scheme.secondaryContainer
     val neutralContent = scheme.onSecondaryContainer
-    return remember(name, tinted, dark, vivid, neutralContainer, neutralContent) {
-        if (tinted) {
-            aukTintedAvatarColors(name, dark, vivid)
+    return remember(colorKey, tinted, dark, vivid, neutralContainer, neutralContent) {
+        if (tinted && colorKey != null) {
+            aukTintedAvatarColors(colorKey, dark, vivid)
         } else {
             AukAvatarColors(neutralContainer, neutralContent)
         }
@@ -303,7 +318,8 @@ fun AukAvatar(
     val colors = aukAvatarColors(name, style.colorful, style.vivid)
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val gradientBrush = if (style.gradient) {
-        remember(name, dark) { gradientAvatarBrush(name, dark) }
+        val colorKey = aukAvatarColorKey(name) ?: name
+        remember(colorKey, dark) { gradientAvatarBrush(colorKey, dark) }
     } else null
     val hasLetters = name.any { it.isLetter() }
     val description = contentDescription

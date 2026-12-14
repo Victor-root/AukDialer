@@ -48,6 +48,11 @@ import auk.dialer.vroot.view.components.AukDialog
 import auk.dialer.vroot.view.components.ConfirmDeleteContactsDialog
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukFilterChip
+import auk.dialer.vroot.view.components.AukSortChip
+import auk.dialer.vroot.view.components.ContactFilterSheet
+import auk.dialer.vroot.view.components.ContactSortSheet
+import auk.dialer.vroot.view.components.contactFilterLabel
+import auk.dialer.vroot.view.components.contactSortLabel
 import auk.dialer.vroot.view.components.AukLoadingIndicatorView
 import auk.dialer.vroot.view.components.AukPullToRefreshIndicator
 import auk.dialer.vroot.view.components.ScrollToTopButton
@@ -85,15 +90,14 @@ fun ContactScreenContent(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val contactsVM: ContactsViewModel = koinActivityViewModel()
-    val prefs = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.PreferenceManager>()
-    val filtersVisible by prefs.showHeaderFilters.collectAsState()
 
-    // Another filter is another list, read from its top. Kept where the last one was scrolled to,
+    // Another filter or order is another list, read from its top. Kept where the last one was scrolled to,
     // it would hide its first contacts, and an empty one would still offer to scroll back up.
     val selectedAccount by contactsVM.selectedAccount.collectAsState()
     val showPrivateOnly by contactsVM.showPrivateOnly.collectAsState()
     val showLocalOnly by contactsVM.showLocalOnly.collectAsState()
-    val filter = Triple(selectedAccount, showPrivateOnly, showLocalOnly)
+    val sortOrder by contactsVM.sortOrder.collectAsState()
+    val filter = listOf(selectedAccount, showPrivateOnly, showLocalOnly, sortOrder)
     var shownFilter by remember { mutableStateOf(filter) }
     LaunchedEffect(filter) {
         if (filter != shownFilter) {
@@ -171,16 +175,12 @@ fun ContactScreenContent(
                         label = "TopBarTransition"
                     ) { selecting ->
                         if (!selecting) {
-                            Column {
-                                TopBar(navigator, navigationTabLabel(PreferenceManager.TAB_CONTACTS), headerSearch)
-                                AnimatedVisibility(
-                                    visible = filtersVisible && !headerSearch.expanded,
-                                    enter = fadeIn() + expandVertically(),
-                                    exit = fadeOut() + shrinkVertically()
-                                ) {
-                                    filterBar()
-                                }
-                            }
+                            TopBar(
+                                navigator,
+                                navigationTabLabel(PreferenceManager.TAB_CONTACTS),
+                                headerSearch,
+                                filters = filterBar
+                            )
                         } else {
                             batchActionBar()
                         }
@@ -246,29 +246,51 @@ fun AccountFilterBar(viewModel: ContactsViewModel) {
     val selectedAccount by viewModel.selectedAccount.collectAsState()
     val showPrivateOnly by viewModel.showPrivateOnly.collectAsState()
     val showLocalOnly by viewModel.showLocalOnly.collectAsState()
+    val sortOrder by viewModel.sortOrder.collectAsState()
+    val displayOrder by viewModel.displayOrder.collectAsState()
+    var showSortSheet by remember { mutableStateOf(false) }
 
-    AukAccentFilterBar {
-        item {
-            AukFilterChip(stringResource(R.string.filter_all), selectedAccount == null && !showPrivateOnly && !showLocalOnly, {
+    if (showSortSheet) {
+        ContactSortSheet(
+            sortOrder = sortOrder,
+            displayOrder = displayOrder,
+            onSortOrder = viewModel::setSortOrder,
+            onDisplayOrder = viewModel::setDisplayOrder,
+            onDismissRequest = { showSortSheet = false }
+        )
+    }
+
+    var showFilterSheet by remember { mutableStateOf(false) }
+    if (showFilterSheet) {
+        ContactFilterSheet(
+            accounts = accounts,
+            selectedAccount = selectedAccount,
+            showLocalOnly = showLocalOnly,
+            showPrivateOnly = showPrivateOnly,
+            onAll = {
                 viewModel.selectAccount(null)
                 viewModel.setShowPrivateOnly(false)
                 viewModel.setShowLocalOnly(false)
-            }, isAllFilter = true, onAccentBar = true)
+            },
+            onLocalOnly = { viewModel.setShowLocalOnly(true) },
+            onPrivateOnly = { viewModel.setShowPrivateOnly(true) },
+            onAccount = viewModel::selectAccount,
+            onDismissRequest = { showFilterSheet = false }
+        )
+    }
+
+    AukAccentFilterBar {
+        item {
+            AukSortChip(contactSortLabel(sortOrder)) { showSortSheet = true }
         }
         item {
-            AukFilterChip(stringResource(R.string.label_local_memory), showLocalOnly, {
-                viewModel.setShowLocalOnly(true)
-            }, onAccentBar = true)
-        }
-        item {
-            AukFilterChip(stringResource(R.string.contact_filter_private), showPrivateOnly, {
-                viewModel.setShowPrivateOnly(true)
-            }, onAccentBar = true)
-        }
-        items(accounts) { account ->
-            AukFilterChip(ContactUtils.getFriendlyAccountName(LocalContext.current, account, LocalPrivacyMask.current), selectedAccount == account, {
-                viewModel.selectAccount(account)
-            }, onAccentBar = true)
+            AukFilterChip(
+                label = contactFilterLabel(selectedAccount, showLocalOnly, showPrivateOnly),
+                selected = selectedAccount != null || showLocalOnly || showPrivateOnly,
+                onClick = { showFilterSheet = true },
+                isAllFilter = true,
+                onAccentBar = true
+            )
         }
     }
 }

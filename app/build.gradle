@@ -13,7 +13,7 @@ def minutesTo2024 = 28_401_120L
 def versionCodeValue = (int) (System.currentTimeMillis().intdiv(60_000) - minutesTo2024)
 // Always three numbers: update checkers compare them one by one, and read "1.0"
 // as older than "1.0.0".
-def baseVersionName = "0.9.4-alpha"
+def baseVersionName = "0.9.6-alpha"
 
 // Signing details come from keystore.properties, or from the environment. The
 // file is untracked because it holds passwords, so see keystore.properties.example
@@ -79,6 +79,8 @@ android {
             // runs as smoothly. Not being debuggable turns BuildConfig.DEBUG off,
             // so the debug-only tools and logs are gated by DEBUG_TOOLS instead.
             initWith buildTypes.getByName('release')
+            // Names left as written, so the logs of the sampler read as code, not as a, b and c.
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-debug.pro'
             buildConfigField "boolean", "DEBUG_TOOLS", "true"
             // Same key as release, so Run in Android Studio installs over an
             // existing release build instead of demanding an uninstall.
@@ -161,10 +163,11 @@ base {
     archivesName = "AukDialer-${android.defaultConfig.versionName}"
 }
 
-// Non-debuggable builds ship an ART baseline profile: the libraries' own, plus the whole app
-// (src/main/baseline-prof.txt). The phone compiles what it lists ahead of time at its next
-// maintenance, screens not opened yet included, where it would otherwise only compile what the
-// user happened to run, and the first use of every other screen stutters until then.
+// Non-debuggable builds ship an ART baseline profile: the libraries' own, plus the whole app and
+// the libraries its screens run on (src/main/baseline-prof.txt). The phone compiles what it lists
+// ahead of time at its next maintenance, screens not opened yet included, where it would otherwise
+// only compile what the user happened to run, and the first use of every other screen stutters
+// until then.
 //
 // Run from Android Studio is the exception: Studio installs the profile beside the APK as a
 // separate .dm file, a step some devices refuse with INSTALL_BASELINE_PROFILE_FAILED, failing the

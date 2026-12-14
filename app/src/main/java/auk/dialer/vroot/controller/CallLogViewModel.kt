@@ -4,7 +4,10 @@ import auk.dialer.vroot.modal.`interface`.ICallLogRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import auk.dialer.vroot.modal.data.CallLogEntry
+import auk.dialer.vroot.modal.data.CallLogIndex
 import auk.dialer.vroot.modal.data.CallLogFilter
+import auk.dialer.vroot.modal.data.CallLogSort
+import auk.dialer.vroot.controller.util.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -22,18 +25,26 @@ import android.provider.CallLog
 
 class CallLogViewModel(
     private val callLogRepo: ICallLogRepository,
-    private val contentResolver: ContentResolver
+    private val contentResolver: ContentResolver,
+    private val preferenceManager: PreferenceManager
 ) : ViewModel() {
 
     /** One entry per call, for anything showing or deleting single calls. */
     private val _allCalls = MutableStateFlow<List<CallLogEntry>>(emptyList())
     val allCalls: StateFlow<List<CallLogEntry>> = _allCalls.asStateFlow()
 
+    /** The same calls, looked up by contact and number. */
+    private val _callIndex = MutableStateFlow(CallLogIndex())
+    val callIndex: StateFlow<CallLogIndex> = _callIndex.asStateFlow()
+
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     private val _selectedFilter = MutableStateFlow(CallLogFilter.All)
     val selectedFilter = _selectedFilter.asStateFlow()
+
+    private val _sortOrder = MutableStateFlow(CallLogSort.fromOrdinal(preferenceManager.getInt(PreferenceManager.KEY_CALL_LOG_SORT_ORDER, 0)))
+    val sortOrder = _sortOrder.asStateFlow()
 
     // The system writes the log several times as a call ends: those changes are taken as one.
     private val contentObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -65,6 +76,11 @@ class CallLogViewModel(
         _selectedFilter.value = newFilter
     }
 
+    fun setSortOrder(order: CallLogSort) {
+        preferenceManager.setInt(PreferenceManager.KEY_CALL_LOG_SORT_ORDER, order.ordinal)
+        _sortOrder.value = order
+    }
+
     fun fetchLogs() = reload(0)
 
     /** One load at a time, the latest: an older one finishing last would bring back deleted calls. */
@@ -76,7 +92,9 @@ class CallLogViewModel(
                 _isLoading.value = true
             }
             val calls = callLogRepo.getCalls()
+            val index = CallLogIndex(calls)
             ensureActive()
+            _callIndex.value = index
             _allCalls.value = calls
             _isLoading.value = false
         }

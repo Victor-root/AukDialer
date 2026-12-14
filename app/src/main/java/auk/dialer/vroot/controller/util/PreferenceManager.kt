@@ -304,6 +304,9 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_SHOW_HEADER_FILTERS = "show_header_filters"
         const val KEY_TRANSITION_STYLE = "transition_animation_style"
         const val TRANSITION_STYLE_NONE = 3
+        const val KEY_SORT_SHEET_POSITION = "sort_sheet_position"
+        const val SHEET_POSITION_TOP = 0
+        const val SHEET_POSITION_BOTTOM = 1
         const val KEY_DIALPAD_STYLE = "dialpad_style"
         const val KEY_VOICEMAIL_NUMBER = "voicemail_number"
         const val KEY_VOICEMAIL_VIBRATION = "voicemail_vibration"
@@ -358,6 +361,11 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_VISIBLE_ACCOUNTS = "visible_accounts"
         const val KEY_CONTACT_SORT_ORDER = "contact_sort_order"
         const val KEY_CONTACT_DISPLAY_ORDER = "contact_display_order"
+        const val KEY_CALL_LOG_SORT_ORDER = "call_log_sort_order"
+        const val KEY_VOICEMAIL_SORT_ORDER = "voicemail_sort_order"
+        const val KEY_RECORDINGS_SORT_ORDER = "recordings_sort_order"
+        const val KEY_FAVORITES_SORT_ORDER = "favorites_sort_order"
+        const val KEY_FAVORITES_LAYOUT = "favorites_layout"
         const val KEY_CALL_RECORDING = "call_recording"
         const val KEY_CALL_RECORDING_AUTO = "call_recording_auto"
         const val KEY_RECORDING_LOCATION = "recording_location"

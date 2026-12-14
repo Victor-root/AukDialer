@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.components.mainPageBottom
+import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.Manifest
 import android.view.HapticFeedbackConstants
@@ -17,6 +18,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.*
@@ -39,7 +43,20 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.CallLogViewModel
 import auk.dialer.vroot.controller.ContactsViewModel
+import auk.dialer.vroot.controller.util.nameCollator
+import auk.dialer.vroot.controller.util.subtitle
+import auk.dialer.vroot.modal.data.FavoritesLayout
+import auk.dialer.vroot.modal.data.FavoritesSort
+import auk.dialer.vroot.view.components.AukExpressiveCardSegment
+import auk.dialer.vroot.view.components.AukListItem
+import auk.dialer.vroot.view.components.FavoritesSortSheet
+import auk.dialer.vroot.modal.data.sortingLastName
+import auk.dialer.vroot.view.components.SortOnlyFilterBar
+import auk.dialer.vroot.view.components.favoritesSortChoices
+import auk.dialer.vroot.view.components.rememberSortByLastName
+import auk.dialer.vroot.view.components.rememberTabSort
 import auk.dialer.vroot.controller.util.ContactUtils
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.Contact
@@ -54,7 +71,6 @@ import auk.dialer.vroot.view.components.aukWiggle
 import auk.dialer.vroot.view.screen.transitions.NoTransitions
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
@@ -71,8 +87,18 @@ fun FavoritesScreen(navController: NavController, navigator: DestinationsNavigat
 fun FavoritesScreenContent(
     navController: NavController,
     navigator: DestinationsNavigator,
-    showTopBar: Boolean = true
+    showTopBar: Boolean = true,
+    onFilterBarChange: ((@Composable () -> Unit) -> Unit)? = null
 ) {
+    LaunchedEffect(Unit) {
+        onFilterBarChange?.invoke {
+            val current = rememberTabSort(PreferenceManager.KEY_FAVORITES_SORT_ORDER, FavoritesSort.entries)
+            val layout = rememberTabSort(PreferenceManager.KEY_FAVORITES_LAYOUT, FavoritesLayout.entries)
+            SortOnlyFilterBar(favoritesSortChoices().first { it.value == current.value }.label) { dismiss ->
+                FavoritesSortSheet(current.value, current.set, layout.value, layout.set, dismiss)
+            }
+        }
+    }
     val permState = rememberPermissionState(Manifest.permission.READ_CONTACTS)
     val isGranted = permState.status == PermissionStatus.Granted
 
@@ -82,7 +108,7 @@ fun FavoritesScreenContent(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             if (showTopBar) {
-                TopBar(navigator, navigationTabLabel(PreferenceManager.TAB_FAVORITES), headerSearch, hasFilters = false)
+                TopBar(navigator, navigationTabLabel(PreferenceManager.TAB_FAVORITES), headerSearch)
             }
         },
         contentWindowInsets = WindowInsets(0)
@@ -108,6 +134,7 @@ fun FavoritesScreenContent(
 @Composable
 private fun FavoritesGridContent(navigator: DestinationsNavigator) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
+    val contactPage = rememberContactPageOpener(navigator)
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
     val allContacts by contactsVM.allContacts.collectAsState()
@@ -123,19 +150,40 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
         prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0)
     }
 
-    val favorites = remember(allContacts, settingsState) {
-        val favContacts = allContacts.filter { it.isFavorite }
-        val order = prefs.getFavoritesOrder()
-        favContacts.sortedWith(compareBy<Contact> { contact ->
-            val index = order.indexOf(contact.id)
-            if (index != -1) index else Int.MAX_VALUE
-        }.thenBy { it.name })
+    val sort = rememberTabSort(PreferenceManager.KEY_FAVORITES_SORT_ORDER, FavoritesSort.entries)
+    val sortByLastName = rememberSortByLastName()
+    val callLogVM: CallLogViewModel = koinActivityViewModel()
+    val calls by callLogVM.allCalls.collectAsState()
+    LaunchedEffect(sort.value) {
+        if (sort.value == FavoritesSort.MostCalled) callLogVM.fetchLogs()
     }
+
+    val favorites = remember(allContacts, settingsState, sort.value, sortByLastName, calls) {
+        val favContacts = allContacts.filter { it.isFavorite }
+        val collator = nameCollator()
+        when (sort.value) {
+            FavoritesSort.Manual -> {
+                val order = prefs.getFavoritesOrder()
+                favContacts.sortedWith(compareBy<Contact> { contact ->
+                    val index = order.indexOf(contact.id)
+                    if (index != -1) index else Int.MAX_VALUE
+                }.thenBy { it.name })
+            }
+            FavoritesSort.Name -> favContacts.sortedWith(compareBy(collator) { if (sortByLastName) it.sortingLastName() else it.name })
+            FavoritesSort.MostCalled -> {
+                val callCount = calls.groupingBy { it.contactId }.eachCount()
+                favContacts.sortedWith(compareByDescending<Contact> { callCount[it.id] ?: 0 }.thenBy(collator) { it.name })
+            }
+        }
+    }
+    val layout = rememberTabSort(PreferenceManager.KEY_FAVORITES_LAYOUT, FavoritesLayout.entries)
+    // Rows have no dragging: the order of a grid is set by moving its pictures.
+    val canReorder = sort.value == FavoritesSort.Manual && layout.value == FavoritesLayout.Grid
 
     val items = remember { mutableStateListOf<Contact>() }
     LaunchedEffect(favorites) { items.syncWith(favorites) }
 
-    var isEditing by rememberSaveable(favorites.isEmpty()) { mutableStateOf(false) }
+    var isEditing by rememberSaveable(favorites.isEmpty(), canReorder) { mutableStateOf(false) }
 
     val dragDropState = rememberGridDragDropState(gridState) { from, to ->
         items.add(to, items.removeAt(from))
@@ -149,6 +197,11 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
 
     if (items.isEmpty()) {
         EmptyFavoritesState()
+        return
+    }
+
+    if (layout.value == FavoritesLayout.List) {
+        FavoritesList(items, displayOrder, navigator)
         return
     }
 
@@ -170,16 +223,18 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
-            TextButton(onClick = {
-                if (isEditing) prefs.setFavoritesOrder(items.map { it.id })
-                isEditing = !isEditing
-            }) {
-                Text(
-                    text = if (isEditing) stringResource(R.string.action_done) else stringResource(R.string.action_edit),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+            if (canReorder) {
+                TextButton(onClick = {
+                    if (isEditing) prefs.setFavoritesOrder(items.map { it.id })
+                    isEditing = !isEditing
+                }) {
+                    Text(
+                        text = if (isEditing) stringResource(R.string.action_done) else stringResource(R.string.action_edit),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         }
 
@@ -233,9 +288,7 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                     isEditing = isEditing,
                     isDragging = dragging,
                     onUnfavorite = { contactsVM.toggleFavorite(contact) },
-                    onOpen = {
-                        navigator.navigate(ContactDetailsScreenDestination(contactId = contact.id))
-                    },
+                    onOpen = { contactPage.open(contact.id) },
                     onCall = {
                         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                         callLauncher.dial("", contact)
@@ -307,6 +360,49 @@ private fun FavoriteGridItem(
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface
         )
+    }
+}
+
+@Composable
+private fun FavoritesList(items: List<Contact>, displayOrder: Int, navigator: DestinationsNavigator) {
+    val callLauncher = rememberCallLauncher()
+    val contactPage = rememberContactPageOpener(navigator)
+    val privacy = LocalPrivacyMask.current
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 8.dp, bottom = mainPageBottom(100.dp))
+    ) {
+        itemsIndexed(items, key = { _, contact -> contact.id }) { index, contact ->
+            val isLast = index == items.lastIndex
+            AukExpressiveCardSegment(
+                isFirst = index == 0,
+                isLast = isLast,
+                isCompact = true,
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = if (isLast) 8.dp else 0.dp)
+            ) {
+                AukListItem(
+                    headline = privacy.name(contact.name, ContactUtils.formatContactName(contact.name, displayOrder)),
+                    supporting = contact.subtitle?.let(privacy::text),
+                    headlineMaxLines = 2,
+                    avatarName = contact.name,
+                    photoUri = contact.photoUri,
+                    onClick = { contactPage.open(contact.id) },
+                    isCompact = true,
+                    trailingContent = {
+                        IconButton(onClick = { callLauncher.dial("", contact) }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Call,
+                                contentDescription = stringResource(R.string.action_call),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                )
+            }
+        }
     }
 }
 

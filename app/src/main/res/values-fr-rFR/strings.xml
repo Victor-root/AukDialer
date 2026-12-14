@@ -789,7 +789,6 @@
     <string name="settings_call_waiting_check">Vérifier l’état actuel</string>
     <string name="call_waiting_answer_hold">Répondre et mettre en attente</string>
     <string name="call_waiting_end_and_answer">Raccrocher et répondre</string>
-    <string name="call_swap">Permuter</string>
     <string-array name="palette_color_names">
         <item>Violet</item>
         <item>Rouge</item>
@@ -822,4 +821,37 @@
     <string name="settings_bottom_nav_style_floating">Barre flottante séparée</string>
     <string name="settings_bottom_nav_style_side_menu">Disponible lorsque le menu latéral est désactivé</string>
     <string name="nav_more_tabs">Plus</string>
+    <string name="sort_group_by">Classer par</string>
+    <string name="sort_group_display">Affichage</string>
+    <string name="contact_sort_title">Trier les contacts</string>
+    <string name="contact_sort_first_name">Prénom</string>
+    <string name="contact_sort_last_name">Nom de famille</string>
+    <string name="contact_display_first_last">Prénom Nom</string>
+    <string name="contact_display_last_first">Nom, Prénom</string>
+    <string name="call_sort_title">Trier les appels</string>
+    <string name="call_sort_newest">Plus récents d\'abord</string>
+    <string name="call_sort_newest_hint">Groupés par jour</string>
+    <string name="call_sort_oldest">Plus anciens d\'abord</string>
+    <string name="call_sort_most_called">Les plus appelés</string>
+    <string name="call_sort_most_called_hint">Total par correspondant</string>
+    <string name="call_sort_name">Nom (A à Z)</string>
+    <string name="call_sort_name_hint">Une ligne par correspondant</string>
+    <string name="contact_filter_title">Filtrer les contacts</string>
+    <string name="sort_unread_first">Non lus d\'abord</string>
+    <string name="sort_unread_first_hint">Puis ceux déjà écoutés</string>
+    <string name="sort_header_unread">Non lus</string>
+    <string name="sort_header_heard">Écoutés</string>
+    <string name="sort_longest_first">Plus longs d\'abord</string>
+    <string name="voicemail_sort_name">Appelant (A à Z)</string>
+    <string name="voicemail_sort_title">Trier les messages</string>
+    <string name="recordings_sort_title">Trier les enregistrements</string>
+    <string name="favorites_sort_title">Trier les favoris</string>
+    <string name="favorites_sort_manual">Mon ordre</string>
+    <string name="favorites_sort_manual_hint">L\'ordre choisi en les déplaçant</string>
+    <string name="favorites_layout_grid">Grille</string>
+    <string name="favorites_layout_list">Liste</string>
+    <string name="settings_interface_sheet_position">Menus de tri et de filtre</string>
+    <string name="settings_interface_sheet_position_supporting">D\'où ils s\'ouvrent</string>
+    <string name="settings_interface_sheet_top">Haut</string>
+    <string name="settings_interface_sheet_bottom">Bas</string>
 </resources>

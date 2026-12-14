@@ -28,7 +28,6 @@ import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.controller.CallLogViewModel
 import auk.dialer.vroot.controller.ContactsViewModel
 import auk.dialer.vroot.controller.util.groupedByDay
-import auk.dialer.vroot.controller.util.areNumbersEqual
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.CallLogFilter
 import auk.dialer.vroot.modal.data.CallLogEntry
@@ -87,12 +86,10 @@ fun CallLogFullScreen(
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val allContacts by contactsVM.allContacts.collectAsState()
 
-    val filteredLogsByContact = remember(allLogs, contactId, phoneNumber) {
+    val callIndex by viewModel.callIndex.collectAsState()
+    val filteredLogsByContact = remember(allLogs, callIndex, contactId, phoneNumber) {
         if (contactId == null && phoneNumber == null) allLogs
-        else allLogs.filter { log ->
-            (contactId != null && contactId != "null" && log.contactId == contactId) || 
-            (phoneNumber != null && areNumbersEqual(log.number, phoneNumber))
-        }
+        else callIndex.callsOf(contactId?.takeIf { it != "null" }, listOfNotNull(phoneNumber))
     }
 
     val privacy = LocalPrivacyMask.current

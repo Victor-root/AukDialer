@@ -91,24 +91,27 @@ fun ContactEditScreen(
     val availableAccounts by contactsVM.availableAccounts.collectAsState()
     val context = LocalContext.current
 
-    val initialSplit = remember { splitDisplayName(initialName ?: "") }
+    // Opened from its page, the contact is already loaded in full: the form opens filled, rather than
+    // filling up, its labels moving, as the screen slides in.
+    val cached = remember { contactId?.takeIf { it != "0" && it != "null" }?.let(contactsVM::cachedFullContact) }
+    val initialSplit = remember { cached?.let(::editableName) ?: splitDisplayName(initialName ?: "") }
     var givenName by remember { mutableStateOf(initialSplit.first) }
     var familyName by remember { mutableStateOf(initialSplit.second) }
-    var nickname by remember { mutableStateOf("") }
-    var company by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
-    var photoUri by remember { mutableStateOf<String?>(null) }
-    var selectedAccount by remember { mutableStateOf<Account?>(null) }
-    var isPrivate by remember { mutableStateOf(false) }
+    var nickname by remember { mutableStateOf(cached?.nickname ?: "") }
+    var company by remember { mutableStateOf(cached?.company ?: "") }
+    var notes by remember { mutableStateOf(cached?.notes ?: "") }
+    var photoUri by remember { mutableStateOf(cached?.photoUri) }
+    var selectedAccount by remember { mutableStateOf(cached?.takeIf { !it.isPrivate }?.account()) }
+    var isPrivate by remember { mutableStateOf(cached?.isPrivate ?: false) }
     // What this screen does not edit is carried over from it, or saving would wipe it.
-    var loadedContact by remember { mutableStateOf<Contact?>(null) }
+    var loadedContact by remember { mutableStateOf(cached) }
     // Set when the system only takes new contacts into this cloud account, not into device storage.
     var cloudDefaultAccount by remember { mutableStateOf<Account?>(null) }
 
-    val phones = remember { mutableStateListOf(PhoneNumberEntry("")) }
-    val emails = remember { mutableStateListOf(EmailEntry("")) }
-    val addresses = remember { mutableStateListOf(AddressEntry("")) }
-    val events = remember { mutableStateListOf<ContactEvent>() }
+    val phones = remember { editablePhones(cached).toMutableStateList() }
+    val emails = remember { editableEmails(cached).toMutableStateList() }
+    val addresses = remember { editableAddresses(cached).toMutableStateList() }
+    val events = remember { cached?.events.orEmpty().toMutableStateList() }
 
     val displayName = "${givenName.trim()} ${familyName.trim()}".trim()
 
@@ -135,13 +138,10 @@ fun ContactEditScreen(
         cloudDefaultAccount = contactsVM.getCloudDefaultAccount()
         if (contactId != null && contactId != "0" && contactId != "null") {
             val existing = contactsVM.getFullContactById(contactId)
-            if (existing != null) {
+            // Rewritten only if it changed since the form was filled.
+            if (existing != null && existing != loadedContact) {
                 loadedContact = existing
-                val split = if (!existing.givenName.isNullOrBlank() || !existing.familyName.isNullOrBlank()) {
-                    (existing.givenName ?: "") to (existing.familyName ?: "")
-                } else {
-                    splitDisplayName(existing.name)
-                }
+                val split = editableName(existing)
                 givenName = split.first
                 familyName = split.second
                 nickname = existing.nickname ?: ""
@@ -152,39 +152,14 @@ fun ContactEditScreen(
                 if (selectedAccount == null && !existing.isPrivate) {
                     selectedAccount = existing.account()
                 }
-
                 phones.clear()
-                val existingPhones = existing.phones.ifEmpty {
-                    existing.phoneNumbers.map { PhoneNumberEntry(it) }
-                }
-                if (existingPhones.isNotEmpty()) {
-                    phones.addAll(existingPhones)
-                } else {
-                    phones.add(PhoneNumberEntry(""))
-                }
-
+                phones.addAll(editablePhones(existing))
                 emails.clear()
-                val existingEmails = existing.emailEntries.ifEmpty {
-                    existing.emails.map { EmailEntry(it) }
-                }
-                if (existingEmails.isNotEmpty()) {
-                    emails.addAll(existingEmails)
-                } else {
-                    emails.add(EmailEntry(""))
-                }
-
+                emails.addAll(editableEmails(existing))
                 events.clear()
                 events.addAll(existing.events)
-
                 addresses.clear()
-                val existingAddresses = existing.addressEntries.ifEmpty {
-                    existing.addresses.map { AddressEntry(it) }
-                }
-                if (existingAddresses.isNotEmpty()) {
-                    addresses.addAll(existingAddresses)
-                } else {
-                    addresses.add(AddressEntry(""))
-                }
+                addresses.addAll(editableAddresses(existing))
             }
         } else {
             if (selectedAccount == null) {
@@ -687,6 +662,27 @@ fun splitDisplayName(full: String): Pair<String, String> {
         parts.first() to parts.drop(1).joinToString(" ")
     }
 }
+
+/** The given and family names the form edits, split from the display name if the contact has none. */
+private fun editableName(contact: Contact): Pair<String, String> =
+    if (!contact.givenName.isNullOrBlank() || !contact.familyName.isNullOrBlank()) {
+        (contact.givenName ?: "") to (contact.familyName ?: "")
+    } else {
+        splitDisplayName(contact.name)
+    }
+
+// Each list holds one empty field at least, to type the first entry into.
+private fun editablePhones(contact: Contact?): List<PhoneNumberEntry> =
+    contact?.phones.orEmpty().ifEmpty { contact?.phoneNumbers.orEmpty().map { PhoneNumberEntry(it) } }
+        .ifEmpty { listOf(PhoneNumberEntry("")) }
+
+private fun editableEmails(contact: Contact?): List<EmailEntry> =
+    contact?.emailEntries.orEmpty().ifEmpty { contact?.emails.orEmpty().map { EmailEntry(it) } }
+        .ifEmpty { listOf(EmailEntry("")) }
+
+private fun editableAddresses(contact: Contact?): List<AddressEntry> =
+    contact?.addressEntries.orEmpty().ifEmpty { contact?.addresses.orEmpty().map { AddressEntry(it) } }
+        .ifEmpty { listOf(AddressEntry("")) }
 
 /** A phone number or email whose type is picked from its own icon, which then shows that type. */
 @Composable

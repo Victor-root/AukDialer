@@ -96,6 +96,7 @@ fun NavigationStylesScreen(
                             search = rememberHeaderSearchState(),
                             style = topStyle,
                             onMenuClick = if (sideMenu) ({}) else null,
+                            filters = {},
                             actionsEnabled = false,
                             animate = false
                         )

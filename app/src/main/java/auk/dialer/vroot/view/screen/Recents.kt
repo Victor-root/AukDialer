@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.components.mainPageBottom
+import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.LocalMainPageBottomInset
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.Manifest
@@ -41,7 +42,6 @@ import auk.dialer.vroot.view.components.*
 import auk.dialer.vroot.controller.util.PreferenceManager
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -61,7 +61,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import auk.dialer.vroot.controller.ContactsViewModel
 import auk.dialer.vroot.modal.data.CallLogFilter
+import auk.dialer.vroot.modal.data.CallLogSort
+import auk.dialer.vroot.modal.data.foldedByCaller
 import auk.dialer.vroot.modal.data.groupedConsecutive
+import auk.dialer.vroot.controller.util.groupedByInitial
 import auk.dialer.vroot.modal.data.CallLogEntry
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.displayLabel
@@ -92,7 +95,6 @@ fun RecentScreenContent(
     val context = LocalContext.current
     val viewModel: CallLogViewModel = koinActivityViewModel()
     val prefs = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.PreferenceManager>()
-    val filtersVisible by prefs.showHeaderFilters.collectAsState()
 
     var selectedEntries by remember { mutableStateOf(setOf<CallLogEntry>()) }
 
@@ -160,7 +162,21 @@ fun RecentScreenContent(
     }
 
     val filterChipsRow: @Composable () -> Unit = {
+        val sort by viewModel.sortOrder.collectAsState()
+        var showSortSheet by remember { mutableStateOf(false) }
+        if (showSortSheet) {
+            SortChoiceSheet(
+                title = stringResource(R.string.call_sort_title),
+                choices = callLogSortChoices(),
+                selected = sort,
+                onSelect = viewModel::setSortOrder,
+                onDismissRequest = { showSortSheet = false }
+            )
+        }
         AukAccentFilterBar {
+            item {
+                AukSortChip(callLogSortChoices().first { it.value == sort }.label) { showSortSheet = true }
+            }
             items(CallLogFilter.entries) { filter ->
                 AukFilterChip(
                     label = filter.displayLabel(),
@@ -194,16 +210,12 @@ fun RecentScreenContent(
                     label = "TopBarTransition"
                 ) { selecting ->
                     if (!selecting) {
-                        Column {
-                            TopBar(navigator, navigationTabLabel(PreferenceManager.TAB_RECENTS), headerSearch)
-                            AnimatedVisibility(
-                                visible = filtersVisible && !headerSearch.expanded,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically()
-                            ) {
-                                filterChipsRow()
-                            }
-                        }
+                        TopBar(
+                            navigator,
+                            navigationTabLabel(PreferenceManager.TAB_RECENTS),
+                            headerSearch,
+                            filters = filterChipsRow
+                        )
                     } else {
                         batchActionBar()
                     }
@@ -389,6 +401,7 @@ fun CallLogFullContent(
     if (isGranted) {
         val viewModel: CallLogViewModel = koinActivityViewModel()
         val contactsVM: ContactsViewModel = koinActivityViewModel()
+        val contactPage = rememberContactPageOpener(navigator)
         val prefs = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.PreferenceManager>()
         val settingsState by prefs.settingsChanged.collectAsState()
         ListScrollHaptics(listState, prefs)
@@ -448,16 +461,17 @@ fun CallLogFullContent(
 
         val isLoading by viewModel.isLoading.collectAsState()
         val selectedFilter by viewModel.selectedFilter.collectAsState()
+        val sort by viewModel.sortOrder.collectAsState()
         // Nothing left to edit once the last favorite goes: the next one added must not arrive wiggling.
         var isEditingFavorites by rememberSaveable(selectedFilter, mergeFavorites, favorites.isEmpty()) {
             mutableStateOf(false)
         }
         // Another filter is another list, read from its top: kept where the last one was scrolled to,
         // its first calls would sit hidden above the screen.
-        var shownFilter by remember { mutableStateOf(selectedFilter) }
-        LaunchedEffect(selectedFilter) {
-            if (selectedFilter != shownFilter) {
-                shownFilter = selectedFilter
+        var shownFilter by remember { mutableStateOf(selectedFilter to sort) }
+        LaunchedEffect(selectedFilter, sort) {
+            if (selectedFilter to sort != shownFilter) {
+                shownFilter = selectedFilter to sort
                 listState.scrollToItem(0)
             }
         }
@@ -466,7 +480,7 @@ fun CallLogFullContent(
         val blockLogVisibility = prefs.getInt(auk.dialer.vroot.controller.util.PreferenceManager.KEY_BLOCK_LOG_VISIBILITY, 0)
         val displayOrder = remember(settingsState) { prefs.getInt(auk.dialer.vroot.controller.util.PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0) }
 
-        val filteredLogs = remember(logs, selectedFilter, blockLogVisibility) {
+        val filteredLogs = remember(logs, selectedFilter, blockLogVisibility, sort) {
             val baseLogs = if (blockLogVisibility == 0) logs.filter { !it.isBlocked } else logs
 
             when (selectedFilter) {
@@ -475,12 +489,26 @@ fun CallLogFullContent(
                 CallLogFilter.Incoming -> baseLogs.filter { it.type == CallLog.Calls.INCOMING_TYPE }
                 CallLogFilter.Outgoing -> baseLogs.filter { it.type == CallLog.Calls.OUTGOING_TYPE }
                 CallLogFilter.Contacts -> baseLogs.filter { it.contactId != null }
-            }.groupedConsecutive()
+            }.let { calls ->
+                when (sort) {
+                    CallLogSort.Newest -> calls.groupedConsecutive()
+                    CallLogSort.Oldest -> calls.asReversed().groupedConsecutive()
+                    // The sort is stable: callers called as often stay newest first.
+                    CallLogSort.MostCalled -> calls.foldedByCaller().sortedByDescending { it.count }
+                    CallLogSort.Name -> calls.foldedByCaller()
+                }
+            }
         }
 
         val today = rememberCurrentDay()
-        val groupedLogs = remember(filteredLogs, today) {
-            filteredLogs.groupedByDay(context) { it.date }
+        val sortByLastName = rememberSortByLastName()
+        val groupedLogs = remember(filteredLogs, today, sort, sortByLastName) {
+            when (sort) {
+                CallLogSort.Newest, CallLogSort.Oldest -> filteredLogs.groupedByDay(context) { it.date }
+                // One list under no header: the order is the point, not a day or a letter.
+                CallLogSort.MostCalled -> if (filteredLogs.isEmpty()) emptyMap() else mapOf("" to filteredLogs)
+                CallLogSort.Name -> filteredLogs.groupedByInitial(sortByLastName)
+            }
         }
 
         val pullToRefreshState = rememberPullToRefreshState()
@@ -660,12 +688,14 @@ fun CallLogFullContent(
                         }
 
                         groupedLogs.entries.forEachIndexed { groupIndex, (header, logsInGroup) ->
-                            item(key = "header:$header", contentType = "header") {
-                                val hasItemAbove = groupIndex > 0 || showFavorites
-                                AukSectionHeader(
-                                    title = header,
-                                    modifier = Modifier.padding(top = if (hasItemAbove) 4.dp else 0.dp)
-                                )
+                            if (header.isNotEmpty()) {
+                                item(key = "header:$header", contentType = "header") {
+                                    val hasItemAbove = groupIndex > 0 || showFavorites
+                                    AukSectionHeader(
+                                        title = header,
+                                        modifier = Modifier.padding(top = if (hasItemAbove) 4.dp else 0.dp)
+                                    )
+                                }
                             }
                             itemsIndexed(
                                 logsInGroup,
@@ -697,12 +727,7 @@ fun CallLogFullContent(
                                             if (selectedEntries.isNotEmpty()) {
                                                 onToggleSelection(log)
                                             } else if (log.number.isNotEmpty()) {
-                                                navigator.navigate(
-                                                    ContactDetailsScreenDestination(
-                                                        contactId = log.contactId ?: "null",
-                                                        phoneNumber = log.number
-                                                    )
-                                                )
+                                                contactPage.open(log.contactId ?: "null", log.number)
                                             }
                                         },
                                         onButtonClick = { log ->

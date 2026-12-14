@@ -126,7 +126,7 @@ fun ContactDetailsScreen(
     val callLogViewModel: CallLogViewModel = koinActivityViewModel()
     val copyToClipboard = rememberClipboardCopy()
 
-    val allLogs by callLogViewModel.allCalls.collectAsState()
+    val callIndex by callLogViewModel.callIndex.collectAsState()
 
     // What is already known of the contact, so the page slides in whole rather than loading.
     var fullContact by remember {
@@ -135,7 +135,10 @@ fun ContactDetailsScreen(
     // The voicemail line stands in for a contact but is none: no favorite, edit, ringtone, storage
     // or delete applies to it, and the contacts database would refuse each of them.
     val isVoicemailEntry = fullContact?.id == "voicemail"
-    var isFullLoading by remember { mutableStateOf(fullContact == null) }
+    // A number with no contact behind it has nothing to wait for: the page is its number and its
+    // calls, shown at once, and a contact the number turns out to belong to replaces them.
+    val isNumberOnly = contactId == null || contactId == "null"
+    var isFullLoading by remember { mutableStateOf(fullContact == null && !(isNumberOnly && phoneNumber != null)) }
     val scope = rememberCoroutineScope()
 
     suspend fun loadContact(): Contact? {
@@ -285,11 +288,8 @@ fun ContactDetailsScreen(
         }
     }
 
-    val contactLogs = remember(fullContact, phoneNumber, allLogs) {
-        allLogs.filter { log ->
-            (fullContact != null && (log.contactId == fullContact!!.id || fullContact!!.phoneNumbers.any { num -> areNumbersEqual(log.number, num) })) ||
-                    (phoneNumber != null && areNumbersEqual(log.number, phoneNumber))
-        }
+    val contactLogs = remember(fullContact, phoneNumber, callIndex) {
+        callIndex.callsOf(fullContact?.id, fullContact?.phoneNumbers.orEmpty() + listOfNotNull(phoneNumber))
     }
 
     val isFavorite = fullContact?.isFavorite ?: false
