@@ -71,6 +71,16 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         prefs.edit().putString(key, value).apply()
     }
 
+    fun getTopBarStyle(): Int {
+        val legacyDefault = when {
+            !prefs.contains(KEY_FLOATING_TOP_BAR) -> TOP_BAR_MINIMAL
+            getBoolean(KEY_FLOATING_TOP_BAR, false) -> TOP_BAR_FLOATING
+            else -> TOP_BAR_ATTACHED
+        }
+        return getInt(KEY_TOP_BAR_STYLE, legacyDefault).takeIf { it in TOP_BAR_ATTACHED..TOP_BAR_MINIMAL }
+            ?: legacyDefault
+    }
+
     fun getInt(key: String, defaultValue: Int): Int {
         return try {
             prefs.getInt(key, defaultValue)
@@ -268,6 +278,12 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_GRADIENT_AVATARS = "gradient_avatars"
         const val KEY_SHOW_PICTURE = "show_picture"
         const val KEY_ICON_ONLY_NAV = "icon_only_nav"
+        const val TOP_BAR_ATTACHED = 0
+        const val TOP_BAR_FLOATING = 1
+        const val TOP_BAR_MINIMAL = 2
+        const val KEY_TOP_BAR_STYLE = "top_bar_style"
+        const val KEY_FLOATING_TOP_BAR = "floating_top_bar"
+        const val KEY_FLOATING_BOTTOM_NAV = "floating_bottom_nav"
         const val KEY_FLIP_BOTTOM_NAV = "flip_bottom_nav"
         const val KEY_DEFAULT_BOTTOM_NAV = "default_bottom_nav"
         const val KEY_DTMF_TONE = "dtmf_tone"
@@ -287,6 +303,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_SHOW_DIVIDERS = "show_dividers"
         const val KEY_SHOW_HEADER_FILTERS = "show_header_filters"
         const val KEY_TRANSITION_STYLE = "transition_animation_style"
+        const val TRANSITION_STYLE_NONE = 3
         const val KEY_SORT_SHEET_POSITION = "sort_sheet_position"
         const val SHEET_POSITION_TOP = 0
         const val SHEET_POSITION_BOTTOM = 1

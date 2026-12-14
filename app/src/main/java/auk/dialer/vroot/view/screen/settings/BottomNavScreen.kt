@@ -58,7 +58,11 @@ fun BottomNavScreen(
     var order by remember { mutableStateOf(prefs.getBottomNavOrder()) }
     var hidden by remember { mutableStateOf(prefs.getHiddenBottomNavTabs()) }
 
-    val visibleTabs = order.filter { !hidden.contains(it) }
+    val visibleTabs = order.filter { it !in hidden }.ifEmpty { listOf(PreferenceManager.TAB_RECENTS) }
+    val sideMenu = prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false)
+    val iconOnly = prefs.getBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, false)
+    val defaultTab = prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)
+    val floating = prefs.getBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, false)
 
     fun persist(newOrder: List<Int>, newHidden: Set<Int>) {
         order = newOrder
@@ -96,36 +100,10 @@ fun BottomNavScreen(
                 )
             }
 
-            item {
-                AukExpressiveCard(title = stringResource(R.string.settings_bottom_nav_preview)) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            visibleTabs.forEach { tabId ->
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(
-                                        navigationTabIcon(tabId),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(
-                                        navigationTabLabel(tabId),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
+            if (!sideMenu) {
+                item {
+                    AukExpressiveCard(title = stringResource(R.string.settings_bottom_nav_preview)) {
+                        BottomNavigationPreview(visibleTabs, iconOnly, floating, defaultTab)
                     }
                 }
             }

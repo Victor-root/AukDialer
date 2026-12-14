@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -29,13 +30,18 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.view.components.MainNavigationBar
 import auk.dialer.vroot.view.theme.aukAvatarShape
 import auk.dialer.vroot.view.theme.callColors
 
@@ -171,5 +177,22 @@ fun CardRoundnessPreview(roundnessDp: Int) {
             .size(width = 38.dp, height = 26.dp)
             .background(scheme.surfaceContainerHighest, RoundedCornerShape(cornerRadius))
             .border(1.dp, scheme.outlineVariant, RoundedCornerShape(cornerRadius))
+    )
+}
+
+@Composable
+internal fun BottomNavigationPreview(visibleTabs: List<Int>, iconOnly: Boolean, floating: Boolean, defaultTab: Int) {
+    var previewTab by rememberSaveable(defaultTab) { mutableIntStateOf(defaultTab) }
+    val selected = previewTab.takeIf { it in visibleTabs } ?: visibleTabs.first()
+    MainNavigationBar(
+        tabIds = visibleTabs,
+        selectedTab = selected,
+        iconOnly = iconOnly,
+        floating = floating,
+        onDialpadClick = if (floating && PreferenceManager.TAB_RECENTS in visibleTabs) {
+            {}
+        } else null,
+        onTabSelected = { previewTab = it },
+        windowInsets = WindowInsets(0)
     )
 }

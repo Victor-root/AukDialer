@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.layout.*
@@ -22,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.res.stringResource
@@ -46,6 +49,7 @@ fun HeaderSearchContent(
     search: HeaderSearchState,
     navigator: DestinationsNavigator,
     modifier: Modifier = Modifier,
+    animate: Boolean = true,
     content: @Composable () -> Unit
 ) {
     // The screen's own content stays built under the results, out of sight, touch and accessibility:
@@ -53,7 +57,7 @@ fun HeaderSearchContent(
     // in one frame.
     val transition = updateTransition(search.expanded, label = "HeaderSearchContent")
     val contentAlpha by transition.animateFloat(
-        transitionSpec = { spring(stiffness = Spring.StiffnessMediumLow) },
+        transitionSpec = { if (animate) spring(stiffness = Spring.StiffnessMediumLow) else snap() },
         label = "HeaderSearchContentAlpha"
     ) { searching -> if (searching) 0f else 1f }
     // While the search is open or on its way, the content keeps the size it had without it, at the
@@ -83,7 +87,11 @@ fun HeaderSearchContent(
                 placeable.place(0, constraints.maxHeight - placeable.height)
             }
         }
-        transition.AnimatedVisibility(visible = { it }, enter = fadeIn(), exit = fadeOut()) {
+        transition.AnimatedVisibility(
+            visible = { it },
+            enter = if (animate) fadeIn() else EnterTransition.None,
+            exit = if (animate) fadeOut() else ExitTransition.None
+        ) {
             val permState = rememberPermissionState(Manifest.permission.READ_CONTACTS)
             ContactSearchResults(
                 query = search.query,
@@ -122,6 +130,8 @@ private fun ContactSearchResults(
     val prefs = koinInject<PreferenceManager>()
     val callLauncher = rememberCallLauncher()
     val contactPage = rememberContactPageOpener(navigator)
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val settingsState by prefs.settingsChanged.collectAsState()
     val roundness = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CARD_ROUNDNESS, 28) }
     val listState = rememberLazyListState()
@@ -244,6 +254,8 @@ private fun ContactSearchResults(
                                                     avatarName = contact.name,
                                                     photoUri = contact.photoUri,
                                                     onClick = {
+                                                        focusManager.clearFocus()
+                                                        keyboardController?.hide()
                                                         contactPage.open(contact.id)
                                                     }
                                                 )

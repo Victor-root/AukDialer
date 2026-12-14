@@ -53,6 +53,7 @@ import auk.dialer.vroot.view.theme.accentColorFromSeed
 import auk.dialer.vroot.view.theme.KEY_CUSTOM_PRIMARY_COLOR
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.NavigationStylesScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.BottomNavScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
@@ -181,7 +182,7 @@ fun InterfaceScreen(
         stringResource(R.string.option_standard) to 0,
         stringResource(R.string.settings_interface_transition_zoom) to 1,
         stringResource(R.string.settings_interface_transition_fade) to 2,
-        stringResource(R.string.settings_interface_transition_none) to 3
+        stringResource(R.string.settings_interface_transition_none) to PreferenceManager.TRANSITION_STYLE_NONE
     )
     val sheetPositionOptions = listOf(
         stringResource(R.string.settings_interface_sheet_top) to PreferenceManager.SHEET_POSITION_TOP,
@@ -406,6 +407,13 @@ fun InterfaceScreen(
 
                 item {
                     AukExpressiveCard(title = stringResource(R.string.settings_group_navigation)) {
+                        AukListItem(
+                            headline = stringResource(R.string.settings_navigation_styles),
+                            supporting = stringResource(R.string.settings_navigation_styles_summary),
+                            leadingIcon = Icons.Outlined.ViewAgenda,
+                            onClick = { navigator.navigate(NavigationStylesScreenDestination) }
+                        )
+                        AukDivider(Modifier.padding(horizontal = 16.dp))
                         AukSwitchListItem(
                             headline = stringResource(R.string.settings_interface_side_menu),
                             supporting = stringResource(R.string.settings_interface_side_menu_supporting),
@@ -604,7 +612,7 @@ private fun OptionIconPreview(icon: ImageVector) {
 private fun transitionStyleIcon(style: Int): ImageVector = when (style) {
     1 -> Icons.AutoMirrored.Outlined.CompareArrows
     2 -> Icons.Outlined.AutoAwesome
-    3 -> Icons.Outlined.Block
+    PreferenceManager.TRANSITION_STYLE_NONE -> Icons.Outlined.Block
     else -> Icons.Outlined.Animation
 }
 

@@ -506,4 +506,14 @@
         <item quantity="many">%1$d kontaktów prywatnych</item>
         <item quantity="other">%1$d kontaktu prywatnego</item>
     </plurals>
+    <string name="settings_navigation_styles">Style</string>
+    <string name="settings_navigation_styles_summary">Style górnego paska i dolnej nawigacji</string>
+    <string name="settings_top_bar_style_minimal">Minimalistyczny</string>
+    <string name="settings_top_bar_style">Styl górnego paska</string>
+    <string name="settings_bar_style_attached">Dokowany</string>
+    <string name="settings_top_bar_style_floating">Pływający</string>
+    <string name="settings_bottom_nav_style">Styl dolnej nawigacji</string>
+    <string name="settings_bottom_nav_style_floating">Dzielony pasek pływający</string>
+    <string name="settings_bottom_nav_style_side_menu">Dostępne po wyłączeniu menu bocznego</string>
+    <string name="nav_more_tabs">Więcej</string>
 </resources>

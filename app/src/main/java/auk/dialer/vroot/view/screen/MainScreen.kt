@@ -2,6 +2,8 @@ package auk.dialer.vroot.view.screen
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -13,6 +15,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -71,6 +79,7 @@ import auk.dialer.vroot.view.theme.LocalEdgeToEdge
 import auk.dialer.vroot.view.theme.LocalHeaderColor
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlin.math.abs
 import kotlinx.coroutines.Job
@@ -95,7 +104,8 @@ data class MainTabRequest(val id: String, val tab: Int)
 fun MainScreenContent(
     navController: NavController,
     navigator: DestinationsNavigator,
-    tabRequest: MainTabRequest?
+    tabRequest: MainTabRequest?,
+    onMain: Boolean
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -106,6 +116,14 @@ fun MainScreenContent(
     }
     val sideMenu = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false) }
     val sideMenuSwipe = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false) }
+    val topBarStyle = remember(settingsState) { prefs.getTopBarStyle() }
+    val compactTop = topBarStyle != PreferenceManager.TOP_BAR_ATTACHED
+    val floatingBottom = !sideMenu && remember(settingsState) {
+        prefs.getBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, false)
+    }
+    val animateChrome = (!compactTop && !floatingBottom) || remember(settingsState) {
+        prefs.getInt(PreferenceManager.KEY_TRANSITION_STYLE, 0) != PreferenceManager.TRANSITION_STYLE_NONE
+    }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val swipeOpensMenu = sideMenu && sideMenuSwipe
     val drawerSwipeOpener = rememberDrawerSwipeOpener(drawerState)
@@ -178,13 +196,13 @@ fun MainScreenContent(
     // The header the Scaffold collapses with edge to edge, kept here to bring it back on a tab change.
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
-    // Switching tab brings the header back: a short list has nothing left to scroll up, and would
-    // otherwise leave it stuck off screen.
-    LaunchedEffect(pagerState.currentPage) {
+    val headerSearch = rememberHeaderSearchState()
+    val keepHeaderVisible = compactTop && (headerSearch.expanded || isSelecting)
+    // A short list may have nothing left to scroll up and restore the header after a tab change.
+    LaunchedEffect(pagerState.currentPage, compactTop, keepHeaderVisible) {
         scrollBehavior.state.heightOffset = 0f
     }
 
-    val headerSearch = rememberHeaderSearchState()
     val headerTitle = navigationTabLabel(currentTab ?: defaultTab)
 
     val selectPage: (Int) -> Unit = { page ->
@@ -194,9 +212,10 @@ fun MainScreenContent(
             tabSwitch?.cancel()
             tabSwitchTarget = page
             tabSwitch = scope.launch {
-                pagerAlpha.animateTo(0f, AukStaticMotion.tabFadeOut())
+                if (animateChrome) pagerAlpha.animateTo(0f, AukStaticMotion.tabFadeOut())
                 pagerState.scrollToPage(page)
-                pagerAlpha.animateTo(1f, AukStaticMotion.tabFadeIn())
+                if (animateChrome) pagerAlpha.animateTo(1f, AukStaticMotion.tabFadeIn())
+                else pagerAlpha.snapTo(1f)
             }
         }
     }
@@ -210,45 +229,71 @@ fun MainScreenContent(
         0.dp
     }
 
+    val drawerOpening = sideMenu && drawerState.targetValue == DrawerValue.Open
+    if (onMain && (compactTop || drawerOpening)) AukPlainStatusBar()
+    if (onMain && (floatingBottom || drawerOpening)) AukPlainNavigationBar()
+
     val screen: @Composable () -> Unit = { AukScaffold(
+        modifier = if (compactTop) {
+            // Compact headers keep the status bar clear, even when they scroll away.
+            Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+        } else {
+            Modifier
+        },
         scrollBehavior = scrollBehavior,
+        collapsing = !keepHeaderVisible,
+        sampleStatusBar = onMain && !compactTop,
         contentWindowInsets = WindowInsets(0),
         topBar = {
+            val selectionBar = when (currentTab) {
+                PreferenceManager.TAB_RECENTS -> recentsActionBar
+                PreferenceManager.TAB_VOICEMAIL -> voicemailActionBar
+                PreferenceManager.TAB_RECORDINGS -> recordingsActionBar
+                PreferenceManager.TAB_CONTACTS -> contactsActionBar
+                else -> null
+            }
             AnimatedContent(
                 targetState = isSelecting,
                 transitionSpec = {
-                    (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
+                    if (animateChrome) {
+                        (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
+                    } else {
+                        (EnterTransition.None togetherWith ExitTransition.None).using(null)
+                    }
                 },
                 label = "MainTopBarTransition"
             ) { selecting ->
-                if (selecting) {
-                    when (currentTab) {
-                        PreferenceManager.TAB_RECENTS -> recentsActionBar?.invoke()
-                        PreferenceManager.TAB_VOICEMAIL -> voicemailActionBar?.invoke()
-                        PreferenceManager.TAB_RECORDINGS -> recordingsActionBar?.invoke()
-                        PreferenceManager.TAB_CONTACTS -> contactsActionBar?.invoke()
-                        else -> TopBar(navigator, headerTitle, headerSearch, onMenuClick = openMenu)
-                    }
+                if (selecting && selectionBar != null) {
+                    selectionBar()
                 } else {
                     TopBar(
-                        navigator,
-                        headerTitle,
-                        headerSearch,
-                        filters = { TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars) },
-                        onMenuClick = openMenu
+                        navigator = navigator,
+                        title = headerTitle,
+                        search = headerSearch,
+                        onMenuClick = openMenu,
+                        style = topBarStyle,
+                        animate = animateChrome,
+                        filters = { TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars) }
                     )
                 }
             }
         },
         bottomBar = {
-            Column {
+            Column(
+                modifier = if (floatingBottom) {
+                    Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                } else {
+                    Modifier
+                }
+            ) {
                 OngoingCallBanner()
                 if (sideMenu) {
                     if (!pagesBehindNavigationBar) {
-                        // No bottom bar to hold the content clear of the navigation bar: this does.
                         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                     }
-                } else {
+                } else if (!floatingBottom || WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
+                    val showDialpad = floatingBottom && PreferenceManager.TAB_RECENTS in visibleTabs &&
+                        !isSelecting && !headerSearch.expanded
                     BottomBar(
                         navController = navController,
                         navigator = navigator,
@@ -257,14 +302,30 @@ fun MainScreenContent(
                         onPageSelected = selectPage,
                         // The tab picked shows as soon as it is tapped, not halfway through the switch
                         // when the pager gets there.
-                        selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null
+                        selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
+                        floating = floatingBottom,
+                        onDialpadClick = if (showDialpad) {
+                            {
+                                tabSwitch?.cancel()
+                                scope.launch { pagerAlpha.snapTo(1f) }
+                                shownTab = visibleTabs.getOrNull(pagerState.currentPage)
+                                navigator.navigate(DialPadScreenDestination())
+                            }
+                        } else {
+                            null
+                        }
                     )
                 }
             }
         }
     ) { innerPadding ->
         CompositionLocalProvider(LocalMainPageBottomInset provides pageBottomInset) {
-            HeaderSearchContent(headerSearch, navigator, Modifier.padding(innerPadding).fillMaxSize()) {
+            HeaderSearchContent(
+                headerSearch,
+                navigator,
+                Modifier.padding(innerPadding).fillMaxSize(),
+                animate = animateChrome
+            ) {
                 Box(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerAlpha.value }) {
                     // Every page is built once and kept: building one is a whole tab's worth of work in
                     // one frame. The page on screen is built at once, the others one per frame after
@@ -300,7 +361,8 @@ fun MainScreenContent(
                                     recentsActionBar = actionBar
                                 },
                                 onFilterBarChange = { filterBar -> filterBars[PreferenceManager.TAB_RECENTS] = filterBar },
-                                isShown = pagerState.currentPage == page && !headerSearch.expanded
+                                isShown = pagerState.currentPage == page && !headerSearch.expanded,
+                                showDialpadButton = !floatingBottom
                             )
                             PreferenceManager.TAB_FAVORITES -> FavoritesScreenContent(
                                 navController = navController,
@@ -343,11 +405,6 @@ fun MainScreenContent(
     } }
 
     if (sideMenu) {
-        // The open menu lies behind both system bars, as VFiles' does: their icons read on it.
-        if (drawerState.targetValue == DrawerValue.Open) {
-            AukPlainStatusBar()
-            AukPlainNavigationBar()
-        }
         BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
         val edgeToEdge = LocalEdgeToEdge.current
         ModalNavigationDrawer(

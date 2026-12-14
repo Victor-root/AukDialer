@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
@@ -182,10 +183,7 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
     val items = remember { mutableStateListOf<Contact>() }
     LaunchedEffect(favorites) { items.syncWith(favorites) }
 
-    var isEditing by remember { mutableStateOf(false) }
-    LaunchedEffect(items.isEmpty(), canReorder) {
-        if (items.isEmpty() || !canReorder) isEditing = false
-    }
+    var isEditing by rememberSaveable(favorites.isEmpty(), canReorder) { mutableStateOf(false) }
 
     val dragDropState = rememberGridDragDropState(gridState) { from, to ->
         items.add(to, items.removeAt(from))

@@ -389,6 +389,12 @@
     <string name="theme_color_change_message">AukDialer will close so it can pick up your wallpaper colours. Open it again straight after.</string>
     <string name="settings_group_shape_motion">Shape &amp; motion</string>
     <string name="settings_group_navigation">Navigation</string>
+    <string name="settings_navigation_styles">Styles</string>
+    <string name="settings_navigation_styles_summary">Top bar and bottom navigation styles</string>
+    <string name="settings_top_bar_style_minimal">Minimal</string>
+    <string name="settings_top_bar_style">Top bar style</string>
+    <string name="settings_bar_style_attached">Attached</string>
+    <string name="settings_top_bar_style_floating">Floating</string>
     <string name="settings_interface_restart_required">Restart required to apply theme changes fully.</string>
     <string name="settings_interface_restart_action">Restart</string>
     <string name="settings_interface_material_you">Material You</string>
@@ -629,6 +635,10 @@
     <string name="settings_bottom_nav_supporting">Reorder, show or hide the navigation buttons</string>
     <string name="settings_bottom_nav_description">Drag order and visibility of the buttons at the bottom of the app. At least one button has to stay visible.</string>
     <string name="settings_bottom_nav_preview">Preview</string>
+    <string name="settings_bottom_nav_style">Bottom navigation style</string>
+    <string name="settings_bottom_nav_style_floating">Floating split dock</string>
+    <string name="settings_bottom_nav_style_side_menu">Available when the side menu is off</string>
+    <string name="nav_more_tabs">More</string>
     <string name="settings_bottom_nav_buttons">Buttons</string>
     <string name="settings_bottom_nav_position">Position %1$d</string>
     <string name="settings_bottom_nav_hidden">Hidden</string>

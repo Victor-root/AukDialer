@@ -811,6 +811,16 @@
         <item>Gris</item>
         <item>Gris bleu</item>
     </string-array>
+    <string name="settings_navigation_styles">Styles</string>
+    <string name="settings_navigation_styles_summary">Styles de la barre supérieure et de la navigation inférieure</string>
+    <string name="settings_top_bar_style_minimal">Minimaliste</string>
+    <string name="settings_top_bar_style">Style de la barre supérieure</string>
+    <string name="settings_bar_style_attached">Ancrée</string>
+    <string name="settings_top_bar_style_floating">Flottante</string>
+    <string name="settings_bottom_nav_style">Style de la navigation inférieure</string>
+    <string name="settings_bottom_nav_style_floating">Barre flottante séparée</string>
+    <string name="settings_bottom_nav_style_side_menu">Disponible lorsque le menu latéral est désactivé</string>
+    <string name="nav_more_tabs">Plus</string>
     <string name="sort_group_by">Classer par</string>
     <string name="sort_group_display">Affichage</string>
     <string name="contact_sort_title">Trier les contacts</string>

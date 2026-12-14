@@ -2,13 +2,15 @@ package auk.dialer.vroot.view.components
 
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,16 +49,17 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.theme.LocalHeaderColor
 import auk.dialer.vroot.view.theme.LocalOnHeaderColor
+import auk.dialer.vroot.view.theme.LocalPlainBars
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
@@ -63,14 +67,13 @@ import org.koin.compose.koinInject
 private val TopBarActionButtonSize = 44.dp
 private const val SearchRevealMillis = 300
 
-/** What the header keeps under the title row of a tab whose filter row is hidden. */
+/** What the attached header keeps under the title row when its filter row is hidden. */
 private val HiddenFiltersGap = 8.dp
 
 /**
  * The tabs' header: the section's [title] and its actions. The magnifier unrolls a search field over
- * the whole row from the right edge, and rolls it back the same way; the screen shows the results
- * while [search] is open. Where the tab has [filters], the filter button shows and hides them under
- * the title row.
+ * the whole row from the right edge, and rolls it back the same way. The screen shows the results
+ * while [search] is open. The filter button toggles [filters] when supplied.
  */
 @Composable
 fun TopBar(
@@ -78,101 +81,150 @@ fun TopBar(
     title: String,
     search: HeaderSearchState,
     filters: (@Composable () -> Unit)? = null,
-    onMenuClick: (() -> Unit)? = null
+    onMenuClick: (() -> Unit)? = null,
+    style: Int = PreferenceManager.TOP_BAR_ATTACHED,
+    animate: Boolean = true,
+    actionsEnabled: Boolean = true
 ) {
     val prefs = koinInject<PreferenceManager>()
-    val filtersVisible by prefs.showHeaderFilters.collectAsState()
-    val hasFilters = filters != null
-    // Under the row: the filter row, or the gap it leaves when hidden, or 12dp on a tab without one.
-    val rowPadding = PaddingValues(
-        start = 16.dp,
-        end = 16.dp,
-        top = 4.dp,
-        bottom = if (hasFilters) 4.dp else 12.dp
-    )
+    val savedFiltersVisible by prefs.showHeaderFilters.collectAsState()
+    val filtersVisible = actionsEnabled && savedFiltersVisible
+    val showFilters = filtersVisible && !search.expanded
+    val compact = style != PreferenceManager.TOP_BAR_ATTACHED
+    val actionSize = if (compact) 48.dp else TopBarActionButtonSize
+    val rowPadding = if (compact) {
+        PaddingValues(start = 12.dp, end = 8.dp, top = 0.dp, bottom = 0.dp)
+    } else {
+        PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (filters != null) 4.dp else 12.dp)
+    }
 
-    Column {
-        AukAccentHeader {
-            Box {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(rowPadding),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // With the side menu, the button that opens it.
-                    onMenuClick?.let {
-                        TopBarAction(
-                            icon = Icons.Default.Menu,
-                            contentDescription = stringResource(R.string.content_desc_open_menu),
-                            onClick = it
-                        )
-                    }
-                    AukTopBarTitle(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.weight(1f)
-                    )
-
+    val compactFilters: @Composable () -> Unit = {
+        if (filters != null) {
+            AnimatedVisibility(
+                visible = showFilters,
+                enter = if (animate) fadeIn() + expandVertically() else EnterTransition.None,
+                exit = if (animate) fadeOut() + shrinkVertically() else ExitTransition.None
+            ) {
+                filters()
+            }
+        }
+    }
+    val actions: @Composable () -> Unit = {
+        Box {
+            if (!compact || !search.expanded) Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(rowPadding),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)
+            ) {
+                // With the side menu, the button that opens it.
+                onMenuClick?.let {
                     TopBarAction(
-                        icon = Icons.Default.Search,
-                        contentDescription = stringResource(R.string.top_bar_search_placeholder),
-                        onClick = search::open
+                        icon = Icons.Default.Menu,
+                        contentDescription = stringResource(R.string.content_desc_open_menu),
+                        onClick = it,
+                        size = actionSize,
+                        enabled = actionsEnabled
                     )
+                }
+                AukTopBarTitle(
+                    text = title,
+                    style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f)
+                )
 
-                    if (hasFilters) {
-                        Surface(
-                            onClick = {
-                                prefs.setShowHeaderFilters(!filtersVisible)
-                            },
-                            modifier = Modifier.size(TopBarActionButtonSize),
-                            shape = CircleShape,
-                            color = if (filtersVisible) MaterialTheme.colorScheme.primary else Color.Transparent,
-                            contentColor = if (filtersVisible) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                LocalOnHeaderColor.current
-                            }
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = if (filtersVisible) Icons.Default.FilterAltOff else Icons.Default.FilterAlt,
-                                    contentDescription = stringResource(
-                                        if (filtersVisible) R.string.content_desc_hide_filters else R.string.content_desc_show_filters
-                                    )
-                                )
-                            }
+                TopBarAction(
+                    icon = Icons.Default.Search,
+                    contentDescription = stringResource(R.string.top_bar_search_placeholder),
+                    onClick = search::open,
+                    size = actionSize,
+                    enabled = actionsEnabled
+                )
+
+                if (filters != null) {
+                    Surface(
+                        onClick = {
+                            prefs.setShowHeaderFilters(!filtersVisible)
+                        },
+                        enabled = actionsEnabled,
+                        modifier = Modifier.size(actionSize),
+                        shape = CircleShape,
+                        color = when {
+                            filtersVisible && compact -> MaterialTheme.colorScheme.secondaryContainer
+                            filtersVisible -> MaterialTheme.colorScheme.primary
+                            else -> LocalHeaderColor.current
+                        },
+                        contentColor = when {
+                            filtersVisible && compact -> MaterialTheme.colorScheme.onSecondaryContainer
+                            filtersVisible -> MaterialTheme.colorScheme.onPrimary
+                            else -> LocalOnHeaderColor.current
                         }
-                    }
-
-                    // With the side menu, Settings is in the menu.
-                    if (onMenuClick == null) {
-                        TopBarAction(
-                            icon = Icons.Default.Tune,
-                            contentDescription = stringResource(R.string.settings_title),
-                            onClick = { navigator.navigate(SettingsScreenDestination) }
-                        )
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (filtersVisible) Icons.Default.FilterAltOff else Icons.Default.FilterAlt,
+                                contentDescription = stringResource(
+                                    if (filtersVisible) R.string.content_desc_hide_filters else R.string.content_desc_show_filters
+                                )
+                            )
+                        }
                     }
                 }
 
-                HeaderSearchReveal(search, rowPadding, Modifier.align(Alignment.TopEnd))
+                // With the side menu, Settings is in the menu.
+                if (onMenuClick == null) {
+                    TopBarAction(
+                        icon = Icons.Default.Tune,
+                        contentDescription = stringResource(R.string.settings_title),
+                        onClick = { navigator.navigate(SettingsScreenDestination) },
+                        size = actionSize,
+                        enabled = actionsEnabled
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = search.expanded,
+                modifier = Modifier.align(Alignment.TopEnd),
+                enter = if (animate) expandHorizontally(
+                    animationSpec = tween(SearchRevealMillis),
+                    expandFrom = Alignment.End
+                ) else EnterTransition.None,
+                exit = if (animate) shrinkHorizontally(
+                    animationSpec = tween(SearchRevealMillis),
+                    shrinkTowards = Alignment.End
+                ) else ExitTransition.None
+            ) {
+                HeaderSearchField(search = search, padding = rowPadding, actionSize = actionSize, compact = compact)
             }
         }
-        if (filters != null) HeaderFilters(visible = filtersVisible && !search.expanded, filters = filters)
     }
-}
-
-/** The search field, unrolled over the header row from its right edge while [search] is open. */
-@Composable
-private fun HeaderSearchReveal(search: HeaderSearchState, padding: PaddingValues, modifier: Modifier) {
-    AnimatedVisibility(
-        visible = search.expanded,
-        modifier = modifier,
-        enter = expandHorizontally(animationSpec = tween(SearchRevealMillis), expandFrom = Alignment.End),
-        exit = shrinkHorizontally(animationSpec = tween(SearchRevealMillis), shrinkTowards = Alignment.End)
-    ) {
-        HeaderSearchField(search = search, padding = padding)
+    if (style == PreferenceManager.TOP_BAR_FLOATING) {
+        FloatingHeaderSurface(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 4.dp)
+        ) {
+            Column {
+                actions()
+                compactFilters()
+            }
+        }
+    } else if (compact) {
+        CompositionLocalProvider(
+            LocalHeaderColor provides MaterialTheme.colorScheme.background,
+            LocalOnHeaderColor provides MaterialTheme.colorScheme.onBackground,
+            LocalPlainBars provides true
+        ) {
+            Column {
+                actions()
+                compactFilters()
+            }
+        }
+    } else {
+        Column {
+            AukAccentHeader { actions() }
+            if (filters != null) HeaderFilters(showFilters, animate, filters)
+        }
     }
 }
 
@@ -181,7 +233,7 @@ private fun HeaderSearchReveal(search: HeaderSearchState, padding: PaddingValues
  * into it, so the header grows and shrinks in one movement.
  */
 @Composable
-private fun HeaderFilters(visible: Boolean, filters: @Composable () -> Unit) {
+private fun HeaderFilters(visible: Boolean, animate: Boolean, filters: @Composable () -> Unit) {
     val gap = with(LocalDensity.current) { HiddenFiltersGap.roundToPx() }
     Box(
         modifier = Modifier
@@ -191,11 +243,30 @@ private fun HeaderFilters(visible: Boolean, filters: @Composable () -> Unit) {
     ) {
         AnimatedVisibility(
             visible = visible,
-            enter = fadeIn() + expandVertically(initialHeight = { gap }),
-            exit = fadeOut() + shrinkVertically(targetHeight = { gap })
+            enter = if (animate) fadeIn() + expandVertically(initialHeight = { gap }) else EnterTransition.None,
+            exit = if (animate) fadeOut() + shrinkVertically(targetHeight = { gap }) else ExitTransition.None
         ) {
             filters()
         }
+    }
+}
+
+@Composable
+internal fun FloatingHeaderSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val containerColor = if (LocalPlainBars.current) scheme.surfaceContainerLow else scheme.surfaceContainer
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        color = containerColor,
+        contentColor = scheme.onSurface
+    ) {
+        CompositionLocalProvider(
+            LocalHeaderColor provides containerColor,
+            LocalOnHeaderColor provides scheme.onSurface,
+            LocalPlainBars provides true,
+            content = content
+        )
     }
 }
 
@@ -204,12 +275,19 @@ private fun HeaderFilters(visible: Boolean, filters: @Composable () -> Unit) {
  * back up to 56dp tall whatever height it asked for. Sized directly instead.
  */
 @Composable
-private fun TopBarAction(icon: ImageVector, contentDescription: String, onClick: () -> Unit) {
+private fun TopBarAction(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    size: Dp,
+    enabled: Boolean = true
+) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(TopBarActionButtonSize),
+        enabled = enabled,
+        modifier = Modifier.size(size),
         shape = CircleShape,
-        color = Color.Transparent,
+        color = LocalHeaderColor.current,
         contentColor = LocalOnHeaderColor.current
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -220,7 +298,12 @@ private fun TopBarAction(icon: ImageVector, contentDescription: String, onClick:
 
 /** The search row, on the header's own colour so it covers the row it unrolls over. */
 @Composable
-private fun HeaderSearchField(search: HeaderSearchState, padding: PaddingValues) {
+private fun HeaderSearchField(
+    search: HeaderSearchState,
+    padding: PaddingValues,
+    actionSize: Dp,
+    compact: Boolean
+) {
     val onHeader = LocalOnHeaderColor.current
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -241,7 +324,8 @@ private fun HeaderSearchField(search: HeaderSearchState, padding: PaddingValues)
             onClick = {
                 focusManager.clearFocus()
                 search.close()
-            }
+            },
+            size = actionSize
         )
         BasicTextField(
             value = search.query,
@@ -261,7 +345,8 @@ private fun HeaderSearchField(search: HeaderSearchState, padding: PaddingValues)
                         Text(
                             text = stringResource(R.string.search_contacts_placeholder),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = onHeader.copy(alpha = 0.7f),
+                            color = if (compact) MaterialTheme.colorScheme.onSurfaceVariant
+                                else onHeader.copy(alpha = 0.7f),
                             maxLines = 1
                         )
                     }
@@ -273,10 +358,11 @@ private fun HeaderSearchField(search: HeaderSearchState, padding: PaddingValues)
             TopBarAction(
                 icon = Icons.Default.Close,
                 contentDescription = stringResource(R.string.action_clear),
-                onClick = { search.query = "" }
+                onClick = { search.query = "" },
+                size = actionSize
             )
         } else {
-            Spacer(Modifier.size(TopBarActionButtonSize))
+            Spacer(Modifier.size(actionSize))
         }
     }
 }

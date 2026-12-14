@@ -236,12 +236,9 @@ fun CallLogTile(
             
             // A withheld number cannot be called back.
             if (!selected && log.number.isNotEmpty()) {
-                // 40dp rather than the default 48dp touch target, and no trailing
-                // padding: the card and the screen already inset this edge, and
-                // every point reserved here is a point the name does not get.
                 IconButton(
                     onClick = { onButtonClick(log) },
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.padding(end = 8.dp).size(48.dp)
                 ) {
                     Icon(
                         painter = icons.call,

@@ -508,4 +508,14 @@
         <item quantity="many">%1$d личных контактов</item>
         <item quantity="other">%1$d личного контакта</item>
     </plurals>
+    <string name="settings_navigation_styles">Стили</string>
+    <string name="settings_navigation_styles_summary">Стили верхней панели и нижней панели навигации</string>
+    <string name="settings_top_bar_style_minimal">Минималистичный</string>
+    <string name="settings_top_bar_style">Стиль верхней панели</string>
+    <string name="settings_bar_style_attached">Закреплённая</string>
+    <string name="settings_top_bar_style_floating">Плавающая</string>
+    <string name="settings_bottom_nav_style">Стиль нижней навигации</string>
+    <string name="settings_bottom_nav_style_floating">Раздельная плавающая панель</string>
+    <string name="settings_bottom_nav_style_side_menu">Доступно, когда боковое меню выключено</string>
+    <string name="nav_more_tabs">Ещё</string>
 </resources>
