@@ -23,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.res.stringResource
@@ -128,6 +130,8 @@ private fun ContactSearchResults(
     val prefs = koinInject<PreferenceManager>()
     val callLauncher = rememberCallLauncher()
     val contactPage = rememberContactPageOpener(navigator)
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val settingsState by prefs.settingsChanged.collectAsState()
     val roundness = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CARD_ROUNDNESS, 28) }
     val listState = rememberLazyListState()
@@ -250,6 +254,8 @@ private fun ContactSearchResults(
                                                     avatarName = contact.name,
                                                     photoUri = contact.photoUri,
                                                     onClick = {
+                                                        focusManager.clearFocus()
+                                                        keyboardController?.hide()
                                                         contactPage.open(contact.id)
                                                     }
                                                 )

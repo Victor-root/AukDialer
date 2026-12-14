@@ -1,7 +1,11 @@
 package auk.dialer.vroot.view.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -10,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -21,6 +26,7 @@ import auk.dialer.vroot.view.components.TouchBlocker
 import auk.dialer.vroot.view.screen.transitions.getAppTransition
 import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.generated.NavGraphs
+import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
 import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
 
@@ -36,6 +42,7 @@ import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
  * screen in front (the tabs' refresh, the playback, the back handlers, the missed-call
  * notifications cleared when Recents is seen) follows the entry as before.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
     val navigator = navController.rememberDestinationsNavigator()
@@ -82,5 +89,13 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
             modifier = Modifier.fillMaxSize(),
             defaultTransitions = getAppTransition(transitionStyle)
         )
+        // Give a lingering search keyboard priority over popping contact details.
+        val keyboardController = LocalSoftwareKeyboardController.current
+        BackHandler(
+            enabled = route == ContactDetailsScreenDestination.route &&
+                keyboardController != null && WindowInsets.isImeVisible
+        ) {
+            keyboardController?.hide()
+        }
     }
 }
