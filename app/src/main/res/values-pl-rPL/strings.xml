@@ -177,6 +177,10 @@
     <string name="search_type_to_start">Wpisz nazwę lub numer, aby rozpocząć wyszukiwanie</string>
     <string name="search_no_results_title">Nie znaleziono wyników</string>
     <string name="search_no_results_hint">Spróbuj wpisać inną nazwę lub numer</string>
+    <string name="settings_search_placeholder">Szukaj w ustawieniach</string>
+    <string name="settings_search_title">Szukaj w ustawieniach</string>
+    <string name="settings_search_hint">Wpisz, co ma zostać zmienione, na przykład kolor lub wibracje</string>
+    <string name="settings_search_no_results_hint">Proszę spróbować innego słowa</string>
     <string name="search_results_header">Wyniki wyszukiwania</string>
     <string name="search_contacts_permission_title">Wymagane uprawnienie do kontaktów</string>
     <string name="search_contacts_permission_description">Aby przeszukiwać kontakty i identyfikować połączenia przychodzące, AukDialer potrzebuje dostępu do Twoich kontaktów.</string>

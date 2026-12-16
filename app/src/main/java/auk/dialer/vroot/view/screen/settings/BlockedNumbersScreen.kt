@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
+import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -126,6 +127,7 @@ fun BlockedNumbersScreen(
         }
     ) { padding ->
         LazyColumn(
+            state = rememberSettingsListState(SettingsPage.Blocked),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding.aukExceptBottom()),

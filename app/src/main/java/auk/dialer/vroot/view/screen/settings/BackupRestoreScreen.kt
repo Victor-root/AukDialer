@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
+import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.components.AukScaffold
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -93,6 +94,7 @@ fun BackupRestoreScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         LazyColumn(
+            state = rememberSettingsListState(SettingsPage.Backup),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding.aukExceptBottom()),

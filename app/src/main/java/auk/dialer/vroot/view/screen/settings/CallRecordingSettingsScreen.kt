@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.components.AukScaffold
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -83,6 +84,7 @@ fun CallRecordingSettingsScreen(
         }
     ) { padding ->
         LazyColumn(
+            state = rememberSettingsListState(SettingsPage.Recording),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding.aukExceptBottom()),

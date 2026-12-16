@@ -262,6 +262,10 @@
     <string name="search_type_to_start">Saisissez un nom ou un numéro pour commencer la recherche</string>
     <string name="search_no_results_title">Aucun résultat trouvé</string>
     <string name="search_no_results_hint">Essayez un autre nom ou numéro</string>
+    <string name="settings_search_placeholder">Rechercher un paramètre</string>
+    <string name="settings_search_title">Rechercher un paramètre</string>
+    <string name="settings_search_hint">Saisissez ce que vous souhaitez régler, par exemple une couleur ou une vibration</string>
+    <string name="settings_search_no_results_hint">Essayez un autre mot</string>
     <string name="search_results_header">Résultats de recherche</string>
     <string name="search_contacts_permission_title">Autorisation d’accès aux contacts requise</string>
     <string name="search_contacts_permission_description">Pour rechercher dans vos contacts et identifier les appels entrants, AukDialer a besoin d’accéder à vos contacts.</string>

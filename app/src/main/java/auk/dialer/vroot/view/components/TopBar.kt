@@ -33,12 +33,18 @@ import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.FilterAltOff
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -58,6 +64,7 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.theme.LocalHeaderColor
 import auk.dialer.vroot.view.theme.LocalOnHeaderColor
+import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
@@ -92,12 +99,7 @@ fun TopBar(
     } else {
         PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (hasFilters) 4.dp else 12.dp)
     }
-    // The search field has no surface of its own on glass to cover the row with: the row fades instead.
-    val rowAlpha by animateFloatAsState(
-        targetValue = if (inGlassHeader && search.expanded) 0f else 1f,
-        animationSpec = tween(SearchRevealMillis / 2),
-        label = "HeaderRowAlpha"
-    )
+    val rowAlpha by rememberHeaderRowAlpha(search)
 
     val searchPadding = if (inGlassHeader) PaddingValues(10.dp) else rowPadding
 
@@ -168,23 +170,72 @@ fun TopBar(
                 }
 
                 if (search.expanded) TouchBlocker()
-                HeaderSearchReveal(search, searchPadding, Modifier.align(Alignment.TopEnd))
+                HeaderSearchReveal(
+                    search = search,
+                    placeholder = stringResource(R.string.search_contacts_placeholder),
+                    padding = searchPadding,
+                    modifier = Modifier.align(Alignment.TopEnd)
+                )
             }
         }
         if (filters != null) HeaderFilters(visible = filtersVisible && !search.expanded, filters = filters)
     }
 }
 
+/**
+ * The header of a screen reached from another, with the tabs' search: the magnifier unrolls the same
+ * field over the bar from its right edge, its buttons where the bar has its own.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchTopAppBar(title: String, search: HeaderSearchState, placeholder: String, onBack: () -> Unit) {
+    val rowAlpha by rememberHeaderRowAlpha(search)
+    Box {
+        TopAppBar(
+            modifier = Modifier.graphicsLayer { alpha = rowAlpha },
+            colors = aukAccentTopAppBarColors(),
+            title = { AukTopBarTitle(title) },
+            navigationIcon = {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                }
+            },
+            actions = {
+                IconButton(onClick = search::open) {
+                    Icon(Icons.Default.Search, contentDescription = placeholder)
+                }
+            }
+        )
+        if (search.expanded) TouchBlocker()
+        HeaderSearchReveal(
+            search = search,
+            placeholder = placeholder,
+            padding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+        )
+    }
+}
+
+/** The search field has no surface of its own on glass to cover the header's row with: the row fades instead. */
+@Composable
+private fun rememberHeaderRowAlpha(search: HeaderSearchState): State<Float> = animateFloatAsState(
+    targetValue = if (LocalInGlassHeader.current && search.expanded) 0f else 1f,
+    animationSpec = tween(SearchRevealMillis / 2),
+    label = "HeaderRowAlpha"
+)
+
 /** The search field, unrolled over the header row from its right edge while [search] is open. */
 @Composable
-private fun HeaderSearchReveal(search: HeaderSearchState, padding: PaddingValues, modifier: Modifier) {
+private fun HeaderSearchReveal(search: HeaderSearchState, placeholder: String, padding: PaddingValues, modifier: Modifier) {
     AnimatedVisibility(
         visible = search.expanded,
         modifier = modifier,
         enter = expandHorizontally(animationSpec = tween(SearchRevealMillis), expandFrom = Alignment.End),
         exit = shrinkHorizontally(animationSpec = tween(SearchRevealMillis), shrinkTowards = Alignment.End)
     ) {
-        HeaderSearchField(search = search, padding = padding)
+        HeaderSearchField(search = search, placeholder = placeholder, padding = padding)
     }
 }
 
@@ -233,7 +284,7 @@ private fun TopBarAction(icon: ImageVector, contentDescription: String, onClick:
 
 /** The search row, on the header's own colour so it covers the row it unrolls over. */
 @Composable
-private fun HeaderSearchField(search: HeaderSearchState, padding: PaddingValues) {
+private fun HeaderSearchField(search: HeaderSearchState, placeholder: String, padding: PaddingValues) {
     val onHeader = LocalOnHeaderColor.current
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -272,7 +323,7 @@ private fun HeaderSearchField(search: HeaderSearchState, padding: PaddingValues)
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (search.query.isEmpty()) {
                         Text(
-                            text = stringResource(R.string.search_contacts_placeholder),
+                            text = placeholder,
                             style = MaterialTheme.typography.bodyLarge,
                             color = onHeader.copy(alpha = 0.7f),
                             maxLines = 1

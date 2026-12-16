@@ -177,6 +177,10 @@
     <string name="search_type_to_start">Введите имя или номер для начала поиска</string>
     <string name="search_no_results_title">Ничего не найдено</string>
     <string name="search_no_results_hint">Попробуйте другое имя или номер</string>
+    <string name="settings_search_placeholder">Поиск в настройках</string>
+    <string name="settings_search_title">Поиск в настройках</string>
+    <string name="settings_search_hint">Введите, что требуется изменить, например цвет или вибрацию</string>
+    <string name="settings_search_no_results_hint">Попробуйте другое слово</string>
     <string name="search_results_header">Результаты поиска</string>
     <string name="search_contacts_permission_title">Требуется разрешение на доступ к контактам</string>
     <string name="search_contacts_permission_description">Для отображения списка контактов и определения входящих вызовов AukDialer необходим доступ к контактам.</string>

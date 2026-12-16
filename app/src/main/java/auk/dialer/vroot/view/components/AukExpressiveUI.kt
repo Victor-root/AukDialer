@@ -553,6 +553,7 @@ fun AukListItem(
         shape = RoundedCornerShape(animatedCornerRadius),
         shadowElevation = AukElevation.Flat,
         modifier = modifier
+            .then(settingsTargetModifier(headline))
             .fillMaxWidth()
             .graphicsLayer {
                 scaleX = itemScale
@@ -964,7 +965,7 @@ fun AukSliderListItem(
     onValueChange: (Int) -> Unit
 ) {
     Row(
-        modifier = Modifier
+        modifier = settingsTargetModifier(headline)
             .fillMaxWidth()
             .padding(horizontal = AukListItemDefaults.HorizontalPadding, vertical = AukListItemDefaults.VerticalPadding),
         verticalAlignment = Alignment.CenterVertically

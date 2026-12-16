@@ -25,7 +25,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionStatus
@@ -46,6 +45,28 @@ fun HeaderSearchContent(
     search: HeaderSearchState,
     navigator: DestinationsNavigator,
     modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) = HeaderSearchContent(
+    search = search,
+    modifier = modifier,
+    results = {
+        val permState = rememberPermissionState(Manifest.permission.READ_CONTACTS)
+        ContactSearchResults(
+            query = search.query,
+            navigator = navigator,
+            isGranted = permState.status == PermissionStatus.Granted,
+            onRequestPermission = { permState.launchPermissionRequest() }
+        )
+    },
+    content = content
+)
+
+/** The screen's own [content], or the [results] of [search] while it is open. */
+@Composable
+fun HeaderSearchContent(
+    search: HeaderSearchState,
+    modifier: Modifier = Modifier,
+    results: @Composable () -> Unit,
     content: @Composable () -> Unit
 ) {
     // The screen's own content stays built under the results, out of sight, touch and accessibility:
@@ -83,15 +104,7 @@ fun HeaderSearchContent(
                 placeable.place(0, constraints.maxHeight - placeable.height)
             }
         }
-        transition.AnimatedVisibility(visible = { it }, enter = fadeIn(), exit = fadeOut()) {
-            val permState = rememberPermissionState(Manifest.permission.READ_CONTACTS)
-            ContactSearchResults(
-                query = search.query,
-                navigator = navigator,
-                isGranted = permState.status == PermissionStatus.Granted,
-                onRequestPermission = { permState.launchPermissionRequest() }
-            )
-        }
+        transition.AnimatedVisibility(visible = { it }, enter = fadeIn(), exit = fadeOut()) { results() }
     }
     // After the content, so it comes before the content's own when Back is pressed.
     BackHandler(enabled = search.expanded) { search.close() }
@@ -147,55 +160,11 @@ private fun ContactSearchResults(
             ) { state ->
                 when (state) {
                     0 -> AukLoadingIndicatorView()
-                    1 -> {
-                        Column(
-                            modifier = Modifier.fillMaxSize().padding(32.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(roundness.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                modifier = Modifier.size(120.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        Icons.Default.Search,
-                                        null,
-                                        modifier = Modifier.size(48.dp),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.height(24.dp))
-                            Text(
-                                stringResource(R.string.search_contacts_title),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                stringResource(R.string.search_type_to_start),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                            )
-                        }
-                    }
-                    2 -> {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    stringResource(R.string.search_no_results_title),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    stringResource(R.string.search_no_results_hint),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
+                    1 -> SearchPrompt(
+                        title = stringResource(R.string.search_contacts_title),
+                        hint = stringResource(R.string.search_type_to_start)
+                    )
+                    2 -> SearchEmptyState(hint = stringResource(R.string.search_no_results_hint))
                     3 -> {
                         LazyColumn(
                             state = listState,

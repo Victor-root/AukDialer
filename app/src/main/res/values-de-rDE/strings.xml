@@ -173,6 +173,10 @@
     <string name="search_type_to_start">Für Suche Name oder Telefonnummer eingeben</string>
     <string name="search_no_results_title">Keine Ergebnisse</string>
     <string name="search_no_results_hint">Versuchen Sie einen anderen Namen oder eine andere Nummer</string>
+    <string name="settings_search_placeholder">Einstellungen durchsuchen</string>
+    <string name="settings_search_title">Einstellungen durchsuchen</string>
+    <string name="settings_search_hint">Geben Sie ein, was Sie ändern möchten, zum Beispiel eine Farbe oder eine Vibration</string>
+    <string name="settings_search_no_results_hint">Versuchen Sie es mit einem anderen Wort</string>
     <string name="search_results_header">In Ergebnissen suchen</string>
     <string name="search_contacts_permission_title">Berechtigung für Kontakte erforderlich</string>
     <string name="search_contacts_permission_description">AukDialer benötigt Zugang zu Ihren Kontakten, um diese zu durchsuchen und eingehende Anrufe zu identifizieren.</string>

@@ -1,9 +1,9 @@
 package auk.dialer.vroot.view.screen.settings
 
+import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.components.AukScaffold
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.*
@@ -60,7 +60,7 @@ fun CallAccountsScreen(
 ) {
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
-    val listState = rememberLazyListState()
+    val listState = rememberSettingsListState(SettingsPage.Calls)
     val scope = rememberCoroutineScope()
     val showButton by remember {
         derivedStateOf {

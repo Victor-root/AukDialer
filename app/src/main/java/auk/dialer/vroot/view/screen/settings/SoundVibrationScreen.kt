@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
+import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.components.AukScaffold
 import auk.dialer.vroot.view.components.aukSliderColors
 import android.content.Intent
@@ -75,6 +76,7 @@ fun SoundVibrationScreen(
         }
     ) { padding ->
         LazyColumn(
+            state = rememberSettingsListState(SettingsPage.Sound),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding.aukExceptBottom()),

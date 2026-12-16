@@ -17,6 +17,8 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import auk.dialer.vroot.controller.util.PerfLog
+import auk.dialer.vroot.view.components.LocalSettingsTarget
+import auk.dialer.vroot.view.components.SettingsTarget
 import auk.dialer.vroot.view.components.TouchBlocker
 import auk.dialer.vroot.view.screen.transitions.getAppTransition
 import auk.dialer.vroot.view.screen.transitions.rememberAppNavHostEngine
@@ -77,12 +79,14 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
                 }
             }
         }
-        DestinationsNavHost(
-            navGraph = NavGraphs.root,
-            navController = navController,
-            modifier = Modifier.fillMaxSize(),
-            defaultTransitions = getAppTransition(transitionStyle),
-            engine = rememberAppNavHostEngine()
-        )
+        CompositionLocalProvider(LocalSettingsTarget provides remember { SettingsTarget() }) {
+            DestinationsNavHost(
+                navGraph = NavGraphs.root,
+                navController = navController,
+                modifier = Modifier.fillMaxSize(),
+                defaultTransitions = getAppTransition(transitionStyle),
+                engine = rememberAppNavHostEngine()
+            )
+        }
     }
 }

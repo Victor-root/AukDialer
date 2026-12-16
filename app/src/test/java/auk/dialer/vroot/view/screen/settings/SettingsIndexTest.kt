@@ -1,0 +1,42 @@
+package auk.dialer.vroot.view.screen.settings
+
+import auk.dialer.vroot.R
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SettingsIndexTest {
+    private val sources = File("src/main/java/auk/dialer/vroot/view/screen/settings")
+
+    // Rows of the pages the search leads to as a whole, which it finds by their keywords.
+    private val foundByKeyword = setOf(
+        "about_follow_github", "about_source_code", "about_check_updates", "label_local_memory", "settings_speed_dial_enable"
+    )
+    private val notSettings = setOf(
+        // Debug builds only.
+        "settings_debug_simulate_call_headline", "settings_debug_call_presentation", "settings_debug_call_sim",
+        "settings_debug_call_forwarding", "settings_debug_call_delay", "settings_debug_call_hang_up", "settings_debug_call_second"
+    )
+
+    private fun idOf(name: String): Int = R.string::class.java.getField(name).getInt(null)
+
+    @Test
+    fun everySettingsRowIsInTheIndex() {
+        val headline = Regex("""headline = stringResource\(R\.string\.(\w+)\)""")
+        val rows = sources.listFiles().orEmpty().flatMap { file -> headline.findAll(file.readText()).map { it.groupValues[1] } }.toSet()
+        assertTrue("no row found, has the folder moved?", rows.size > 40)
+        val titles = SettingsIndex.map { it.title }.toSet()
+        val keywords = SettingsIndex.flatMap { it.keywords }.toSet()
+        val missing = rows - notSettings
+        assertEquals(
+            emptyList<String>(),
+            missing.filter { idOf(it) !in if (it in foundByKeyword) keywords else titles }
+        )
+    }
+
+    @Test
+    fun noSettingIsListedTwice() {
+        assertEquals(emptyList<Int>(), SettingsIndex.groupBy { it.title to it.isPage }.filterValues { it.size > 1 }.keys.map { it.first })
+    }
+}

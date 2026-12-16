@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.zIndex
+import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.components.AukScaffold
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -86,6 +87,7 @@ fun BottomNavScreen(
         }
     ) { padding ->
         LazyColumn(
+            state = rememberSettingsListState(SettingsPage.NavigationBar),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding.aukExceptBottom()),

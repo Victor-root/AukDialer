@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen.settings
 
 import androidx.compose.material.icons.outlined.ContentCopy
+import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.components.rememberVoicemailDiagnosticsCopy
 import auk.dialer.vroot.view.components.AukSmallProgressIndicator
 import auk.dialer.vroot.view.components.AukScaffold
@@ -117,6 +118,7 @@ fun VoicemailScreen(
         },
     ) { padding ->
         LazyColumn(
+            state = rememberSettingsListState(SettingsPage.Voicemail),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding.aukExceptBottom()),
