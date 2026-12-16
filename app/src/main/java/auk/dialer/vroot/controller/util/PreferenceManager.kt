@@ -59,6 +59,10 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         _showHeaderFilters.value = value
     }
 
+    /** Whether the headers slide away as a list scrolls: with edge to edge on, until it is chosen apart. */
+    fun hidesHeaderOnScroll(): Boolean =
+        getBoolean(KEY_HIDE_HEADER_ON_SCROLL, getBoolean(KEY_EDGE_TO_EDGE, false))
+
     fun getString(key: String, defaultValue: String?): String? {
         return try {
             prefs.getString(key, defaultValue)
@@ -259,6 +263,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_AMOLED_MODE = "amoled_mode"
         const val KEY_VIVID_COLORS = "vivid_colors"
         const val KEY_EDGE_TO_EDGE = "edge_to_edge"
+        const val KEY_HIDE_HEADER_ON_SCROLL = "hide_header_on_scroll"
         const val KEY_SCREENSHOT_MODE = "screenshot_mode"
         const val KEY_PLAIN_BARS = "plain_bars"
         const val KEY_SIDE_MENU = "side_menu"

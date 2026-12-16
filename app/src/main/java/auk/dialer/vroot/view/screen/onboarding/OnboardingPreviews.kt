@@ -343,7 +343,7 @@ private fun ColumnScope.RecentsPreviewBody(
                     .background(MaterialTheme.colorScheme.surface)
                     .padding(top = if (glassHeader != null) PreviewGlassHeaderHeight else 0.dp)
             )
-            if (glassHeader != null) GlassHeader(backdrop, MainPageSideMargin, glassHeader)
+            if (glassHeader != null) GlassHeader(backdrop, MainPageSideMargin, content = glassHeader)
             if (showBottomBar) Box(Modifier.align(Alignment.BottomCenter)) { bottomBar(backdrop) }
         }
     } else {

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import auk.dialer.vroot.view.theme.LocalCollapsingHeader
 import auk.dialer.vroot.view.theme.LocalContentBehindHeader
 import auk.dialer.vroot.view.components.mainPagePadding
 import androidx.compose.foundation.interaction.DragInteraction
@@ -107,6 +108,7 @@ fun AZListScroll(
 
     Box(modifier = modifier.fillMaxSize()) {
         val behindHeader = LocalContentBehindHeader.current
+        val header = LocalCollapsingHeader.current
         val unknownLabel = stringResource(R.string.label_unknown)
         val privacy = LocalPrivacyMask.current
         LazyColumn(
@@ -179,6 +181,8 @@ fun AZListScroll(
                 draggingChar = char
                 jumpedChar = char
                 val index = alphabetIndices[char] ?: return@AlphabetSideBar
+                // The letter lands clear of a glass header: hidden, that room would show as a gap.
+                if (behindHeader) header?.state?.heightOffset = 0f
                 scope.launch { listState.scrollToItem(index) }
             },
             onDragEnd = { draggingChar = null }

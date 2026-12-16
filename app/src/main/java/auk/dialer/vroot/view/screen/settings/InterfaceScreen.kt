@@ -85,6 +85,7 @@ fun InterfaceScreen(
     var amoledMode by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_AMOLED_MODE, false)) }
     var vividColors by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_VIVID_COLORS, true)) }
     var edgeToEdge by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, false)) }
+    var hideHeader by remember { mutableStateOf(prefs.hidesHeaderOnScroll()) }
     var plainBars by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PLAIN_BARS, false)) }
     var defaultBottomBar by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)) }
     var mergeFavorites by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MERGE_FAVORITES_RECENTS, true)) }
@@ -331,6 +332,20 @@ fun InterfaceScreen(
                             onCheckedChange = {
                                 edgeToEdge = it
                                 prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, it)
+                                // Follows edge to edge until it is set on its own.
+                                hideHeader = prefs.hidesHeaderOnScroll()
+                            }
+                        )
+
+                        AukDivider(Modifier.padding(horizontal = 16.dp))
+                        AukSwitchListItem(
+                            headline = stringResource(R.string.settings_interface_hide_header),
+                            supporting = stringResource(R.string.settings_interface_hide_header_supporting),
+                            leadingIcon = Icons.Outlined.VerticalAlignTop,
+                            checked = hideHeader,
+                            onCheckedChange = {
+                                hideHeader = it
+                                prefs.setBoolean(PreferenceManager.KEY_HIDE_HEADER_ON_SCROLL, it)
                             }
                         )
 
