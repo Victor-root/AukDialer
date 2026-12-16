@@ -76,7 +76,7 @@ fun GlassHeader(
                 .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
                 .padding(horizontal = sideMargin, vertical = 8.dp)
                 .fillMaxWidth()
-                .glass(backdrop, GlassHeaderShape, colors.surfaceContainer, GlassNeutralAlpha)
+                .glass(backdrop, GlassHeaderShape, glassBarTint(), GlassNeutralAlpha)
                 .clip(GlassHeaderShape)
                 // Keeps a touch on the panel itself from reaching the list under it.
                 .pointerInput(Unit) {}

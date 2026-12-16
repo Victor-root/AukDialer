@@ -174,7 +174,7 @@ fun BottomBar(
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(horizontal = MainPageSideMargin)
             .padding(bottom = GlassBarBottomMargin)
-            .glass(glassBackdrop, RoundedCornerShape(GlassBarCorner), surface, GlassNeutralAlpha)
+            .glass(glassBackdrop, RoundedCornerShape(GlassBarCorner), glassBarTint(), GlassNeutralAlpha)
             .padding(horizontal = GlassBarInnerMargin)
     }
     ShortNavigationBar(

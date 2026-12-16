@@ -2,6 +2,7 @@ package auk.dialer.vroot.view.components
 
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -11,8 +12,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.view.theme.LocalAccentBarColor
+import auk.dialer.vroot.view.theme.LocalPlainBars
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -31,6 +35,9 @@ val LocalGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 /** How much of its tint a glass element keeps: a coloured one needs enough to carry its content. */
 const val GlassNeutralAlpha = 0.55f
 const val GlassColouredAlpha = 0.8f
+
+/** How much of the accent the bars' tint takes. */
+private const val GlassBarAccent = 0.45f
 private val GlassBlur = 2.dp
 private val MaxRefractionHeight = 12.dp
 private val MaxRefractionAmount = 24.dp
@@ -68,6 +75,16 @@ fun Modifier.glass(
         },
         onDrawSurface = { drawRect(tint.copy(alpha = tintAlpha)) }
     )
+}
+
+/**
+ * The tint of the header's and the bottom bar's glass: the surface with a touch of the accent, or the
+ * surface alone with plain bars, as the solid bars take the accent or not.
+ */
+@Composable
+fun glassBarTint(): Color {
+    val surface = MaterialTheme.colorScheme.surfaceContainer
+    return if (LocalPlainBars.current) surface else lerp(surface, LocalAccentBarColor.current, GlassBarAccent)
 }
 
 /** The container colour a glass element's own surface takes: none, the glass carries the tint. */
