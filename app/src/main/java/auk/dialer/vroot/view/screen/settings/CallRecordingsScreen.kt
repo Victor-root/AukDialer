@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
+import auk.dialer.vroot.view.components.MainPageSideMargin
 import auk.dialer.vroot.view.components.mainPagePadding
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import auk.dialer.vroot.view.components.AukScaffold
@@ -205,7 +206,8 @@ fun CallRecordingsContent(
         // As a tab, the main screen's header and bottom bar already clear the system bars, and its
         // header is the one that collapses.
         contentWindowInsets = if (onNavigateUp != null) ScaffoldDefaults.contentWindowInsets else WindowInsets(0),
-        collapsing = onNavigateUp != null
+        collapsing = onNavigateUp != null,
+        glassHeaderMargin = MainPageSideMargin
     ) { padding ->
         Box(modifier = Modifier.padding(padding.aukExceptBottom()).fillMaxSize()) {
             val list = recordings
@@ -265,7 +267,7 @@ fun CallRecordingsContent(
                                     isLast = isLast,
                                     isCompact = true,
                                     modifier = Modifier
-                                        .padding(horizontal = 12.dp)
+                                        .padding(horizontal = MainPageSideMargin)
                                         .padding(bottom = if (isLast) 8.dp else 0.dp)
                                 ) {
                                     RecordingRow(

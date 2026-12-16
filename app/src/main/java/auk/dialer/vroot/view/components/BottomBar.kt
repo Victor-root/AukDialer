@@ -58,7 +58,6 @@ import org.koin.compose.koinInject
 private val LabelMinFontSize = 8.sp
 private val LabelSideMargin = 6.dp
 private val LabelMaxFontSize = 12.sp
-private val GlassBarSideMargin = 16.dp
 private val GlassBarInnerMargin = 8.dp
 private val GlassLabelSideMargin = 4.dp
 private val GlassBarBottomMargin = 8.dp
@@ -163,7 +162,7 @@ fun BottomBar(
     val labelWidth = if (glassBackdrop == null) {
         Modifier
     } else {
-        val barWidth = maxWidth - (GlassBarSideMargin + GlassBarInnerMargin) * 2
+        val barWidth = maxWidth - (MainPageSideMargin + GlassBarInnerMargin) * 2
         Modifier.widthIn(max = barWidth / tabs.size.coerceAtLeast(1) - GlassLabelSideMargin * 2)
     }
 
@@ -173,7 +172,7 @@ fun BottomBar(
     } else {
         Modifier
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = GlassBarSideMargin)
+            .padding(horizontal = MainPageSideMargin)
             .padding(bottom = GlassBarBottomMargin)
             .glass(glassBackdrop, RoundedCornerShape(GlassBarCorner), surface, GlassNeutralAlpha)
             .padding(horizontal = GlassBarInnerMargin)

@@ -6,6 +6,7 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
+import auk.dialer.vroot.view.components.MainPageSideMargin
 import auk.dialer.vroot.view.components.LocalGlassBackdrop
 import auk.dialer.vroot.view.components.rememberGlassEnabled
 import androidx.compose.animation.AnimatedContent
@@ -237,6 +238,7 @@ fun MainScreenContent(
         scrollBehavior = scrollBehavior,
         contentWindowInsets = WindowInsets(0),
         glassBackdrop = glassBackdrop,
+        glassHeaderMargin = MainPageSideMargin,
         topBar = {
             AnimatedContent(
                 targetState = isSelecting && !glassBar,

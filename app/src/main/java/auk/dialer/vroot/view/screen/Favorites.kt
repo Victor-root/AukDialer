@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.components.MainPageSideMargin
 import auk.dialer.vroot.view.components.LocalHeaderInset
 import auk.dialer.vroot.view.components.mainPagePadding
 import auk.dialer.vroot.view.components.mainPageBottom
@@ -383,7 +384,7 @@ private fun FavoritesList(items: List<Contact>, displayOrder: Int, navigator: De
                 isLast = isLast,
                 isCompact = true,
                 modifier = Modifier
-                    .padding(horizontal = 12.dp)
+                    .padding(horizontal = MainPageSideMargin)
                     .padding(bottom = if (isLast) 8.dp else 0.dp)
             ) {
                 AukListItem(

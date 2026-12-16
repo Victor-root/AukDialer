@@ -9,6 +9,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
+/** How far the cards of the main screen's pages stay from its sides, and its glass bars with them. */
+val MainPageSideMargin = 12.dp
+
 /**
  * The room the main screen's pages keep at their bottom for the navigation bar. Zero, except with
  * the side menu and edge to edge: the pages then run on behind the bar, and their last item and

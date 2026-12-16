@@ -719,7 +719,7 @@ fun CallLogFullContent(
                                     isLast = isLast,
                                     isCompact = true,
                                     modifier = Modifier
-                                        .padding(horizontal = 12.dp)
+                                        .padding(horizontal = MainPageSideMargin)
                                         .padding(bottom = if (isLast) 8.dp else 0.dp)
                                 ) {
                                     // Worked out here, where the settings are already followed, rather than

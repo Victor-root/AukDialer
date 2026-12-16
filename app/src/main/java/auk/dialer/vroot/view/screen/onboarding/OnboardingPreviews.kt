@@ -3,6 +3,7 @@ package auk.dialer.vroot.view.screen.onboarding
 import android.provider.CallLog
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.draw.clipToBounds
+import auk.dialer.vroot.view.components.MainPageSideMargin
 import auk.dialer.vroot.view.components.AukExpressiveCardSegment
 import auk.dialer.vroot.view.components.AukSectionHeader
 import androidx.compose.foundation.layout.Arrangement
@@ -342,7 +343,7 @@ private fun ColumnScope.RecentsPreviewBody(
                     .background(MaterialTheme.colorScheme.surface)
                     .padding(top = if (glassHeader != null) PreviewGlassHeaderHeight else 0.dp)
             )
-            if (glassHeader != null) GlassHeader(backdrop, glassHeader)
+            if (glassHeader != null) GlassHeader(backdrop, MainPageSideMargin, glassHeader)
             if (showBottomBar) Box(Modifier.align(Alignment.BottomCenter)) { bottomBar(backdrop) }
         }
     } else {
@@ -365,7 +366,7 @@ private fun SampleCallList(modifier: Modifier = Modifier) {
                     isLast = index == dayCalls.lastIndex,
                     isCompact = true,
                     modifier = Modifier
-                        .padding(horizontal = 12.dp)
+                        .padding(horizontal = MainPageSideMargin)
                         .padding(bottom = if (index == dayCalls.lastIndex) 8.dp else 0.dp)
                 ) {
                     CallLogTile(log = call, onTileClick = {}, onButtonClick = {})

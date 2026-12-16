@@ -20,6 +20,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.view.theme.LocalCollapsingHeader
 import auk.dialer.vroot.view.theme.LocalEdgeToEdge
 import auk.dialer.vroot.view.theme.aukCollapsingHeader
@@ -36,7 +38,7 @@ import auk.dialer.vroot.view.theme.rememberStatusBarSampler
  * With the glass effect on, the header is a [GlassHeader] instead, which stays put as the bottom bar
  * does, and the content runs on behind it: see [LocalContentBehindHeader]. The header and the floating
  * button look through [glassBackdrop], which the content then records itself, or through the whole
- * content recorded here when none is given.
+ * content recorded here when none is given. [glassHeaderMargin] is the one the content's cards have.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,6 +52,7 @@ fun AukScaffold(
     scrollBehavior: TopAppBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(),
     collapsing: Boolean = true,
     glassBackdrop: LayerBackdrop? = null,
+    glassHeaderMargin: Dp = 16.dp,
     content: @Composable (PaddingValues) -> Unit
 ) {
     // A header hosted by another screen is that screen's to draw.
@@ -70,7 +73,7 @@ fun AukScaffold(
             },
             topBar = {
                 if (glass) {
-                    GlassHeader(backdrop, topBar)
+                    GlassHeader(backdrop, glassHeaderMargin, topBar)
                 } else {
                     Box(modifier = if (collapses) Modifier.aukCollapsingHeader(scrollBehavior) else Modifier) {
                         topBar()

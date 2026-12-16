@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.view.theme.LocalEdgeToEdge
 import auk.dialer.vroot.view.theme.LocalHeaderColor
@@ -38,14 +39,14 @@ private const val StatusBarScrimAlpha = 0.9f
 
 /**
  * A screen's header as the bottom bar's counterpart: a glass panel floating under the status bar,
- * over the content seen through [backdrop]. [content] is the header as it is without glass, drawn in
+ * over the content seen through [backdrop], as wide as the cards under it: [sideMargin]. [content] is the header as it is without glass, drawn in
  * the screen's own colours rather than the header's.
  *
  * Behind the status bar alone, the header-coloured band it keeps while edge to edge is off; with it on,
  * the screen's background fading out downwards, so the bar's icons stay readable over what scrolls by.
  */
 @Composable
-fun GlassHeader(backdrop: Backdrop, content: @Composable () -> Unit) {
+fun GlassHeader(backdrop: Backdrop, sideMargin: Dp, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.fillMaxWidth()) {
         if (LocalEdgeToEdge.current) {
@@ -70,7 +71,7 @@ fun GlassHeader(backdrop: Backdrop, content: @Composable () -> Unit) {
         Box(
             Modifier
                 .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                .padding(horizontal = sideMargin, vertical = 8.dp)
                 .fillMaxWidth()
                 .glass(backdrop, GlassHeaderShape, colors.surfaceContainer, GlassNeutralAlpha)
                 .clip(GlassHeaderShape)

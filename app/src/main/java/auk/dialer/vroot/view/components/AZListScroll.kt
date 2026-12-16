@@ -140,7 +140,7 @@ fun AZListScroll(
                         isLast = isLast,
                         isCompact = true,
                         modifier = Modifier
-                            .padding(start = 16.dp, end = 36.dp)
+                            .padding(start = MainPageSideMargin, end = 36.dp)
                             .padding(bottom = if (isLast) 8.dp else 0.dp)
                     ) {
                         AukListItem(

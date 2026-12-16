@@ -76,7 +76,7 @@ fun OngoingCallBanner(modifier: Modifier = Modifier) {
             shape = CircleShape,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = MainPageSideMargin, vertical = 8.dp)
                 .clickable(
                     onClickLabel = stringResource(R.string.ongoing_call_return),
                     role = Role.Button

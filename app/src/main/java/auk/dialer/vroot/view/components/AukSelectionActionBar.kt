@@ -55,7 +55,7 @@ fun AukSelectionActionBar(
                         // Floating: clear of the navigation bar, and of the screen's edges.
                         Modifier
                             .windowInsetsPadding(WindowInsets.navigationBars)
-                            .padding(horizontal = 16.dp)
+                            .padding(horizontal = MainPageSideMargin)
                             .padding(bottom = 8.dp)
                             .glass(glassBackdrop, shape, container)
                     }

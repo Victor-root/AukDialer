@@ -211,7 +211,7 @@ private fun ContactSearchResults(
                                 val isLast = index == filteredContacts.size - 1
 
                                 Surface(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    modifier = Modifier.padding(horizontal = MainPageSideMargin),
                                     shape = when {
                                         roundness <= 0 -> androidx.compose.ui.graphics.RectangleShape
                                         isFirst && isLast -> RoundedCornerShape(roundness.dp)
