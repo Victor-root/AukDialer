@@ -23,7 +23,9 @@ import auk.dialer.vroot.view.components.AukListItem
 import auk.dialer.vroot.view.components.AukSectionHeader
 import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
+import auk.dialer.vroot.view.components.Buttons
 import auk.dialer.vroot.view.components.ScrollToTopButton
+import auk.dialer.vroot.view.components.rememberGlassPage
 import auk.dialer.vroot.view.components.scrollBackToTop
 import auk.dialer.vroot.view.components.rememberCallCapablePhoneAccounts
 import auk.dialer.vroot.view.components.rememberSimLabels
@@ -111,6 +113,7 @@ fun CallAccountsScreen(
     var showCallWaitingDialog by rememberSaveable { mutableStateOf(false) }
     var showCallBackgroundPicker by rememberSaveable { mutableStateOf(false) }
 
+    val glassPage = rememberGlassPage()
     AukScaffold(
         topBar = {
             TopAppBar(
@@ -124,21 +127,24 @@ fun CallAccountsScreen(
             )
         },
         floatingActionButton = {
-            ScrollToTopButton(
-                visible = showButton,
-                onClick = {
-                    scope.launch {
-                        listState.scrollBackToTop()
+            glassPage.Buttons {
+                ScrollToTopButton(
+                    visible = showButton,
+                    onClick = {
+                        scope.launch {
+                            listState.scrollBackToTop()
+                        }
                     }
-                }
-            )
+                )
+            }
         }
     ) { padding ->
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding.aukExceptBottom()),
+                .padding(padding.aukExceptBottom())
+                .then(glassPage.contentModifier),
             contentPadding = aukScrollContentPadding(16.dp, padding),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {

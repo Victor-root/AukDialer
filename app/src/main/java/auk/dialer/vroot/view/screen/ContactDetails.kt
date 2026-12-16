@@ -486,17 +486,20 @@ fun ContactDetailsScreen(
         }
     }
 
+    val glassPage = rememberGlassPage()
     AukScaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            ScrollToTopButton(
-                visible = showButton,
-                onClick = {
-                    scope.launch {
-                        listState.scrollBackToTop()
+            glassPage.Buttons {
+                ScrollToTopButton(
+                    visible = showButton,
+                    onClick = {
+                        scope.launch {
+                            listState.scrollBackToTop()
+                        }
                     }
-                }
-            )
+                )
+            }
         },
         topBar = {
             TopAppBar(
@@ -541,7 +544,7 @@ fun ContactDetailsScreen(
             )
         }
     ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding.aukExceptBottom()).fillMaxSize()) {
+        Box(modifier = Modifier.padding(innerPadding.aukExceptBottom()).fillMaxSize().then(glassPage.contentModifier)) {
             if (isFullLoading) {
                 AukLoadingIndicatorView(modifier = Modifier.fillMaxSize())
             } else {
