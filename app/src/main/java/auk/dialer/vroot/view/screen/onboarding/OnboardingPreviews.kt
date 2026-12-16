@@ -59,6 +59,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.CallLogEntry
 import auk.dialer.vroot.view.components.BottomBar
 import auk.dialer.vroot.view.components.CallLogTile
+import auk.dialer.vroot.view.components.GlassHeader
 import auk.dialer.vroot.view.components.TopBar
 import auk.dialer.vroot.view.components.rememberGlassEnabled
 import auk.dialer.vroot.view.components.rememberHeaderSearchState
@@ -87,6 +88,9 @@ private val PreviewStatusBarSideMargin = 28.dp
 private val PreviewCornerRadius = 18.dp
 
 private val BottomBarPreviewHeight = 176.dp
+
+/** The glass header with its margins, which the calls start under. */
+private val PreviewGlassHeaderHeight = 80.dp
 
 /**
  * Real screens of the app, laid out as on a phone then shrunk into a [width] by [height] frame, and
@@ -268,18 +272,21 @@ internal fun samplePhotoUri(): String =
 /** The recents tab as the app shows it, header and navigation included, with made-up calls. */
 @Composable
 internal fun RecentsPreview(showBottomBar: Boolean = true) {
-    PreviewScreen(
-        header = {
-            TopBar(
-                navigator = EmptyDestinationsNavigator,
-                title = stringResource(R.string.nav_recents),
-                search = rememberHeaderSearchState(),
-                filters = {},
-                onMenuClick = if (showBottomBar) null else ({})
-            )
+    val header: @Composable () -> Unit = {
+        TopBar(
+            navigator = EmptyDestinationsNavigator,
+            title = stringResource(R.string.nav_recents),
+            search = rememberHeaderSearchState(),
+            filters = {},
+            onMenuClick = if (showBottomBar) null else ({})
+        )
+    }
+    if (rememberGlassEnabled()) {
+        Column(Modifier.fillMaxSize()) {
+            RecentsPreviewBody(showBottomBar = showBottomBar, glassHeader = header)
         }
-    ) {
-        RecentsPreviewBody(showBottomBar = showBottomBar)
+    } else {
+        PreviewScreen(header = header) { RecentsPreviewBody(showBottomBar = showBottomBar) }
     }
 }
 
@@ -305,9 +312,16 @@ internal fun BottomBarPreview(visibleTabs: List<Int>) {
     }
 }
 
-/** The recents tab under its header: the calls, and the bar over or under them as the app has it. */
+/**
+ * The recents tab under its header: the calls, and the bar over or under them as the app has it. With
+ * the glass effect the header lies over them too: [glassHeader].
+ */
 @Composable
-private fun ColumnScope.RecentsPreviewBody(showBottomBar: Boolean = true, visibleTabs: List<Int>? = null) {
+private fun ColumnScope.RecentsPreviewBody(
+    showBottomBar: Boolean = true,
+    visibleTabs: List<Int>? = null,
+    glassHeader: (@Composable () -> Unit)? = null
+) {
     val bottomBar: @Composable (Backdrop?) -> Unit = { backdrop ->
         BottomBar(
             navController = rememberNavController(),
@@ -318,7 +332,7 @@ private fun ColumnScope.RecentsPreviewBody(showBottomBar: Boolean = true, visibl
             glassBackdrop = backdrop
         )
     }
-    if (showBottomBar && rememberGlassEnabled()) {
+    if (rememberGlassEnabled()) {
         val backdrop = rememberLayerBackdrop()
         Box(Modifier.weight(1f)) {
             SampleCallList(
@@ -326,8 +340,10 @@ private fun ColumnScope.RecentsPreviewBody(showBottomBar: Boolean = true, visibl
                     .fillMaxSize()
                     .layerBackdrop(backdrop)
                     .background(MaterialTheme.colorScheme.surface)
+                    .padding(top = if (glassHeader != null) PreviewGlassHeaderHeight else 0.dp)
             )
-            Box(Modifier.align(Alignment.BottomCenter)) { bottomBar(backdrop) }
+            if (glassHeader != null) GlassHeader(backdrop, glassHeader)
+            if (showBottomBar) Box(Modifier.align(Alignment.BottomCenter)) { bottomBar(backdrop) }
         }
     } else {
         SampleCallList(Modifier.weight(1f))

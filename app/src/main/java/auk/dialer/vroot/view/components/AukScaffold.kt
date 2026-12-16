@@ -1,5 +1,12 @@
 package auk.dialer.vroot.view.components
 
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.LayerBackdrop
+import auk.dialer.vroot.view.theme.LocalContentBehindHeader
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -10,6 +17,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import auk.dialer.vroot.view.theme.LocalCollapsingHeader
@@ -24,6 +32,11 @@ import auk.dialer.vroot.view.theme.rememberStatusBarSampler
  * down, the status bar icons keep readable over what then shows behind them, and a scroll to top
  * button brings the header back with the list. With edge to edge off the header stays put.
  * [collapsing] off keeps a header still, for content hosted under another screen's collapsing header.
+ *
+ * With the glass effect on, the header is a [GlassHeader] instead, which stays put as the bottom bar
+ * does, and the content runs on behind it: see [LocalContentBehindHeader]. The header and the floating
+ * button look through [glassBackdrop], which the content then records itself, or through the whole
+ * content recorded here when none is given.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,9 +49,14 @@ fun AukScaffold(
     contentWindowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
     scrollBehavior: TopAppBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(),
     collapsing: Boolean = true,
+    glassBackdrop: LayerBackdrop? = null,
     content: @Composable (PaddingValues) -> Unit
 ) {
-    val collapses = collapsing && LocalEdgeToEdge.current
+    // A header hosted by another screen is that screen's to draw.
+    val glass = collapsing && rememberGlassEnabled()
+    val ownBackdrop = rememberLayerBackdrop()
+    val backdrop = glassBackdrop ?: ownBackdrop
+    val collapses = collapsing && !glass && LocalEdgeToEdge.current
     val statusBarSampler = rememberStatusBarSampler(scrollBehavior, enabled = collapses)
 
     CompositionLocalProvider(LocalCollapsingHeader provides scrollBehavior.takeIf { collapses }) {
@@ -51,15 +69,45 @@ fun AukScaffold(
                 modifier
             },
             topBar = {
-                Box(modifier = if (collapses) Modifier.aukCollapsingHeader(scrollBehavior) else Modifier) {
-                    topBar()
+                if (glass) {
+                    GlassHeader(backdrop, topBar)
+                } else {
+                    Box(modifier = if (collapses) Modifier.aukCollapsingHeader(scrollBehavior) else Modifier) {
+                        topBar()
+                    }
                 }
             },
             bottomBar = bottomBar,
             snackbarHost = snackbarHost,
-            floatingActionButton = floatingActionButton,
-            contentWindowInsets = contentWindowInsets,
-            content = content
-        )
+            floatingActionButton = {
+                CompositionLocalProvider(
+                    LocalGlassBackdrop provides backdrop.takeIf { glass },
+                    content = floatingActionButton
+                )
+            },
+            contentWindowInsets = contentWindowInsets
+        ) { padding ->
+            if (!glass) {
+                content(padding)
+                return@Scaffold
+            }
+            CompositionLocalProvider(
+                LocalContentBehindHeader provides true,
+                LocalHeaderInset provides remember(padding) { HeaderInset(padding) }
+            ) {
+                if (glassBackdrop != null) {
+                    content(padding)
+                } else {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .layerBackdrop(ownBackdrop)
+                            .background(MaterialTheme.colorScheme.background)
+                    ) {
+                        content(padding)
+                    }
+                }
+            }
+        }
     }
 }

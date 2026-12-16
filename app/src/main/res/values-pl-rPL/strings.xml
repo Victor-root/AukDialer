@@ -268,7 +268,7 @@
     <string name="settings_interface_icon_only_bar">Dolny pasek z samymi ikonami</string>
     <string name="settings_interface_icon_only_bar_supporting">Usuwa etykiety tekstowe z nawigacji dolnej</string>
     <string name="settings_interface_glass_effect">Efekt szkła</string>
-    <string name="settings_interface_glass_effect_supporting">Dolny pasek, pływające przyciski, pasek zaznaczenia i przyciski połączenia ze szkła, nad tym, co jest za nimi</string>
+    <string name="settings_interface_glass_effect_supporting">Nagłówek, dolny pasek, pływające przyciski, pasek zaznaczenia i przyciski połączenia ze szkła, nad tym, co jest za nimi</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Dźwięk i wibracje</string>
     <string name="settings_sound_dtmf_tone">Tony DTMF</string>

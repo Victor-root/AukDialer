@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.components
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -84,12 +86,20 @@ fun TopBar(
     val filtersVisible by prefs.showHeaderFilters.collectAsState()
     val hasFilters = filters != null
     // Under the row: the filter row, or the gap it leaves when hidden, or 12dp on a tab without one.
-    val rowPadding = PaddingValues(
-        start = 16.dp,
-        end = 16.dp,
-        top = 4.dp,
-        bottom = if (hasFilters) 4.dp else 12.dp
+    val inGlassHeader = LocalInGlassHeader.current
+    val rowPadding = if (inGlassHeader) {
+        PaddingValues(start = if (onMenuClick == null) 20.dp else 10.dp, end = 10.dp, top = 10.dp, bottom = 10.dp)
+    } else {
+        PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (hasFilters) 4.dp else 12.dp)
+    }
+    // The search field has no surface of its own on glass to cover the row with: the row fades instead.
+    val rowAlpha by animateFloatAsState(
+        targetValue = if (inGlassHeader && search.expanded) 0f else 1f,
+        animationSpec = tween(SearchRevealMillis / 2),
+        label = "HeaderRowAlpha"
     )
+
+    val searchPadding = if (inGlassHeader) PaddingValues(10.dp) else rowPadding
 
     Column {
         AukAccentHeader {
@@ -97,6 +107,7 @@ fun TopBar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .graphicsLayer { alpha = rowAlpha }
                         .padding(rowPadding),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -156,7 +167,8 @@ fun TopBar(
                     }
                 }
 
-                HeaderSearchReveal(search, rowPadding, Modifier.align(Alignment.TopEnd))
+                if (search.expanded) TouchBlocker()
+                HeaderSearchReveal(search, searchPadding, Modifier.align(Alignment.TopEnd))
             }
         }
         if (filters != null) HeaderFilters(visible = filtersVisible && !search.expanded, filters = filters)
@@ -182,12 +194,13 @@ private fun HeaderSearchReveal(search: HeaderSearchState, padding: PaddingValues
  */
 @Composable
 private fun HeaderFilters(visible: Boolean, filters: @Composable () -> Unit) {
-    val gap = with(LocalDensity.current) { HiddenFiltersGap.roundToPx() }
+    val hiddenGap = if (LocalInGlassHeader.current) 0.dp else HiddenFiltersGap
+    val gap = with(LocalDensity.current) { hiddenGap.roundToPx() }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .background(LocalHeaderColor.current)
-            .heightIn(min = HiddenFiltersGap)
+            .heightIn(min = hiddenGap)
     ) {
         AnimatedVisibility(
             visible = visible,

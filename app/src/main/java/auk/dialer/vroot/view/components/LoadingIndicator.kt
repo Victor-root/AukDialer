@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -63,7 +64,7 @@ fun AukPullToRefreshIndicator(
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().padding(LocalHeaderInset.current),
         contentAlignment = Alignment.TopCenter
     ) {
         PullToRefreshDefaults.Indicator(

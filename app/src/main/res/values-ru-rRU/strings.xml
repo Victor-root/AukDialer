@@ -269,7 +269,7 @@
     <string name="settings_interface_icon_only_bar">Иконки без подписей</string>
     <string name="settings_interface_icon_only_bar_supporting">Скрывает подписи на панели навигации</string>
     <string name="settings_interface_glass_effect">Эффект стекла</string>
-    <string name="settings_interface_glass_effect_supporting">Нижняя панель, плавающие кнопки, панель выбора и кнопки вызова в виде стекла поверх того, что за ними</string>
+    <string name="settings_interface_glass_effect_supporting">Заголовок, нижняя панель, плавающие кнопки, панель выбора и кнопки вызова в виде стекла поверх того, что за ними</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Звук &amp; вибрация</string>
     <string name="settings_sound_dtmf_tone">Тоновый набор (DTMF)</string>

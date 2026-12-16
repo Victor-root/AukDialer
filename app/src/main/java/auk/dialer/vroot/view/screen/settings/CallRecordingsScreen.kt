@@ -1,6 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
-import auk.dialer.vroot.view.components.mainPageBottom
+import auk.dialer.vroot.view.components.mainPagePadding
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import auk.dialer.vroot.view.components.AukScaffold
 import android.content.Context
@@ -243,7 +243,7 @@ fun CallRecordingsContent(
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(top = 8.dp, bottom = mainPageBottom(16.dp + padding.calculateBottomPadding()))
+                        contentPadding = mainPagePadding(top = 8.dp, bottom = 16.dp + padding.calculateBottomPadding())
                     ) {
                         grouped.forEach { (header, group) ->
                             if (header.isNotEmpty()) {

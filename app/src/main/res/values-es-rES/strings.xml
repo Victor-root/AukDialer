@@ -256,7 +256,7 @@
     <string name="settings_interface_icon_only_bar">Barra inferior de solo iconos</string>
     <string name="settings_interface_icon_only_bar_supporting">Quitar etiquetas de texto en la navegación</string>
     <string name="settings_interface_glass_effect">Efecto cristal</string>
-    <string name="settings_interface_glass_effect_supporting">Barra inferior, botones flotantes, barra de selección y botones de llamada en cristal, sobre lo que hay detrás</string>
+    <string name="settings_interface_glass_effect_supporting">Encabezado, barra inferior, botones flotantes, barra de selección y botones de llamada en cristal, sobre lo que hay detrás</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Sonido &amp; Vibración</string>
     <string name="settings_sound_dtmf_tone">Tonos DTMF</string>

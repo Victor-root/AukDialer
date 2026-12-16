@@ -1,9 +1,9 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.components.mainPagePadding
 import auk.dialer.vroot.view.components.LocalMainPageBottomInset
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
-import auk.dialer.vroot.view.components.mainPageBottom
 import auk.dialer.vroot.view.components.rememberVoicemailDiagnosticsCopy
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import androidx.activity.compose.BackHandler
@@ -312,10 +312,7 @@ fun VoicemailScreenContent(
                                 }
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
-                                    contentPadding = PaddingValues(
-                                        top = 8.dp,
-                                        bottom = mainPageBottom(16.dp + padding.calculateBottomPadding())
-                                    )
+                                    contentPadding = mainPagePadding(top = 8.dp, bottom = 16.dp + padding.calculateBottomPadding())
                                 ) {
                                     groupedVoicemails.forEach { (header, group) ->
                                         item(key = "header:$header", contentType = "header") {

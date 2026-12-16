@@ -200,7 +200,7 @@ private fun ContactSearchResults(
                         LazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 100.dp)
+                            contentPadding = mainPagePadding(top = 0.dp, bottom = 100.dp)
                         ) {
                             item {
                                 AukSectionHeader(title = stringResource(R.string.search_results_header), modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))

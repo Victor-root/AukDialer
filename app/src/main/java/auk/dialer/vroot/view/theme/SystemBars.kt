@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.theme
 
+import androidx.compose.ui.unit.dp
 import android.content.ContextWrapper
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
@@ -213,6 +214,12 @@ fun Modifier.aukCollapsingHeader(scrollBehavior: TopAppBarScrollBehavior): Modif
     }
 
 /**
+ * Whether the screen's content runs on behind its header, a glass one. [aukExceptBottom] then leaves
+ * the top out too, and [aukScrollContentPadding] puts it inside the scrolling container.
+ */
+val LocalContentBehindHeader: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+
+/**
  * A Scaffold body's padding without its bottom, for outside a scrolling container. The bottom goes
  * inside it instead, through [aukScrollContentPadding], so the content scrolls on behind the
  * navigation bar and its last item still ends up clear of it.
@@ -222,14 +229,22 @@ fun PaddingValues.aukExceptBottom(): PaddingValues {
     val layoutDirection = LocalLayoutDirection.current
     return PaddingValues(
         start = calculateStartPadding(layoutDirection),
-        top = calculateTopPadding(),
+        top = if (LocalContentBehindHeader.current) 0.dp else calculateTopPadding(),
         end = calculateEndPadding(layoutDirection)
     )
 }
 
-/** [all] around the content of a scrolling container, plus the bottom of the Scaffold [bodyPadding]. */
-fun aukScrollContentPadding(all: Dp, bodyPadding: PaddingValues): PaddingValues =
-    PaddingValues(start = all, top = all, end = all, bottom = all + bodyPadding.calculateBottomPadding())
+/**
+ * [all] around the content of a scrolling container, plus the bottom of the Scaffold [bodyPadding],
+ * and its top where the content runs on behind the header.
+ */
+@Composable
+fun aukScrollContentPadding(all: Dp, bodyPadding: PaddingValues): PaddingValues = PaddingValues(
+    start = all,
+    top = if (LocalContentBehindHeader.current) all + bodyPadding.calculateTopPadding() else all,
+    end = all,
+    bottom = all + bodyPadding.calculateBottomPadding()
+)
 
 /** Records what a screen draws behind the status bar, for [rememberStatusBarSampler]. */
 @Stable

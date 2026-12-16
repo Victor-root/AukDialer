@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
@@ -37,6 +38,7 @@ fun AukSelectionActionBar(
     onClearSelection: () -> Unit,
     actions: @Composable RowScope.() -> Unit
 ) {
+    val inGlassHeader = LocalInGlassHeader.current
     val glassBackdrop = LocalGlassBackdrop.current
     val shape = RoundedCornerShape(28.dp)
     val container = MaterialTheme.colorScheme.secondaryContainer
@@ -45,7 +47,9 @@ fun AukSelectionActionBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (glassBackdrop == null) {
+                    if (inGlassHeader) {
+                        Modifier
+                    } else if (glassBackdrop == null) {
                         Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     } else {
                         // Floating: clear of the navigation bar, and of the screen's edges.
@@ -57,13 +61,13 @@ fun AukSelectionActionBar(
                     }
                 ),
             shape = shape,
-            color = glassContainerColor(glassBackdrop, container),
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            color = if (inGlassHeader) Color.Transparent else glassContainerColor(glassBackdrop, container),
+            contentColor = if (inGlassHeader) LocalContentColor.current else MaterialTheme.colorScheme.onSecondaryContainer
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(horizontal = 8.dp, vertical = if (inGlassHeader) 8.dp else 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onClearSelection) {

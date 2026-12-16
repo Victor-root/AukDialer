@@ -443,7 +443,7 @@
     <string name="settings_interface_icon_only_bar">Icon-only bottom bar</string>
     <string name="settings_interface_icon_only_bar_supporting">Removes text labels from navigation</string>
     <string name="settings_interface_glass_effect">Glass effect</string>
-    <string name="settings_interface_glass_effect_supporting">Bottom bar, floating buttons, selection bar and call buttons in glass, over what is behind them</string>
+    <string name="settings_interface_glass_effect_supporting">Header, bottom bar, floating buttons, selection bar and call buttons in glass, over what is behind them</string>
 
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Sound &amp; vibration</string>

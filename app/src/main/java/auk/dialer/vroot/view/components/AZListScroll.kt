@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.components
 
+import auk.dialer.vroot.view.theme.LocalContentBehindHeader
+import auk.dialer.vroot.view.components.mainPagePadding
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -104,16 +106,20 @@ fun AZListScroll(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
+        val behindHeader = LocalContentBehindHeader.current
         val unknownLabel = stringResource(R.string.label_unknown)
         val privacy = LocalPrivacyMask.current
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 8.dp, bottom = mainPageBottom(100.dp))
+            contentPadding = mainPagePadding(top = 8.dp, bottom = 100.dp)
         ) {
             finalGrouped.entries.forEach { (initial, contactsForChar) ->
-                stickyHeader(key = "header:$initial", contentType = "header") {
-                    ContactsLetterHeader(initial)
+                // A letter sticks to the top of the list, which lies behind a glass header.
+                if (behindHeader) {
+                    item(key = "header:$initial", contentType = "header") { ContactsLetterHeader(initial) }
+                } else {
+                    stickyHeader(key = "header:$initial", contentType = "header") { ContactsLetterHeader(initial) }
                 }
 
                 itemsIndexed(

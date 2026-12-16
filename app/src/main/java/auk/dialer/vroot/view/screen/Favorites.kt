@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.components.LocalHeaderInset
+import auk.dialer.vroot.view.components.mainPagePadding
 import auk.dialer.vroot.view.components.mainPageBottom
 import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.LocalPrivacyMask
@@ -207,7 +209,7 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
         return
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().padding(LocalHeaderInset.current)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -372,7 +374,7 @@ private fun FavoritesList(items: List<Contact>, displayOrder: Int, navigator: De
     val privacy = LocalPrivacyMask.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 8.dp, bottom = mainPageBottom(100.dp))
+        contentPadding = mainPagePadding(top = 8.dp, bottom = 100.dp)
     ) {
         itemsIndexed(items, key = { _, contact -> contact.id }) { index, contact ->
             val isLast = index == items.lastIndex

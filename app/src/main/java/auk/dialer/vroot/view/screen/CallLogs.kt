@@ -98,7 +98,6 @@ fun CallLogFullScreen(
             ?: phoneNumber?.let { privacy.number(it) }
     }
 
-    val glassPage = rememberGlassPage()
     AukScaffold(
         topBar = {
             Column {
@@ -155,19 +154,17 @@ fun CallLogFullScreen(
             }
         },
         floatingActionButton = {
-            glassPage.Buttons {
-                ScrollToTopButton(
-                    visible = showButton && selectedEntries.isEmpty(),
-                    onClick = {
-                        scope.launch {
-                            listState.scrollBackToTop()
-                        }
+            ScrollToTopButton(
+                visible = showButton && selectedEntries.isEmpty(),
+                onClick = {
+                    scope.launch {
+                        listState.scrollBackToTop()
                     }
-                )
-            }
+                }
+            )
         }
     ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding.aukExceptBottom()).fillMaxSize().then(glassPage.contentModifier)) {
+        Box(modifier = Modifier.padding(innerPadding.aukExceptBottom()).fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 if (isLoading) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

@@ -11,6 +11,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.controller.util.PreferenceManager
 import com.kyant.backdrop.Backdrop
@@ -51,7 +52,8 @@ fun Modifier.glass(
     backdrop: Backdrop?,
     shape: Shape,
     tint: Color,
-    tintAlpha: Float = GlassColouredAlpha
+    tintAlpha: Float = GlassColouredAlpha,
+    blurRadius: Dp = GlassBlur
 ): Modifier = if (backdrop == null) {
     this
 } else {
@@ -60,7 +62,7 @@ fun Modifier.glass(
         shape = { shape },
         effects = {
             vibrancy()
-            blur(GlassBlur.toPx())
+            blur(blurRadius.toPx())
             // A small element bends over a shorter edge than a bar does.
             val height = minOf(MaxRefractionHeight.toPx(), size.minDimension / 4f)
             val amount = minOf(MaxRefractionAmount.toPx(), size.minDimension / 2f)

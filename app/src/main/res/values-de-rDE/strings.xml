@@ -264,7 +264,7 @@
     <string name="settings_interface_icon_only_bar">Untere Leiste: nur Icons</string>
     <string name="settings_interface_icon_only_bar_supporting">Entfernt Text-Labels</string>
     <string name="settings_interface_glass_effect">Glaseffekt</string>
-    <string name="settings_interface_glass_effect_supporting">Untere Leiste, schwebende Schaltflächen, Auswahlleiste und Anruftasten aus Glas, über dem, was dahinter liegt</string>
+    <string name="settings_interface_glass_effect_supporting">Kopfzeile, untere Leiste, schwebende Schaltflächen, Auswahlleiste und Anruftasten aus Glas, über dem, was dahinter liegt</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Töne &amp; Vibration</string>
     <string name="settings_sound_dtmf_tone">DTMF-Ton</string>

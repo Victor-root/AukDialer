@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.components.AukSelectionActionBar
 import auk.dialer.vroot.view.components.AukFloatingActionButton
 import auk.dialer.vroot.view.components.Buttons
 import auk.dialer.vroot.view.components.rememberGlassPage
@@ -27,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -46,7 +46,6 @@ import auk.dialer.vroot.controller.util.ContactUtils
 import auk.dialer.vroot.view.components.AukAccentFilterBar
 import auk.dialer.vroot.view.components.AZListScroll
 import auk.dialer.vroot.view.components.BottomBar
-import auk.dialer.vroot.view.components.AukAccentHeader
 import auk.dialer.vroot.view.components.AukDialog
 import auk.dialer.vroot.view.components.ConfirmDeleteContactsDialog
 import auk.dialer.vroot.view.components.AukExpressiveCard
@@ -312,37 +311,12 @@ fun BatchActionBar(
 ) {
     var showMoveDialog by remember { mutableStateOf(false) }
 
-    AukAccentHeader {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onClear) {
-                    Icon(Icons.Default.Close, stringResource(R.string.action_clear_selection))
-                }
-                Text(
-                    text = pluralStringResource(R.plurals.selection_count_selected, selectedCount, selectedCount),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f).padding(start = 8.dp)
-                )
-                IconButton(onClick = { showMoveDialog = true }) {
-                    Icon(Icons.AutoMirrored.Filled.DriveFileMove, stringResource(R.string.content_desc_move))
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, stringResource(R.string.action_delete))
-                }
-            }
+    AukSelectionActionBar(selectedCount, onClear) {
+        IconButton(onClick = { showMoveDialog = true }) {
+            Icon(Icons.AutoMirrored.Filled.DriveFileMove, stringResource(R.string.content_desc_move))
+        }
+        IconButton(onClick = onDelete) {
+            Icon(Icons.Default.Delete, stringResource(R.string.action_delete))
         }
     }
 

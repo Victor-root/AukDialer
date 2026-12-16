@@ -45,9 +45,7 @@ import auk.dialer.vroot.view.components.AukListItem
 import auk.dialer.vroot.view.components.AukListItemDefaults
 import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
-import auk.dialer.vroot.view.components.Buttons
 import auk.dialer.vroot.view.components.ScrollToTopButton
-import auk.dialer.vroot.view.components.rememberGlassPage
 import auk.dialer.vroot.view.components.scrollBackToTop
 import auk.dialer.vroot.view.theme.DEFAULT_PRIMARY_COLOR
 import auk.dialer.vroot.view.theme.aukDynamicColorScheme
@@ -197,7 +195,6 @@ fun InterfaceScreen(
         stringResource(R.string.nav_recordings) to PreferenceManager.TAB_RECORDINGS
     )
 
-    val glassPage = rememberGlassPage()
     AukScaffold(
         topBar = {
             TopAppBar(
@@ -212,17 +209,15 @@ fun InterfaceScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            glassPage.Buttons {
-                ScrollToTopButton(
-                    visible = showButton,
-                    onClick = {
-                        scope.launch { listState.scrollBackToTop() }
-                    }
-                )
-            }
+            ScrollToTopButton(
+                visible = showButton,
+                onClick = {
+                    scope.launch { listState.scrollBackToTop() }
+                }
+            )
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding.aukExceptBottom()).fillMaxSize().then(glassPage.contentModifier)) {
+        Box(modifier = Modifier.padding(padding.aukExceptBottom()).fillMaxSize()) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),

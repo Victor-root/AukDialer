@@ -243,6 +243,7 @@ fun AukTheme(
     val plainBars = remember(settingsVersion) {
         prefs.getBoolean(PreferenceManager.KEY_PLAIN_BARS, false)
     }
+    val glass = remember(settingsVersion) { prefs.getBoolean(PreferenceManager.KEY_GLASS_EFFECT, false) }
     val headerColor = if (plainBars) colorScheme.background else barColor
     val onHeaderColor = if (plainBars) colorScheme.onBackground else onBarColor
 
@@ -279,7 +280,8 @@ fun AukTheme(
             ) {
                 if (systemBars) {
                     AukSystemBars(
-                        headerIsDark = headerColor.luminance() <= 0.5f,
+                        // A glass header leaves the screen's own background behind the status bar.
+                        headerIsDark = (if (glass && edgeToEdge) colorScheme.background else headerColor).luminance() <= 0.5f,
                         backgroundIsDark = colorScheme.background.luminance() <= 0.5f,
                         darkTheme = darkTheme,
                         edgeToEdge = edgeToEdge,

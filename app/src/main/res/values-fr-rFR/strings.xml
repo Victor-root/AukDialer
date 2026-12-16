@@ -414,7 +414,7 @@
     <string name="settings_interface_icon_only_bar">Barre inférieure avec icônes seules</string>
     <string name="settings_interface_icon_only_bar_supporting">Supprime les libellés textuels de la navigation</string>
     <string name="settings_interface_glass_effect">Effet verre</string>
-    <string name="settings_interface_glass_effect_supporting">Barre du bas, boutons flottants, barre de sélection et boutons d\'appel en verre, au-dessus de ce qu\'il y a derrière</string>
+    <string name="settings_interface_glass_effect_supporting">En-tête, barre du bas, boutons flottants, barre de sélection et boutons d\'appel en verre, au-dessus de ce qu\'il y a derrière</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Son et vibration</string>
     <string name="settings_sound_dtmf_tone">Tonalité DTMF</string>

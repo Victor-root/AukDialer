@@ -1,6 +1,5 @@
 package auk.dialer.vroot.view.screen
 
-import auk.dialer.vroot.view.components.mainPageBottom
 import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.AukFloatingActionButton
 import auk.dialer.vroot.view.components.Buttons
@@ -563,7 +562,7 @@ fun CallLogFullContent(
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(top = 8.dp, bottom = mainPageBottom(100.dp))
+                        contentPadding = mainPagePadding(top = 8.dp, bottom = 100.dp)
                     ) {
                         if (showFavorites) {
                             item(key = "favorites", contentType = "favorites") {

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import androidx.compose.material3.MaterialTheme
 import androidx.activity.compose.BackHandler
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
@@ -235,6 +236,7 @@ fun MainScreenContent(
     val screen: @Composable () -> Unit = { AukScaffold(
         scrollBehavior = scrollBehavior,
         contentWindowInsets = WindowInsets(0),
+        glassBackdrop = glassBackdrop,
         topBar = {
             AnimatedContent(
                 targetState = isSelecting && !glassBar,
@@ -290,8 +292,15 @@ fun MainScreenContent(
             HeaderSearchContent(
                 headerSearch,
                 navigator,
-                Modifier.padding(innerPadding).fillMaxSize()
-                    .then(if (glass) Modifier.layerBackdrop(glassBackdrop) else Modifier)
+                if (glass) {
+                    Modifier
+                        .padding(bottom = innerPadding.calculateBottomPadding())
+                        .fillMaxSize()
+                        .layerBackdrop(glassBackdrop)
+                        .background(MaterialTheme.colorScheme.background)
+                } else {
+                    Modifier.padding(innerPadding).fillMaxSize()
+                }
             ) {
                 Box(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pagerAlpha.value }) {
                     // Every page is built once and kept: building one is a whole tab's worth of work in
