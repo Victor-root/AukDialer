@@ -255,6 +255,9 @@
     <string name="settings_interface_default_bottom_bar_supporting">Selecciona qué pestaña se abre al inicio</string>
     <string name="settings_interface_icon_only_bar">Barra inferior de solo iconos</string>
     <string name="settings_interface_icon_only_bar_supporting">Quitar etiquetas de texto en la navegación</string>
+    <string name="settings_interface_bar_accent">Color de las barras</string>
+    <string name="settings_interface_bar_accent_supporting">Intensidad del color de acento en el encabezado y las barras. En 0 permanecen neutras.</string>
+    <string name="settings_interface_bar_accent_none">Neutro</string>
     <string name="settings_interface_hide_header">Ocultar el encabezado al desplazarse</string>
     <string name="settings_interface_hide_header_supporting">El encabezado desaparece al bajar por una lista y vuelve al subir. Si se desactiva, permanece fijo.</string>
     <string name="settings_interface_glass_effect">Efecto cristal</string>

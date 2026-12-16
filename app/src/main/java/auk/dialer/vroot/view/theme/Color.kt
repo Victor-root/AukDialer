@@ -604,3 +604,9 @@ fun aukOnTint(onPale: Color): Color = if (LocalVividColors.current) LocalOnAccen
 fun ColorScheme.accentBarColor(dark: Boolean): Color = if (dark) inversePrimary else primary
 
 fun contentColorOnAccent(accent: Color): Color = if (accent.luminance() > 0.5f) Color.Black else Color.White
+
+/** Black or white, whichever contrasts more with [background]: for the mixed tones in between. */
+fun readableOn(background: Color): Color {
+    val luminance = background.luminance()
+    return if ((luminance + 0.05f) / 0.05f >= 1.05f / (luminance + 0.05f)) Color.Black else Color.White
+}

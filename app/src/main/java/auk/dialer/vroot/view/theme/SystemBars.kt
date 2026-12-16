@@ -67,15 +67,18 @@ val LocalAccentBarColor: ProvidableCompositionLocal<Color> =
 val LocalOnAccentBarColor: ProvidableCompositionLocal<Color> =
     staticCompositionLocalOf { Color.White }
 
+/** How much of the accent the headers and the bars take, from the "Bar colour" setting: 0 to 1. */
+val LocalBarAccent: ProvidableCompositionLocal<Float> = staticCompositionLocalOf { 1f }
+
 /**
- * Whether the headers and the system bars are plain, from the "Plain bars" setting: the screen's own
- * background instead of the accent.
+ * Whether the usual colours stand out on the headers, which then hold too little of the accent: up to
+ * half of it, or more where the mix still reads in black.
  */
 val LocalPlainBars: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
 
 /**
  * The colour of the headers and of the system bars, and the colour their content needs on it: the
- * accent bar colour, or the screen's background with [LocalPlainBars].
+ * accent bar colour, mixed into the screen's background as [LocalBarAccent] says.
  */
 val LocalHeaderColor: ProvidableCompositionLocal<Color> =
     staticCompositionLocalOf { Color(AUK_BRAND_SEED) }

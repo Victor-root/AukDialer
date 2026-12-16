@@ -263,6 +263,9 @@
     <string name="settings_interface_default_bottom_bar_supporting">Auswahl des Start-Tabs</string>
     <string name="settings_interface_icon_only_bar">Untere Leiste: nur Icons</string>
     <string name="settings_interface_icon_only_bar_supporting">Entfernt Text-Labels</string>
+    <string name="settings_interface_bar_accent">Farbe der Leisten</string>
+    <string name="settings_interface_bar_accent_supporting">Wie stark Kopfzeile und Leisten die Akzentfarbe annehmen. Bei 0 bleiben sie neutral.</string>
+    <string name="settings_interface_bar_accent_none">Neutral</string>
     <string name="settings_interface_hide_header">Kopfzeile beim Scrollen ausblenden</string>
     <string name="settings_interface_hide_header_supporting">Die Kopfzeile verschwindet beim Herunterscrollen und erscheint beim Hochscrollen wieder. Deaktiviert bleibt sie stehen.</string>
     <string name="settings_interface_glass_effect">Glaseffekt</string>

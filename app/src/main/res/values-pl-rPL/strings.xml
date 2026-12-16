@@ -267,6 +267,9 @@
     <string name="settings_interface_default_bottom_bar_supporting">Wybierz, która karta ma się otwierać jako pierwsza</string>
     <string name="settings_interface_icon_only_bar">Dolny pasek z samymi ikonami</string>
     <string name="settings_interface_icon_only_bar_supporting">Usuwa etykiety tekstowe z nawigacji dolnej</string>
+    <string name="settings_interface_bar_accent">Kolor pasków</string>
+    <string name="settings_interface_bar_accent_supporting">Intensywność koloru akcentu na nagłówku i paskach. Przy 0 pozostają neutralne.</string>
+    <string name="settings_interface_bar_accent_none">Neutralny</string>
     <string name="settings_interface_hide_header">Ukrywaj nagłówek podczas przewijania</string>
     <string name="settings_interface_hide_header_supporting">Nagłówek znika podczas przewijania w dół i wraca podczas przewijania w górę. Po wyłączeniu pozostaje na miejscu.</string>
     <string name="settings_interface_glass_effect">Efekt szkła</string>

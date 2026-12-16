@@ -268,6 +268,9 @@
     <string name="settings_interface_default_bottom_bar_supporting">Вкладка при запуске</string>
     <string name="settings_interface_icon_only_bar">Иконки без подписей</string>
     <string name="settings_interface_icon_only_bar_supporting">Скрывает подписи на панели навигации</string>
+    <string name="settings_interface_bar_accent">Цвет панелей</string>
+    <string name="settings_interface_bar_accent_supporting">Насыщенность акцентного цвета на заголовке и панелях. При 0 они остаются нейтральными.</string>
+    <string name="settings_interface_bar_accent_none">Нейтральный</string>
     <string name="settings_interface_hide_header">Скрывать заголовок при прокрутке</string>
     <string name="settings_interface_hide_header_supporting">Заголовок исчезает при прокрутке вниз и возвращается при прокрутке вверх. Если выключено, он остаётся на месте.</string>
     <string name="settings_interface_glass_effect">Эффект стекла</string>

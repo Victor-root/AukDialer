@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.components
 
+import auk.dialer.vroot.view.theme.LocalOnHeaderColor
+import auk.dialer.vroot.view.theme.LocalHeaderColor
 import androidx.compose.ui.draw.alpha
 import auk.dialer.vroot.view.theme.LocalPlainBars
 import auk.dialer.vroot.view.theme.softAccentColors
@@ -764,8 +766,8 @@ fun AukFilterChip(
     onAccentBar: Boolean = false
 ) {
     val roundness = LocalCardRoundness.current
-    val accent = LocalAccentBarColor.current
-    val onAccent = LocalOnAccentBarColor.current
+    val accent = LocalHeaderColor.current
+    val onAccent = LocalOnHeaderColor.current
     // On the accent band the usual colours vanish: the selected chip is filled with primary, which
     // is the band itself. Swapped for the band's own pair instead. Plain bars keep the usual ones.
     val chipColors = if (onAccentBar && !LocalPlainBars.current) {
@@ -948,6 +950,58 @@ fun aukSliderColors(): SliderColors = if (LocalVividColors.current) {
     )
 } else {
     SliderDefaults.colors()
+}
+
+/** Settings row for a strength: its [value] at the end of the headline, the slider under the text. */
+@Composable
+fun AukSliderListItem(
+    headline: String,
+    supporting: String,
+    leadingIcon: ImageVector,
+    value: Int,
+    max: Int,
+    valueLabel: String,
+    onValueChange: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = AukListItemDefaults.HorizontalPadding, vertical = AukListItemDefaults.VerticalPadding),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AukLeadingIconTile(icon = leadingIcon)
+        Spacer(modifier = Modifier.width(AukListItemDefaults.Spacing))
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = headline,
+                    style = AukListItemDefaults.headlineStyle().copy(lineHeight = 20.sp),
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = valueLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = AukListItemDefaults.TrailingSpacing)
+                )
+            }
+            Text(
+                text = supporting,
+                style = AukListItemDefaults.supportingStyle(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+            Slider(
+                value = value.toFloat(),
+                // Called on every move of the thumb: only a new step counts.
+                onValueChange = { it.roundToInt().let { step -> if (step != value) onValueChange(step) } },
+                valueRange = 0f..max.toFloat(),
+                steps = max - 1,
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = headline },
+                colors = aukSliderColors()
+            )
+        }
+    }
 }
 
 object AukColorSwatchDefaults {

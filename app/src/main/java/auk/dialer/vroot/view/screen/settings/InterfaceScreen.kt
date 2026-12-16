@@ -44,6 +44,7 @@ import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukListItem
 import auk.dialer.vroot.view.components.AukListItemDefaults
 import auk.dialer.vroot.view.components.AukSelectListItem
+import auk.dialer.vroot.view.components.AukSliderListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
 import auk.dialer.vroot.view.components.ScrollToTopButton
 import auk.dialer.vroot.view.components.scrollBackToTop
@@ -86,7 +87,7 @@ fun InterfaceScreen(
     var vividColors by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_VIVID_COLORS, true)) }
     var edgeToEdge by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, false)) }
     var hideHeader by remember { mutableStateOf(prefs.hidesHeaderOnScroll()) }
-    var plainBars by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PLAIN_BARS, false)) }
+    var barAccent by remember { mutableIntStateOf(prefs.barAccent()) }
     var defaultBottomBar by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)) }
     var mergeFavorites by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MERGE_FAVORITES_RECENTS, true)) }
     var glassEffect by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_GLASS_EFFECT, false)) }
@@ -350,14 +351,20 @@ fun InterfaceScreen(
                         )
 
                         AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukSwitchListItem(
-                            headline = stringResource(R.string.settings_interface_plain_bars),
-                            supporting = stringResource(R.string.settings_interface_plain_bars_supporting),
-                            leadingIcon = Icons.Outlined.FormatColorReset,
-                            checked = plainBars,
-                            onCheckedChange = {
-                                plainBars = it
-                                prefs.setBoolean(PreferenceManager.KEY_PLAIN_BARS, it)
+                        AukSliderListItem(
+                            headline = stringResource(R.string.settings_interface_bar_accent),
+                            supporting = stringResource(R.string.settings_interface_bar_accent_supporting),
+                            leadingIcon = Icons.Outlined.FormatColorFill,
+                            value = barAccent,
+                            max = PreferenceManager.BAR_ACCENT_MAX,
+                            valueLabel = if (barAccent == 0) {
+                                stringResource(R.string.settings_interface_bar_accent_none)
+                            } else {
+                                barAccent.toString()
+                            },
+                            onValueChange = {
+                                barAccent = it
+                                prefs.setInt(PreferenceManager.KEY_BAR_ACCENT, it)
                             }
                         )
                     }
@@ -472,6 +479,8 @@ fun InterfaceScreen(
                             onCheckedChange = {
                                 glassEffect = it
                                 prefs.setBoolean(PreferenceManager.KEY_GLASS_EFFECT, it)
+                                // Glass has a default of its own, until the colour is chosen.
+                                barAccent = prefs.barAccent()
                             }
                         )
                         AukDivider(Modifier.padding(horizontal = 16.dp))

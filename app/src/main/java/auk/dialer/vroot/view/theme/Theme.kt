@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -240,12 +241,15 @@ fun AukTheme(
 
     val barColor = colorScheme.accentBarColor(darkTheme)
     val onBarColor = contentColorOnAccent(barColor)
-    val plainBars = remember(settingsVersion) {
-        prefs.getBoolean(PreferenceManager.KEY_PLAIN_BARS, false)
-    }
+    val barAccent = remember(settingsVersion) { prefs.barAccent() / PreferenceManager.BAR_ACCENT_MAX.toFloat() }
     val glass = remember(settingsVersion) { prefs.getBoolean(PreferenceManager.KEY_GLASS_EFFECT, false) }
-    val headerColor = if (plainBars) colorScheme.background else barColor
-    val onHeaderColor = if (plainBars) colorScheme.onBackground else onBarColor
+    val headerColor = lerp(colorScheme.background, barColor, barAccent)
+    val onHeaderColor = when (barAccent) {
+        0f -> colorScheme.onBackground
+        1f -> onBarColor
+        else -> readableOn(headerColor)
+    }
+    val plainBars = barAccent <= 0.5f || (barAccent < 1f && onHeaderColor == Color.Black)
 
     val statusBarBackground = remember { mutableStateOf<Color?>(null) }
     val plainStatusBar = remember { mutableStateOf(false) }
@@ -258,6 +262,7 @@ fun AukTheme(
         LocalAccentBarColor provides barColor,
         LocalOnAccentBarColor provides onBarColor,
         LocalEdgeToEdge provides edgeToEdge,
+        LocalBarAccent provides barAccent,
         LocalPlainBars provides plainBars,
         LocalHeaderColor provides headerColor,
         LocalOnHeaderColor provides onHeaderColor,
@@ -281,7 +286,11 @@ fun AukTheme(
                 if (systemBars) {
                     AukSystemBars(
                         // A glass header leaves the screen's own background behind the status bar.
-                        headerIsDark = (if (glass && edgeToEdge) colorScheme.background else headerColor).luminance() <= 0.5f,
+                        headerIsDark = if (glass && edgeToEdge) {
+                            colorScheme.background.luminance() <= 0.5f
+                        } else {
+                            onHeaderColor.luminance() > 0.5f
+                        },
                         backgroundIsDark = colorScheme.background.luminance() <= 0.5f,
                         darkTheme = darkTheme,
                         edgeToEdge = edgeToEdge,

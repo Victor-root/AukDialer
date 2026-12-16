@@ -63,6 +63,19 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
     fun hidesHeaderOnScroll(): Boolean =
         getBoolean(KEY_HIDE_HEADER_ON_SCROLL, getBoolean(KEY_EDGE_TO_EDGE, false))
 
+    /**
+     * How much of the accent the headers and the bars take, from none to [BAR_ACCENT_MAX]. Until it is
+     * chosen: all of it, half of it on glass.
+     */
+    fun barAccent(): Int {
+        val default = when {
+            getBoolean(KEY_PLAIN_BARS, false) -> 0
+            getBoolean(KEY_GLASS_EFFECT, false) -> BAR_ACCENT_GLASS_DEFAULT
+            else -> BAR_ACCENT_MAX
+        }
+        return getInt(KEY_BAR_ACCENT, default).coerceIn(0, BAR_ACCENT_MAX)
+    }
+
     fun getString(key: String, defaultValue: String?): String? {
         return try {
             prefs.getString(key, defaultValue)
@@ -265,7 +278,11 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_EDGE_TO_EDGE = "edge_to_edge"
         const val KEY_HIDE_HEADER_ON_SCROLL = "hide_header_on_scroll"
         const val KEY_SCREENSHOT_MODE = "screenshot_mode"
+        // The switch before KEY_BAR_ACCENT: still read for who had set it.
         const val KEY_PLAIN_BARS = "plain_bars"
+        const val KEY_BAR_ACCENT = "bar_accent"
+        const val BAR_ACCENT_MAX = 10
+        private const val BAR_ACCENT_GLASS_DEFAULT = 5
         const val KEY_SIDE_MENU = "side_menu"
         const val KEY_SIDE_MENU_SWIPE = "side_menu_swipe"
         const val KEY_SHOW_FIRST_LETTER = "show_first_letter"

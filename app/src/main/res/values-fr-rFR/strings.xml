@@ -384,8 +384,6 @@
     <string name="settings_interface_vivid_colors_supporting">Remplit les icônes, les boutons et l’onglet sélectionné avec la couleur principale au lieu d’une teinte pâle.</string>
     <string name="settings_interface_edge_to_edge">Bord à bord</string>
     <string name="settings_interface_edge_to_edge_supporting">Afficher l’app derrière la barre d’état et la barre de navigation. Désactivé, les barres restent pleines avec la couleur d’accentuation.</string>
-    <string name="settings_interface_plain_bars">Barres neutres</string>
-    <string name="settings_interface_plain_bars_supporting">En-tête, barre d’état et barre de navigation en blanc ou en noir plutôt que dans la couleur d’accent.</string>
     <string name="settings_interface_side_menu">Menu latéral</string>
     <string name="settings_interface_side_menu_supporting">Affiche les onglets dans un menu qui s’ouvre sur la gauche, à la place de la barre du bas.</string>
     <string name="settings_interface_side_menu_swipe">Glisser pour ouvrir le menu</string>
@@ -413,6 +411,9 @@
     <string name="settings_interface_default_bottom_bar_supporting">Choisissez l’onglet ouvert au démarrage</string>
     <string name="settings_interface_icon_only_bar">Barre inférieure avec icônes seules</string>
     <string name="settings_interface_icon_only_bar_supporting">Supprime les libellés textuels de la navigation</string>
+    <string name="settings_interface_bar_accent">Couleur des barres</string>
+    <string name="settings_interface_bar_accent_supporting">Intensité de la couleur d’accentuation sur l’en-tête et les barres. À 0, elles restent neutres.</string>
+    <string name="settings_interface_bar_accent_none">Neutre</string>
     <string name="settings_interface_hide_header">Masquer l’en-tête au défilement</string>
     <string name="settings_interface_hide_header_supporting">L’en-tête disparaît en descendant dans une liste et revient en remontant. Désactivé, il reste en place.</string>
     <string name="settings_interface_glass_effect">Effet verre</string>
