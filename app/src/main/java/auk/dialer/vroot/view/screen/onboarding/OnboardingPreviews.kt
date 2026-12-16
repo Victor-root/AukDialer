@@ -16,6 +16,8 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import auk.dialer.vroot.controller.util.formatTime
@@ -45,7 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
@@ -58,9 +60,13 @@ import auk.dialer.vroot.modal.data.CallLogEntry
 import auk.dialer.vroot.view.components.BottomBar
 import auk.dialer.vroot.view.components.CallLogTile
 import auk.dialer.vroot.view.components.TopBar
+import auk.dialer.vroot.view.components.rememberGlassEnabled
 import auk.dialer.vroot.view.components.rememberHeaderSearchState
 import auk.dialer.vroot.view.theme.LocalHeaderColor
 import auk.dialer.vroot.view.theme.LocalOnHeaderColor
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.ramcosta.composedestinations.navigation.EmptyDestinationsNavigator
 import kotlin.math.roundToInt
 
@@ -80,6 +86,8 @@ private val PreviewStatusBarSideMargin = 28.dp
 /** The frame's corners, about a phone screen's for its size. */
 private val PreviewCornerRadius = 18.dp
 
+private val BottomBarPreviewHeight = 176.dp
+
 /**
  * Real screens of the app, laid out as on a phone then shrunk into a [width] by [height] frame, and
  * not to be tapped: they show what a choice looks like, the controls around them make it. The
@@ -96,7 +104,6 @@ internal fun PhonePreview(
     content: @Composable () -> Unit
 ) {
     val frame = RoundedCornerShape(PreviewCornerRadius)
-    val scale = width / PreviewScreenWidth
     Box(
         modifier = modifier
             .size(width, height)
@@ -105,64 +112,71 @@ internal fun PhonePreview(
             .background(MaterialTheme.colorScheme.surface)
             .clearAndSetSemantics {}
     ) {
-        Layout(
-            // The system bars belong to the real screen, not to the miniature one.
-            content = {
-                // The bars' colour lies under the whole screen: shrunk, the edges between the bars and
-                // the content fall between pixels, where the frame's own background would show as a line.
-                Column(
-                    Modifier
-                        .consumeWindowInsets(WindowInsets.systemBars)
-                        .then(if (systemBarsColor != null) Modifier.background(systemBarsColor) else Modifier)
-                ) {
-                    if (systemBarsColor != null) Spacer(Modifier.height(PreviewStatusBarHeight))
-                    Box(Modifier.weight(1f)) { content() }
-                    if (systemBarsColor != null) Spacer(Modifier.height(PreviewNavigationBarHeight))
+        Box(modifier = Modifier.fillMaxSize().shrunkFrom(PreviewScreenWidth)) {
+            // The system bars consumed here are the real screen's, not the miniature one's, whose own
+            // are drawn. The bars' colour lies under the whole screen: shrunk, the edges between the bars and
+            // the content fall between pixels, where the frame's own background would show as a line.
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .consumeWindowInsets(WindowInsets.systemBars)
+                    .then(if (systemBarsColor != null) Modifier.background(systemBarsColor) else Modifier)
+            ) {
+                if (systemBarsColor != null) Spacer(Modifier.height(PreviewStatusBarHeight))
+                Box(Modifier.weight(1f)) { content() }
+                if (systemBarsColor != null) Spacer(Modifier.height(PreviewNavigationBarHeight))
+            }
+            // Over the whole screen, bars included, as a menu or a dialog lies over the real one.
+            if (overlay != null) {
+                Box(Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.systemBars)) {
+                    overlay(
+                        if (systemBarsColor != null) WindowInsets(top = PreviewStatusBarHeight, bottom = PreviewNavigationBarHeight)
+                        else WindowInsets(0)
+                    )
                 }
-                // Over the whole screen, bars included, as a menu or a dialog lies over the real one.
-                if (overlay != null) {
-                    Box(Modifier.consumeWindowInsets(WindowInsets.systemBars)) {
-                        overlay(
-                            if (systemBarsColor != null) WindowInsets(top = PreviewStatusBarHeight, bottom = PreviewNavigationBarHeight)
-                            else WindowInsets(0)
-                        )
-                    }
-                }
-                // Drawn by the system over everything: on the bar's colour when there is one, on the
-                // screen's own otherwise, a menu's sheet or a screen drawn behind the bars.
-                PreviewSystemBarsContent(
-                    color = if (systemBarsColor != null && overlay == null) LocalOnHeaderColor.current
-                    else MaterialTheme.colorScheme.onSurface
-                )
-            },
-            modifier = Modifier.fillMaxSize()
-        ) { measurables, constraints ->
-            val screenSize = Constraints.fixed(
-                (constraints.maxWidth / scale).roundToInt(),
-                (constraints.maxHeight / scale).roundToInt()
+            }
+            // Drawn by the system over everything: on the bar's colour when there is one, on the
+            // screen's own otherwise, a menu's sheet or a screen drawn behind the bars.
+            PreviewSystemBarsContent(
+                color = if (systemBarsColor != null && overlay == null) LocalOnHeaderColor.current
+                else MaterialTheme.colorScheme.onSurface
             )
-            // The screen, then whatever lies over it, each shrunk the same way.
-            val layers = measurables.map { it.measure(screenSize) }
-            layout(constraints.maxWidth, constraints.maxHeight) {
-                layers.forEach { layer ->
-                    layer.placeWithLayer(0, 0) {
-                        scaleX = scale
-                        scaleY = scale
-                        transformOrigin = TransformOrigin(0f, 0f)
-                    }
-                }
+        }
+        PreviewTouchShield()
+    }
+}
+
+/** Lays the content out for a screen [screenWidth] wide, then shrinks it to the width it is given. */
+private fun Modifier.shrunkFrom(screenWidth: Dp): Modifier = layout { measurable, constraints ->
+    val scale = constraints.maxWidth / screenWidth.toPx()
+    val content = measurable.measure(
+        Constraints.fixed(
+            (constraints.maxWidth / scale).roundToInt(),
+            (constraints.maxHeight / scale).roundToInt()
+        )
+    )
+    layout(constraints.maxWidth, constraints.maxHeight) {
+        content.placeWithLayer(0, 0) {
+            scaleX = scale
+            scaleY = scale
+            transformOrigin = TransformOrigin(0f, 0f)
+        }
+    }
+}
+
+/**
+ * Lies over a preview so that a touch reaches none of its controls, and takes nothing from the
+ * touch itself: a drag that starts on the preview still scrolls the page around it.
+ */
+@Composable
+private fun PreviewTouchShield() {
+    Box(
+        modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) awaitPointerEvent()
             }
         }
-        // Lies over the screen so that a touch reaches none of its controls, and takes nothing from
-        // the touch itself: a drag that starts on the preview still scrolls the page around it.
-        Box(
-            modifier = Modifier.fillMaxSize().pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) awaitPointerEvent()
-                }
-            }
-        )
-    }
+    )
 }
 
 /**
@@ -254,8 +268,6 @@ internal fun samplePhotoUri(): String =
 /** The recents tab as the app shows it, header and navigation included, with made-up calls. */
 @Composable
 internal fun RecentsPreview(showBottomBar: Boolean = true) {
-    val photo = samplePhotoUri()
-    val calls = remember(photo) { sampleCalls(photo) }
     PreviewScreen(
         header = {
             TopBar(
@@ -267,31 +279,82 @@ internal fun RecentsPreview(showBottomBar: Boolean = true) {
             )
         }
     ) {
-        PreviewList(modifier = Modifier.weight(1f)) {
-            val days = listOf(stringResource(R.string.date_today) to calls.today, stringResource(R.string.date_yesterday) to calls.yesterday)
-            days.forEachIndexed { dayIndex, (day, dayCalls) ->
-                AukSectionHeader(title = day, modifier = Modifier.padding(top = if (dayIndex > 0) 4.dp else 8.dp))
-                dayCalls.forEachIndexed { index, call ->
-                    AukExpressiveCardSegment(
-                        isFirst = index == 0,
-                        isLast = index == dayCalls.lastIndex,
-                        isCompact = true,
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp)
-                            .padding(bottom = if (index == dayCalls.lastIndex) 8.dp else 0.dp)
-                    ) {
-                        CallLogTile(log = call, onTileClick = {}, onButtonClick = {})
-                    }
+        RecentsPreviewBody(showBottomBar = showBottomBar)
+    }
+}
+
+/**
+ * The bottom of the recents tab, [visibleTabs] in its bar: laid out as wide as the app's own screen,
+ * so each label takes the size, and is cut where, it is in the real bar.
+ */
+@Composable
+internal fun BottomBarPreview(visibleTabs: List<Int>) {
+    val screenWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(BottomBarPreviewHeight)
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clearAndSetSemantics {}
+    ) {
+        Column(Modifier.fillMaxSize().shrunkFrom(screenWidth).consumeWindowInsets(WindowInsets.systemBars)) {
+            RecentsPreviewBody(visibleTabs = visibleTabs)
+        }
+        PreviewTouchShield()
+    }
+}
+
+/** The recents tab under its header: the calls, and the bar over or under them as the app has it. */
+@Composable
+private fun ColumnScope.RecentsPreviewBody(showBottomBar: Boolean = true, visibleTabs: List<Int>? = null) {
+    val bottomBar: @Composable (Backdrop?) -> Unit = { backdrop ->
+        BottomBar(
+            navController = rememberNavController(),
+            navigator = EmptyDestinationsNavigator,
+            pagerState = rememberPagerState { PreferenceManager.TAB_RECORDINGS + 1 },
+            onPageSelected = {},
+            visibleTabs = visibleTabs,
+            glassBackdrop = backdrop
+        )
+    }
+    if (showBottomBar && rememberGlassEnabled()) {
+        val backdrop = rememberLayerBackdrop()
+        Box(Modifier.weight(1f)) {
+            SampleCallList(
+                Modifier
+                    .fillMaxSize()
+                    .layerBackdrop(backdrop)
+                    .background(MaterialTheme.colorScheme.surface)
+            )
+            Box(Modifier.align(Alignment.BottomCenter)) { bottomBar(backdrop) }
+        }
+    } else {
+        SampleCallList(Modifier.weight(1f))
+        if (showBottomBar) bottomBar(null)
+    }
+}
+
+@Composable
+private fun SampleCallList(modifier: Modifier = Modifier) {
+    val photo = samplePhotoUri()
+    val calls = remember(photo) { sampleCalls(photo) }
+    PreviewList(modifier = modifier) {
+        val days = listOf(stringResource(R.string.date_today) to calls.today, stringResource(R.string.date_yesterday) to calls.yesterday)
+        days.forEachIndexed { dayIndex, (day, dayCalls) ->
+            AukSectionHeader(title = day, modifier = Modifier.padding(top = if (dayIndex > 0) 4.dp else 8.dp))
+            dayCalls.forEachIndexed { index, call ->
+                AukExpressiveCardSegment(
+                    isFirst = index == 0,
+                    isLast = index == dayCalls.lastIndex,
+                    isCompact = true,
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp)
+                        .padding(bottom = if (index == dayCalls.lastIndex) 8.dp else 0.dp)
+                ) {
+                    CallLogTile(log = call, onTileClick = {}, onButtonClick = {})
                 }
             }
-        }
-        if (showBottomBar) {
-            BottomBar(
-                navController = rememberNavController(),
-                navigator = EmptyDestinationsNavigator,
-                pagerState = rememberPagerState { PreferenceManager.TAB_RECORDINGS + 1 },
-                onPageSelected = {}
-            )
         }
     }
 }
