@@ -36,17 +36,13 @@ val LocalInGlassHeader = staticCompositionLocalOf { false }
 private val GlassHeaderShape = RoundedCornerShape(32.dp)
 private const val StatusBarScrimAlpha = 0.9f
 
-// Stronger than the bottom bar's: a line of the list passing behind the title would mix with it.
-private const val HeaderTintAlpha = 0.65f
-private val HeaderBlur = 8.dp
-
 /**
  * A screen's header as the bottom bar's counterpart: a glass panel floating under the status bar,
  * over the content seen through [backdrop]. [content] is the header as it is without glass, drawn in
  * the screen's own colours rather than the header's.
  *
- * Behind the status bar, the header-coloured band it keeps while edge to edge is off; with it on, the
- * screen's background fading out downwards, so the bar's icons stay readable over what scrolls by.
+ * Behind the status bar alone, the header-coloured band it keeps while edge to edge is off; with it on,
+ * the screen's background fading out downwards, so the bar's icons stay readable over what scrolls by.
  */
 @Composable
 fun GlassHeader(backdrop: Backdrop, content: @Composable () -> Unit) {
@@ -55,7 +51,8 @@ fun GlassHeader(backdrop: Backdrop, content: @Composable () -> Unit) {
         if (LocalEdgeToEdge.current) {
             Box(
                 Modifier
-                    .matchParentSize()
+                    .fillMaxWidth()
+                    .windowInsetsTopHeight(WindowInsets.statusBars)
                     .background(
                         Brush.verticalGradient(
                             listOf(colors.background.copy(alpha = StatusBarScrimAlpha), colors.background.copy(alpha = 0f))
@@ -75,7 +72,7 @@ fun GlassHeader(backdrop: Backdrop, content: @Composable () -> Unit) {
                 .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
                 .fillMaxWidth()
-                .glass(backdrop, GlassHeaderShape, colors.surfaceContainer, HeaderTintAlpha, HeaderBlur)
+                .glass(backdrop, GlassHeaderShape, colors.surfaceContainer, GlassNeutralAlpha)
                 .clip(GlassHeaderShape)
                 // Keeps a touch on the panel itself from reaching the list under it.
                 .pointerInput(Unit) {}
