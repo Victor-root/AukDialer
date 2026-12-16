@@ -24,6 +24,7 @@ import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarDefaults
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
@@ -58,6 +59,8 @@ private val LabelMinFontSize = 8.sp
 private val LabelSideMargin = 6.dp
 private val LabelMaxFontSize = 12.sp
 private val GlassBarSideMargin = 16.dp
+private val GlassBarInnerMargin = 8.dp
+private val GlassLabelSideMargin = 4.dp
 private val GlassBarBottomMargin = 8.dp
 private val GlassBarCorner = 32.dp
 
@@ -156,6 +159,14 @@ fun BottomBar(
         (baseSize.value * ratio).coerceAtLeast(LabelMinFontSize.value).sp
     }
 
+    // The glass bar is narrower than the screen, and its rounded ends keep the outer labels further in.
+    val labelWidth = if (glassBackdrop == null) {
+        Modifier
+    } else {
+        val barWidth = maxWidth - (GlassBarSideMargin + GlassBarInnerMargin) * 2
+        Modifier.widthIn(max = barWidth / tabs.size.coerceAtLeast(1) - GlassLabelSideMargin * 2)
+    }
+
     val surface = MaterialTheme.colorScheme.surfaceContainer
     val glass = if (glassBackdrop == null) {
         Modifier
@@ -165,6 +176,7 @@ fun BottomBar(
             .padding(horizontal = GlassBarSideMargin)
             .padding(bottom = GlassBarBottomMargin)
             .glass(glassBackdrop, RoundedCornerShape(GlassBarCorner), surface, GlassNeutralAlpha)
+            .padding(horizontal = GlassBarInnerMargin)
     }
     ShortNavigationBar(
         modifier = glass,
@@ -205,6 +217,7 @@ fun BottomBar(
                     // text: it then ends in an ellipsis rather than being cut off mid letter.
                     Text(
                         text = tab.label,
+                        modifier = labelWidth,
                         fontSize = labelFontSize,
                         maxLines = 1,
                         softWrap = false,
