@@ -19,6 +19,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -110,6 +112,7 @@ fun settingsTargetModifier(title: String): Modifier {
     if (target.title != title) return Modifier
     val flash = remember { Animatable(0f) }
     val color = MaterialTheme.colorScheme.primary
+    val cardPadding = cardHorizontalPadding(isCompact = false)
     LaunchedEffect(Unit) {
         delay(ArrivalMillis)
         flash.animateTo(FlashAlpha, tween(FlashMillis))
@@ -119,5 +122,15 @@ fun settingsTargetModifier(title: String): Modifier {
     }
     return Modifier
         .onGloballyPositioned { target.row = it }
-        .drawBehind { drawRoundRect(color, cornerRadius = CornerRadius(20.dp.toPx()), alpha = flash.value) }
+        .drawBehind {
+            // Across the whole card, whose own padding keeps the row in from its edges.
+            val edge = cardPadding.toPx()
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(-edge, 0f),
+                size = Size(size.width + edge * 2, size.height),
+                cornerRadius = CornerRadius(20.dp.toPx()),
+                alpha = flash.value
+            )
+        }
 }

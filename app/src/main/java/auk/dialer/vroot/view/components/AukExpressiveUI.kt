@@ -248,7 +248,7 @@ private fun cardSpacing(isCompact: Boolean): Dp = if (isCompact) 8.dp else 12.dp
 // insets the card and the rows inset their own content, so a symmetric card
 // padding was a third margin stacked on the other two, and rows were losing
 // a fifth of the screen width to whitespace.
-private fun cardHorizontalPadding(isCompact: Boolean): Dp = if (isCompact) 4.dp else 8.dp
+internal fun cardHorizontalPadding(isCompact: Boolean): Dp = if (isCompact) 4.dp else 8.dp
 
 /**
  * One row of an [AukExpressiveCard] split across the items of a lazy list, so a long card is
