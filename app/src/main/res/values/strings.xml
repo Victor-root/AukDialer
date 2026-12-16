@@ -438,7 +438,7 @@
     <string name="settings_interface_card_roundness">Card roundness</string>
     <string name="settings_interface_card_roundness_supporting">Adjust the corner radius of UI cards</string>
     <string name="settings_interface_card_roundness_value">%1$d dp</string>
-    <string name="settings_interface_default_bottom_bar">Default bottom bar</string>
+    <string name="settings_interface_default_bottom_bar">Default screen</string>
     <string name="settings_interface_default_bottom_bar_supporting">Select which tab opens initially</string>
     <string name="settings_interface_icon_only_bar">Icon-only bottom bar</string>
     <string name="settings_interface_icon_only_bar_supporting">Removes text labels from navigation</string>

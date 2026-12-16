@@ -88,7 +88,6 @@ fun InterfaceScreen(
     var plainBars by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PLAIN_BARS, false)) }
     var defaultBottomBar by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)) }
     var mergeFavorites by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MERGE_FAVORITES_RECENTS, true)) }
-    var iconOnlyNav by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, false)) }
     var glassEffect by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_GLASS_EFFECT, false)) }
     var sideMenu by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false)) }
     var sideMenuSwipe by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false)) }
@@ -448,19 +447,6 @@ fun InterfaceScreen(
                             supporting = stringResource(R.string.settings_bottom_nav_supporting),
                             leadingIcon = Icons.Outlined.SwapHoriz,
                             onClick = { navigator.navigate(BottomNavScreenDestination) }
-                        )
-                        AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukSwitchListItem(
-                            headline = stringResource(R.string.settings_interface_icon_only_bar),
-                            supporting = stringResource(R.string.settings_interface_icon_only_bar_supporting),
-                            leadingIcon = Icons.Outlined.ViewStream,
-                            checked = iconOnlyNav,
-                            // Only the bottom bar has labels to remove.
-                            enabled = !sideMenu,
-                            onCheckedChange = {
-                                iconOnlyNav = it
-                                prefs.setBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, it)
-                            }
                         )
                         AukDivider(Modifier.padding(horizontal = 16.dp))
                         AukSwitchListItem(

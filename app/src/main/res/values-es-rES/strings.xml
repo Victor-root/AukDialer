@@ -251,7 +251,7 @@
     <string name="settings_interface_transition_fade">Desvanecer</string>
     <string name="settings_interface_transition_none">Nada</string>
     <string name="settings_interface_card_roundness_supporting">Ajustar el radio de la esquina de las tarjetas de la IU</string>
-    <string name="settings_interface_default_bottom_bar">Barra inferior predeterminada</string>
+    <string name="settings_interface_default_bottom_bar">Pantalla predeterminada</string>
     <string name="settings_interface_default_bottom_bar_supporting">Selecciona qué pestaña se abre al inicio</string>
     <string name="settings_interface_icon_only_bar">Barra inferior de solo iconos</string>
     <string name="settings_interface_icon_only_bar_supporting">Quitar etiquetas de texto en la navegación</string>

@@ -264,7 +264,7 @@
     <string name="settings_interface_transition_none">Нет</string>
     <string name="settings_interface_card_roundness">Скругление карточек</string>
     <string name="settings_interface_card_roundness_supporting">Регулировка радиуса скругления карточек</string>
-    <string name="settings_interface_default_bottom_bar">Нижняя панель по умолчанию</string>
+    <string name="settings_interface_default_bottom_bar">Экран по умолчанию</string>
     <string name="settings_interface_default_bottom_bar_supporting">Вкладка при запуске</string>
     <string name="settings_interface_icon_only_bar">Иконки без подписей</string>
     <string name="settings_interface_icon_only_bar_supporting">Скрывает подписи на панели навигации</string>

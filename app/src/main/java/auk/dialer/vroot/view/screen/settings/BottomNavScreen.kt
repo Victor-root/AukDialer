@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.ViewStream
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -37,6 +38,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.AukDivider
 import auk.dialer.vroot.view.components.aukSwitchColors
 import auk.dialer.vroot.view.components.AukExpressiveCard
+import auk.dialer.vroot.view.components.AukSwitchListItem
 import auk.dialer.vroot.view.components.navigationTabIcon
 import auk.dialer.vroot.view.components.navigationTabLabel
 import auk.dialer.vroot.view.screen.onboarding.BottomBarPreview
@@ -58,6 +60,8 @@ fun BottomNavScreen(
 
     var order by remember { mutableStateOf(prefs.getBottomNavOrder()) }
     var hidden by remember { mutableStateOf(prefs.getHiddenBottomNavTabs()) }
+    var iconOnly by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, false)) }
+    val sideMenu = remember { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false) }
 
     val visibleTabs = order.filter { !hidden.contains(it) }
 
@@ -100,6 +104,23 @@ fun BottomNavScreen(
             item {
                 AukExpressiveCard(title = stringResource(R.string.settings_bottom_nav_preview)) {
                     BottomBarPreview(visibleTabs)
+                }
+            }
+
+            item {
+                AukExpressiveCard {
+                    AukSwitchListItem(
+                        headline = stringResource(R.string.settings_interface_icon_only_bar),
+                        supporting = stringResource(R.string.settings_interface_icon_only_bar_supporting),
+                        leadingIcon = Icons.Outlined.ViewStream,
+                        checked = iconOnly,
+                        // Only the bottom bar has labels to remove.
+                        enabled = !sideMenu,
+                        onCheckedChange = {
+                            iconOnly = it
+                            prefs.setBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, it)
+                        }
+                    )
                 }
             }
 

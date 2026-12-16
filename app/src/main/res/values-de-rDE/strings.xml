@@ -259,7 +259,7 @@
     <string name="settings_interface_transition_none">Keine</string>
     <string name="settings_interface_card_roundness">Kartenrundung</string>
     <string name="settings_interface_card_roundness_supporting">Eckradius der UI-Karten anpassen</string>
-    <string name="settings_interface_default_bottom_bar">Untere Leiste: Standard setzen</string>
+    <string name="settings_interface_default_bottom_bar">Standardbildschirm</string>
     <string name="settings_interface_default_bottom_bar_supporting">Auswahl des Start-Tabs</string>
     <string name="settings_interface_icon_only_bar">Untere Leiste: nur Icons</string>
     <string name="settings_interface_icon_only_bar_supporting">Entfernt Text-Labels</string>
