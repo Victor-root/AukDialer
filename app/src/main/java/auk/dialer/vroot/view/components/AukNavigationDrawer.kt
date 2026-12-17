@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.theme.LocalAccentBarColor
+import auk.dialer.vroot.view.theme.LocalEdgeToEdge
 import auk.dialer.vroot.view.theme.LocalOnAccentBarColor
 import com.ramcosta.composedestinations.generated.destinations.AboutScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.BackupRestoreScreenDestination
@@ -125,10 +126,13 @@ fun AukNavigationDrawer(
             if (glassBackdrop != null) {
                 GlassPanelBackground(glassBackdrop, DrawerShape, MaterialTheme.colorScheme.surface, GlassPanelEdge.End)
             }
+            // Edge to edge, the entries scroll on behind the system bars, as the pages do; otherwise
+            // they stop at them.
+            val scroll = Modifier.verticalScroll(rememberScrollState())
+            val clearOfBars = Modifier.windowInsetsPadding(windowInsets)
             Column(
                 modifier = Modifier
-                    .windowInsetsPadding(windowInsets)
-                    .verticalScroll(rememberScrollState())
+                    .then(if (LocalEdgeToEdge.current) scroll.then(clearOfBars) else clearOfBars.then(scroll))
                     .padding(bottom = 12.dp)
             ) {
                 DrawerHeader()
