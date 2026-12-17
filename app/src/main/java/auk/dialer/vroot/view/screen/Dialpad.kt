@@ -1,5 +1,12 @@
 package auk.dialer.vroot.view.screen
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.Backdrop
+import auk.dialer.vroot.view.theme.LocalContentBehindHeader
 import auk.dialer.vroot.view.components.DialKeySurface
 import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.LocalPrivacyMask
@@ -320,22 +327,28 @@ fun DialPadScreen(
         // Side by side when the phone is turned: stacked, the keypad leaves no room for its last row
         // and the call button.
         val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val glass = LocalContentBehindHeader.current
+        val resultsBackdrop = rememberLayerBackdrop()
+        val density = LocalDensity.current
+        var keypadHeight by remember { mutableStateOf(0.dp) }
 
-        val infoArea: @Composable (Modifier) -> Unit = { areaModifier ->
+        // The room the info area keeps at its top and bottom for a glass header and keypad over it.
+        val infoArea: @Composable (Modifier, Dp, Dp) -> Unit = { areaModifier, headerRoom, keypadRoom ->
             BoxWithConstraints(modifier = areaModifier) {
+                val freeHeight = maxHeight - headerRoom - keypadRoom
 
                 // Left out when the space above the keypad is too short to hold it: squeezed in,
                 // it showed as a sliver under the header.
-                if (number.isEmpty() && maxHeight >= DialpadHintMinHeight) {
+                if (number.isEmpty() && freeHeight >= DialpadHintMinHeight) {
                     // Scaled from the space actually left above the keypad on this device, between
                     // the two sizes already checked on a small phone and a tall emulator screen.
-                    val heightRatio = ((maxHeight - 320.dp) / (500.dp - 320.dp)).coerceIn(0f, 1f)
+                    val heightRatio = ((freeHeight - 320.dp) / (500.dp - 320.dp)).coerceIn(0f, 1f)
                     val iconBoxSize = 64.dp + (88.dp - 64.dp) * heightRatio
                     val iconSize = 30.dp + (iconBoxSize - 64.dp) * 0.25f
                     val iconCornerRadius = 20.dp + (iconBoxSize - 64.dp) * (1f / 3f)
 
                     Column(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().padding(top = headerRoom, bottom = keypadRoom),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -372,7 +385,7 @@ fun DialPadScreen(
                 if (searchResults.isNotEmpty()) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp)
+                        contentPadding = PaddingValues(top = 6.dp + headerRoom, bottom = 16.dp + keypadRoom)
                     ) {
                         itemsIndexed(searchResults) { index, contact ->
                             val contactNumber = contact.phoneNumbers.firstOrNull()
@@ -441,16 +454,20 @@ fun DialPadScreen(
             }
         }
 
-        val keypadPanel: @Composable (Modifier) -> Unit = { panelModifier ->
+        // Glass over the results running on behind it, where the glass effect is on.
+        val keypadPanel: @Composable (Modifier, Backdrop?) -> Unit = { panelModifier, backdrop ->
+            val panelShape = if (landscape) {
+                RoundedCornerShape(topStart = 36.dp, bottomStart = 36.dp)
+            } else {
+                RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
+            }
+            val panelColor = MaterialTheme.colorScheme.surfaceContainerLow
             Surface(
-                modifier = panelModifier,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                shadowElevation = 16.dp,
-                shape = if (landscape) {
-                    RoundedCornerShape(topStart = 36.dp, bottomStart = 36.dp)
-                } else {
-                    RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
-                }
+                modifier = panelModifier.glass(backdrop, panelShape, panelColor, GlassPanelAlpha, GlassPanelBlur),
+                color = glassContainerColor(backdrop, panelColor),
+                // Glass casts its own: an elevation shadow would show through it.
+                shadowElevation = if (backdrop == null) 16.dp else 0.dp,
+                shape = panelShape
             ) {
                 // The panel reaches the bottom of the screen, behind the navigation bar, and only
                 // its keys stay above it. Turned, the navigation bar is at its side, and a phone too
@@ -622,8 +639,27 @@ fun DialPadScreen(
                         start = innerPadding.calculateStartPadding(layoutDirection)
                     )
             ) {
-                infoArea(Modifier.weight(1f).fillMaxHeight())
-                keypadPanel(Modifier.weight(1f).fillMaxHeight())
+                infoArea(Modifier.weight(1f).fillMaxHeight(), 0.dp, 0.dp)
+                keypadPanel(Modifier.weight(1f).fillMaxHeight(), null)
+            }
+        } else if (glass) {
+            // The results run on behind the header and the keypad, which are glass over them.
+            Box(modifier = Modifier.fillMaxSize()) {
+                infoArea(
+                    Modifier
+                        .fillMaxSize()
+                        .layerBackdrop(resultsBackdrop)
+                        .background(MaterialTheme.colorScheme.background),
+                    innerPadding.calculateTopPadding(),
+                    keypadHeight
+                )
+                keypadPanel(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .onSizeChanged { keypadHeight = with(density) { it.height.toDp() } },
+                    resultsBackdrop
+                )
             }
         } else {
             Column(
@@ -631,8 +667,8 @@ fun DialPadScreen(
                     .fillMaxSize()
                     .padding(top = innerPadding.calculateTopPadding())
             ) {
-                infoArea(Modifier.weight(1f).fillMaxWidth())
-                keypadPanel(Modifier.fillMaxWidth())
+                infoArea(Modifier.weight(1f).fillMaxWidth(), 0.dp, 0.dp)
+                keypadPanel(Modifier.fillMaxWidth(), null)
             }
         }
     }
