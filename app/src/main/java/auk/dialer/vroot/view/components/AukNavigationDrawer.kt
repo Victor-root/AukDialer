@@ -1,5 +1,10 @@
 package auk.dialer.vroot.view.components
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import com.kyant.backdrop.Backdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +72,8 @@ private val DrawerShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
 private val PillShape = RoundedCornerShape(26.dp)
 private val DrawerWidth = 320.dp
 private val DrawerMinPeek = 64.dp
+// Past the screen's edges, wider than the rim the glass bends at its edge.
+private val DrawerGlassOverflow = 32.dp
 private const val SwitchScale = 0.8f
 
 /** Each entry's icon colour: deeper on a light drawer, lighter on a dark one. */
@@ -112,83 +119,94 @@ fun AukNavigationDrawer(
     // As OpenMessages' drawer: 320dp, and never so wide that the screen behind no longer shows.
     val width = minOf(DrawerWidth, LocalConfiguration.current.screenWidthDp.dp - DrawerMinPeek)
     ModalDrawerSheet(
-        modifier = Modifier
-            .width(width)
-            .glass(glassBackdrop, DrawerShape, MaterialTheme.colorScheme.surface, GlassPanelAlpha, GlassPanelBlur),
+        modifier = Modifier.width(width),
         drawerShape = DrawerShape,
         drawerContainerColor = glassContainerColor(glassBackdrop, MaterialTheme.colorScheme.surface),
-        // The sheet runs behind both system bars, as VFiles' drawer, while its entries stay between them.
-        windowInsets = windowInsets
+        // The sheet runs behind both system bars, as VFiles' drawer, while its entries stay between them:
+        // they keep clear of the bars themselves, so the glass behind them fills the whole sheet.
+        windowInsets = WindowInsets(0)
     ) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 12.dp)
-        ) {
-            DrawerHeader()
-            tabs.forEach { tab ->
-                DrawerEntry(
-                    icon = navigationTabIcon(tab),
-                    label = navigationTabLabel(tab),
-                    iconColor = tabColor(tab).pick(dark),
-                    selected = tab == currentTab,
-                    onClick = { onTabSelected(tab) }
+        Box(Modifier.fillMaxSize()) {
+            if (glassBackdrop != null) {
+                // Run on past the screen's edges, so the rim glass bends at its edge shows on the open side alone.
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .overflowingScreen(DrawerGlassOverflow)
+                        .glass(glassBackdrop, DrawerShape, MaterialTheme.colorScheme.surface, GlassPanelAlpha, GlassPanelBlur)
                 )
             }
-            DrawerSeparator()
-            DrawerEntry(
-                icon = Icons.Filled.Block,
-                label = stringResource(R.string.settings_blocked_numbers_headline),
-                iconColor = BlockedColor.pick(dark),
-                onClick = { onOpen(BlockedNumbersScreenDestination) }
-            )
-            DrawerEntry(
-                icon = Icons.Filled.Lock,
-                label = stringResource(R.string.settings_manage_private_contacts),
-                iconColor = PrivateColor.pick(dark),
-                onClick = { onOpen(PrivateContactsScreenDestination) }
-            )
-            DrawerEntry(
-                icon = Icons.Filled.Speed,
-                label = stringResource(R.string.settings_speed_dial_title),
-                iconColor = SpeedDialColor.pick(dark),
-                onClick = { onOpen(SpeedDialScreenDestination) }
-            )
-            DrawerEntry(
-                icon = Icons.Filled.Backup,
-                label = stringResource(R.string.settings_backup_restore_headline),
-                iconColor = BackupColor.pick(dark),
-                onClick = { onOpen(BackupRestoreScreenDestination) }
-            )
-            DrawerSeparator()
-            DrawerEntry(
-                icon = Icons.Filled.Screenshot,
-                label = stringResource(R.string.settings_screenshot_mode),
-                iconColor = ScreenshotColor.pick(dark),
-                onClick = { prefs.setBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, !screenshotMode) },
-                trailing = {
-                    // A size down, so it sits within its row as the other entries' text does.
-                    Switch(
-                        checked = screenshotMode,
-                        onCheckedChange = null,
-                        colors = aukSwitchColors(),
-                        modifier = Modifier.scale(SwitchScale)
+            Column(
+                modifier = Modifier
+                    .windowInsetsPadding(windowInsets)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 12.dp)
+            ) {
+                DrawerHeader()
+                tabs.forEach { tab ->
+                    DrawerEntry(
+                        icon = navigationTabIcon(tab),
+                        label = navigationTabLabel(tab),
+                        iconColor = tabColor(tab).pick(dark),
+                        selected = tab == currentTab,
+                        onClick = { onTabSelected(tab) }
                     )
                 }
-            )
-            DrawerSeparator()
-            DrawerEntry(
-                icon = Icons.Filled.Settings,
-                label = stringResource(R.string.settings_title),
-                iconColor = SettingsColor.pick(dark),
-                onClick = { onOpen(SettingsScreenDestination) }
-            )
-            DrawerEntry(
-                icon = Icons.Filled.Info,
-                label = stringResource(R.string.settings_about_headline),
-                iconColor = AboutColor.pick(dark),
-                onClick = { onOpen(AboutScreenDestination) }
-            )
+                DrawerSeparator()
+                DrawerEntry(
+                    icon = Icons.Filled.Block,
+                    label = stringResource(R.string.settings_blocked_numbers_headline),
+                    iconColor = BlockedColor.pick(dark),
+                    onClick = { onOpen(BlockedNumbersScreenDestination) }
+                )
+                DrawerEntry(
+                    icon = Icons.Filled.Lock,
+                    label = stringResource(R.string.settings_manage_private_contacts),
+                    iconColor = PrivateColor.pick(dark),
+                    onClick = { onOpen(PrivateContactsScreenDestination) }
+                )
+                DrawerEntry(
+                    icon = Icons.Filled.Speed,
+                    label = stringResource(R.string.settings_speed_dial_title),
+                    iconColor = SpeedDialColor.pick(dark),
+                    onClick = { onOpen(SpeedDialScreenDestination) }
+                )
+                DrawerEntry(
+                    icon = Icons.Filled.Backup,
+                    label = stringResource(R.string.settings_backup_restore_headline),
+                    iconColor = BackupColor.pick(dark),
+                    onClick = { onOpen(BackupRestoreScreenDestination) }
+                )
+                DrawerSeparator()
+                DrawerEntry(
+                    icon = Icons.Filled.Screenshot,
+                    label = stringResource(R.string.settings_screenshot_mode),
+                    iconColor = ScreenshotColor.pick(dark),
+                    onClick = { prefs.setBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, !screenshotMode) },
+                    trailing = {
+                        // A size down, so it sits within its row as the other entries' text does.
+                        Switch(
+                            checked = screenshotMode,
+                            onCheckedChange = null,
+                            colors = aukSwitchColors(),
+                            modifier = Modifier.scale(SwitchScale)
+                        )
+                    }
+                )
+                DrawerSeparator()
+                DrawerEntry(
+                    icon = Icons.Filled.Settings,
+                    label = stringResource(R.string.settings_title),
+                    iconColor = SettingsColor.pick(dark),
+                    onClick = { onOpen(SettingsScreenDestination) }
+                )
+                DrawerEntry(
+                    icon = Icons.Filled.Info,
+                    label = stringResource(R.string.settings_about_headline),
+                    iconColor = AboutColor.pick(dark),
+                    onClick = { onOpen(AboutScreenDestination) }
+                )
+            }
         }
     }
 }
@@ -278,4 +296,13 @@ private fun DrawerEntry(
             trailing?.invoke()
         }
     }
+}
+
+/** Lays the content out [overflow] larger on every side but the open one, past the screen's edges. */
+private fun Modifier.overflowingScreen(overflow: Dp): Modifier = layout { measurable, constraints ->
+    val edge = overflow.roundToPx()
+    val placeable = measurable.measure(
+        Constraints.fixed(constraints.maxWidth + edge, constraints.maxHeight + edge * 2)
+    )
+    layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-edge, -edge) }
 }
