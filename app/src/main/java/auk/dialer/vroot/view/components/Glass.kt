@@ -1,5 +1,12 @@
 package auk.dialer.vroot.view.components
 
+import com.kyant.backdrop.backdrops.LayerBackdrop
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.foundation.background
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -32,10 +39,52 @@ import org.koin.compose.koinInject
  */
 val LocalGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 
+/**
+ * The whole screen as it is drawn, for what comes over all of it in a window of its own, such as the
+ * sort sheets. Null where the glass effect is off. Never for what is drawn in the screen itself, which
+ * would then draw itself without end.
+ */
+val LocalScreenBackdrop = staticCompositionLocalOf<ScreenBackdrop?> { null }
+
+/**
+ * The screen recorded for what comes over it, and only while something does: recording the whole
+ * screen costs every frame, which a screen nobody looks through has no use for.
+ */
+@Stable
+class ScreenBackdrop(val backdrop: LayerBackdrop) {
+    var users by mutableIntStateOf(0)
+        private set
+
+    /** Records the screen while the caller is shown, and gives what it looks through. */
+    @Composable
+    fun use(): Backdrop {
+        DisposableEffect(this) {
+            users++
+            onDispose { users-- }
+        }
+        return backdrop
+    }
+}
+
+/** The screen's own backdrop where the glass effect is on, for [LocalScreenBackdrop]. */
+@Composable
+fun rememberScreenBackdrop(enabled: Boolean): ScreenBackdrop? {
+    val backdrop = rememberLayerBackdrop()
+    return remember(backdrop, enabled) { if (enabled) ScreenBackdrop(backdrop) else null }
+}
+
+/** On the screen itself: records it into [screen] while something uses it. */
+fun Modifier.screenBackdrop(screen: ScreenBackdrop?, background: Color): Modifier =
+    if (screen == null || screen.users == 0) this else layerBackdrop(screen.backdrop).background(background)
+
 /** How much of its tint a glass element keeps: a coloured one needs enough to carry its content. */
 const val GlassNeutralAlpha = 0.55f
 const val GlassColouredAlpha = 0.8f
 private val GlassBlur = 2.dp
+
+/** Blur for the panels that hold rows of text, a sheet or the side menu, so the list behind does not mix with them. */
+val GlassPanelBlur = 12.dp
+const val GlassPanelAlpha = 0.7f
 private val MaxRefractionHeight = 12.dp
 private val MaxRefractionAmount = 24.dp
 
@@ -55,7 +104,8 @@ fun Modifier.glass(
     backdrop: Backdrop?,
     shape: Shape,
     tint: Color,
-    tintAlpha: Float = GlassColouredAlpha
+    tintAlpha: Float = GlassColouredAlpha,
+    blurRadius: Dp = GlassBlur
 ): Modifier = if (backdrop == null) {
     this
 } else {
@@ -64,7 +114,7 @@ fun Modifier.glass(
         shape = { shape },
         effects = {
             vibrancy()
-            blur(GlassBlur.toPx())
+            blur(blurRadius.toPx())
             // A small element bends over a shorter edge than a bar does.
             val height = minOf(MaxRefractionHeight.toPx(), size.minDimension / 4f)
             val amount = minOf(MaxRefractionAmount.toPx(), size.minDimension / 2f)
@@ -78,6 +128,14 @@ fun Modifier.glass(
 @Composable
 fun glassBarTint(): Color =
     lerp(MaterialTheme.colorScheme.surfaceContainer, LocalAccentBarColor.current, LocalBarAccent.current)
+
+/** Glass over [backdrop] where there is one, and [color] filling [shape] where there is not. */
+fun Modifier.glassOr(
+    backdrop: Backdrop?,
+    shape: Shape,
+    color: Color,
+    tintAlpha: Float = GlassColouredAlpha
+): Modifier = if (backdrop == null) background(color, shape) else glass(backdrop, shape, color, tintAlpha)
 
 /** The container colour a glass element's own surface takes: none, the glass carries the tint. */
 fun glassContainerColor(backdrop: Backdrop?, color: Color): Color =

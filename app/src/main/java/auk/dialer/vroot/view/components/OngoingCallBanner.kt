@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import com.kyant.backdrop.Backdrop
 import android.content.Intent
 import android.telecom.Call
 import androidx.compose.animation.AnimatedVisibility
@@ -44,9 +45,9 @@ import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.seconds
 
-/** A bar telling a call is in progress while the app is shown, opening the call screen on tap. */
+/** A bar telling a call is in progress while the app is shown, opening the call screen on tap. Glass over [glassBackdrop]. */
 @Composable
-fun OngoingCallBanner(modifier: Modifier = Modifier) {
+fun OngoingCallBanner(modifier: Modifier = Modifier, glassBackdrop: Backdrop? = null) {
     val session by CallService.currentCallSession.collectAsState()
     val ongoing = session?.state?.let { it != Call.STATE_DISCONNECTED } == true
     val connectTime = session?.connectTimeMillis ?: 0L
@@ -70,13 +71,15 @@ fun OngoingCallBanner(modifier: Modifier = Modifier) {
             }
         }
 
+        val accent = LocalAccentBarColor.current
         Surface(
-            color = LocalAccentBarColor.current,
+            color = glassContainerColor(glassBackdrop, accent),
             contentColor = LocalOnAccentBarColor.current,
             shape = CircleShape,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = MainPageSideMargin, vertical = 8.dp)
+                .glass(glassBackdrop, CircleShape, accent)
                 .clickable(
                     onClickLabel = stringResource(R.string.ongoing_call_return),
                     role = Role.Button

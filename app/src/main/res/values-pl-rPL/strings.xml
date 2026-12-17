@@ -277,7 +277,7 @@
     <string name="settings_interface_hide_header">Ukrywaj nagłówek podczas przewijania</string>
     <string name="settings_interface_hide_header_supporting">Nagłówek znika podczas przewijania w dół i wraca podczas przewijania w górę. Po wyłączeniu pozostaje na miejscu.</string>
     <string name="settings_interface_glass_effect">Efekt szkła</string>
-    <string name="settings_interface_glass_effect_supporting">Nagłówek, dolny pasek, pływające przyciski, pasek zaznaczenia i przyciski połączenia ze szkła, nad tym, co jest za nimi</string>
+    <string name="settings_interface_glass_effect_supporting">Nagłówek, dolny pasek, menu, pływające przyciski i ekran połączenia ze szkła, nad tym, co jest za nimi</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Dźwięk i wibracje</string>
     <string name="settings_sound_dtmf_tone">Tony DTMF</string>

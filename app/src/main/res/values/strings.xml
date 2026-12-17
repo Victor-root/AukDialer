@@ -450,7 +450,7 @@
     <string name="settings_interface_hide_header">Hide header on scroll</string>
     <string name="settings_interface_hide_header_supporting">The header slides away as you scroll down and comes back as you scroll up. When off, it stays in place.</string>
     <string name="settings_interface_glass_effect">Glass effect</string>
-    <string name="settings_interface_glass_effect_supporting">Header, bottom bar, floating buttons, selection bar and call buttons in glass, over what is behind them</string>
+    <string name="settings_interface_glass_effect_supporting">Header, bottom bar, menus, floating buttons and call screen in glass, over what is behind them</string>
 
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Sound &amp; vibration</string>

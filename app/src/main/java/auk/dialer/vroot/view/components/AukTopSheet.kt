@@ -91,7 +91,9 @@ fun AukTopSheet(
 
     val roundness = LocalCardRoundness.current
     val bottomCorner = aukCornerDp(AukShapeDefaults.BaseExtraLarge, roundness)
+    val sheetShape = RoundedCornerShape(bottomStart = bottomCorner, bottomEnd = bottomCorner)
     val container = MaterialTheme.colorScheme.surfaceContainerLow
+    val backdrop = LocalScreenBackdrop.current?.use()
     val maxHeight = LocalConfiguration.current.screenHeightDp.dp * MaxHeightShare
     val dragState = rememberDraggableState { delta ->
         if (!closing && sheetHeight > 0) {
@@ -126,10 +128,11 @@ fun AukTopSheet(
                     .onSizeChanged { sheetHeight = it.height }
                     // Hidden above the screen, then down to rest: not faded, so nothing of the screen shows through.
                     .graphicsLayer { translationY = -(1f - shown.value) * size.height }
+                    .glass(backdrop, sheetShape, container, GlassPanelAlpha, GlassPanelBlur)
                     // Taps on the sheet itself are not taps on the dimmed screen.
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
-                shape = RoundedCornerShape(bottomStart = bottomCorner, bottomEnd = bottomCorner),
-                color = container,
+                shape = sheetShape,
+                color = glassContainerColor(backdrop, container),
                 contentColor = MaterialTheme.colorScheme.onSurface
             ) {
                 Column(

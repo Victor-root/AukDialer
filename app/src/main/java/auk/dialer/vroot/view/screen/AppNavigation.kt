@@ -1,5 +1,11 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.components.screenBackdrop
+import auk.dialer.vroot.view.components.rememberScreenBackdrop
+import auk.dialer.vroot.view.components.rememberGlassEnabled
+import auk.dialer.vroot.view.components.LocalScreenBackdrop
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -52,7 +58,12 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
         PerfLog.d("screen now ${PerfLog.screen}")
     }
 
-    Box(Modifier.fillMaxSize()) {
+    val screenBackdrop = rememberScreenBackdrop(enabled = rememberGlassEnabled())
+    Box(
+        Modifier
+            .fillMaxSize()
+            .screenBackdrop(screenBackdrop, MaterialTheme.colorScheme.background)
+    ) {
         if (mainEntry != null) {
             // What the navigation itself shows: the screen in front, and with it the one coming over it
             // or leaving it. Any other is seen through nothing, and drawing it would show through
@@ -66,7 +77,10 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
             val tabRequest = remember(mainEntry.id) {
                 MainScreenDestination.argsFrom(mainEntry.arguments).initialTab?.let { MainTabRequest(mainEntry.id, it) }
             }
-            CompositionLocalProvider(LocalLifecycleOwner provides mainEntry) {
+            CompositionLocalProvider(
+                LocalLifecycleOwner provides mainEntry,
+                LocalScreenBackdrop provides screenBackdrop
+            ) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -79,7 +93,10 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
                 }
             }
         }
-        CompositionLocalProvider(LocalSettingsTarget provides remember { SettingsTarget() }) {
+        CompositionLocalProvider(
+            LocalSettingsTarget provides remember { SettingsTarget() },
+            LocalScreenBackdrop provides screenBackdrop
+        ) {
             DestinationsNavHost(
                 navGraph = NavGraphs.root,
                 navController = navController,

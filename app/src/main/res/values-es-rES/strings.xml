@@ -265,7 +265,7 @@
     <string name="settings_interface_hide_header">Ocultar el encabezado al desplazarse</string>
     <string name="settings_interface_hide_header_supporting">El encabezado desaparece al bajar por una lista y vuelve al subir. Si se desactiva, permanece fijo.</string>
     <string name="settings_interface_glass_effect">Efecto cristal</string>
-    <string name="settings_interface_glass_effect_supporting">Encabezado, barra inferior, botones flotantes, barra de selección y botones de llamada en cristal, sobre lo que hay detrás</string>
+    <string name="settings_interface_glass_effect_supporting">Encabezado, barra inferior, menús, botones flotantes y pantalla de llamada en cristal, sobre lo que hay detrás</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Sonido &amp; Vibración</string>
     <string name="settings_sound_dtmf_tone">Tonos DTMF</string>

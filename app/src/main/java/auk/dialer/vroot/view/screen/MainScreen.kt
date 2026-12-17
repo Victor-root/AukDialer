@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -223,6 +224,8 @@ fun MainScreenContent(
     val glass = rememberGlassEnabled()
     val glassBar = glass && !sideMenu
     val glassBackdrop = rememberLayerBackdrop()
+    // The screen as the side menu sees it, drawn apart: the menu is not part of it.
+    val drawerBackdrop = rememberLayerBackdrop()
     val selectionBar: @Composable () -> Unit = {
         when (currentTab) {
             PreferenceManager.TAB_RECENTS -> recentsActionBar?.invoke()
@@ -266,7 +269,11 @@ fun MainScreenContent(
         },
         bottomBar = {
             if (!glassBar) Column {
-                OngoingCallBanner()
+                OngoingCallBanner(
+                    // Nothing under it holds it clear of the navigation bar the pages run on behind.
+                    modifier = if (pagesBehindNavigationBar) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier,
+                    glassBackdrop = glassBackdrop.takeIf { glass }
+                )
                 if (sideMenu) {
                     if (!pagesBehindNavigationBar) {
                         // No bottom bar to hold the content clear of the navigation bar: this does.
@@ -385,7 +392,7 @@ fun MainScreenContent(
                     .align(Alignment.BottomCenter)
                     .onSizeChanged { glassBarHeight = with(density) { it.height.toDp() } }
             ) {
-                OngoingCallBanner()
+                OngoingCallBanner(glassBackdrop = glassBackdrop)
                 if (isSelecting) {
                     CompositionLocalProvider(LocalGlassBackdrop provides glassBackdrop) { selectionBar() }
                 } else {
@@ -426,11 +433,18 @@ fun MainScreenContent(
                     onOpen = { direction ->
                         scope.launch { drawerState.close() }
                         navigator.navigate(direction)
-                    }
+                    },
+                    glassBackdrop = drawerBackdrop.takeIf { glass }
                 )
             }
         ) {
-            Box {
+            // Recorded only while the menu shows or may come: always with the swipe, which no state announces.
+            val drawerShown = drawerState.currentValue == DrawerValue.Open || drawerState.targetValue == DrawerValue.Open ||
+                drawerState.isAnimationRunning || swipeOpensMenu
+            Box(
+                if (glass && drawerShown) Modifier.layerBackdrop(drawerBackdrop).background(MaterialTheme.colorScheme.background)
+                else Modifier
+            ) {
                 screen()
                 // Without edge to edge, the header-coloured band over the navigation bar, under the
                 // menu: the theme's own band, drawn over everything, gives way while the menu is open.

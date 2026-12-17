@@ -87,6 +87,12 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.view.components.FittedText
+import androidx.compose.ui.graphics.Shape
+import auk.dialer.vroot.view.components.GlassNeutralAlpha
+import auk.dialer.vroot.view.components.glass
+import auk.dialer.vroot.view.components.glassContainerColor
+import auk.dialer.vroot.view.components.glassOr
+import com.kyant.backdrop.Backdrop
 import auk.dialer.vroot.view.components.LocalGlassBackdrop
 import auk.dialer.vroot.view.components.rememberGlassPage
 import auk.dialer.vroot.view.components.SimBadgeWithName
@@ -1067,6 +1073,7 @@ fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
 
     val answerGreen = MaterialTheme.callColors.answer
     val declineRed = MaterialTheme.callColors.decline
+    val glassBackdrop = LocalGlassBackdrop.current
     val idleColor = if (isDark) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f) 
                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
 
@@ -1098,8 +1105,8 @@ fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
             .height(trackHeight)
             .padding(horizontal = 16.dp)
             .onSizeChanged { trackWidthPx = it.width.toFloat() }
+            .glassTrack(glassBackdrop, CircleShape, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f))
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f))
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f), CircleShape)
     ) {
         Row(
@@ -1146,8 +1153,8 @@ fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                 }
                 .width(handleWidth)
                 .height(handleHeight)
+                .glassOr(glassBackdrop, CircleShape, handleBgColor)
                 .clip(CircleShape)
-                .background(handleBgColor)
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures(
                         onDragEnd = {
@@ -1227,6 +1234,7 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
 
     val answerGreen = MaterialTheme.callColors.answer
     val declineRed = MaterialTheme.callColors.decline
+    val glassBackdrop = LocalGlassBackdrop.current
 
     val handleBgColor by animateColorAsState(
         targetValue = when {
@@ -1256,8 +1264,8 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
             modifier = Modifier
                 .width(trackWidth)
                 .height(trackHeight)
+                .glassTrack(glassBackdrop, RoundedCornerShape(42.dp), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f))
                 .clip(RoundedCornerShape(42.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f))
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f), RoundedCornerShape(42.dp)),
             contentAlignment = Alignment.Center
         ) {
@@ -1313,8 +1321,8 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                         scaleY = 1f + (pulseScale - 1f) * idleFactor
                     }
                     .size(handleSize)
+                    .glassOr(glassBackdrop, CircleShape, handleBgColor)
                     .clip(CircleShape)
-                    .background(handleBgColor)
                     .pointerInput(Unit) {
                         detectVerticalDragGestures(
                             onDragEnd = {
@@ -1386,6 +1394,7 @@ fun IPhoneSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit, onMessage: 
     val handlePaddingPx = with(density) { handlePadding.toPx() }
     
     val maxDrag = trackWidthPx - handleSizePx - (handlePaddingPx * 2)
+    val glassBackdrop = LocalGlassBackdrop.current
 
     val infiniteTransition = rememberInfiniteTransition(label = "shimmer")
     val shimmerOffset by infiniteTransition.animateFloat(
@@ -1412,10 +1421,7 @@ fun IPhoneSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit, onMessage: 
                     onClick = onDecline,
                     modifier = Modifier
                         .size(if (isLandscape) 48.dp else 60.dp)
-                        .background(
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.15f else 0.1f), 
-                            CircleShape
-                        )
+                        .glassTrack(glassBackdrop, CircleShape, MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.15f else 0.1f))
                 ) {
                     Icon(
                         Icons.Default.CallEnd,
@@ -1438,10 +1444,7 @@ fun IPhoneSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit, onMessage: 
                         onClick = onMessage,
                         modifier = Modifier
                             .size(if (isLandscape) 48.dp else 60.dp)
-                            .background(
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.15f else 0.1f),
-                                CircleShape
-                            )
+                            .glassTrack(glassBackdrop, CircleShape, MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.15f else 0.1f))
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.Message,
@@ -1464,8 +1467,8 @@ fun IPhoneSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit, onMessage: 
             modifier = Modifier
                 .width(if (isLandscape) 280.dp else trackWidth)
                 .height(if (isLandscape) 72.dp else trackHeight)
+                .glassTrack(glassBackdrop, CircleShape, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isDark) 0.3f else 0.5f))
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isDark) 0.3f else 0.5f))
                 .border(
                     1.dp, 
                     MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), 
@@ -1500,8 +1503,8 @@ fun IPhoneSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit, onMessage: 
                     .padding(start = handlePadding)
                     .offset { IntOffset(offsetX.value.roundToInt(), 0) }
                     .size(handleSize)
+                    .glassOr(glassBackdrop, CircleShape, MaterialTheme.colorScheme.primaryContainer)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
                     .pointerInput(Unit) {
                         detectHorizontalDragGestures(
                             onDragEnd = {
@@ -1545,6 +1548,7 @@ fun CallWaitingButtons(
     onEndAndAnswer: () -> Unit,
     onDecline: () -> Unit
 ) {
+    val glassBackdrop = LocalGlassBackdrop.current
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1552,10 +1556,10 @@ fun CallWaitingButtons(
     ) {
         Button(
             onClick = onAnswerHold,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = Modifier.fillMaxWidth().height(56.dp).glass(glassBackdrop, CircleShape, MaterialTheme.callColors.answer),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.callColors.answer,
+                containerColor = glassContainerColor(glassBackdrop, MaterialTheme.callColors.answer),
                 contentColor = MaterialTheme.callColors.onAnswer
             )
         ) {
@@ -1566,10 +1570,10 @@ fun CallWaitingButtons(
 
         Button(
             onClick = onEndAndAnswer,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = Modifier.fillMaxWidth().height(56.dp).glass(glassBackdrop, CircleShape, MaterialTheme.colorScheme.secondaryContainer),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                containerColor = glassContainerColor(glassBackdrop, MaterialTheme.colorScheme.secondaryContainer),
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             )
         ) {
@@ -1618,6 +1622,7 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
 
     val buttonSize = 84.dp
     val iconSize = 36.dp
+    val glassBackdrop = LocalGlassBackdrop.current
 
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp).padding(bottom = 24.dp),
@@ -1629,10 +1634,10 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
                 onClick = onDecline,
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = declineColor,
+                    containerColor = glassContainerColor(glassBackdrop, declineColor),
                     contentColor = onDeclineColor
                 ),
-                modifier = Modifier.size(buttonSize)
+                modifier = Modifier.size(buttonSize).glass(glassBackdrop, CircleShape, declineColor)
             ) {
                 Icon(
                     Icons.Default.CallEnd,
@@ -1661,10 +1666,10 @@ fun IncomingCallButtons(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     onClick = onAnswer,
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = answerColor,
+                        containerColor = glassContainerColor(glassBackdrop, answerColor),
                         contentColor = onAnswerColor
                     ),
-                    modifier = Modifier.size(buttonSize).scale(scale)
+                    modifier = Modifier.size(buttonSize).scale(scale).glass(glassBackdrop, CircleShape, answerColor)
                 ) {
                     Icon(
                         Icons.Default.Call,
@@ -1805,3 +1810,12 @@ private fun StatusPillContent(
         }
     }
 }
+
+/**
+ * The translucent tracks and rings of the answer controls: [color] over the screen as before, or,
+ * on glass, the neutral glass of the bars, which [color] would leave too faint to see.
+ */
+@Composable
+private fun Modifier.glassTrack(backdrop: Backdrop?, shape: Shape, color: Color): Modifier =
+    if (backdrop == null) background(color, shape)
+    else glass(backdrop, shape, MaterialTheme.colorScheme.surfaceContainer, GlassNeutralAlpha)

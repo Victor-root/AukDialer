@@ -273,7 +273,7 @@
     <string name="settings_interface_hide_header">Kopfzeile beim Scrollen ausblenden</string>
     <string name="settings_interface_hide_header_supporting">Die Kopfzeile verschwindet beim Herunterscrollen und erscheint beim Hochscrollen wieder. Deaktiviert bleibt sie stehen.</string>
     <string name="settings_interface_glass_effect">Glaseffekt</string>
-    <string name="settings_interface_glass_effect_supporting">Kopfzeile, untere Leiste, schwebende Schaltflächen, Auswahlleiste und Anruftasten aus Glas, über dem, was dahinter liegt</string>
+    <string name="settings_interface_glass_effect_supporting">Kopfzeile, untere Leiste, Menüs, schwebende Schaltflächen und Anrufbildschirm aus Glas, über dem, was dahinter liegt</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Töne &amp; Vibration</string>
     <string name="settings_sound_dtmf_tone">DTMF-Ton</string>

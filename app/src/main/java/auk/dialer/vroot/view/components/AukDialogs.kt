@@ -1,5 +1,8 @@
 package auk.dialer.vroot.view.components
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -726,106 +729,130 @@ fun AukBottomSheet(
     val topCorner = aukCornerDp(AukShapeDefaults.BaseExtraLarge, roundness)
     val destructive = confirmAction?.destructive == true
 
+    val backdrop = LocalScreenBackdrop.current?.use()
+    val shape = RoundedCornerShape(topStart = topCorner, topEnd = topCorner)
+    val container = MaterialTheme.colorScheme.surfaceContainerLow
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = topCorner, topEnd = topCorner),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = shape,
+        containerColor = glassContainerColor(backdrop, container),
         contentColor = MaterialTheme.colorScheme.onSurface,
-        dragHandle = { BottomSheetDefaults.DragHandle() }
+        // On glass the handle goes inside the glass: the sheet moves itself in a way glass around it
+        // does not follow, and drew it at the top of the screen.
+        dragHandle = if (backdrop == null) ({ BottomSheetDefaults.DragHandle() }) else null
     ) {
-        if (icon != null || title != null || supportingText != null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (icon != null) {
-                    val sheetHeaderMorph = rememberAukMorphShape(AukMaterialShapes.Cookie12Sided, AukMaterialShapes.Circle) { 0.5f }
-                    Surface(
-                        modifier = Modifier.size(DialogHeaderTileSize),
-                        shape = sheetHeaderMorph,
-                        color = if (destructive) {
-                            MaterialTheme.callColors.decline
-                        } else {
-                            MaterialTheme.colorScheme.primaryContainer
-                        },
-                        contentColor = if (destructive) {
-                            MaterialTheme.callColors.onDecline
-                        } else {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        },
-                        shadowElevation = 2.dp
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(DialogHeaderIconSize)
-                            )
-                        }
-                    }
-                }
-                if (title != null) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
-                    )
-                }
-                if (supportingText != null) {
-                    Text(
-                        text = supportingText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
-        }
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content
-        )
-
-        if (confirmAction != null || dismissAction != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (dismissAction != null) {
-                    AukDialogActionButton(
-                        action = dismissAction,
-                        prominent = false,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                if (confirmAction != null) {
-                    AukDialogActionButton(
-                        action = confirmAction,
-                        prominent = true,
-                        modifier = Modifier.weight(1f)
-                    )
+                .glass(backdrop, shape, container, GlassPanelAlpha, GlassPanelBlur),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (backdrop != null) {
+                val scope = rememberCoroutineScope()
+                val dismissLabel = stringResource(R.string.action_close)
+                BottomSheetDefaults.DragHandle(
+                    modifier = Modifier.semantics {
+                        onClick(label = dismissLabel) {
+                            scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
+                            true
+                        }
+                    }
+                )
+            }
+            if (icon != null || title != null || supportingText != null) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .padding(bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (icon != null) {
+                        val sheetHeaderMorph = rememberAukMorphShape(AukMaterialShapes.Cookie12Sided, AukMaterialShapes.Circle) { 0.5f }
+                        Surface(
+                            modifier = Modifier.size(DialogHeaderTileSize),
+                            shape = sheetHeaderMorph,
+                            color = if (destructive) {
+                                MaterialTheme.callColors.decline
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer
+                            },
+                            contentColor = if (destructive) {
+                                MaterialTheme.callColors.onDecline
+                            } else {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            },
+                            shadowElevation = 2.dp
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(DialogHeaderIconSize)
+                                )
+                            }
+                        }
+                    }
+                    if (title != null) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.headlineSmallEmphasized,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    if (supportingText != null) {
+                        Text(
+                            text = supportingText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(16.dp))
-        Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                content = content
+            )
+
+            if (confirmAction != null || dismissAction != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (dismissAction != null) {
+                        AukDialogActionButton(
+                            action = dismissAction,
+                            prominent = false,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    if (confirmAction != null) {
+                        AukDialogActionButton(
+                            action = confirmAction,
+                            prominent = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        }
     }
 }
 

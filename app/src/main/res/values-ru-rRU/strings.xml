@@ -278,7 +278,7 @@
     <string name="settings_interface_hide_header">Скрывать заголовок при прокрутке</string>
     <string name="settings_interface_hide_header_supporting">Заголовок исчезает при прокрутке вниз и возвращается при прокрутке вверх. Если выключено, он остаётся на месте.</string>
     <string name="settings_interface_glass_effect">Эффект стекла</string>
-    <string name="settings_interface_glass_effect_supporting">Заголовок, нижняя панель, плавающие кнопки, панель выбора и кнопки вызова в виде стекла поверх того, что за ними</string>
+    <string name="settings_interface_glass_effect_supporting">Заголовок, нижняя панель, меню, плавающие кнопки и экран вызова в виде стекла поверх того, что за ними</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Звук &amp; вибрация</string>
     <string name="settings_sound_dtmf_tone">Тоновый набор (DTMF)</string>

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import com.kyant.backdrop.Backdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -100,7 +101,9 @@ fun AukNavigationDrawer(
     onTabSelected: (Int) -> Unit,
     onOpen: (Direction) -> Unit,
     // The bars the sheet runs behind: the screen's own, or a miniature screen's in a preview.
-    windowInsets: WindowInsets = DrawerDefaults.windowInsets
+    windowInsets: WindowInsets = DrawerDefaults.windowInsets,
+    // What the sheet is glass over: the screen it opens on, drawn apart from it.
+    glassBackdrop: Backdrop? = null
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsVersion by prefs.settingsChanged.collectAsState()
@@ -109,9 +112,11 @@ fun AukNavigationDrawer(
     // As OpenMessages' drawer: 320dp, and never so wide that the screen behind no longer shows.
     val width = minOf(DrawerWidth, LocalConfiguration.current.screenWidthDp.dp - DrawerMinPeek)
     ModalDrawerSheet(
-        modifier = Modifier.width(width),
+        modifier = Modifier
+            .width(width)
+            .glass(glassBackdrop, DrawerShape, MaterialTheme.colorScheme.surface, GlassPanelAlpha, GlassPanelBlur),
         drawerShape = DrawerShape,
-        drawerContainerColor = MaterialTheme.colorScheme.surface,
+        drawerContainerColor = glassContainerColor(glassBackdrop, MaterialTheme.colorScheme.surface),
         // The sheet runs behind both system bars, as VFiles' drawer, while its entries stay between them.
         windowInsets = windowInsets
     ) {
