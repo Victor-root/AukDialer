@@ -78,6 +78,10 @@ import auk.dialer.vroot.view.theme.AukPlainStatusBar
 import auk.dialer.vroot.view.theme.AukStaticMotion
 import auk.dialer.vroot.view.theme.LocalEdgeToEdge
 import auk.dialer.vroot.view.theme.LocalBarBandColor
+import androidx.compose.material3.MotionScheme
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -419,43 +423,52 @@ fun MainScreenContent(
         }
         BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
         val edgeToEdge = LocalEdgeToEdge.current
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            gesturesEnabled = swipeOpensMenu || drawerState.isOpen,
-            drawerContent = {
-                AukNavigationDrawer(
-                    tabs = visibleTabs,
-                    currentTab = currentTab,
-                    onTabSelected = { tab ->
-                        scope.launch { drawerState.close() }
-                        selectPage(visibleTabs.indexOf(tab))
-                    },
-                    onOpen = { direction ->
-                        scope.launch { drawerState.close() }
-                        navigator.navigate(direction)
-                    },
-                    glassBackdrop = drawerBackdrop.takeIf { glass }
-                )
-            }
-        ) {
-            // Recorded only while the menu shows or may come: always with the swipe, which no state announces.
-            val drawerShown = drawerState.currentValue == DrawerValue.Open || drawerState.targetValue == DrawerValue.Open ||
-                drawerState.isAnimationRunning || swipeOpensMenu
-            Box(
-                if (glass && drawerShown) Modifier.layerBackdrop(drawerBackdrop).background(MaterialTheme.colorScheme.background)
-                else Modifier
+        val motionScheme = MaterialTheme.motionScheme
+        // The menu slides in and out without overshooting: a bounce past its open place showed the
+        // screen behind along its other side. What it holds keeps the app's own motion.
+        MaterialTheme(motionScheme = remember(motionScheme) { SettlingMotionScheme(motionScheme) }) {
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                gesturesEnabled = swipeOpensMenu || drawerState.isOpen,
+                drawerContent = {
+                    MaterialTheme(motionScheme = motionScheme) {
+                        AukNavigationDrawer(
+                            tabs = visibleTabs,
+                            currentTab = currentTab,
+                            onTabSelected = { tab ->
+                                scope.launch { drawerState.close() }
+                                selectPage(visibleTabs.indexOf(tab))
+                            },
+                            onOpen = { direction ->
+                                scope.launch { drawerState.close() }
+                                navigator.navigate(direction)
+                            },
+                            glassBackdrop = drawerBackdrop.takeIf { glass }
+                        )
+                    }
+                }
             ) {
-                screen()
-                // Without edge to edge, the band over the navigation bar, under the
-                // menu: the theme's own band, drawn over everything, gives way while the menu is open.
-                if (!edgeToEdge) {
+                MaterialTheme(motionScheme = motionScheme) {
+                    // Recorded only while the menu shows or may come: always with the swipe, which no state announces.
+                    val drawerShown = drawerState.currentValue == DrawerValue.Open || drawerState.targetValue == DrawerValue.Open ||
+                        drawerState.isAnimationRunning || swipeOpensMenu
                     Box(
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .windowInsetsBottomHeight(WindowInsets.navigationBars)
-                            .background(LocalBarBandColor.current)
-                    )
+                        if (glass && drawerShown) Modifier.layerBackdrop(drawerBackdrop).background(MaterialTheme.colorScheme.background)
+                        else Modifier
+                    ) {
+                        screen()
+                        // Without edge to edge, the band over the navigation bar, under the
+                        // menu: the theme's own band, drawn over everything, gives way while the menu is open.
+                        if (!edgeToEdge) {
+                            Box(
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .windowInsetsBottomHeight(WindowInsets.navigationBars)
+                                    .background(LocalBarBandColor.current)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -463,6 +476,15 @@ fun MainScreenContent(
         screen()
     }
 }
+
+/** [base], with its spatial motion settling at its target without passing it. */
+private class SettlingMotionScheme(private val base: MotionScheme) : MotionScheme by base {
+    override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> =
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = DrawerStiffness)
+}
+
+// The stiffness of the expressive scheme's default spatial spring, which the menu used.
+private const val DrawerStiffness = 380f
 
 /**
  * Each tab's row of chips, all kept composed and only the current tab's measured and shown. One slot
