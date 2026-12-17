@@ -65,15 +65,30 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
 
     /**
      * How much of the accent the headers and the bars take, from none to [BAR_ACCENT_MAX]. Until it is
-     * chosen: all of it, half of it on glass.
+     * chosen: all of it, none on glass.
      */
     fun barAccent(): Int {
         val default = when {
             getBoolean(KEY_PLAIN_BARS, false) -> 0
-            getBoolean(KEY_GLASS_EFFECT, false) -> BAR_ACCENT_GLASS_DEFAULT
+            getBoolean(KEY_GLASS_EFFECT, false) -> 0
             else -> BAR_ACCENT_MAX
         }
         return getInt(KEY_BAR_ACCENT, default).coerceIn(0, BAR_ACCENT_MAX)
+    }
+
+    /**
+     * Turns the glass effect on with neutral bars, which the colour can then be raised from, and off
+     * with the bars' colour back to what it was before.
+     */
+    fun setGlassEffect(enabled: Boolean) {
+        val editor = prefs.edit().putBoolean(KEY_GLASS_EFFECT, enabled)
+        if (enabled) {
+            editor.putInt(KEY_BAR_ACCENT_BEFORE_GLASS, barAccent()).putInt(KEY_BAR_ACCENT, 0)
+        } else if (prefs.contains(KEY_BAR_ACCENT_BEFORE_GLASS)) {
+            editor.putInt(KEY_BAR_ACCENT, getInt(KEY_BAR_ACCENT_BEFORE_GLASS, BAR_ACCENT_MAX))
+                .remove(KEY_BAR_ACCENT_BEFORE_GLASS)
+        }
+        editor.apply()
     }
 
     fun getString(key: String, defaultValue: String?): String? {
@@ -282,7 +297,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_PLAIN_BARS = "plain_bars"
         const val KEY_BAR_ACCENT = "bar_accent"
         const val BAR_ACCENT_MAX = 10
-        private const val BAR_ACCENT_GLASS_DEFAULT = 5
+        private const val KEY_BAR_ACCENT_BEFORE_GLASS = "bar_accent_before_glass"
         const val KEY_SIDE_MENU = "side_menu"
         const val KEY_SIDE_MENU_SWIPE = "side_menu_swipe"
         const val KEY_SHOW_FIRST_LETTER = "show_first_letter"

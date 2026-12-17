@@ -478,8 +478,7 @@ fun InterfaceScreen(
                             checked = glassEffect,
                             onCheckedChange = {
                                 glassEffect = it
-                                prefs.setBoolean(PreferenceManager.KEY_GLASS_EFFECT, it)
-                                // Glass has a default of its own, until the colour is chosen.
+                                prefs.setGlassEffect(it)
                                 barAccent = prefs.barAccent()
                             }
                         )
