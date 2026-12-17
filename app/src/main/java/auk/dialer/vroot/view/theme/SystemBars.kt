@@ -86,6 +86,13 @@ val LocalHeaderColor: ProvidableCompositionLocal<Color> =
 val LocalOnHeaderColor: ProvidableCompositionLocal<Color> =
     staticCompositionLocalOf { Color.White }
 
+/**
+ * The colour of the bands behind the system bars while edge to edge is off: the headers' own, or with
+ * the glass effect, how the glass header and bottom bar look.
+ */
+val LocalBarBandColor: ProvidableCompositionLocal<Color> =
+    staticCompositionLocalOf { Color(AUK_BRAND_SEED) }
+
 /** Whether the app draws behind the system bars, from the "Edge to edge" setting. */
 val LocalEdgeToEdge: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
 

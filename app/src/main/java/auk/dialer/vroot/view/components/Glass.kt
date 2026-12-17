@@ -1,6 +1,21 @@
 package auk.dialer.vroot.view.components
 
 import com.kyant.backdrop.backdrops.LayerBackdrop
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
+import com.kyant.backdrop.highlight.Highlight
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.DisposableEffect
@@ -10,6 +25,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -105,13 +122,19 @@ fun Modifier.glass(
     shape: Shape,
     tint: Color,
     tintAlpha: Float = GlassColouredAlpha,
-    blurRadius: Dp = GlassBlur
+    blurRadius: Dp = GlassBlur,
+    // Off for a glass that draws its own, on the edges that show: see [GlassPanelBackground].
+    rim: Boolean = true,
+    // Where the glass hands what it shows on to glass elements over it.
+    exportedBackdrop: LayerBackdrop? = null
 ): Modifier = if (backdrop == null) {
     this
 } else {
     drawBackdrop(
         backdrop = backdrop,
         shape = { shape },
+        highlight = if (rim) DefaultRim else NoRim,
+        exportedBackdrop = exportedBackdrop,
         effects = {
             vibrancy()
             blur(blurRadius.toPx())
@@ -124,10 +147,105 @@ fun Modifier.glass(
     )
 }
 
+private val DefaultRim: () -> Highlight? = { Highlight.Default }
+private val NoRim: () -> Highlight? = { null }
+
+/** The side of a panel set against the screen's edges that shows: the side menu's end, the keypad's top. */
+enum class GlassPanelEdge { Top, End }
+
+private val PanelOverflow = 32.dp
+private val PanelRimWidth = 0.5.dp
+// As the rim the glass draws itself: half white, at the strength it has along a straight edge.
+private val PanelRimColor = Color.White.copy(alpha = 0.35f)
+
+/**
+ * The glass of a panel set against the screen's edges, filling the panel, which clips it to [shape]:
+ * it runs on past the screen's edges, so that it bends at, and its rim follows, the [open] side alone,
+ * with that side's rounded corners. Its rim is drawn here: the glass's own would stop short of them.
+ */
+@Composable
+fun BoxScope.GlassPanelBackground(
+    backdrop: Backdrop,
+    shape: RoundedCornerShape,
+    tint: Color,
+    open: GlassPanelEdge,
+    exportedBackdrop: LayerBackdrop? = null
+) {
+    Box(
+        Modifier
+            .matchParentSize()
+            .overflowingScreen(open)
+            .glass(backdrop, shape, tint, GlassPanelAlpha, GlassPanelBlur, rim = false, exportedBackdrop = exportedBackdrop)
+    )
+    Box(
+        Modifier
+            .matchParentSize()
+            .drawBehind {
+                val rtl = layoutDirection == LayoutDirection.Rtl
+                // Laid out left to right, then turned round for a right to left screen, where the end is on the left.
+                val outline = shape.createOutline(size, LayoutDirection.Ltr, this) as? Outline.Rounded ?: return@drawBehind
+                val rim = panelRim(outline.roundRect, open, PanelRimWidth.toPx())
+                withTransform({ if (rtl) scale(-1f, 1f) }) {
+                    drawPath(rim, PanelRimColor, style = Stroke(PanelRimWidth.toPx()), blendMode = BlendMode.Plus)
+                }
+            }
+    )
+}
+
+/** The [open] side of [rect] and its two corners, drawn [width] wide just inside it. */
+private fun panelRim(rect: RoundRect, open: GlassPanelEdge, width: Float): Path {
+    val inset = width / 2f
+    val w = rect.width
+    val h = rect.height
+    fun corner(left: Float, top: Float, radius: Float) =
+        Rect(left + inset, top + inset, left + 2 * radius - inset, top + 2 * radius - inset)
+    return Path().apply {
+        when (open) {
+            GlassPanelEdge.Top -> {
+                val start = rect.topLeftCornerRadius.x
+                val end = rect.topRightCornerRadius.x
+                arcTo(corner(0f, 0f, start), 180f, 90f, forceMoveTo = true)
+                lineTo(w - end, inset)
+                arcTo(corner(w - 2 * end, 0f, end), 270f, 90f, forceMoveTo = false)
+            }
+            GlassPanelEdge.End -> {
+                val top = rect.topRightCornerRadius.x
+                val bottom = rect.bottomRightCornerRadius.x
+                arcTo(corner(w - 2 * top, 0f, top), 270f, 90f, forceMoveTo = true)
+                lineTo(w - inset, h - bottom)
+                arcTo(corner(w - 2 * bottom, h - 2 * bottom, bottom), 0f, 90f, forceMoveTo = false)
+            }
+        }
+    }
+}
+
+/** Lays the content out larger by [PanelOverflow] on every side but [open], past the screen's edges. */
+private fun Modifier.overflowingScreen(open: GlassPanelEdge): Modifier = layout { measurable, constraints ->
+    val edge = PanelOverflow.roundToPx()
+    val (wider, taller) = when (open) {
+        GlassPanelEdge.Top -> 2 * edge to edge
+        GlassPanelEdge.End -> edge to 2 * edge
+    }
+    val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth + wider, constraints.maxHeight + taller))
+    layout(constraints.maxWidth, constraints.maxHeight) {
+        placeable.placeRelative(-edge, if (open == GlassPanelEdge.Top) 0 else -edge)
+    }
+}
+
 /** The tint of the header's and the bottom bar's glass: the surface with the accent the settings give it. */
 @Composable
 fun glassBarTint(): Color =
-    lerp(MaterialTheme.colorScheme.surfaceContainer, LocalAccentBarColor.current, LocalBarAccent.current)
+    glassBarTint(MaterialTheme.colorScheme, LocalAccentBarColor.current, LocalBarAccent.current)
+
+private fun glassBarTint(scheme: ColorScheme, accent: Color, accentAmount: Float): Color =
+    lerp(scheme.surfaceContainer, accent, accentAmount)
+
+/**
+ * How the header's and the bottom bar's glass looks over the screen's bare background, for the bands
+ * that stand for them behind the system bars.
+ */
+fun glassBarLook(scheme: ColorScheme, accent: Color, accentAmount: Float): Color =
+    glassBarTint(scheme, accent, accentAmount).copy(alpha = GlassNeutralAlpha).compositeOver(scheme.background)
 
 /** Glass over [backdrop] where there is one, and [color] filling [shape] where there is not. */
 fun Modifier.glassOr(

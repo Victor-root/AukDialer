@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.DialKeySurface
+import auk.dialer.vroot.view.components.LocalGlassBackdrop
 import auk.dialer.vroot.view.components.DialKeyCompactHeight
 import auk.dialer.vroot.view.components.DialKeyHeight
 import auk.dialer.vroot.view.components.DialKeyWidth
@@ -194,6 +195,7 @@ private fun InCallKeypadKey(
         compact = compact,
         width = width,
         height = height,
+        glassBackdrop = LocalGlassBackdrop.current,
         modifier = Modifier
             .pointerInput(key) {
                 detectTapGestures(

@@ -329,6 +329,8 @@ fun DialPadScreen(
         val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         val glass = LocalContentBehindHeader.current
         val resultsBackdrop = rememberLayerBackdrop()
+        // The keypad's glass as its keys see it.
+        val panelBackdrop = rememberLayerBackdrop()
         val density = LocalDensity.current
         var keypadHeight by remember { mutableStateOf(0.dp) }
 
@@ -462,167 +464,178 @@ fun DialPadScreen(
                 RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
             }
             val panelColor = MaterialTheme.colorScheme.surfaceContainerLow
+            val keyBackdrop = panelBackdrop.takeIf { backdrop != null }
             Surface(
-                modifier = panelModifier.glass(backdrop, panelShape, panelColor, GlassPanelAlpha, GlassPanelBlur),
+                modifier = panelModifier,
                 color = glassContainerColor(backdrop, panelColor),
                 // Glass casts its own: an elevation shadow would show through it.
                 shadowElevation = if (backdrop == null) 16.dp else 0.dp,
                 shape = panelShape
             ) {
-                // The panel reaches the bottom of the screen, behind the navigation bar, and only
-                // its keys stay above it. Turned, the navigation bar is at its side, and a phone too
-                // short for the whole keypad scrolls it rather than hiding the call button.
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(if (landscape) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                        .padding(
-                            top = if (landscape) 6.dp else 24.dp,
-                            bottom = innerPadding.calculateBottomPadding(),
-                            end = if (landscape) innerPadding.calculateEndPadding(layoutDirection) else 0.dp
-                        ),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    InterceptPlatformTextInput(
-                        interceptor = { _, _ ->
-                            awaitCancellation()
-                        }
-                    ) {
-                        BasicTextField(
-                            value = textFieldValue,
-                            onValueChange = { textFieldValue = it },
-                            textStyle = (if (landscape) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayMedium).copy(
-                                color = MaterialTheme.colorScheme.onSurface,
-                                textAlign = TextAlign.Center
-                            ),
-                            keyboardOptions = KeyboardOptions(
-                                showKeyboardOnFocus = false,
-                                keyboardType = KeyboardType.Number
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(Color.Transparent),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            singleLine = true,
-                            decorationBox = { innerTextField ->
-                                Box(contentAlignment = Alignment.Center) {
-                                    if (number.isEmpty()) {
-                                        Text(
-                                            "",
-                                            style = MaterialTheme.typography.displayMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                                alpha = 0.5f
-                                            )
-                                        )
-                                    }
-                                    innerTextField()
-                                }
-                            }
-                        )
+                Box {
+                    if (backdrop != null) {
+                        GlassPanelBackground(backdrop, panelShape, panelColor, GlassPanelEdge.Top, panelBackdrop)
                     }
-
-                    Spacer(modifier = Modifier.height(if (landscape) 4.dp else 16.dp))
-
+                    // The panel reaches the bottom of the screen, behind the navigation bar, and only
+                    // its keys stay above it. Turned, the navigation bar is at its side, and a phone too
+                    // short for the whole keypad scrolls it rather than hiding the call button.
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = if (landscape) 4.dp else 8.dp, start = 4.dp, end = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(if (landscape) 4.dp else 8.dp)
+                            .then(if (landscape) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                            .padding(
+                                top = if (landscape) 6.dp else 24.dp,
+                                bottom = innerPadding.calculateBottomPadding(),
+                                end = if (landscape) innerPadding.calculateEndPadding(layoutDirection) else 0.dp
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        val keys = listOf(
-                            listOf("1", "2", "3"),
-                            listOf("4", "5", "6"),
-                            listOf("7", "8", "9"),
-                            listOf("*", "0", "#")
-                        )
-
-                        val subKeys = mapOf(
-                            "1" to "   ", "2" to "ABC", "3" to "DEF", "4" to "GHI", "5" to "JKL",
-                            "6" to "MNO", "7" to "PQRS", "8" to "TUV", "9" to "WXYZ", "0" to "+"
-                        )
-
-                        keys.forEach { row ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly
-                            ) {
-                                row.forEach { key ->
-                                    DialPadKey(
-                                        number = key,
-                                        letters = subKeys[key] ?: "",
-                                        compact = landscape,
-                                        toneGenerator = toneGenerator,
-                                        context = context,
-                                        onClick = onDigitClick,
-                                        onLongClick = { digit ->
-                                            // 0 has no speed dial slot (they run from 2 to 9): it always types +.
-                                            if (digit == "0") {
-                                                onDigitClick("+")
-                                            } else if (speedDialEnabled && number.isEmpty()) {
-                                                val mapping = prefs.getString("speed_dial_$digit", null)
-                                                // The number is after the last "|": the name before it may hold one too.
-                                                val speedNumber = mapping?.takeIf { "|" in it }?.substringAfterLast("|")
-                                                if (speedNumber != null) {
-                                                    callLauncher.dial(speedNumber, null)
-                                                }
-                                            }
-                                        }
-                                    )
-                                }
+                        InterceptPlatformTextInput(
+                            interceptor = { _, _ ->
+                                awaitCancellation()
                             }
+                        ) {
+                            BasicTextField(
+                                value = textFieldValue,
+                                onValueChange = { textFieldValue = it },
+                                textStyle = (if (landscape) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayMedium).copy(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.Center
+                                ),
+                                keyboardOptions = KeyboardOptions(
+                                    showKeyboardOnFocus = false,
+                                    keyboardType = KeyboardType.Number
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color.Transparent),
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                singleLine = true,
+                                decorationBox = { innerTextField ->
+                                    Box(contentAlignment = Alignment.Center) {
+                                        if (number.isEmpty()) {
+                                            Text(
+                                                "",
+                                                style = MaterialTheme.typography.displayMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                                    alpha = 0.5f
+                                                )
+                                            )
+                                        }
+                                        innerTextField()
+                                    }
+                                }
+                            )
                         }
 
-                        Spacer(modifier = Modifier.height(if (landscape) 4.dp else 8.dp))
+                        Spacer(modifier = Modifier.height(if (landscape) 4.dp else 16.dp))
 
-                        Box(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(start = 24.dp, end = 24.dp, bottom = if (landscape) 0.dp else 12.dp),
-                            contentAlignment = Alignment.Center
+                                .padding(bottom = if (landscape) 4.dp else 8.dp, start = 4.dp, end = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(if (landscape) 4.dp else 8.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.align(Alignment.CenterStart),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                DialerActionExpressive(
-                                    onClick = {
-                                        navigator.navigate(
-                                            ContactEditScreenDestination(
-                                                initialPhone = number
-                                            )
-                                        )
-                                    },
-                                    icon = Icons.Default.PersonAdd,
-                                    contentDescription = stringResource(R.string.action_add_contact),
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                                )
-                            }
-
-                            DialerActionExpressive(
-                                onClick = { performCall(number, null) },
-                                icon = Icons.Default.Call,
-                                contentDescription = stringResource(R.string.action_call),
-                                containerColor = MaterialTheme.callColors.answer,
-                                contentColor = MaterialTheme.callColors.onAnswer,
-                                modifier = Modifier.width(100.dp).height(if (landscape) 56.dp else 72.dp),
-                                isLarge = true
+                            val keys = listOf(
+                                listOf("1", "2", "3"),
+                                listOf("4", "5", "6"),
+                                listOf("7", "8", "9"),
+                                listOf("*", "0", "#")
                             )
 
-                            Row(
-                                modifier = Modifier.align(Alignment.CenterEnd),
-                                verticalAlignment = Alignment.CenterVertically
+                            val subKeys = mapOf(
+                                "1" to "   ", "2" to "ABC", "3" to "DEF", "4" to "GHI", "5" to "JKL",
+                                "6" to "MNO", "7" to "PQRS", "8" to "TUV", "9" to "WXYZ", "0" to "+"
+                            )
+
+                            keys.forEach { row ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly
+                                ) {
+                                    row.forEach { key ->
+                                        DialPadKey(
+                                            number = key,
+                                            letters = subKeys[key] ?: "",
+                                            compact = landscape,
+                                            glassBackdrop = keyBackdrop,
+                                            toneGenerator = toneGenerator,
+                                            context = context,
+                                            onClick = onDigitClick,
+                                            onLongClick = { digit ->
+                                                // 0 has no speed dial slot (they run from 2 to 9): it always types +.
+                                                if (digit == "0") {
+                                                    onDigitClick("+")
+                                                } else if (speedDialEnabled && number.isEmpty()) {
+                                                    val mapping = prefs.getString("speed_dial_$digit", null)
+                                                    // The number is after the last "|": the name before it may hold one too.
+                                                    val speedNumber = mapping?.takeIf { "|" in it }?.substringAfterLast("|")
+                                                    if (speedNumber != null) {
+                                                        callLauncher.dial(speedNumber, null)
+                                                    }
+                                                }
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(if (landscape) 4.dp else 8.dp))
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 24.dp, end = 24.dp, bottom = if (landscape) 0.dp else 12.dp),
+                                contentAlignment = Alignment.Center
                             ) {
+                                Row(
+                                    modifier = Modifier.align(Alignment.CenterStart),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    DialerActionExpressive(
+                                        onClick = {
+                                            navigator.navigate(
+                                                ContactEditScreenDestination(
+                                                    initialPhone = number
+                                                )
+                                            )
+                                        },
+                                        icon = Icons.Default.PersonAdd,
+                                        contentDescription = stringResource(R.string.action_add_contact),
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        glassBackdrop = keyBackdrop
+                                    )
+                                }
+
                                 DialerActionExpressive(
-                                    onLongClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        textFieldValue = TextFieldValue("")
-                                    },
-                                    onClick = onBackspace,
-                                    icon = Icons.AutoMirrored.Filled.Backspace,
-                                    contentDescription = stringResource(R.string.content_desc_backspace),
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                    onClick = { performCall(number, null) },
+                                    icon = Icons.Default.Call,
+                                    contentDescription = stringResource(R.string.action_call),
+                                    containerColor = MaterialTheme.callColors.answer,
+                                    contentColor = MaterialTheme.callColors.onAnswer,
+                                    modifier = Modifier.width(100.dp).height(if (landscape) 56.dp else 72.dp),
+                                    isLarge = true,
+                                    glassBackdrop = keyBackdrop,
+                                    glassTintAlpha = GlassColouredAlpha
                                 )
+
+                                Row(
+                                    modifier = Modifier.align(Alignment.CenterEnd),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    DialerActionExpressive(
+                                        onLongClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            textFieldValue = TextFieldValue("")
+                                        },
+                                        onClick = onBackspace,
+                                        icon = Icons.AutoMirrored.Filled.Backspace,
+                                        contentDescription = stringResource(R.string.content_desc_backspace),
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        glassBackdrop = keyBackdrop
+                                    )
+                                }
                             }
                         }
                     }
@@ -745,6 +758,8 @@ fun DialerActionExpressive(
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     isLarge: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    glassBackdrop: Backdrop? = null,
+    glassTintAlpha: Float = GlassNeutralAlpha
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -755,16 +770,18 @@ fun DialerActionExpressive(
         label = "ButtonShape"
     )
 
+    val shape = RoundedCornerShape(cornerRadius)
     Surface(
         modifier = modifier
+            .glass(glassBackdrop, shape, containerColor, glassTintAlpha)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
                 interactionSource = interactionSource,
                 indication = null
             ),
-        shape = RoundedCornerShape(cornerRadius),
-        color = containerColor,
+        shape = shape,
+        color = glassContainerColor(glassBackdrop, containerColor),
         contentColor = contentColor
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -782,7 +799,8 @@ fun DialPadKey(
     context: Context,
     onClick: (String) -> Unit,
     onLongClick: ((String) -> Unit)? = null,
-    compact: Boolean = false
+    compact: Boolean = false,
+    glassBackdrop: Backdrop? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val prefs = koinInject<PreferenceManager>()
@@ -790,6 +808,7 @@ fun DialPadKey(
     DialKeySurface(
         interactionSource = interactionSource,
         compact = compact,
+        glassBackdrop = glassBackdrop,
         modifier = Modifier
             .combinedClickable(
                 interactionSource = interactionSource,

@@ -77,7 +77,7 @@ import auk.dialer.vroot.view.theme.AukPlainNavigationBar
 import auk.dialer.vroot.view.theme.AukPlainStatusBar
 import auk.dialer.vroot.view.theme.AukStaticMotion
 import auk.dialer.vroot.view.theme.LocalEdgeToEdge
-import auk.dialer.vroot.view.theme.LocalHeaderColor
+import auk.dialer.vroot.view.theme.LocalBarBandColor
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -446,7 +446,7 @@ fun MainScreenContent(
                 else Modifier
             ) {
                 screen()
-                // Without edge to edge, the header-coloured band over the navigation bar, under the
+                // Without edge to edge, the band over the navigation bar, under the
                 // menu: the theme's own band, drawn over everything, gives way while the menu is open.
                 if (!edgeToEdge) {
                     Box(
@@ -454,7 +454,7 @@ fun MainScreenContent(
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
                             .windowInsetsBottomHeight(WindowInsets.navigationBars)
-                            .background(LocalHeaderColor.current)
+                            .background(LocalBarBandColor.current)
                     )
                 }
             }

@@ -53,6 +53,7 @@ import auk.dialer.vroot.view.components.rememberAukSurfaceStyle
 import androidx.compose.ui.res.stringResource
 import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.LocalPrivacyMask
+import auk.dialer.vroot.view.components.glassBarLook
 import auk.dialer.vroot.controller.util.PrivacyMask
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import org.koin.compose.koinInject
@@ -249,6 +250,7 @@ fun AukTheme(
         1f -> onBarColor
         else -> readableOn(headerColor)
     }
+    val barBandColor = if (glass) glassBarLook(colorScheme, barColor, barAccent) else headerColor
     val plainBars = barAccent <= 0.5f || (barAccent < 1f && onHeaderColor == Color.Black)
 
     val statusBarBackground = remember { mutableStateOf<Color?>(null) }
@@ -265,6 +267,7 @@ fun AukTheme(
         LocalBarAccent provides barAccent,
         LocalPlainBars provides plainBars,
         LocalHeaderColor provides headerColor,
+        LocalBarBandColor provides barBandColor,
         LocalOnHeaderColor provides onHeaderColor,
         LocalVividColors provides vividColors,
         LocalStatusBarBackground provides statusBarBackground,
@@ -285,11 +288,12 @@ fun AukTheme(
             ) {
                 if (systemBars) {
                     AukSystemBars(
-                        // A glass header leaves the screen's own background behind the status bar.
-                        headerIsDark = if (glass && edgeToEdge) {
-                            colorScheme.background.luminance() <= 0.5f
-                        } else {
-                            onHeaderColor.luminance() > 0.5f
+                        // A glass header leaves the screen's own background behind the status bar, or
+                        // without edge to edge, a band looking as the glass does.
+                        headerIsDark = when {
+                            !glass -> onHeaderColor.luminance() > 0.5f
+                            edgeToEdge -> colorScheme.background.luminance() <= 0.5f
+                            else -> barBandColor.luminance() <= 0.5f
                         },
                         backgroundIsDark = colorScheme.background.luminance() <= 0.5f,
                         darkTheme = darkTheme,
@@ -326,7 +330,7 @@ fun AukTheme(
                                     .align(Alignment.BottomCenter)
                                     .fillMaxWidth()
                                     .windowInsetsBottomHeight(WindowInsets.navigationBars)
-                                    .background(headerColor)
+                                    .background(barBandColor)
                             )
                             // Turned, the navigation bar stands at a side: the same band there,
                             // which its light buttons are drawn for.
@@ -335,14 +339,14 @@ fun AukTheme(
                                     .align(Alignment.CenterStart)
                                     .fillMaxHeight()
                                     .windowInsetsStartWidth(WindowInsets.navigationBars)
-                                    .background(headerColor)
+                                    .background(barBandColor)
                             )
                             Box(
                                 modifier = Modifier
                                     .align(Alignment.CenterEnd)
                                     .fillMaxHeight()
                                     .windowInsetsEndWidth(WindowInsets.navigationBars)
-                                    .background(headerColor)
+                                    .background(barBandColor)
                             )
                         }
                     }

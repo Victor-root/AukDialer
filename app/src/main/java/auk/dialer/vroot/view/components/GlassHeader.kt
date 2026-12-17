@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.theme.LocalEdgeToEdge
 import auk.dialer.vroot.view.theme.LocalHeaderColor
+import auk.dialer.vroot.view.theme.LocalBarBandColor
 import auk.dialer.vroot.view.theme.LocalOnHeaderColor
 import auk.dialer.vroot.view.theme.LocalPlainBars
 import com.kyant.backdrop.Backdrop
@@ -108,14 +109,14 @@ fun GlassHeader(
     }
 }
 
-/** The header-coloured band behind the status bar, kept there while edge to edge is off. */
+/** The band behind the status bar, kept there while edge to edge is off. */
 @Composable
 fun StatusBarBand() {
     Box(
         Modifier
             .fillMaxWidth()
             .windowInsetsTopHeight(WindowInsets.statusBars)
-            .background(LocalHeaderColor.current)
+            .background(LocalBarBandColor.current)
     )
 }
 

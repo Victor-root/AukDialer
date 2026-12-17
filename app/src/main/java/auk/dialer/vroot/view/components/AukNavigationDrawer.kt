@@ -1,8 +1,5 @@
 package auk.dialer.vroot.view.components
 
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import com.kyant.backdrop.Backdrop
@@ -72,8 +69,6 @@ private val DrawerShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
 private val PillShape = RoundedCornerShape(26.dp)
 private val DrawerWidth = 320.dp
 private val DrawerMinPeek = 64.dp
-// Past the screen's edges, wider than the rim the glass bends at its edge.
-private val DrawerGlassOverflow = 32.dp
 private const val SwitchScale = 0.8f
 
 /** Each entry's icon colour: deeper on a light drawer, lighter on a dark one. */
@@ -128,13 +123,7 @@ fun AukNavigationDrawer(
     ) {
         Box(Modifier.fillMaxSize()) {
             if (glassBackdrop != null) {
-                // Run on past the screen's edges, so the rim glass bends at its edge shows on the open side alone.
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .overflowingScreen(DrawerGlassOverflow)
-                        .glass(glassBackdrop, DrawerShape, MaterialTheme.colorScheme.surface, GlassPanelAlpha, GlassPanelBlur)
-                )
+                GlassPanelBackground(glassBackdrop, DrawerShape, MaterialTheme.colorScheme.surface, GlassPanelEdge.End)
             }
             Column(
                 modifier = Modifier
@@ -296,13 +285,4 @@ private fun DrawerEntry(
             trailing?.invoke()
         }
     }
-}
-
-/** Lays the content out [overflow] larger on every side but the open one, past the screen's edges. */
-private fun Modifier.overflowingScreen(overflow: Dp): Modifier = layout { measurable, constraints ->
-    val edge = overflow.roundToPx()
-    val placeable = measurable.measure(
-        Constraints.fixed(constraints.maxWidth + edge, constraints.maxHeight + edge * 2)
-    )
-    layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-edge, -edge) }
 }
