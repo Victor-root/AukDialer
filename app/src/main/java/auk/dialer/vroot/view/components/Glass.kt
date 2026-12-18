@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.BlendMode
@@ -124,9 +126,7 @@ fun Modifier.glass(
     tintAlpha: Float = GlassColouredAlpha,
     blurRadius: Dp = GlassBlur,
     // Off for a glass that draws its own, on the edges that show: see [GlassPanelBackground].
-    rim: Boolean = true,
-    // Where the glass hands what it shows on to glass elements over it.
-    exportedBackdrop: LayerBackdrop? = null
+    rim: Boolean = true
 ): Modifier = if (backdrop == null) {
     this
 } else {
@@ -134,7 +134,6 @@ fun Modifier.glass(
         backdrop = backdrop,
         shape = { shape },
         highlight = if (rim) DefaultRim else NoRim,
-        exportedBackdrop = exportedBackdrop,
         effects = {
             vibrancy()
             blur(blurRadius.toPx())
@@ -168,14 +167,13 @@ fun BoxScope.GlassPanelBackground(
     backdrop: Backdrop,
     shape: RoundedCornerShape,
     tint: Color,
-    open: GlassPanelEdge,
-    exportedBackdrop: LayerBackdrop? = null
+    open: GlassPanelEdge
 ) {
     Box(
         Modifier
             .matchParentSize()
             .overflowingScreen(open)
-            .glass(backdrop, shape, tint, GlassPanelAlpha, GlassPanelBlur, rim = false, exportedBackdrop = exportedBackdrop)
+            .glass(backdrop, shape, tint, GlassPanelAlpha, GlassPanelBlur, rim = false)
     )
     Box(
         Modifier
@@ -191,6 +189,24 @@ fun BoxScope.GlassPanelBackground(
             }
     )
 }
+
+/**
+ * For an element over glass already, such as a key of the dialpad's glass keypad: a tint the glass
+ * under it shows through, with the rim a glass element catches the light on. An effect of its own per
+ * element, sampling what is behind, cost a slow phone a frame in two while the keypad moved.
+ */
+fun Modifier.overGlass(shape: Shape): Modifier = drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val stroke = Stroke(PanelRimWidth.toPx())
+    onDrawWithContent {
+        drawContent()
+        drawOutline(outline, PanelRimColor, style = stroke, blendMode = BlendMode.Plus)
+    }
+}
+
+/** A tint for an element over glass already: see [overGlass]. */
+fun overGlassTint(color: Color, coloured: Boolean = false): Color =
+    color.copy(alpha = if (coloured) GlassColouredAlpha else GlassNeutralAlpha)
 
 /** The [open] side of [rect] and its two corners, drawn [width] wide just inside it. */
 private fun panelRim(rect: RoundRect, open: GlassPanelEdge, width: Float): Path {

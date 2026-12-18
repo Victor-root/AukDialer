@@ -195,7 +195,7 @@ private fun InCallKeypadKey(
         compact = compact,
         width = width,
         height = height,
-        glassBackdrop = LocalGlassBackdrop.current,
+        overGlass = LocalGlassBackdrop.current != null,
         modifier = Modifier
             .pointerInput(key) {
                 detectTapGestures(

@@ -329,8 +329,6 @@ fun DialPadScreen(
         val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         val glass = LocalContentBehindHeader.current
         val resultsBackdrop = rememberLayerBackdrop()
-        // The keypad's glass as its keys see it.
-        val panelBackdrop = rememberLayerBackdrop()
         val density = LocalDensity.current
         var keypadHeight by remember { mutableStateOf(0.dp) }
 
@@ -464,7 +462,7 @@ fun DialPadScreen(
                 RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
             }
             val panelColor = MaterialTheme.colorScheme.surfaceContainerLow
-            val keyBackdrop = panelBackdrop.takeIf { backdrop != null }
+            val keysOverGlass = backdrop != null
             Surface(
                 modifier = panelModifier,
                 color = glassContainerColor(backdrop, panelColor),
@@ -474,7 +472,7 @@ fun DialPadScreen(
             ) {
                 Box {
                     if (backdrop != null) {
-                        GlassPanelBackground(backdrop, panelShape, panelColor, GlassPanelEdge.Top, panelBackdrop)
+                        GlassPanelBackground(backdrop, panelShape, panelColor, GlassPanelEdge.Top)
                     }
                     // The panel reaches the bottom of the screen, behind the navigation bar, and only
                     // its keys stay above it. Turned, the navigation bar is at its side, and a phone too
@@ -559,7 +557,7 @@ fun DialPadScreen(
                                             number = key,
                                             letters = subKeys[key] ?: "",
                                             compact = landscape,
-                                            glassBackdrop = keyBackdrop,
+                                            overGlass = keysOverGlass,
                                             toneGenerator = toneGenerator,
                                             context = context,
                                             onClick = onDigitClick,
@@ -604,7 +602,7 @@ fun DialPadScreen(
                                         icon = Icons.Default.PersonAdd,
                                         contentDescription = stringResource(R.string.action_add_contact),
                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        glassBackdrop = keyBackdrop
+                                        overGlass = keysOverGlass
                                     )
                                 }
 
@@ -616,8 +614,8 @@ fun DialPadScreen(
                                     contentColor = MaterialTheme.callColors.onAnswer,
                                     modifier = Modifier.width(100.dp).height(if (landscape) 56.dp else 72.dp),
                                     isLarge = true,
-                                    glassBackdrop = keyBackdrop,
-                                    glassTintAlpha = GlassColouredAlpha
+                                    overGlass = keysOverGlass,
+                                    colouredOverGlass = true
                                 )
 
                                 Row(
@@ -633,7 +631,7 @@ fun DialPadScreen(
                                         icon = Icons.AutoMirrored.Filled.Backspace,
                                         contentDescription = stringResource(R.string.content_desc_backspace),
                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        glassBackdrop = keyBackdrop
+                                        overGlass = keysOverGlass
                                     )
                                 }
                             }
@@ -758,8 +756,8 @@ fun DialerActionExpressive(
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     isLarge: Boolean = false,
     onLongClick: (() -> Unit)? = null,
-    glassBackdrop: Backdrop? = null,
-    glassTintAlpha: Float = GlassNeutralAlpha
+    overGlass: Boolean = false,
+    colouredOverGlass: Boolean = false
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -773,7 +771,7 @@ fun DialerActionExpressive(
     val shape = RoundedCornerShape(cornerRadius)
     Surface(
         modifier = modifier
-            .glass(glassBackdrop, shape, containerColor, glassTintAlpha)
+            .then(if (overGlass) Modifier.overGlass(shape) else Modifier)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
@@ -781,7 +779,7 @@ fun DialerActionExpressive(
                 indication = null
             ),
         shape = shape,
-        color = glassContainerColor(glassBackdrop, containerColor),
+        color = if (overGlass) overGlassTint(containerColor, colouredOverGlass) else containerColor,
         contentColor = contentColor
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -800,7 +798,7 @@ fun DialPadKey(
     onClick: (String) -> Unit,
     onLongClick: ((String) -> Unit)? = null,
     compact: Boolean = false,
-    glassBackdrop: Backdrop? = null
+    overGlass: Boolean = false
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val prefs = koinInject<PreferenceManager>()
@@ -808,7 +806,7 @@ fun DialPadKey(
     DialKeySurface(
         interactionSource = interactionSource,
         compact = compact,
-        glassBackdrop = glassBackdrop,
+        overGlass = overGlass,
         modifier = Modifier
             .combinedClickable(
                 interactionSource = interactionSource,
