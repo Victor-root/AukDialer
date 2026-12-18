@@ -1,5 +1,23 @@
 # 📋 Changelog
 
+## 🚀 v0.9.7-alpha (2026-12-18)
+
+A glass look across the app, settings you can search, and smoother motion on modest phones.
+
+### ✨ Added
+- **Glass effect**, an option in the interface settings: the headers, bottom bar, side menu, sheets, dial pad, floating buttons and call controls float over the content like frosted glass.
+- **Search in the settings**, from the home header, leading straight to the option found.
+- **Headers can hide while scrolling**, with or without the glass effect.
+- **Bar colour slider**, from plain to fully tinted with the theme's color.
+
+### 🔄 Changed
+- **Smoother animations and transitions**, above all on modest phones, and lighter animated call backgrounds.
+- The side menu slides open without bouncing.
+- Tools and libraries updated.
+
+### 🐛 Fixed
+- Various fixes.
+
 ## 🚀 v0.9.6-alpha (2026-12-13)
 
 Sort your lists, and a much smoother app.
