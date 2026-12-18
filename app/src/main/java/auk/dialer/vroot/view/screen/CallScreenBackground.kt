@@ -1,11 +1,12 @@
 package auk.dialer.vroot.view.screen
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.MotionDurationScale
+import kotlinx.coroutines.delay
+import android.os.SystemClock
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.PI
@@ -56,15 +57,36 @@ private const val RingsCenterFraction = 0.28f
 private const val RingCount = 4
 private const val BubbleCount = 18
 
-/** One loop of [periodMillis], linear and endless: the clock every animated background runs on. */
+/**
+ * One loop of [periodMillis], linear and endless: the clock every animated background runs on. It
+ * moves [stepsPerSecond] times a second rather than every frame: the backgrounds drift too slowly
+ * for it to show, and the call screen, with glass buttons over it, otherwise drew itself whole 60
+ * times a second for the length of the call. Still where animations are turned off.
+ */
 @Composable
-private fun rememberLoop(label: String, periodMillis: Int): State<Float> =
-    rememberInfiniteTransition(label = label).animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(periodMillis, easing = LinearEasing)),
-        label = label
-    )
+private fun rememberLoop(periodMillis: Int, stepsPerSecond: Int = SlowDriftSteps): State<Float> {
+    val loop = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(periodMillis, stepsPerSecond) {
+        val scale = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+        if (scale == 0f) return@LaunchedEffect
+        val step = 1000L / stepsPerSecond
+        val start = withFrameMillis { it }
+        // Steps kept on a fixed schedule: waiting a step after each frame came out a third slower.
+        var next = start + step
+        while (true) {
+            delay(next - SystemClock.uptimeMillis())
+            withFrameMillis { now ->
+                loop.floatValue = ((now - start) / scale % periodMillis) / periodMillis
+            }
+            next = maxOf(next + step, SystemClock.uptimeMillis())
+        }
+    }
+    return loop
+}
+
+private const val SlowDriftSteps = 20
+// The rings cross the screen several times faster than the other backgrounds drift.
+private const val RingSteps = 30
 
 private const val TwoPi = (2 * PI).toFloat()
 
@@ -91,7 +113,7 @@ private fun rememberAccentShades(): AccentShades {
 private fun AmbientBlobs() {
     val shades = rememberAccentShades()
     val colors = listOf(shades.light, shades.dark, shades.base)
-    val loop by rememberLoop("halos", 48000)
+    val loop by rememberLoop(48000)
     Canvas(modifier = Modifier.fillMaxSize()) {
         val radius = size.maxDimension * 0.55f
         colors.forEachIndexed { index, color ->
@@ -119,7 +141,7 @@ private fun AmbientBlobs() {
 private fun Waves() {
     val shades = rememberAccentShades()
     val colors = listOf(shades.light, shades.base, shades.dark, shades.light, shades.base)
-    val loop by rememberLoop("waves", 36000)
+    val loop by rememberLoop(36000)
     Canvas(modifier = Modifier.fillMaxSize()) {
         colors.forEachIndexed { index, color ->
             val baseline = size.height * (0.12f + index * 0.19f)
@@ -148,7 +170,7 @@ private fun Rings() {
     val shades = rememberAccentShades()
     val accent = shades.base
     val tint = shades.light
-    val loop by rememberLoop("rings", 14000)
+    val loop by rememberLoop(14000, RingSteps)
     Canvas(modifier = Modifier.fillMaxSize()) {
         val center = Offset(size.width / 2f, size.height * RingsCenterFraction)
         // Far enough to clear the furthest corner.
@@ -189,7 +211,7 @@ private fun Bubbles() {
             )
         }
     }
-    val loop by rememberLoop("bubbles", 70000)
+    val loop by rememberLoop(70000)
     Canvas(modifier = Modifier.fillMaxSize()) {
         bubbles.forEach { bubble ->
             val radius = bubble.radius.dp.toPx()
@@ -211,7 +233,7 @@ private class Bubble(val x: Float, val radius: Float, val laps: Int, val start: 
 private fun Aurora() {
     val shades = rememberAccentShades()
     val colors = listOf(shades.base, shades.light, shades.dark, shades.light, shades.base)
-    val loop by rememberLoop("aurora", 45000)
+    val loop by rememberLoop(45000)
     Canvas(modifier = Modifier.fillMaxSize()) {
         // The gradient repeats every period and slides by exactly one, so the loop is seamless.
         val period = size.maxDimension * 1.6f
