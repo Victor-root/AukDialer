@@ -45,6 +45,7 @@ import auk.dialer.vroot.view.theme.accentColorFromSeed
 import androidx.compose.ui.graphics.Color
 import org.koin.compose.koinInject
 import auk.dialer.vroot.view.theme.aukExceptBottom
+import auk.dialer.vroot.view.theme.aukScrollContentPadding
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>
@@ -75,7 +76,8 @@ fun AboutScreen(navigator: DestinationsNavigator) {
                 .fillMaxSize()
                 .padding(padding.aukExceptBottom())
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = padding.calculateBottomPadding())
+                // Clear of a glass header the page runs on behind, and of the navigation bar.
+                .padding(aukScrollContentPadding(0.dp, padding))
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp)
