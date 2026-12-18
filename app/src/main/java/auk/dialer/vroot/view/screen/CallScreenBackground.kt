@@ -71,8 +71,9 @@ private fun rememberLoop(periodMillis: Int, stepsPerSecond: Int = SlowDriftSteps
         if (scale == 0f) return@LaunchedEffect
         val step = 1000L / stepsPerSecond
         val start = withFrameMillis { it }
-        // Steps kept on a fixed schedule: waiting a step after each frame came out a third slower.
-        var next = start + step
+        // Steps kept on a fixed schedule: waiting a step after each frame came out a third slower. On
+        // the uptime clock, which the frames' own times, held back by late frames, drift away from.
+        var next = SystemClock.uptimeMillis() + step
         while (true) {
             delay(next - SystemClock.uptimeMillis())
             withFrameMillis { now ->

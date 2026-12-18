@@ -1,5 +1,6 @@
 package auk.dialer.vroot
 
+import auk.dialer.vroot.view.components.runAnimationsOnSteadyClock
 import android.content.Intent
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -104,6 +105,7 @@ class MainActivity : ComponentActivity() {
         // call recording settings first ask for it.
         lifecycleScope.launch(Dispatchers.IO) { ShizukuBridge.refresh() }
 
+        runAnimationsOnSteadyClock()
         setContent {
             AukTheme {
                 val navController = rememberNavController()

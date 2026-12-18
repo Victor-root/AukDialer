@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.view.components.runAnimationsOnSteadyClock
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
@@ -91,6 +92,7 @@ class CallActivity : ComponentActivity() {
         setupProximitySensor()
         applySystemBarStyle(isNightMode())
 
+        runAnimationsOnSteadyClock()
         setContent {
             // The call screen paints its own full bleed background and drives the system bars from
             // applySystemBarStyle, so it opts out of the app wide accent bars.
