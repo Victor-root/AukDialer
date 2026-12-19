@@ -3,7 +3,7 @@ package auk.dialer.vroot.view.screen
 import auk.dialer.vroot.modal.data.taggableNumbers
 import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.controller.util.tagFor
-import auk.dialer.vroot.view.components.AukFloatingActionButton
+import auk.dialer.vroot.view.components.DialpadButton
 import auk.dialer.vroot.view.components.Buttons
 import auk.dialer.vroot.view.components.rememberGlassPage
 import auk.dialer.vroot.view.components.LocalMainPageBottomInset
@@ -89,7 +89,8 @@ fun RecentScreenContent(
     navigator: DestinationsNavigator,
     onSelectionStateChange: ((Boolean, (@Composable () -> Unit)?) -> Unit)? = null,
     onFilterBarChange: ((@Composable () -> Unit) -> Unit)? = null,
-    isShown: Boolean = true
+    isShown: Boolean = true,
+    showDialpad: Boolean = true
 ) {
     val permState = rememberPermissionState(Manifest.permission.READ_CALL_LOG)
     val listState = rememberLazyListState()
@@ -246,15 +247,8 @@ fun RecentScreenContent(
                             }
                         }
                     )
-                    if (selectedEntries.isEmpty()) {
-                        AukFloatingActionButton(
-                            onClick = { navigator.navigate(DialPadScreenDestination()) },
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            shape = RoundedCornerShape(20.dp)
-                        ) {
-                            Icon(Icons.Default.Dialpad, stringResource(R.string.content_desc_dialpad))
-                        }
+                    if (showDialpad && selectedEntries.isEmpty()) {
+                        DialpadButton { navigator.navigate(DialPadScreenDestination()) }
                     }
                 }
             }

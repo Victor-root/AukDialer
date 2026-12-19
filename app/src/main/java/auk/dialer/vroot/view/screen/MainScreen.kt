@@ -86,6 +86,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlin.math.abs
 import kotlinx.coroutines.Job
@@ -120,6 +122,8 @@ fun MainScreenContent(
         prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)
     }
     val sideMenu = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false) }
+    val topBarStyle = remember(settingsState) { prefs.topBarStyle() }
+    val split = !sideMenu && remember(settingsState) { prefs.floatingBottomNav() }
     val sideMenuSwipe = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val swipeOpensMenu = sideMenu && sideMenuSwipe
@@ -203,6 +207,12 @@ fun MainScreenContent(
     }
 
     val headerSearch = rememberHeaderSearchState()
+    val openDialpad: (() -> Unit)? = if (split && !isSelecting && !headerSearch.expanded) ({
+        // Main stays composed under the dialpad. Ignore a second tap during the transition.
+        if (navController.currentDestination?.route == MainScreenDestination.route) {
+            navigator.navigate(DialPadScreenDestination())
+        }
+    }) else null
     val headerTitle = navigationTabLabel(currentTab ?: defaultTab)
 
     val selectPage: (Int) -> Unit = { page ->
@@ -250,6 +260,7 @@ fun MainScreenContent(
         contentWindowInsets = WindowInsets(0),
         glassBackdrop = glassBackdrop,
         glassHeaderMargin = MainPageSideMargin,
+        flushGlassHeader = topBarStyle == PreferenceManager.TOP_BAR_MINIMAL && (!isSelecting || glassBar),
         topBar = {
             AnimatedContent(
                 targetState = isSelecting && !glassBar,
@@ -270,7 +281,8 @@ fun MainScreenContent(
                         headerTitle,
                         headerSearch,
                         filters = { TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars) },
-                        onMenuClick = openMenu
+                        onMenuClick = openMenu,
+                        style = topBarStyle
                     )
                 }
             }
@@ -294,6 +306,8 @@ fun MainScreenContent(
                         pagerState = pagerState,
                         visibleTabs = visibleTabs,
                         onPageSelected = selectPage,
+                        floating = split,
+                        onDialpadClick = openDialpad,
                         // The tab picked shows as soon as it is tapped, not halfway through the switch
                         // when the pager gets there.
                         selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null
@@ -347,6 +361,7 @@ fun MainScreenContent(
                         LaunchedEffect(Unit) { PerfLog.d("page $page built") }
                         when (visibleTabs.getOrNull(page)) {
                             PreferenceManager.TAB_RECENTS -> RecentScreenContent(
+                                showDialpad = !split,
                                 navController = navController,
                                 navigator = navigator,
                                 onSelectionStateChange = { selecting, actionBar ->
@@ -410,6 +425,8 @@ fun MainScreenContent(
                         pagerState = pagerState,
                         visibleTabs = visibleTabs,
                         onPageSelected = selectPage,
+                        floating = split,
+                        onDialpadClick = openDialpad,
                         selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
                         glassBackdrop = glassBackdrop
                     )

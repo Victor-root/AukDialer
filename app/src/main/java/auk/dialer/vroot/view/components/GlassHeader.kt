@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -67,18 +68,20 @@ fun GlassHeader(
     backdrop: Backdrop,
     sideMargin: Dp,
     scrollState: TopAppBarState? = null,
+    flush: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    val shape = if (flush) RectangleShape else GlassHeaderShape
     val colors = MaterialTheme.colorScheme
     Box(Modifier.fillMaxWidth()) {
         Box(
             Modifier
                 .then(if (scrollState != null) Modifier.slidingAway(scrollState) else Modifier)
                 .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
-                .padding(horizontal = sideMargin, vertical = 8.dp)
+                .then(if (flush) Modifier else Modifier.padding(horizontal = sideMargin, vertical = 8.dp))
                 .fillMaxWidth()
-                .glass(backdrop, GlassHeaderShape, glassBarTint(), GlassNeutralAlpha)
-                .clip(GlassHeaderShape)
+                .glass(backdrop, shape, glassBarTint(), GlassNeutralAlpha, rim = !flush)
+                .clip(shape)
                 // Keeps a touch on the panel itself from reaching the list under it.
                 .pointerInput(Unit) {}
         ) {

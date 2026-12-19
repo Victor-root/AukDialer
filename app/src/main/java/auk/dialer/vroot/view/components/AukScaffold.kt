@@ -57,6 +57,7 @@ fun AukScaffold(
     glassHeaderMargin: Dp = 16.dp,
     // The look of the icon tiles of a settings page; null elsewhere.
     settingsIconStyle: SettingsIconStyle? = null,
+    flushGlassHeader: Boolean = false,
     content: @Composable (PaddingValues) -> Unit
 ) {
     // A header hosted by another screen is that screen's to draw.
@@ -85,7 +86,7 @@ fun AukScaffold(
                 .then(if (samplesStatusBar) Modifier.aukSampleStatusBarContent(statusBarSampler) else Modifier),
             topBar = {
                 if (glass) {
-                    GlassHeader(backdrop, glassHeaderMargin, scrollBehavior.state.takeIf { collapses }, topBar)
+                    GlassHeader(backdrop, glassHeaderMargin, scrollBehavior.state.takeIf { collapses }, flushGlassHeader, topBar)
                 } else if (!collapses) {
                     topBar()
                 } else if (edgeToEdge) {
