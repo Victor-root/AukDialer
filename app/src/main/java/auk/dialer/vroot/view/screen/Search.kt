@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.theme.callButtonColors
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.Manifest
 import androidx.activity.compose.BackHandler
@@ -240,7 +241,7 @@ private fun ContactSearchResults(
                                                     Icon(
                                                         Icons.Rounded.Call,
                                                         null,
-                                                        tint = MaterialTheme.colorScheme.primary
+                                                        tint = MaterialTheme.callButtonColors.icon
                                                     )
                                                 }
                                             }
@@ -282,7 +283,7 @@ private fun ContactSearchResults(
                                             )
                                         }
                                         IconButton(onClick = { callLauncher.dial(tag.number, null) }) {
-                                            Icon(Icons.Rounded.Call, stringResource(R.string.action_call), tint = MaterialTheme.colorScheme.primary)
+                                            Icon(Icons.Rounded.Call, stringResource(R.string.action_call), tint = MaterialTheme.callButtonColors.icon)
                                         }
                                     }
                                 }

@@ -59,6 +59,8 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import kotlin.math.roundToInt
+import auk.dialer.vroot.view.theme.AUK_AVATAR_SHAPE_CIRCLE
+import auk.dialer.vroot.view.theme.AUK_AVATAR_SHAPE_COOKIE
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
 import auk.dialer.vroot.view.theme.aukScrollContentPadding
@@ -97,6 +99,9 @@ fun InterfaceScreen(
     var sheetPosition by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_SORT_SHEET_POSITION, PreferenceManager.SHEET_POSITION_TOP)) }
     var customPrimaryColor by remember { mutableStateOf(prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, DEFAULT_PRIMARY_COLOR)) }
     var cardRoundness by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_CARD_ROUNDNESS, 28)) }
+    var settingsIconColors by remember { mutableIntStateOf(prefs.getInt(PreferenceManager.KEY_SETTINGS_ICON_COLORS, PreferenceManager.SETTINGS_ICON_COLORS_THEME)) }
+    var settingsIconShape by remember { mutableIntStateOf(prefs.getInt(PreferenceManager.KEY_SETTINGS_ICON_SHAPE, PreferenceManager.SETTINGS_ICON_SHAPE_ROUNDED)) }
+    var callButtonColor by remember { mutableIntStateOf(prefs.getInt(PreferenceManager.KEY_CALL_BUTTON_COLOR, 0)) }
     var showRoundnessDialog by rememberSaveable { mutableStateOf(false) }
 
     // One palette for both pickers: the launcher aliases already pin these
@@ -185,6 +190,13 @@ fun InterfaceScreen(
         stringResource(R.string.settings_interface_transition_fade) to 2,
         stringResource(R.string.settings_interface_transition_none) to 3
     )
+    val settingsIconColorOptions = listOf(
+        stringResource(R.string.number_tag_color_default) to PreferenceManager.SETTINGS_ICON_COLORS_THEME,
+        stringResource(R.string.settings_interface_settings_icon_colors_section) to PreferenceManager.SETTINGS_ICON_COLORS_SECTION
+    )
+    val settingsIconShapeOptions = listOf(
+        stringResource(R.string.settings_interface_settings_icon_shape_rounded) to PreferenceManager.SETTINGS_ICON_SHAPE_ROUNDED
+    ) + avatarShapeOptions().filter { it.second == AUK_AVATAR_SHAPE_CIRCLE || it.second == AUK_AVATAR_SHAPE_COOKIE }
     val sheetPositionOptions = listOf(
         stringResource(R.string.settings_interface_sheet_top) to PreferenceManager.SHEET_POSITION_TOP,
         stringResource(R.string.settings_interface_sheet_bottom) to PreferenceManager.SHEET_POSITION_BOTTOM
@@ -198,6 +210,7 @@ fun InterfaceScreen(
     )
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Interface),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),
@@ -249,23 +262,14 @@ fun InterfaceScreen(
                                 }
                             },
                             contentBeforeGrid = { onSelect ->
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    AukColorSwatch(
-                                        color = MaterialTheme.colorScheme.secondaryContainer,
-                                        selected = dynamicColors,
-                                        icon = Icons.Outlined.Palette,
-                                        onClick = {
-                                            pendingDynamicColorChange = true
-                                            onSelect()
-                                        }
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.settings_interface_material_you),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                AukDivider()
+                                PaletteExtraOption(
+                                    label = stringResource(R.string.settings_interface_material_you),
+                                    selected = dynamicColors,
+                                    onClick = {
+                                        pendingDynamicColorChange = true
+                                        onSelect()
+                                    }
+                                )
                             },
                             contentAfterGrid = {
                                 Row(
@@ -309,6 +313,45 @@ fun InterfaceScreen(
                             onCheckedChange = {
                                 vividColors = it
                                 prefs.setBoolean(PreferenceManager.KEY_VIVID_COLORS, it)
+                            }
+                        )
+
+                        AukDivider(Modifier.padding(horizontal = 16.dp))
+                        AukSelectListItem(
+                            headline = stringResource(R.string.settings_interface_settings_icon_colors),
+                            supporting = stringResource(R.string.settings_interface_settings_icon_colors_supporting),
+                            leadingIcon = Icons.Outlined.FormatPaint,
+                            options = settingsIconColorOptions,
+                            selectedValue = settingsIconColors,
+                            onValueChange = {
+                                settingsIconColors = it
+                                prefs.setInt(PreferenceManager.KEY_SETTINGS_ICON_COLORS, it)
+                            },
+                            preview = { value -> SettingsIconColorsPreview(value) }
+                        )
+
+                        AukDivider(Modifier.padding(horizontal = 16.dp))
+                        AukColorSelectListItem(
+                            headline = stringResource(R.string.settings_interface_call_button_color),
+                            supporting = stringResource(R.string.settings_interface_call_button_color_supporting),
+                            leadingIcon = Icons.Outlined.Call,
+                            colors = paletteColors,
+                            colorNames = paletteNames,
+                            selectedColor = swatchOf(callButtonColor),
+                            onColorSelected = { color ->
+                                callButtonColor = seedOf(color)
+                                prefs.setInt(PreferenceManager.KEY_CALL_BUTTON_COLOR, callButtonColor)
+                            },
+                            contentBeforeGrid = { onSelect ->
+                                PaletteExtraOption(
+                                    label = stringResource(R.string.number_tag_color_default),
+                                    selected = callButtonColor == 0,
+                                    onClick = {
+                                        callButtonColor = 0
+                                        prefs.setInt(PreferenceManager.KEY_CALL_BUTTON_COLOR, 0)
+                                        onSelect()
+                                    }
+                                )
                             }
                         )
 
@@ -391,6 +434,19 @@ fun InterfaceScreen(
                                     modifier = Modifier.size(AukListItemDefaults.TrailingIconSize)
                                 )
                             }
+                        )
+                        AukDivider(Modifier.padding(horizontal = 16.dp))
+                        AukSelectListItem(
+                            headline = stringResource(R.string.settings_interface_settings_icon_shape),
+                            supporting = stringResource(R.string.settings_interface_settings_icon_shape_supporting),
+                            leadingIcon = Icons.Outlined.Category,
+                            options = settingsIconShapeOptions,
+                            selectedValue = settingsIconShape,
+                            onValueChange = {
+                                settingsIconShape = it
+                                prefs.setInt(PreferenceManager.KEY_SETTINGS_ICON_SHAPE, it)
+                            },
+                            preview = { shape -> SettingsIconShapePreview(shape) }
                         )
                         AukDivider(Modifier.padding(horizontal = 16.dp))
                         AukSelectListItem(
@@ -610,6 +666,25 @@ private fun CardRoundnessDialog(
             colors = aukSliderColors()
         )
     }
+}
+
+/** A choice that is no palette colour, ahead of the swatches: the theme's own colour, Material You. */
+@Composable
+private fun ColumnScope.PaletteExtraOption(label: String, selected: Boolean, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        AukColorSwatch(
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            selected = selected,
+            icon = Icons.Outlined.Palette,
+            onClick = onClick
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    AukDivider()
 }
 
 @Composable

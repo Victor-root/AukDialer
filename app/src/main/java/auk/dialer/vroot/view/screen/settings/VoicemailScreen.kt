@@ -105,6 +105,7 @@ fun VoicemailScreen(
     }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Voicemail),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),

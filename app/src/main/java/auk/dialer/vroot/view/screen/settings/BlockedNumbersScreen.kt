@@ -114,6 +114,7 @@ fun BlockedNumbersScreen(
     }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Blocked),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),

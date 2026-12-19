@@ -448,4 +448,12 @@
     <string name="number_tag_search_header">Números etiquetados</string>
     <string name="number_tag_color">Color</string>
     <string name="number_tag_color_default">Color del tema</string>
+    <string name="settings_interface_settings_icon_colors">Color de los iconos de ajustes</string>
+    <string name="settings_interface_settings_icon_colors_supporting">La del tema, o una por sección como en los ajustes de Android</string>
+    <string name="settings_interface_settings_icon_colors_section">Un color por sección</string>
+    <string name="settings_interface_settings_icon_shape">Forma de los iconos de ajustes</string>
+    <string name="settings_interface_settings_icon_shape_supporting">Cuadrado redondeado, redondo o galleta</string>
+    <string name="settings_interface_settings_icon_shape_rounded">Cuadrado redondeado</string>
+    <string name="settings_interface_call_button_color">Color del botón de llamada</string>
+    <string name="settings_interface_call_button_color_supporting">Color de los botones de llamada en las listas y en el teclado</string>
 </resources>

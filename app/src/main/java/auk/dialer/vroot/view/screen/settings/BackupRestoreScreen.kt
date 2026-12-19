@@ -80,6 +80,7 @@ fun BackupRestoreScreen(
     }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Backup),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),

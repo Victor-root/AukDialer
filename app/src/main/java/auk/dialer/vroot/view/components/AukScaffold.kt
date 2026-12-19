@@ -55,6 +55,8 @@ fun AukScaffold(
     collapsing: Boolean = true,
     glassBackdrop: LayerBackdrop? = null,
     glassHeaderMargin: Dp = 16.dp,
+    // The look of the icon tiles of a settings page; null elsewhere.
+    settingsIconStyle: SettingsIconStyle? = null,
     content: @Composable (PaddingValues) -> Unit
 ) {
     // A header hosted by another screen is that screen's to draw.
@@ -67,7 +69,10 @@ fun AukScaffold(
     val statusBarSampler = rememberStatusBarSampler(scrollBehavior, enabled = samplesStatusBar)
     val glassHeaderConnection = remember(scrollBehavior) { GlassHeaderScrollConnection(scrollBehavior) }
 
-    CompositionLocalProvider(LocalCollapsingHeader provides scrollBehavior.takeIf { collapses }) {
+    CompositionLocalProvider(
+        LocalCollapsingHeader provides scrollBehavior.takeIf { collapses },
+        LocalSettingsIconStyle provides settingsIconStyle
+    ) {
         Scaffold(
             modifier = modifier
                 .then(

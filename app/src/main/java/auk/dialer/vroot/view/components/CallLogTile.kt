@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import auk.dialer.vroot.view.theme.callButtonColors
 import auk.dialer.vroot.view.theme.softAccentColors
 import android.provider.CallLog
 import androidx.compose.foundation.background
@@ -102,7 +103,7 @@ fun CallLogTileSimple(
                     Icon(
                         imageVector = Icons.Rounded.Call,
                         contentDescription = stringResource(R.string.action_call),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.callButtonColors.icon,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -254,7 +255,7 @@ fun CallLogTile(
                     Icon(
                         painter = icons.call,
                         contentDescription = stringResource(R.string.action_call),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.callButtonColors.icon
                     )
                 }
             }

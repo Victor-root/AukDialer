@@ -64,6 +64,7 @@ fun SoundVibrationScreen(
     var missedCallNotifications by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MISSED_CALL_NOTIFICATIONS, true)) }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Sound),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),

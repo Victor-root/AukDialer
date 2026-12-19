@@ -212,6 +212,9 @@ fun AukTheme(
     val customPrimaryInt = remember(settingsVersion) {
         prefs.getInt(KEY_CUSTOM_PRIMARY_COLOR, DEFAULT_PRIMARY_COLOR)
     }
+    val callButtonSeed = remember(settingsVersion) {
+        prefs.getInt(PreferenceManager.KEY_CALL_BUTTON_COLOR, 0)
+    }
     val cardRoundness = remember(settingsVersion) {
         prefs.getInt(PreferenceManager.KEY_CARD_ROUNDNESS, AukShapeDefaults.DefaultRoundness)
     }
@@ -240,6 +243,14 @@ fun AukTheme(
 
     val callColors = remember(colorScheme, darkTheme, vividColors) { aukCallColors(colorScheme, darkTheme, vividColors) }
 
+    val callButtonColors = remember(callButtonSeed, colorScheme, callColors, darkTheme, vividColors) {
+        if (callButtonSeed == 0) {
+            CallButtonColors(colorScheme.primary, callColors.answer, callColors.onAnswer)
+        } else {
+            callButtonColorsFromSeed(callButtonSeed, darkTheme, vividColors)
+        }
+    }
+
     val barColor = colorScheme.accentBarColor(darkTheme)
     val onBarColor = contentColorOnAccent(barColor)
     val barAccent = remember(settingsVersion) { prefs.barAccent() / PreferenceManager.BAR_ACCENT_MAX.toFloat() }
@@ -259,6 +270,7 @@ fun AukTheme(
 
     CompositionLocalProvider(
         LocalCallColors provides callColors,
+        LocalCallButtonColors provides callButtonColors,
         LocalSoftAccentColors provides softAccentColors,
         LocalCardRoundness provides cardRoundness,
         LocalAccentBarColor provides barColor,

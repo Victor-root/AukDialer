@@ -898,4 +898,12 @@
     <string name="number_tag_search_header">Tagged numbers</string>
     <string name="number_tag_color">Colour</string>
     <string name="number_tag_color_default">Theme colour</string>
+    <string name="settings_interface_settings_icon_colors">Settings icon colours</string>
+    <string name="settings_interface_settings_icon_colors_supporting">The theme\'s colour, or one per section as in Android\'s settings</string>
+    <string name="settings_interface_settings_icon_colors_section">One colour per section</string>
+    <string name="settings_interface_settings_icon_shape">Settings icon shape</string>
+    <string name="settings_interface_settings_icon_shape_supporting">Rounded square, circle or cookie</string>
+    <string name="settings_interface_settings_icon_shape_rounded">Rounded square</string>
+    <string name="settings_interface_call_button_color">Call button colour</string>
+    <string name="settings_interface_call_button_color_supporting">Colour of the call buttons in lists and on the dial pad</string>
 </resources>

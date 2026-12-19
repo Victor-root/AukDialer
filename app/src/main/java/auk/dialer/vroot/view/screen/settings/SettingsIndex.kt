@@ -12,21 +12,26 @@ import auk.dialer.vroot.view.components.SheetFromTopIcon
 import com.ramcosta.composedestinations.generated.destinations.*
 import com.ramcosta.composedestinations.spec.DirectionDestinationSpec
 
-/** A page of the settings, and the one that leads to it: the path a search result shows. */
-enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?) {
-    Main(R.string.settings_title, null),
-    Interface(R.string.settings_interface_headline, Main),
+/**
+ * A page of the settings, and the one that leads to it: the path a search result shows. [ownIconSeed]
+ * is the hue its icons take when each section has its own; a page without one takes its parent's.
+ */
+enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?, private val ownIconSeed: Int? = null) {
+    Main(R.string.settings_title, null, 0xFFE91E63.toInt()),
+    Interface(R.string.settings_interface_headline, Main, 0xFF673AB7.toInt()),
     NavigationBar(R.string.settings_bottom_nav_title, Interface),
-    Sound(R.string.settings_sound_vibration_headline, Main),
-    Calls(R.string.settings_call_settings_headline, Main),
+    Sound(R.string.settings_sound_vibration_headline, Main, 0xFFFF9800.toInt()),
+    Calls(R.string.settings_call_settings_headline, Main, 0xFF4CAF50.toInt()),
     SpeedDial(R.string.settings_call_speed_dial, Calls),
-    Recording(R.string.settings_call_recording, Main),
-    Voicemail(R.string.settings_call_voicemail, Main),
-    Blocked(R.string.settings_blocked_numbers_headline, Main),
-    Backup(R.string.settings_backup_restore_headline, Main),
-    PrivateContacts(R.string.settings_manage_private_contacts, Main),
-    Visibility(R.string.settings_manage_visibility, Main),
-    About(R.string.settings_about_headline, Main);
+    Recording(R.string.settings_call_recording, Main, 0xFFD32F2F.toInt()),
+    Voicemail(R.string.settings_call_voicemail, Main, 0xFF2196F3.toInt()),
+    Blocked(R.string.settings_blocked_numbers_headline, Main, 0xFFFF5722.toInt()),
+    Backup(R.string.settings_backup_restore_headline, Main, 0xFF009688.toInt()),
+    PrivateContacts(R.string.settings_manage_private_contacts, Main, 0xFF3F51B5.toInt()),
+    Visibility(R.string.settings_manage_visibility, Main, 0xFF00BCD4.toInt()),
+    About(R.string.settings_about_headline, Main, 0xFF607D8B.toInt());
+
+    val iconSeed: Int get() = ownIconSeed ?: parent!!.iconSeed
 
     /** Null for the settings' first page, where the search itself is. */
     val destination: DirectionDestinationSpec?
@@ -77,6 +82,8 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_interface_primary_color, R.string.settings_interface_primary_color_supporting, Icons.Outlined.ColorLens, this, keywords = listOf(R.string.settings_interface_material_you, R.string.settings_interface_apply_color_to_icon)))
             add(SettingEntry(R.string.settings_interface_app_icon_color, R.string.settings_interface_app_icon_color_supporting, Icons.Outlined.ColorLens, this, shownBy = R.string.settings_interface_primary_color))
             add(SettingEntry(R.string.settings_interface_vivid_colors, R.string.settings_interface_vivid_colors_supporting, Icons.Outlined.InvertColors, this))
+            add(SettingEntry(R.string.settings_interface_settings_icon_colors, R.string.settings_interface_settings_icon_colors_supporting, Icons.Outlined.FormatPaint, this, keywords = listOf(R.string.number_tag_color_default, R.string.settings_interface_settings_icon_colors_section)))
+            add(SettingEntry(R.string.settings_interface_call_button_color, R.string.settings_interface_call_button_color_supporting, Icons.Outlined.Call, this, keywords = listOf(R.string.number_tag_color_default)))
             add(SettingEntry(R.string.settings_interface_amoled, R.string.settings_interface_amoled_supporting, Icons.Outlined.DarkMode, this))
             add(SettingEntry(R.string.settings_interface_edge_to_edge, R.string.settings_interface_edge_to_edge_supporting, Icons.Outlined.Fullscreen, this))
             add(SettingEntry(R.string.settings_interface_hide_header, R.string.settings_interface_hide_header_supporting, Icons.Outlined.VerticalAlignTop, this))
@@ -86,6 +93,7 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_interface_colorful_avatars, R.string.settings_interface_colorful_avatars_supporting, Icons.Outlined.Palette, this))
             add(SettingEntry(R.string.settings_interface_gradient_avatars, R.string.settings_interface_gradient_avatars_supporting, Icons.Outlined.Gradient, this))
             add(SettingEntry(R.string.settings_interface_card_roundness, R.string.settings_interface_card_roundness_supporting, Icons.Outlined.RoundedCorner, this))
+            add(SettingEntry(R.string.settings_interface_settings_icon_shape, R.string.settings_interface_settings_icon_shape_supporting, Icons.Outlined.Category, this, keywords = listOf(R.string.settings_interface_settings_icon_shape_rounded, R.string.settings_interface_avatar_shape_circle, R.string.settings_interface_avatar_shape_cookie)))
             add(SettingEntry(R.string.settings_interface_transition_animation, R.string.settings_interface_transition_animation_supporting, Icons.Outlined.Animation, this, keywords = listOf(R.string.settings_interface_transition_zoom, R.string.settings_interface_transition_fade)))
             add(SettingEntry(R.string.settings_interface_sheet_position, R.string.settings_interface_sheet_position_supporting, SheetFromTopIcon, this))
             add(SettingEntry(R.string.settings_interface_side_menu, R.string.settings_interface_side_menu_supporting, Icons.Outlined.Menu, this))

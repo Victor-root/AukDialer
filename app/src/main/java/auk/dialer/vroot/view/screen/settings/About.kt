@@ -59,6 +59,7 @@ fun AboutScreen(navigator: DestinationsNavigator) {
     val logoColor = remember { accentColorFromSeed(launcherIconManager.currentColor()) }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.About),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),

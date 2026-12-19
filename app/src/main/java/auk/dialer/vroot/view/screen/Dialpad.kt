@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.theme.callButtonColors
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
@@ -92,7 +93,6 @@ import auk.dialer.vroot.controller.util.SocialUtils
 import auk.dialer.vroot.controller.ShizukuBridge
 import auk.dialer.vroot.view.components.*
 import auk.dialer.vroot.view.screen.transitions.SlideUpTransitions
-import auk.dialer.vroot.view.theme.callColors
 import kotlin.concurrent.thread
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -435,7 +435,7 @@ fun DialPadScreen(
                                                 Icon(
                                                     Icons.Rounded.Call,
                                                     contentDescription = stringResource(R.string.content_desc_call_named, contact.name),
-                                                    tint = MaterialTheme.colorScheme.primary
+                                                    tint = MaterialTheme.callButtonColors.icon
                                                 )
                                             }
                                         }
@@ -610,8 +610,8 @@ fun DialPadScreen(
                                     onClick = { performCall(number, null) },
                                     icon = Icons.Default.Call,
                                     contentDescription = stringResource(R.string.action_call),
-                                    containerColor = MaterialTheme.callColors.answer,
-                                    contentColor = MaterialTheme.callColors.onAnswer,
+                                    containerColor = MaterialTheme.callButtonColors.container,
+                                    contentColor = MaterialTheme.callButtonColors.onContainer,
                                     modifier = Modifier.width(100.dp).height(if (landscape) 56.dp else 72.dp),
                                     isLarge = true,
                                     overGlass = keysOverGlass,

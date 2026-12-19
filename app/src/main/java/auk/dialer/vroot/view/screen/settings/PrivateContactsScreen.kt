@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
+import auk.dialer.vroot.view.theme.callButtonColors
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.AukScaffold
@@ -138,6 +139,7 @@ fun PrivateContactsScreen(
     )
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.PrivateContacts),
         topBar = {
             if (isSelecting) {
                 TopAppBar(
@@ -532,7 +534,7 @@ fun PrivateContactCard(
                     Icon(
                         Icons.Outlined.Call,
                         contentDescription = stringResource(R.string.content_desc_call_named, contact.name),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.callButtonColors.icon
                     )
                 }
             }

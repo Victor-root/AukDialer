@@ -55,6 +55,7 @@ fun SpeedDialScreen(
     var showContactPicker by remember { mutableStateOf<Int?>(null) }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.SpeedDial),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),

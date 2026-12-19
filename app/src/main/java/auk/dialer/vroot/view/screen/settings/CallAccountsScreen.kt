@@ -112,6 +112,7 @@ fun CallAccountsScreen(
     var showCallBackgroundPicker by rememberSaveable { mutableStateOf(false) }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Calls),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),

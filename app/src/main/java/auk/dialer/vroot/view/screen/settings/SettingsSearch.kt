@@ -99,17 +99,19 @@ internal fun SettingsSearchResults(
             }
             itemsIndexed(results, key = { _, setting -> setting.entry.title.toLong() * 2 + if (setting.entry.isPage) 1 else 0 }) { index, setting ->
                 AukExpressiveCardSegment(isFirst = index == 0, isLast = index == results.lastIndex) {
-                    AukListItem(
-                        headline = setting.title,
-                        supporting = setting.supporting,
-                        supporting2 = setting.path,
-                        leadingIcon = setting.entry.icon,
-                        onClick = {
-                            // Left up, the keyboard would cover the page that opens.
-                            focusManager.clearFocus()
-                            onOpen(setting.entry, setting.title)
-                        }
-                    )
+                    SettingsPageIcons(setting.entry.page) {
+                        AukListItem(
+                            headline = setting.title,
+                            supporting = setting.supporting,
+                            supporting2 = setting.path,
+                            leadingIcon = setting.entry.icon,
+                            onClick = {
+                                // Left up, the keyboard would cover the page that opens.
+                                focusManager.clearFocus()
+                                onOpen(setting.entry, setting.title)
+                            }
+                        )
+                    }
                 }
             }
         }

@@ -535,4 +535,12 @@
     <string name="number_tag_search_header">Номера с метками</string>
     <string name="number_tag_color">Цвет</string>
     <string name="number_tag_color_default">Цвет темы</string>
+    <string name="settings_interface_settings_icon_colors">Цвет значков настроек</string>
+    <string name="settings_interface_settings_icon_colors_supporting">Цвет темы или свой для каждого раздела, как в настройках Android</string>
+    <string name="settings_interface_settings_icon_colors_section">Свой цвет для каждого раздела</string>
+    <string name="settings_interface_settings_icon_shape">Форма значков настроек</string>
+    <string name="settings_interface_settings_icon_shape_supporting">Скруглённый квадрат, круг или печенье</string>
+    <string name="settings_interface_settings_icon_shape_rounded">Скруглённый квадрат</string>
+    <string name="settings_interface_call_button_color">Цвет кнопки вызова</string>
+    <string name="settings_interface_call_button_color_supporting">Цвет кнопок вызова в списках и на клавиатуре</string>
 </resources>

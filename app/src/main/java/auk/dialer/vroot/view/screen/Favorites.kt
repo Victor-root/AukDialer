@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.theme.callButtonColors
 import auk.dialer.vroot.view.components.MainPageSideMargin
 import auk.dialer.vroot.view.components.LocalHeaderInset
 import auk.dialer.vroot.view.components.mainPagePadding
@@ -400,7 +401,7 @@ private fun FavoritesList(items: List<Contact>, displayOrder: Int, navigator: De
                             Icon(
                                 imageVector = Icons.Rounded.Call,
                                 contentDescription = stringResource(R.string.action_call),
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.callButtonColors.icon,
                                 modifier = Modifier.size(20.dp)
                             )
                         }

@@ -188,6 +188,7 @@ fun CallRecordingsContent(
     }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Recording),
         topBar = {
             if (onNavigateUp != null && isSelecting) {
                 selectionActionBar()

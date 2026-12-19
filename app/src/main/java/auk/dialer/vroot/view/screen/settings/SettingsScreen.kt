@@ -69,6 +69,7 @@ fun SettingsScreen(
     }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Main),
         topBar = {
             SearchTopAppBar(
                 title = stringResource(R.string.settings_title),
@@ -104,18 +105,22 @@ fun SettingsScreen(
                 ) {
                     item {
                         AukExpressiveCard {
-                            AukListItem(
-                                headline = stringResource(R.string.settings_interface_headline),
-                                supporting = stringResource(R.string.settings_interface_supporting),
-                                leadingIcon = Icons.Outlined.Palette,
-                                onClick = { navigator.navigate(InterfaceScreenDestination) }
-                            )
-                            AukListItem(
-                                headline = stringResource(R.string.settings_sound_vibration_headline),
-                                supporting = stringResource(R.string.settings_sound_vibration_supporting),
-                                leadingIcon = Icons.AutoMirrored.Outlined.VolumeUp,
-                                onClick = { navigator.navigate(SoundVibrationScreenDestination) }
-                            )
+                            SettingsPageIcons(SettingsPage.Interface) {
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_interface_headline),
+                                    supporting = stringResource(R.string.settings_interface_supporting),
+                                    leadingIcon = Icons.Outlined.Palette,
+                                    onClick = { navigator.navigate(InterfaceScreenDestination) }
+                                )
+                            }
+                            SettingsPageIcons(SettingsPage.Sound) {
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_sound_vibration_headline),
+                                    supporting = stringResource(R.string.settings_sound_vibration_supporting),
+                                    leadingIcon = Icons.AutoMirrored.Outlined.VolumeUp,
+                                    onClick = { navigator.navigate(SoundVibrationScreenDestination) }
+                                )
+                            }
                         }
                     }
 
@@ -129,53 +134,67 @@ fun SettingsScreen(
                                     onClick = { defaultDialerLauncher.launch(getDefaultDialerIntent(context)) }
                                 )
                             }
-                            AukListItem(
-                                headline = stringResource(R.string.settings_call_settings_headline),
-                                supporting = stringResource(R.string.settings_call_settings_supporting),
-                                leadingIcon = Icons.Outlined.SimCard,
-                                onClick = { navigator.navigate(CallAccountsScreenDestination) }
-                            )
-                            AukListItem(
-                                headline = stringResource(R.string.settings_call_recording),
-                                supporting = stringResource(R.string.settings_call_recording_entry_supporting),
-                                leadingIcon = Icons.Outlined.FiberManualRecord,
-                                onClick = { navigator.navigate(CallRecordingSettingsScreenDestination) }
-                            )
-                            AukListItem(
-                                headline = stringResource(R.string.settings_call_voicemail),
-                                supporting = stringResource(R.string.settings_call_voicemail_supporting),
-                                leadingIcon = Icons.Outlined.Voicemail,
-                                onClick = { navigator.navigate(VoicemailScreenDestination) }
-                            )
-                            AukListItem(
-                                headline = stringResource(R.string.settings_blocked_numbers_headline),
-                                supporting = stringResource(R.string.settings_blocked_numbers_supporting),
-                                leadingIcon = Icons.Outlined.Block,
-                                onClick = { navigator.navigate(BlockedNumbersScreenDestination) }
-                            )
+                            SettingsPageIcons(SettingsPage.Calls) {
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_call_settings_headline),
+                                    supporting = stringResource(R.string.settings_call_settings_supporting),
+                                    leadingIcon = Icons.Outlined.SimCard,
+                                    onClick = { navigator.navigate(CallAccountsScreenDestination) }
+                                )
+                            }
+                            SettingsPageIcons(SettingsPage.Recording) {
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_call_recording),
+                                    supporting = stringResource(R.string.settings_call_recording_entry_supporting),
+                                    leadingIcon = Icons.Outlined.FiberManualRecord,
+                                    onClick = { navigator.navigate(CallRecordingSettingsScreenDestination) }
+                                )
+                            }
+                            SettingsPageIcons(SettingsPage.Voicemail) {
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_call_voicemail),
+                                    supporting = stringResource(R.string.settings_call_voicemail_supporting),
+                                    leadingIcon = Icons.Outlined.Voicemail,
+                                    onClick = { navigator.navigate(VoicemailScreenDestination) }
+                                )
+                            }
+                            SettingsPageIcons(SettingsPage.Blocked) {
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_blocked_numbers_headline),
+                                    supporting = stringResource(R.string.settings_blocked_numbers_supporting),
+                                    leadingIcon = Icons.Outlined.Block,
+                                    onClick = { navigator.navigate(BlockedNumbersScreenDestination) }
+                                )
+                            }
                         }
                     }
 
                     item {
                         AukExpressiveCard {
-                            AukListItem(
-                                headline = stringResource(R.string.settings_backup_restore_headline),
-                                supporting = stringResource(R.string.settings_backup_restore_supporting),
-                                leadingIcon = Icons.Outlined.Backup,
-                                onClick = { navigator.navigate(BackupRestoreScreenDestination) }
-                            )
-                            AukListItem(
-                                headline = stringResource(R.string.settings_manage_private_contacts),
-                                supporting = stringResource(R.string.settings_manage_private_contacts_supporting),
-                                leadingIcon = Icons.Outlined.Lock,
-                                onClick = { navigator.navigate(PrivateContactsScreenDestination) }
-                            )
-                            AukListItem(
-                                headline = stringResource(R.string.settings_manage_visibility),
-                                supporting = stringResource(R.string.settings_manage_visibility_supporting),
-                                leadingIcon = Icons.Outlined.Visibility,
-                                onClick = { navigator.navigate(ContactVisibilityScreenDestination) }
-                            )
+                            SettingsPageIcons(SettingsPage.Backup) {
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_backup_restore_headline),
+                                    supporting = stringResource(R.string.settings_backup_restore_supporting),
+                                    leadingIcon = Icons.Outlined.Backup,
+                                    onClick = { navigator.navigate(BackupRestoreScreenDestination) }
+                                )
+                            }
+                            SettingsPageIcons(SettingsPage.PrivateContacts) {
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_manage_private_contacts),
+                                    supporting = stringResource(R.string.settings_manage_private_contacts_supporting),
+                                    leadingIcon = Icons.Outlined.Lock,
+                                    onClick = { navigator.navigate(PrivateContactsScreenDestination) }
+                                )
+                            }
+                            SettingsPageIcons(SettingsPage.Visibility) {
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_manage_visibility),
+                                    supporting = stringResource(R.string.settings_manage_visibility_supporting),
+                                    leadingIcon = Icons.Outlined.Visibility,
+                                    onClick = { navigator.navigate(ContactVisibilityScreenDestination) }
+                                )
+                            }
                         }
                     }
 
@@ -191,12 +210,14 @@ fun SettingsScreen(
                                     prefs.setBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, it)
                                 }
                             )
-                            AukListItem(
-                                headline = stringResource(R.string.settings_about_headline),
-                                supporting = stringResource(R.string.settings_about_supporting),
-                                leadingIcon = Icons.Outlined.Info,
-                                onClick = { navigator.navigate(AboutScreenDestination) }
-                            )
+                            SettingsPageIcons(SettingsPage.About) {
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_about_headline),
+                                    supporting = stringResource(R.string.settings_about_supporting),
+                                    leadingIcon = Icons.Outlined.Info,
+                                    onClick = { navigator.navigate(AboutScreenDestination) }
+                                )
+                            }
                         }
                     }
 

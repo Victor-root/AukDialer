@@ -533,4 +533,12 @@
     <string name="number_tag_search_header">Numery z etykietą</string>
     <string name="number_tag_color">Kolor</string>
     <string name="number_tag_color_default">Kolor motywu</string>
+    <string name="settings_interface_settings_icon_colors">Kolor ikon ustawień</string>
+    <string name="settings_interface_settings_icon_colors_supporting">Kolor motywu lub osobny dla każdej sekcji, jak w ustawieniach Androida</string>
+    <string name="settings_interface_settings_icon_colors_section">Jeden kolor na sekcję</string>
+    <string name="settings_interface_settings_icon_shape">Kształt ikon ustawień</string>
+    <string name="settings_interface_settings_icon_shape_supporting">Zaokrąglony kwadrat, koło lub ciasteczko</string>
+    <string name="settings_interface_settings_icon_shape_rounded">Zaokrąglony kwadrat</string>
+    <string name="settings_interface_call_button_color">Kolor przycisku połączenia</string>
+    <string name="settings_interface_call_button_color_supporting">Kolor przycisków połączenia na listach i na klawiaturze</string>
 </resources>

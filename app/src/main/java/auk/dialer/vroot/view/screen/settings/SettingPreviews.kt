@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -33,9 +34,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.view.components.settingsIconShape
+import auk.dialer.vroot.view.theme.accentColorFromSeed
 import auk.dialer.vroot.view.theme.aukAvatarShape
 import auk.dialer.vroot.view.theme.callColors
 
@@ -141,21 +147,42 @@ fun IncomingCallUiPreview(mode: Int) {
 }
 
 @Composable
-fun AvatarShapePreview(shapeType: Int) {
+fun AvatarShapePreview(shapeType: Int) = ShapePreview(aukAvatarShape(shapeType), Icons.Default.Person)
+
+@Composable
+fun SettingsIconShapePreview(shapeType: Int) =
+    ShapePreview(settingsIconShape(shapeType) ?: MaterialTheme.shapes.medium, Icons.Default.Settings)
+
+@Composable
+private fun ShapePreview(shape: Shape, icon: ImageVector) {
     val scheme = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .size(32.dp)
-            .clip(aukAvatarShape(shapeType))
+            .clip(shape)
             .background(scheme.primaryContainer),
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            Icons.Default.Person,
+            icon,
             contentDescription = null,
             tint = scheme.onPrimaryContainer,
             modifier = Modifier.size(18.dp)
         )
+    }
+}
+
+/** Three dots: all the theme's colour, or the hues the first sections of the settings take. */
+@Composable
+fun SettingsIconColorsPreview(mode: Int) {
+    val themeColor = MaterialTheme.colorScheme.primary
+    val dots = if (mode == PreferenceManager.SETTINGS_ICON_COLORS_SECTION) {
+        listOf(SettingsPage.Interface, SettingsPage.Sound, SettingsPage.Calls).map { accentColorFromSeed(it.iconSeed) }
+    } else {
+        List(3) { themeColor }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        dots.forEach { Box(Modifier.size(14.dp).background(it, CircleShape)) }
     }
 }
 

@@ -290,6 +290,17 @@ fun accentColorFromSeed(seedArgb: Int): Color {
     return toneColor(ACCENT_TONE, seed[1].coerceIn(0f, SEED_CHROMA_MAX), seed[2])
 }
 
+/**
+ * A settings section's filled tile colour from its seed: lighter than the accent's tone, which
+ * turned the warm hues (orange, deep orange) brown, yet dark enough for a white icon.
+ */
+fun sectionTileColorFromSeed(seedArgb: Int): Color {
+    val seed = colorToLch(Color(seedArgb))
+    return toneColor(SECTION_TILE_TONE, seed[1].coerceIn(0f, SEED_CHROMA_MAX), seed[2])
+}
+
+private const val SECTION_TILE_TONE = 55f
+
 /** A number tag's colours from its seed: [text] on the app's surface, [container] and [onContainer] for its pill. */
 class TagTones(val text: Color, val container: Color, val onContainer: Color)
 
@@ -303,6 +314,36 @@ fun tagTonesFromSeed(seedArgb: Int, darkTheme: Boolean): TagTones {
         TagTones(toneColor(40f, chroma, hue), toneColor(90f, chroma, hue), toneColor(30f, chroma, hue))
     }
 }
+
+/** What a call button wears: the [icon] of a button in a list, the [container] and its [onContainer] of the dial pad's. */
+@Immutable
+data class CallButtonColors(val icon: Color, val container: Color, val onContainer: Color)
+
+/**
+ * The call button colours of a palette seed. Like the answer green, the dial pad's button is filled
+ * with the full tone in the light theme and with vivid colours, and with a pale one otherwise in the
+ * dark theme.
+ */
+fun callButtonColorsFromSeed(seedArgb: Int, darkTheme: Boolean, vivid: Boolean): CallButtonColors {
+    val icon = tagTonesFromSeed(seedArgb, darkTheme).text
+    if (darkTheme && !vivid) {
+        val seed = colorToLch(Color(seedArgb))
+        val chroma = seed[1].coerceIn(0f, SEED_CHROMA_MAX)
+        return CallButtonColors(icon, toneColor(80f, chroma, seed[2]), toneColor(20f, chroma, seed[2]))
+    }
+    val accent = accentColorFromSeed(seedArgb)
+    return CallButtonColors(icon, accent, contentColorOnAccent(accent))
+}
+
+val LocalCallButtonColors: ProvidableCompositionLocal<CallButtonColors> = staticCompositionLocalOf {
+    val colors = aukCallColors(AukLightColorScheme, darkTheme = false, vivid = false)
+    CallButtonColors(AukLightColorScheme.primary, colors.answer, colors.onAnswer)
+}
+
+val MaterialTheme.callButtonColors: CallButtonColors
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalCallButtonColors.current
 
 fun aukColorSchemeFromSeed(seedArgb: Int, darkTheme: Boolean): ColorScheme {
     val seed = colorToLch(Color(seedArgb))

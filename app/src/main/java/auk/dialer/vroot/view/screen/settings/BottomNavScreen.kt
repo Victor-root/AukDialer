@@ -74,6 +74,7 @@ fun BottomNavScreen(
     }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.NavigationBar),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),

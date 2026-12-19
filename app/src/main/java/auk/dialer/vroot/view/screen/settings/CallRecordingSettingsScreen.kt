@@ -71,6 +71,7 @@ fun CallRecordingSettingsScreen(
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { ShizukuBridge.refresh() } }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Recording),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),

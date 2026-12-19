@@ -49,6 +49,7 @@ fun ContactVisibilityScreen(
     }
 
     AukScaffold(
+        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Visibility),
         topBar = {
             TopAppBar(
                 colors = aukAccentTopAppBarColors(),

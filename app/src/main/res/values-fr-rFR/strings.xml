@@ -869,4 +869,12 @@
     <string name="number_tag_search_header">Numéros étiquetés</string>
     <string name="number_tag_color">Couleur</string>
     <string name="number_tag_color_default">Couleur du thème</string>
+    <string name="settings_interface_settings_icon_colors">Couleur des icônes des paramètres</string>
+    <string name="settings_interface_settings_icon_colors_supporting">Celle du thème, ou une par rubrique comme dans les réglages d’Android</string>
+    <string name="settings_interface_settings_icon_colors_section">Une couleur par rubrique</string>
+    <string name="settings_interface_settings_icon_shape">Forme des icônes des paramètres</string>
+    <string name="settings_interface_settings_icon_shape_supporting">Carré arrondi, cercle ou fleur</string>
+    <string name="settings_interface_settings_icon_shape_rounded">Carré arrondi</string>
+    <string name="settings_interface_call_button_color">Couleur du bouton d’appel</string>
+    <string name="settings_interface_call_button_color_supporting">Couleur des boutons d’appel dans les listes et sur le clavier</string>
 </resources>

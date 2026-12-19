@@ -343,6 +343,13 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_CALL_LOG_GROUPING = "call_log_grouping"
         const val KEY_DIALPAD_LAYOUT = "dialpad_layout_style"
         const val KEY_AVATAR_SHAPE = "avatar_shape"
+        const val KEY_SETTINGS_ICON_COLORS = "settings_icon_colors"
+        const val SETTINGS_ICON_COLORS_THEME = 0
+        const val SETTINGS_ICON_COLORS_SECTION = 1
+        const val KEY_SETTINGS_ICON_SHAPE = "settings_icon_shape"
+        const val SETTINGS_ICON_SHAPE_ROUNDED = 0
+        // The seed of a colour from the app's palette, or 0 for the theme's own.
+        const val KEY_CALL_BUTTON_COLOR = "call_button_color"
         const val KEY_SWIPE_TO_CALL = "swipe_to_call"
         const val KEY_DIALPAD_VIBRATION_STRENGTH = "dialpad_vibration_strength"
         const val KEY_DTMF_TONE_VOLUME = "dtmf_tone_volume"

@@ -139,19 +139,23 @@ fun AukLeadingIconTile(
 ) {
     val tileSize = if (size == AukIconTileSize.Large) 64.dp else 44.dp
     val iconSize = if (size == AukIconTileSize.Large) 32.dp else 20.dp
-    val shape = if (size == AukIconTileSize.Large) {
+    val settingsStyle = LocalSettingsIconStyle.current
+    val shape = settingsStyle?.shape ?: if (size == AukIconTileSize.Large) {
         MaterialTheme.shapes.largeIncreased
     } else {
         MaterialTheme.shapes.medium
     }
+    val sectionColors = settingsStyle?.seed?.let { rememberSectionTileColors(it) }
     val resolvedContainer = when {
         containerColor.isSpecified -> containerColor
         selected -> MaterialTheme.colorScheme.primary
+        sectionColors != null -> sectionColors.first
         else -> MaterialTheme.colorScheme.secondaryContainer
     }
     val resolvedContent = when {
         contentColor.isSpecified -> contentColor
         selected -> MaterialTheme.colorScheme.onPrimary
+        sectionColors != null -> sectionColors.second
         else -> MaterialTheme.colorScheme.onSecondaryContainer
     }
     Surface(
