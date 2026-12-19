@@ -141,6 +141,7 @@ fun AZListScroll(
                         isFirst = index == 0,
                         isLast = isLast,
                         isCompact = true,
+                        selected = selectedIds.contains(contact.id),
                         modifier = Modifier
                             .padding(start = MainPageSideMargin, end = 36.dp)
                             .padding(bottom = if (isLast) 8.dp else 0.dp)

@@ -212,8 +212,14 @@ fun CallLogFullScreen(
                                 item {
                                     AukSectionHeader(title = header)
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    AukExpressiveCard {
-                                        logsInGroup.forEachIndexed { index, lg ->
+                                    // Rows of one card, like the recents, so a selected row is shown by the card.
+                                    logsInGroup.forEachIndexed { index, lg ->
+                                        val isSelected = selectedEntries.any { it.id == lg.id }
+                                        AukExpressiveCardSegment(
+                                            isFirst = index == 0,
+                                            isLast = index == logsInGroup.lastIndex,
+                                            selected = isSelected
+                                        ) {
                                             CallLogTileSimple(
                                                 log = lg,
                                                 onClick = {
@@ -234,12 +240,8 @@ fun CallLogFullScreen(
                                                     val targetContactId = lg.contactId ?: contactId
                                                     callLauncher.dial(lg.number, allContacts.find { it.id == targetContactId })
                                                 },
-                                                selected = selectedEntries.any { it.id == lg.id }
+                                                selected = isSelected
                                             )
-                                            
-                                            if (index < logsInGroup.size - 1) {
-                                                AukDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                                            }
                                         }
                                     }
                                 }

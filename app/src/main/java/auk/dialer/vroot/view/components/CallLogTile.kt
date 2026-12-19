@@ -62,7 +62,7 @@ fun CallLogTileSimple(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(if (selected) MaterialTheme.softAccentColors.selection else Color.Transparent)
+            .background(if (selected && !LocalSelectionShownByCard.current) MaterialTheme.softAccentColors.selection else Color.Transparent)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -172,7 +172,7 @@ fun CallLogTile(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(if (selected) MaterialTheme.softAccentColors.selection else Color.Transparent)
+            .background(if (selected && !LocalSelectionShownByCard.current) MaterialTheme.softAccentColors.selection else Color.Transparent)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

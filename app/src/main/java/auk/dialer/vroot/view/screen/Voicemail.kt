@@ -329,6 +329,7 @@ fun VoicemailScreenContent(
                                                 isFirst = index == 0,
                                                 isLast = isLast,
                                                 isCompact = true,
+                                                selected = voicemail.id in selectedIds,
                                                 modifier = Modifier
                                                     .padding(horizontal = MainPageSideMargin)
                                                     .padding(bottom = if (isLast) 8.dp else 0.dp)

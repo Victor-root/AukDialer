@@ -725,6 +725,7 @@ fun CallLogFullContent(
                                     isFirst = index == 0,
                                     isLast = isLast,
                                     isCompact = true,
+                                    selected = selectedEntries.any { it.id == lg.id },
                                     modifier = Modifier
                                         .padding(horizontal = MainPageSideMargin)
                                         .padding(bottom = if (isLast) 8.dp else 0.dp)

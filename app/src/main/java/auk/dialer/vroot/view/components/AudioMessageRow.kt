@@ -83,7 +83,7 @@ fun AudioMessageRow(
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(24.dp))
-            .background(if (selected) MaterialTheme.softAccentColors.selection else Color.Transparent)
+            .background(if (selected && !LocalSelectionShownByCard.current) MaterialTheme.softAccentColors.selection else Color.Transparent)
             .then(
                 if (onToggleSelection != null) {
                     Modifier.combinedClickable(

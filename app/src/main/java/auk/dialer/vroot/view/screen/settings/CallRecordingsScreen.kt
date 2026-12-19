@@ -266,6 +266,7 @@ fun CallRecordingsContent(
                                     isFirst = index == 0,
                                     isLast = isLast,
                                     isCompact = true,
+                                    selected = path in selectedPaths,
                                     modifier = Modifier
                                         .padding(horizontal = MainPageSideMargin)
                                         .padding(bottom = if (isLast) 8.dp else 0.dp)

@@ -7,6 +7,7 @@ import auk.dialer.vroot.view.theme.LocalPlainBars
 import auk.dialer.vroot.view.theme.softAccentColors
 import auk.dialer.vroot.view.theme.animateCornerDpAsState
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -250,6 +251,9 @@ private fun cardSpacing(isCompact: Boolean): Dp = if (isCompact) 8.dp else 12.dp
 // a fifth of the screen width to whitespace.
 internal fun cardHorizontalPadding(isCompact: Boolean): Dp = if (isCompact) 4.dp else 8.dp
 
+/** True inside an [AukExpressiveCardSegment] drawn as a card, which shows its row's selection itself. */
+val LocalSelectionShownByCard = staticCompositionLocalOf { false }
+
 /**
  * One row of an [AukExpressiveCard] split across the items of a lazy list, so a long card is
  * composed row by row as it scrolls in rather than all at once. The rows of a card sit flush
@@ -262,11 +266,20 @@ fun AukExpressiveCardSegment(
     modifier: Modifier = Modifier,
     isCompact: Boolean = false,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    // A selected row is shown by the card itself, from edge to edge and with the card's own
+    // corners when it is the first or last; the row then draws no highlight of its own.
+    selected: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     if (aukSurfaceStyle().showCards) {
         val shape = MaterialTheme.shapes.extraLarge
         val isEnd = isFirst || isLast
+        val selection = MaterialTheme.softAccentColors.selection
+        val fill by animateColorAsState(
+            targetValue = if (selected) selection.compositeOver(containerColor) else containerColor,
+            animationSpec = AukMotion.colorChange(),
+            label = "AukCardSegmentSelection"
+        )
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -276,7 +289,7 @@ fun AukExpressiveCardSegment(
                     } else {
                         // A row in the middle of the card shows none of its corners: a plain fill
                         // draws it, rather than a whole rounded card clipped down to it.
-                        Modifier.background(containerColor)
+                        Modifier.background(fill)
                     }
                 )
         ) {
@@ -297,16 +310,22 @@ fun AukExpressiveCardSegment(
                                 placeable.place(0, -top)
                             }
                         }
-                        .background(containerColor, shape)
+                        .background(fill, shape)
                 )
             }
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+            CompositionLocalProvider(
+                LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+                LocalSelectionShownByCard provides true
+            ) {
+                // The space between two rows is shared half and half, so a selected row's fill
+                // reaches as far above it as below it.
+                val halfSpacing = cardSpacing(isCompact) / 2
                 Column(
                     modifier = Modifier.padding(
                         start = cardHorizontalPadding(isCompact),
                         end = cardHorizontalPadding(isCompact),
-                        top = if (isFirst) cardVerticalPadding(isCompact) else 0.dp,
-                        bottom = if (isLast) cardVerticalPadding(isCompact) else cardSpacing(isCompact)
+                        top = if (isFirst) cardVerticalPadding(isCompact) else halfSpacing,
+                        bottom = if (isLast) cardVerticalPadding(isCompact) else halfSpacing
                     ),
                     content = content
                 )
@@ -511,7 +530,7 @@ fun AukListItem(
 
     val targetContainer = when {
         containerColor.isSpecified -> containerColor
-        selected -> MaterialTheme.softAccentColors.selection
+        selected && !LocalSelectionShownByCard.current -> MaterialTheme.softAccentColors.selection
         else -> Color.Transparent
     }
     val animatedContainer by animateColorAsState(
