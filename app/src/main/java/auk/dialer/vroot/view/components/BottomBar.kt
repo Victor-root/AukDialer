@@ -1,5 +1,27 @@
 package auk.dialer.vroot.view.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Dialpad
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.NavigationItemColors
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
@@ -38,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
@@ -54,6 +77,7 @@ import com.ramcosta.composedestinations.generated.destinations.RecentScreenDesti
 import com.ramcosta.composedestinations.generated.destinations.VoicemailListScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
+import kotlin.math.ceil
 
 private val LabelMinFontSize = 8.sp
 private val LabelSideMargin = 6.dp
@@ -112,7 +136,10 @@ fun BottomBar(
     onPageSelected: ((Int) -> Unit)? = null,
     visibleTabs: List<Int>? = null,
     selectedPage: Int? = null,
-    glassBackdrop: Backdrop? = null
+    glassBackdrop: Backdrop? = null,
+    floating: Boolean = false,
+    onDialpadClick: (() -> Unit)? = null,
+    onOverflowChange: ((Boolean) -> Unit)? = null
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -120,8 +147,7 @@ fun BottomBar(
     val iconOnly = remember(settingsState) {
         prefs.getBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, false)
     }
-    val storedTabs = remember(settingsState) { prefs.getVisibleBottomNavTabs() }
-    val tabIds = visibleTabs ?: storedTabs
+    val tabIds = visibleTabs ?: remember(settingsState) { prefs.getVisibleBottomNavTabs() }
 
     val tabs = tabIds.mapIndexed { index, id ->
         NavigationTab(
@@ -145,7 +171,33 @@ fun BottomBar(
         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
+    val selected = if (pagerState != null) {
+        tabs.getOrNull(selectedPage ?: pagerState.currentPage)
+    } else {
+        tabs.firstOrNull { tab -> currentDestination?.hierarchy?.any { it.route == tab.route } == true }
+    }
+    val select: (NavigationTab) -> Unit = { tab ->
+        if (onPageSelected != null && pagerState != null) {
+            onPageSelected(tab.value)
+        } else {
+            navController.navigate(tab.route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+
     BoxWithConstraints {
+    if (floating) {
+        FloatingBottomBar(
+            constraints.maxWidth, tabs, selected, select, iconOnly, itemColors, glassBackdrop,
+            onDialpadClick?.takeIf { PreferenceManager.TAB_RECENTS in tabIds }, onOverflowChange
+        )
+        return@BoxWithConstraints
+    }
     // Every label takes the size the longest one needs to fit its slot, so they stay alike.
     val labelStyle = MaterialTheme.typography.labelMedium
     val textMeasurer = rememberTextMeasurer()
@@ -184,48 +236,195 @@ fun BottomBar(
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         tabs.forEach { tab ->
-            val isSelected = if (pagerState != null) {
-                (selectedPage ?: pagerState.currentPage) == tab.value
-            } else {
-                currentDestination?.hierarchy?.any { it.route == tab.route } == true
-            }
-
-            ShortNavigationBarItem(
-                selected = isSelected,
-                onClick = {
-                    if (onPageSelected != null && pagerState != null) {
-                        onPageSelected(tab.value)
-                    } else {
-                        navController.navigate(tab.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
-                },
-                icon = {
-                    Icon(
-                        imageVector = if (isSelected) tab.icon else navigationTabUnselectedIcon(tab.id),
-                        contentDescription = if (iconOnly) tab.label else null
-                    )
-                },
-                label = if (iconOnly) null else ({
-                    // Even at the smallest size, a long label may not fit a narrow slot with large
-                    // text: it then ends in an ellipsis rather than being cut off mid letter.
-                    Text(
-                        text = tab.label,
-                        modifier = labelWidth,
-                        fontSize = labelFontSize,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }),
-                colors = itemColors
-            )
+            NavigationItem(tab, tab == selected, select, iconOnly, itemColors, labelWidth, labelFontSize)
         }
     }
+    }
+}
+
+@Composable
+private fun NavigationItem(
+    tab: NavigationTab,
+    isSelected: Boolean,
+    select: (NavigationTab) -> Unit,
+    iconOnly: Boolean,
+    itemColors: NavigationItemColors,
+    labelWidth: Modifier,
+    labelFontSize: TextUnit
+) {
+    ShortNavigationBarItem(
+        selected = isSelected,
+        onClick = { select(tab) },
+        icon = {
+            Icon(
+                imageVector = if (isSelected) tab.icon else navigationTabUnselectedIcon(tab.id),
+                contentDescription = if (iconOnly) tab.label else null
+            )
+        },
+        label = if (iconOnly) null else ({
+            // Even at the smallest size, a long label may not fit a narrow slot with large
+            // text: it then ends in an ellipsis rather than being cut off mid letter.
+            Text(
+                text = tab.label,
+                modifier = labelWidth,
+                fontSize = labelFontSize,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }),
+        colors = itemColors
+    )
+}
+
+private val DialpadSize = 56.dp
+private val DialpadGap = 8.dp
+
+@Composable
+internal fun DialpadButton(onClick: () -> Unit) {
+    AukFloatingActionButton(
+        onClick = onClick,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = RoundedCornerShape(20.dp)
+    ) {
+        Icon(Icons.Default.Dialpad, stringResource(R.string.content_desc_dialpad))
+    }
+}
+
+internal data class FloatingNavFit(val direct: Int, val slot: Int, val stacked: Boolean) {
+    fun overflowSelection(selected: NavigationTab?): NavigationTab? = selected?.takeIf { it.value >= direct }
+}
+
+// Keep the chosen page out of the calculation: picking a tab must never move the others.
+internal fun floatingNavFit(innerWidth: Int, button: Int, needs: List<Int>, more: Int): FloatingNavFit {
+    val width = innerWidth - button
+    for (count in needs.size downTo 1) {
+        val overflow = count < needs.size
+        val slot = width / (if (overflow) count + 1 else count)
+        if (overflow && more > slot) continue
+        if ((0 until count).all { needs[it] <= slot }) return FloatingNavFit(count, slot, false)
+    }
+    val stacked = button > 0 && width < more
+    return FloatingNavFit(0, if (stacked) innerWidth else width, stacked)
+}
+
+@Composable
+private fun FloatingBottomBar(
+    width: Int,
+    tabs: List<NavigationTab>,
+    selected: NavigationTab?,
+    select: (NavigationTab) -> Unit,
+    iconOnly: Boolean,
+    colors: NavigationItemColors,
+    backdrop: Backdrop?,
+    onDialpadClick: (() -> Unit)?,
+    onOverflowChange: ((Boolean) -> Unit)?
+) {
+    val more = stringResource(R.string.nav_more)
+    val style = MaterialTheme.typography.labelMedium
+    val measurer = if (iconOnly) null else rememberTextMeasurer()
+    val density = LocalDensity.current
+    val target = LocalMinimumInteractiveComponentSize.current
+    // ShortNavigationBarItem measures its 24 dp icon inside 16 dp on each side, even without a label.
+    val minimum = with(density) {
+        maxOf(48.dp.roundToPx(), if (target.isSpecified) target.roundToPx() else 0, 24.dp.roundToPx() + 32.dp.roundToPx())
+    }
+    val needs = remember(tabs, more, style, measurer, density, minimum) {
+        val sideMargin = with(density) { ceil(GlassLabelSideMargin.toPx()).toInt() }
+        // Material uses the same labelMedium for both states.
+        (tabs.map { it.label } + more).map { label ->
+            val text = measurer?.measure(label, style, maxLines = 1, softWrap = false)?.size?.width ?: 0
+            maxOf(minimum, text + 2 * sideMargin)
+        }
+    }
+    val innerWidth = with(density) {
+        width - 2 * (MainPageSideMargin.roundToPx() + GlassBarInnerMargin.roundToPx())
+    }
+    val button = if (onDialpadClick == null) 0 else with(density) {
+        DialpadSize.roundToPx() + DialpadGap.roundToPx()
+    }
+    val fit = remember(innerWidth, button, needs) {
+        floatingNavFit(innerWidth, button, needs.dropLast(1), needs.last())
+    }
+    val direct = fit.direct
+    val overflow = direct < tabs.size
+    var choosing by remember(tabs, iconOnly, direct, onDialpadClick != null) { mutableStateOf(false) }
+    if (onOverflowChange != null) SideEffect { onOverflowChange(overflow) }
+
+    val shape = RoundedCornerShape(GlassBarCorner)
+    val panel = if (backdrop == null) {
+        Modifier.background(MaterialTheme.colorScheme.surfaceContainer, shape)
+    } else {
+        Modifier.glass(backdrop, shape, glassBarTint(), GlassNeutralAlpha)
+    }
+    val dialpad: @Composable () -> Unit = {
+        if (onDialpadClick != null) {
+            CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
+                Box(Modifier.size(DialpadSize), propagateMinConstraints = true) { DialpadButton(onDialpadClick) }
+            }
+        }
+    }
+    Column(
+        Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = MainPageSideMargin).padding(bottom = GlassBarBottomMargin),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(DialpadGap)
+    ) {
+        if (fit.stacked) dialpad()
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(DialpadGap),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                Modifier.weight(1f).then(panel).padding(horizontal = GlassBarInnerMargin),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (direct > 0) {
+                    ShortNavigationBar(
+                        modifier = Modifier.weight(1f, fill = false),
+                        windowInsets = WindowInsets(0),
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ) {
+                        for (index in 0 until direct) {
+                            val tab = tabs[index]
+                            NavigationItem(tab, tab == selected, select, iconOnly, colors, Modifier, style.fontSize)
+                        }
+                    }
+                }
+                // Outside the selectable group. Leave the entire width to the chooser if no prefix fits.
+                if (overflow) {
+                    val current = fit.overflowSelection(selected)
+                    val slot = if (direct == 0) Modifier.fillMaxWidth() else {
+                        Modifier.width(with(density) { fit.slot.toDp() })
+                    }
+                    ShortNavigationBarItem(
+                        modifier = slot.heightIn(min = 64.dp).semantics {
+                            role = Role.Button
+                            if (current != null) stateDescription = current.label
+                        },
+                        selected = current != null,
+                        onClick = { choosing = true },
+                        icon = { Icon(Icons.Default.MoreHoriz, if (iconOnly) more else null) },
+                        label = if (iconOnly) null else ({ Text(more, style = style) }),
+                        colors = colors
+                    )
+                }
+            }
+            if (!fit.stacked && onDialpadClick != null) dialpad()
+        }
+    }
+    if (choosing) {
+        AukSelectionDialog(
+            onDismissRequest = { choosing = false },
+            title = more,
+            items = tabs,
+            itemLabel = { it.label },
+            itemIcon = if (with(density) { width.toDp() } >= 360.dp) ({ it.icon }) else null,
+            isSelected = { it == selected },
+            onItemSelected = select
+        )
     }
 }
