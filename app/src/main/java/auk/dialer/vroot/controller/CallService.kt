@@ -21,6 +21,7 @@ import android.telecom.CallAudioState
 import android.telecom.Connection
 import android.telecom.DisconnectCause
 import android.telecom.InCallService
+import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -81,6 +82,7 @@ class CallService : InCallService() {
     private var callScreenStartJob: Job? = null
     private val contactRinger by lazy { ContactRinger(this) }
     private var contactRingerCall: Call? = null
+    private val flipToSilence by lazy { FlipToSilence(this, ::silenceRinging) }
 
     private fun getContactBitmap(photoUri: String?): Bitmap? {
         if (photoUri == null) return null
@@ -428,6 +430,27 @@ class CallService : InCallService() {
         contactRinger.stop()
     }
 
+    // Listens for the flip only while a call rings and the option is on.
+    private fun updateFlipToSilence(calls: List<Call>) {
+        val ringing = calls.any { it.details.state == Call.STATE_RINGING }
+        if (ringing && preferenceManager.getBoolean(PreferenceManager.KEY_FLIP_TO_SILENCE, false)) {
+            flipToSilence.start()
+        } else {
+            flipToSilence.stop()
+        }
+    }
+
+    // Same as a volume key press: Telecom stops its ringer, and the app's own ringer follows.
+    private fun silenceRinging() {
+        if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "flip to silence")
+        try {
+            (getSystemService(Context.TELECOM_SERVICE) as TelecomManager).silenceRinger()
+        } catch (e: SecurityException) {
+            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "silenceRinger refused", e)
+        }
+        if (contactRingerCall != null) stopContactRinger()
+    }
+
     // Volume or power key while ringing: Telecom asks the in-call app to go quiet too.
     override fun onSilenceRinger() {
         super.onSilenceRinger()
@@ -538,6 +561,7 @@ class CallService : InCallService() {
     private fun updateCallState() {
         val calls = getCalls() ?: emptyList()
         _allCalls.value = ArrayList(calls)
+        updateFlipToSilence(calls)
 
         calls.forEach { c ->
             if (c.details.state == Call.STATE_ACTIVE) {
@@ -747,6 +771,9 @@ class CallService : InCallService() {
         val personBuilder = androidx.core.app.Person.Builder()
             .setName(contactName)
             .setImportant(true)
+        // The caller's number lets Do Not Disturb match the call to a starred contact it lets
+        // through: without it the call's notification, full screen included, was held back.
+        if (number.isNotEmpty()) personBuilder.setUri("tel:$number")
         
         if (contactPhoto != null) {
             personBuilder.setIcon(IconCompat.createWithBitmap(contactPhoto))
@@ -795,6 +822,8 @@ class CallService : InCallService() {
             .setAutoCancel(false)
             .setSilent(!alerts)
             .setOnlyAlertOnce(!isRinging)
+            // Read by Do Not Disturb, which does not look at the call style's own person.
+            .addPerson(person)
             .setStyle(
                 if (isRinging) {
                     NotificationCompat.CallStyle.forIncomingCall(person, declinePendingIntent, answerPendingIntent)
@@ -841,6 +870,7 @@ class CallService : InCallService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        flipToSilence.stop()
         CallRecorder.stop()
         if (instance == this) instance = null
         serviceScope.cancel()

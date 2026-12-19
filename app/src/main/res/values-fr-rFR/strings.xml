@@ -437,6 +437,8 @@
     <string name="settings_sound_vibrate_on_hangup_supporting">Vibrer lorsque l’appel se termine</string>
     <string name="settings_sound_haptic_scroll">Retour haptique au défilement</string>
     <string name="settings_sound_haptic_scroll_supporting">Vibrer discrètement lors du défilement des listes</string>
+    <string name="settings_sound_flip_to_silence">Retourner pour couper la sonnerie</string>
+    <string name="settings_sound_flip_to_silence_supporting">Posez le téléphone face contre la table pour couper la sonnerie d’un appel entrant</string>
     <string name="settings_sound_vibration_intensity">Intensité des vibrations</string>
     <string name="settings_sound_vibration_intensity_supporting">Régler la force de chaque vibration</string>
     <string name="settings_sound_vibration_intensity_all">Toutes les vibrations</string>

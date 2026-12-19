@@ -60,6 +60,7 @@ fun SoundVibrationScreen(
     var hapticListScroll by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_HAPTIC_LIST_SCROLL, false)) }
     var showIntensityDialog by rememberSaveable { mutableStateOf(false) }
     var showToneVolumeDialog by rememberSaveable { mutableStateOf(false) }
+    var flipToSilence by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_FLIP_TO_SILENCE, false)) }
     var missedCallNotifications by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MISSED_CALL_NOTIFICATIONS, true)) }
 
     AukScaffold(
@@ -171,6 +172,17 @@ fun SoundVibrationScreen(
                         onCheckedChange = {
                             missedCallNotifications = it
                             prefs.setBoolean(PreferenceManager.KEY_MISSED_CALL_NOTIFICATIONS, it)
+                        }
+                    )
+                    AukDivider(Modifier.padding(horizontal = 16.dp))
+                    AukSwitchListItem(
+                        headline = stringResource(R.string.settings_sound_flip_to_silence),
+                        supporting = stringResource(R.string.settings_sound_flip_to_silence_supporting),
+                        leadingIcon = Icons.Outlined.ScreenRotation,
+                        checked = flipToSilence,
+                        onCheckedChange = {
+                            flipToSilence = it
+                            prefs.setBoolean(PreferenceManager.KEY_FLIP_TO_SILENCE, it)
                         }
                     )
                     AukDivider(Modifier.padding(horizontal = 16.dp))

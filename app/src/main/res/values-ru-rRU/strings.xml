@@ -291,6 +291,8 @@
     <string name="settings_sound_vibrate_on_hangup_supporting">Вибрировать при завершении вызова</string>
     <string name="settings_sound_haptic_scroll">Вибрация при прокрутке</string>
     <string name="settings_sound_haptic_scroll_supporting">Легкая вибрация при прокрутке списков</string>
+    <string name="settings_sound_flip_to_silence">Перевернуть для отключения звука</string>
+    <string name="settings_sound_flip_to_silence_supporting">Положите телефон экраном вниз, чтобы отключить звук входящего вызова</string>
     <string name="settings_sound_missed_call_notifications">Уведомления о пропущенных вызовах</string>
     <string name="settings_sound_missed_call_notifications_supporting">Показать уведомления о пропущенных вызовах</string>
     <string name="settings_sound_ringtone_settings">Настройки мелодии звонка</string>

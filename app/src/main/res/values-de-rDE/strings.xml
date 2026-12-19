@@ -286,6 +286,8 @@
     <string name="settings_sound_vibrate_on_hangup_supporting">Vibration bei Ende des Anrufs</string>
     <string name="settings_sound_haptic_scroll">Haptisches Feedback beim Scrollen</string>
     <string name="settings_sound_haptic_scroll_supporting">Leichte Vibration beim Scrollen</string>
+    <string name="settings_sound_flip_to_silence">Umdrehen zum Stummschalten</string>
+    <string name="settings_sound_flip_to_silence_supporting">Das Telefon mit dem Display nach unten ablegen, um einen eingehenden Anruf stummzuschalten</string>
     <string name="settings_sound_missed_call_notifications">Benachrichtigung über verpasste Anrufe</string>
     <string name="settings_sound_missed_call_notifications_supporting">Benachrichtigung über verpasste Anrufe anzeigen</string>
     <string name="settings_sound_ringtone_settings">Klingelton-Einstellungen</string>

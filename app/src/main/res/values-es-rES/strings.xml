@@ -276,6 +276,8 @@
     <string name="settings_sound_vibrate_on_answer_supporting">Vibrar cuando la otra parte conteste</string>
     <string name="settings_sound_vibrate_on_hangup">Vibrar al colgar</string>
     <string name="settings_sound_vibrate_on_hangup_supporting">Vibrar cuando finalice la llamada</string>
+    <string name="settings_sound_flip_to_silence">Girar para silenciar</string>
+    <string name="settings_sound_flip_to_silence_supporting">Coloque el teléfono boca abajo para silenciar una llamada entrante</string>
     <string name="settings_sound_missed_call_notifications">Notificaciones de llamadas perdidas</string>
     <string name="settings_sound_missed_call_notifications_supporting">Mostrar notificaciones de llamadas perdidas</string>
     <string name="settings_sound_ringtone_settings">Ajustes del tono de llamada</string>

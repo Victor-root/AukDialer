@@ -107,6 +107,7 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_sound_haptic_scroll, R.string.settings_sound_haptic_scroll_supporting, Icons.Outlined.Gesture, this))
             add(SettingEntry(R.string.settings_sound_vibration_intensity, R.string.settings_sound_vibration_intensity_supporting, Icons.Outlined.Tune, this))
             add(SettingEntry(R.string.settings_sound_missed_call_notifications, R.string.settings_sound_missed_call_notifications_supporting, Icons.AutoMirrored.Outlined.PhoneMissed, this))
+            add(SettingEntry(R.string.settings_sound_flip_to_silence, R.string.settings_sound_flip_to_silence_supporting, Icons.Outlined.ScreenRotation, this))
             add(SettingEntry(R.string.settings_sound_ringtone_settings, R.string.settings_sound_ringtone_settings_supporting, Icons.Outlined.MusicNote, this))
         }
 
