@@ -519,4 +519,16 @@
         <item quantity="many">%1$d личных контактов</item>
         <item quantity="other">%1$d личного контакта</item>
     </plurals>
+    <string name="number_tag_add">Добавить метку</string>
+    <string name="number_tag_edit">Изменить метку</string>
+    <string name="number_tag_remove">Удалить</string>
+    <string name="number_tag_hint">Короткая заметка, которая показывается с этим номером везде, без сохранения его в контакты.</string>
+    <string name="number_tag_label">Метка</string>
+    <string name="number_tag_keep_for">Срок</string>
+    <string name="number_tag_forever">Всегда</string>
+    <string name="number_tag_day">1 день</string>
+    <string name="number_tag_week">1 неделя</string>
+    <string name="number_tag_month">1 месяц</string>
+    <string name="number_tag_until">До %1$s</string>
+    <string name="number_tag_search_header">Номера с метками</string>
 </resources>

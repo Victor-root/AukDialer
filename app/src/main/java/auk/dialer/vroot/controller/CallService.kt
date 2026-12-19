@@ -1,6 +1,7 @@
 package auk.dialer.vroot.controller
 
 import auk.dialer.vroot.controller.util.PrivacyMask
+import auk.dialer.vroot.controller.util.NumberTagStore
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -59,6 +60,7 @@ class CallService : InCallService() {
     private val contactsRepository: IContactsRepository by inject()
     private val preferenceManager: PreferenceManager by inject()
     private val launcherIconManager: LauncherIconManager by inject()
+    private val numberTags: NumberTagStore by inject()
 
     // Read once per binding: the service lives for the calls in progress, and the icon colour
     // only changes from the app's settings.
@@ -328,6 +330,12 @@ class CallService : InCallService() {
         }
     }
 
+    /** A number that is no contact, followed by its tag when it has one. */
+    private fun withNumberTag(shownNumber: String, number: String, privacy: PrivacyMask): String =
+        runCatching { numberTags.find(number)?.label }.getOrNull()
+            ?.let { "$shownNumber · ${privacy.text(it)}" }
+            ?: shownNumber
+
     private fun handleDisconnect(call: Call, cause: DisconnectCause?) {
         val number = call.details.handle?.schemeSpecificPart ?: ""
         if (call.details.connectTimeMillis != 0L) _connectedCallEnded.tryEmit(Unit)
@@ -474,7 +482,7 @@ class CallService : InCallService() {
         val privacy = PrivacyMask.of(this, preferenceManager)
         val contactName = contact?.name?.let { privacy.name(it) }
             ?: hiddenCallerLabel(this, call.details)
-            ?: privacy.number(number)
+            ?: withNumberTag(privacy.number(number), number, privacy)
         val contactPhoto = getContactBitmap(privacy.photo(contact?.photoUri))
 
         // Which SIM took the call only means something when there is more than one.
@@ -709,7 +717,7 @@ class CallService : InCallService() {
         val privacy = PrivacyMask.of(this, preferenceManager)
         val contactName = when {
             contact != null -> privacy.name(contact.name)
-            else -> hiddenCallerLabel(this, call.details) ?: privacy.number(number)
+            else -> hiddenCallerLabel(this, call.details) ?: withNumberTag(privacy.number(number), number, privacy)
         }
 
         val contactPhoto = getContactBitmap(privacy.photo(contact?.photoUri))

@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.components.rememberContactPageOpener
+import auk.dialer.vroot.controller.util.tagFor
 import auk.dialer.vroot.view.components.AukFloatingActionButton
 import auk.dialer.vroot.view.components.Buttons
 import auk.dialer.vroot.view.components.rememberGlassPage
@@ -425,6 +426,9 @@ fun CallLogFullContent(
         // call with an answered one, and each filter has to see every call in it.
         val logs by viewModel.allCalls.collectAsState()
         val allContacts by contactsVM.allContacts.collectAsState()
+        val tagStore = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.NumberTagStore>()
+        val numberTags by tagStore.tags.collectAsState()
+        LaunchedEffect(tagStore) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { tagStore.load() } }
         val companies = remember(allContacts) {
             allContacts.mapNotNull { contact -> contact.company?.takeIf { it.isNotBlank() }?.let { contact.id to it } }.toMap()
         }
@@ -734,6 +738,11 @@ fun CallLogFullContent(
                                         isFavorite = isFavorite,
                                         icons = callLogIcons,
                                         company = lg.contactId?.let { companies[it] },
+                                        tag = if (lg.contactId == null) {
+                                            remember(lg.number, numberTags) { numberTags?.tagFor(lg.number)?.label }
+                                        } else {
+                                            null
+                                        },
                                         onTileClick = { log ->
                                             if (selectedEntries.isNotEmpty()) {
                                                 onToggleSelection(log)

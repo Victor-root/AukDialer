@@ -853,4 +853,16 @@
     <string name="settings_interface_sheet_position_supporting">D\'où ils s\'ouvrent</string>
     <string name="settings_interface_sheet_top">Haut</string>
     <string name="settings_interface_sheet_bottom">Bas</string>
+    <string name="number_tag_add">Ajouter une étiquette</string>
+    <string name="number_tag_edit">Modifier l\'étiquette</string>
+    <string name="number_tag_remove">Retirer</string>
+    <string name="number_tag_hint">Une courte note affichée avec ce numéro partout où il apparaît, sans l\'enregistrer comme contact.</string>
+    <string name="number_tag_label">Étiquette</string>
+    <string name="number_tag_keep_for">Durée</string>
+    <string name="number_tag_forever">Toujours</string>
+    <string name="number_tag_day">1 jour</string>
+    <string name="number_tag_week">1 semaine</string>
+    <string name="number_tag_month">1 mois</string>
+    <string name="number_tag_until">Jusqu\'au %1$s</string>
+    <string name="number_tag_search_header">Numéros étiquetés</string>
 </resources>

@@ -104,6 +104,7 @@ import auk.dialer.vroot.controller.CallService
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.view.components.AukSelectionDialog
 import auk.dialer.vroot.view.components.ContactCompany
+import auk.dialer.vroot.view.components.NumberTagText
 import auk.dialer.vroot.view.theme.callColors
 import auk.dialer.vroot.view.theme.aukAvatarShape
 import kotlinx.coroutines.delay
@@ -124,7 +125,8 @@ fun ExpressiveCallScreen(
     audioState: CallAudioState?,
     initialConnectTime: Long = 0L,
     backgroundUri: String? = null,
-    company: String? = null
+    company: String? = null,
+    tag: String? = null
 ) {
     val view = LocalView.current
     val context = LocalContext.current
@@ -550,6 +552,15 @@ fun ExpressiveCallScreen(
                         if (!company.isNullOrBlank()) {
                             ContactCompany(
                                 company = company,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
+                        }
+
+                        if (!tag.isNullOrBlank()) {
+                            NumberTagText(
+                                tag = tag,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                                 modifier = Modifier.padding(top = 6.dp)

@@ -33,6 +33,7 @@ val appModule = module {
             .build()
     }
     single { get<AukDatabase>().privateContactDao() }
+    single { auk.dialer.vroot.controller.util.NumberTagStore(get<AukDatabase>().numberTagDao()) }
 
     single<IContactsRepository> {
         ContactsRepository(androidContext(), get())

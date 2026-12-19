@@ -517,4 +517,16 @@
         <item quantity="many">%1$d kontaktów prywatnych</item>
         <item quantity="other">%1$d kontaktu prywatnego</item>
     </plurals>
+    <string name="number_tag_add">Dodaj etykietę</string>
+    <string name="number_tag_edit">Edytuj etykietę</string>
+    <string name="number_tag_remove">Usuń</string>
+    <string name="number_tag_hint">Krótka notatka wyświetlana przy tym numerze wszędzie, gdzie się pojawia, bez zapisywania go jako kontaktu.</string>
+    <string name="number_tag_label">Etykieta</string>
+    <string name="number_tag_keep_for">Czas trwania</string>
+    <string name="number_tag_forever">Zawsze</string>
+    <string name="number_tag_day">1 dzień</string>
+    <string name="number_tag_week">1 tydzień</string>
+    <string name="number_tag_month">1 miesiąc</string>
+    <string name="number_tag_until">Do %1$s</string>
+    <string name="number_tag_search_header">Numery z etykietą</string>
 </resources>

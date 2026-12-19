@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,6 +29,24 @@ fun ContactCompany(
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier
+) = IconLabel(company, Icons.Outlined.Business, style, color, modifier)
+
+/** The tag set on a number that is not a contact, after a label icon sized to the text. */
+@Composable
+fun NumberTagText(
+    tag: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier
+) = IconLabel(tag, Icons.AutoMirrored.Outlined.Label, style, color, modifier)
+
+@Composable
+private fun IconLabel(
+    text: String,
+    icon: ImageVector,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier
 ) {
     val iconSize = with(LocalDensity.current) { style.fontSize.toDp() * 1.15f }
     Row(
@@ -34,8 +54,8 @@ fun ContactCompany(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Icon(Icons.Outlined.Business, contentDescription = null, tint = color, modifier = Modifier.size(iconSize))
-        Text(text = LocalPrivacyMask.current.text(company), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(iconSize))
+        Text(text = LocalPrivacyMask.current.text(text), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

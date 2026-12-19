@@ -1,5 +1,11 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.controller.util.tagFor
+import auk.dialer.vroot.modal.db.NumberTagEntity
+import auk.dialer.vroot.view.components.NumberTagDialog
+import auk.dialer.vroot.view.components.NumberTagText
+import auk.dialer.vroot.view.components.numberTagUntil
+import androidx.compose.material.icons.automirrored.outlined.Label
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.Manifest
@@ -223,6 +229,14 @@ fun ContactDetailsScreen(
         }
     }
 
+    // A number that is no contact can carry a tag of its own.
+    val tagStore = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.NumberTagStore>()
+    val numberTags by tagStore.tags.collectAsState()
+    LaunchedEffect(tagStore) { withContext(Dispatchers.IO) { tagStore.load() } }
+    val taggableNumber = phoneNumber?.takeIf { fullContact == null && !isVoicemailEntry && it != unknownLabel && it.isNotEmpty() }
+    val numberTag = remember(taggableNumber, numberTags) { numberTags?.tagFor(taggableNumber) }
+    var showTagDialog by remember { mutableStateOf(false) }
+
     var blockedVersion by remember { mutableIntStateOf(0) }
     val knownNumbers = remember(fullContact, phoneNumber) {
         ((fullContact?.phoneNumbers ?: emptyList()) + listOfNotNull(phoneNumber)).distinct()
@@ -428,6 +442,21 @@ fun ContactDetailsScreen(
         }
     }
 
+    if (showTagDialog && taggableNumber != null) {
+        NumberTagDialog(
+            current = numberTag,
+            onDismissRequest = { showTagDialog = false },
+            onSave = { label, duration ->
+                showTagDialog = false
+                scope.launch(Dispatchers.IO) { tagStore.set(taggableNumber, label, duration) }
+            },
+            onRemove = {
+                showTagDialog = false
+                scope.launch(Dispatchers.IO) { tagStore.remove(taggableNumber) }
+            }
+        )
+    }
+
     if (showQrDialog) {
         AukDialog(
             onDismissRequest = { showQrDialog = false },
@@ -582,6 +611,13 @@ fun ContactDetailsScreen(
                             }
                             fullContact?.company?.takeIf { it.isNotBlank() }?.let { company ->
                                 ContactCompanyPill(company, modifier = Modifier.padding(top = 12.dp))
+                            }
+                            if (taggableNumber != null) {
+                                NumberTagHeader(
+                                    tag = numberTag,
+                                    onClick = { showTagDialog = true },
+                                    modifier = Modifier.padding(top = 12.dp)
+                                )
                             }
                         }
                     }
@@ -822,6 +858,14 @@ fun ContactDetailsScreen(
                                                 )
                                             },
                                             leadingIcon = { Icon(Icons.Default.PersonAdd, null) }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(if (numberTag == null) R.string.number_tag_add else R.string.number_tag_edit)) },
+                                            onClick = {
+                                                showMenu = false
+                                                showTagDialog = true
+                                            },
+                                            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Label, null) }
                                         )
                                         DropdownMenuItem(
                                             text = { Text(stringResource(R.string.contact_copy_to_clipboard)) },
@@ -1129,6 +1173,42 @@ fun ContactDetailsScreen(
                     item { Spacer(modifier = Modifier.height(100.dp)) }
                 }
             }
+        }
+    }
+}
+
+/** A number's tag in a pill, with when it ends, or the button that adds one. */
+@Composable
+private fun NumberTagHeader(tag: NumberTagEntity?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    if (tag == null) {
+        TextButton(onClick = onClick, modifier = modifier) {
+            Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.number_tag_add))
+        }
+        return
+    }
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Surface(
+            onClick = onClick,
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        ) {
+            NumberTagText(
+                tag = tag.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+            )
+        }
+        tag.expiresAt?.let { end ->
+            Text(
+                text = numberTagUntil(end),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp)
+            )
         }
     }
 }

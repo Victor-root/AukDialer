@@ -5,9 +5,10 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [PrivateContactEntity::class], version = 3, exportSchema = true)
+@Database(entities = [PrivateContactEntity::class, NumberTagEntity::class], version = 4, exportSchema = true)
 abstract class AukDatabase : RoomDatabase() {
     abstract fun privateContactDao(): PrivateContactDao
+    abstract fun numberTagDao(): NumberTagDao
 
     companion object {
         /**
@@ -19,6 +20,12 @@ abstract class AukDatabase : RoomDatabase() {
             object : Migration(2, 3) {
                 override fun migrate(db: SupportSQLiteDatabase) {
                     db.execSQL("ALTER TABLE private_contacts ADD COLUMN company TEXT")
+                }
+            },
+            // Tags on numbers that are not contacts.
+            object : Migration(3, 4) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `number_tags` (`number` TEXT NOT NULL, `label` TEXT NOT NULL, `expiresAt` INTEGER, PRIMARY KEY(`number`))")
                 }
             }
         )

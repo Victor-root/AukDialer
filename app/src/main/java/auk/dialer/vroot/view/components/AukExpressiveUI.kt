@@ -764,7 +764,9 @@ fun AukFilterChip(
     isAllFilter: Boolean = false,
     leadingIcon: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
-    onAccentBar: Boolean = false
+    onAccentBar: Boolean = false,
+    // For a chip given a width wider than its label: the label is centred in it.
+    centeredLabel: Boolean = false
 ) {
     val roundness = LocalCardRoundness.current
     val accent = LocalHeaderColor.current
@@ -800,7 +802,9 @@ fun AukFilterChip(
                     MaterialTheme.typography.labelLargeEmphasized
                 } else {
                     MaterialTheme.typography.labelLarge
-                }
+                },
+                textAlign = if (centeredLabel) TextAlign.Center else null,
+                modifier = if (centeredLabel) Modifier.fillMaxWidth() else Modifier
             )
         },
         shapes = FilterChipDefaults.shapes(

@@ -882,4 +882,16 @@
     <string name="settings_interface_sheet_position_supporting">Where they open from</string>
     <string name="settings_interface_sheet_top">Top</string>
     <string name="settings_interface_sheet_bottom">Bottom</string>
+    <string name="number_tag_add">Add a tag</string>
+    <string name="number_tag_edit">Edit the tag</string>
+    <string name="number_tag_remove">Remove</string>
+    <string name="number_tag_hint">A short note shown with this number wherever it appears, without saving it as a contact.</string>
+    <string name="number_tag_label">Tag</string>
+    <string name="number_tag_keep_for">Duration</string>
+    <string name="number_tag_forever">Always</string>
+    <string name="number_tag_day">1 day</string>
+    <string name="number_tag_week">1 week</string>
+    <string name="number_tag_month">1 month</string>
+    <string name="number_tag_until">Until %1$s</string>
+    <string name="number_tag_search_header">Tagged numbers</string>
 </resources>

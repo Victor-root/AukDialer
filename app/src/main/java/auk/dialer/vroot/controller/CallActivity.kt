@@ -54,7 +54,8 @@ private data class CallIdentity(
     val name: String,
     val photoUri: String?,
     val backgroundUri: String?,
-    val company: String? = null
+    val company: String? = null,
+    val tag: String? = null
 )
 
 private data class CachedCallIdentity(
@@ -66,6 +67,7 @@ class CallActivity : ComponentActivity() {
 
     private val contactsRepo: IContactsRepository by inject()
     private val preferenceManager: PreferenceManager by inject()
+    private val numberTags: auk.dialer.vroot.controller.util.NumberTagStore by inject()
     private var proximityWakeLock: PowerManager.WakeLock? = null
     private var isFinishingCall = false
     private val identityCache = mutableMapOf<String, CachedCallIdentity>()
@@ -234,6 +236,7 @@ class CallActivity : ComponentActivity() {
                                 phoneNumber = targetIdentity.number,
                                 photoUri = targetIdentity.photoUri,
                                 company = targetIdentity.company,
+                                tag = targetIdentity.tag,
                                 audioState = audioState,
                                 initialConnectTime = connectTime,
                                 backgroundUri = targetIdentity.backgroundUri
@@ -305,7 +308,12 @@ class CallActivity : ComponentActivity() {
                     ?: hiddenLabel ?: number,
                 photoUri = contact?.photoUri ?: identity.photoUri.takeIf { contactFailed },
                 backgroundUri = background,
-                company = contact?.company ?: identity.company.takeIf { contactFailed }
+                company = contact?.company ?: identity.company.takeIf { contactFailed },
+                tag = if (contact == null && !contactFailed && handle != null) {
+                    withContext(Dispatchers.IO) { numberTags.find(number)?.label }
+                } else {
+                    identity.tag.takeIf { contactFailed }
+                }
             )
             cacheIdentity(number, resolved, settingsState)
             identity = resolved

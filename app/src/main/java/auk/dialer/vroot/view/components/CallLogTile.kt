@@ -143,7 +143,8 @@ fun CallLogTile(
     displayOrder: Int = 0,
     isFavorite: Boolean = false,
     icons: CallLogTileIcons = rememberCallLogTileIcons(),
-    company: String? = null
+    company: String? = null,
+    tag: String? = null
 ) {
     val icon = when (log.type) {
         CallLog.Calls.MISSED_TYPE, CallLog.Calls.REJECTED_TYPE -> icons.missed
@@ -207,19 +208,20 @@ fun CallLogTile(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            // The caller's company after the time; it gives way first when the row is short.
-                            if (!company.isNullOrBlank()) {
-                                Text(
-                                    text = " · ",
-                                    style = AukListItemDefaults.supportingStyle(),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                ContactCompany(
-                                    company = company,
-                                    style = AukListItemDefaults.supportingStyle(),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.weight(1f, fill = false)
-                                )
+                            // The caller's company, or a number's tag, after the time; it gives way first
+                            // when the row is short.
+                            val supportingStyle = AukListItemDefaults.supportingStyle()
+                            val supportingColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            val detailModifier = Modifier.weight(1f, fill = false)
+                            when {
+                                !company.isNullOrBlank() -> {
+                                    Text(text = " · ", style = supportingStyle, color = supportingColor)
+                                    ContactCompany(company, supportingStyle, supportingColor, detailModifier)
+                                }
+                                !tag.isNullOrBlank() -> {
+                                    Text(text = " · ", style = supportingStyle, color = supportingColor)
+                                    NumberTagText(tag, supportingStyle, supportingColor, detailModifier)
+                                }
                             }
                         }
                     },

@@ -33,6 +33,10 @@ import auk.dialer.vroot.controller.util.subtitle
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.ContactsViewModel
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.NumberTagStore
+import auk.dialer.vroot.controller.util.isActive
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import auk.dialer.vroot.view.components.*
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
@@ -143,6 +147,15 @@ private fun ContactSearchResults(
         if (query.isBlank()) emptyList()
         else contacts.asSequence().filter { it.matches(query) }.map { it.contact }.take(50).toList()
     }
+    // Numbers that are no contact, found by their tag.
+    val tagStore = koinInject<NumberTagStore>()
+    val numberTags by tagStore.tags.collectAsState()
+    LaunchedEffect(tagStore) { withContext(Dispatchers.IO) { tagStore.load() } }
+    val taggedNumbers = remember(query, numberTags) {
+        val now = System.currentTimeMillis()
+        if (query.isBlank()) emptyList()
+        else numberTags.orEmpty().filter { it.isActive(now) && it.label.contains(query.trim(), ignoreCase = true) }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.weight(1f)) {
@@ -150,7 +163,7 @@ private fun ContactSearchResults(
                 targetState = when {
                     isLoading && contacts.isEmpty() -> 0
                     query.isBlank() -> 1
-                    filteredContacts.isEmpty() -> 2
+                    filteredContacts.isEmpty() && taggedNumbers.isEmpty() -> 2
                     else -> 3
                 },
                 transitionSpec = {
@@ -171,7 +184,7 @@ private fun ContactSearchResults(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = mainPagePadding(top = 0.dp, bottom = 100.dp)
                         ) {
-                            item {
+                            if (filteredContacts.isNotEmpty()) item {
                                 AukSectionHeader(title = stringResource(R.string.search_results_header), modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                             }
 
@@ -237,6 +250,39 @@ private fun ContactSearchResults(
                                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
                                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                                             )
+                                        }
+                                    }
+                                }
+                            }
+                            if (taggedNumbers.isNotEmpty()) item {
+                                AukSectionHeader(title = stringResource(R.string.number_tag_search_header), modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                            }
+                            itemsIndexed(taggedNumbers, key = { _, tag -> "tag:${tag.number}" }) { index, tag ->
+                                val privacy = LocalPrivacyMask.current
+                                AukExpressiveCardSegment(
+                                    isFirst = index == 0,
+                                    isLast = index == taggedNumbers.lastIndex,
+                                    isCompact = true,
+                                    modifier = Modifier.padding(horizontal = MainPageSideMargin)
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(modifier = Modifier.weight(1f)) {
+                                            AukListItem(
+                                                headline = privacy.number(tag.number),
+                                                supportingContent = {
+                                                    NumberTagText(
+                                                        tag = tag.label,
+                                                        style = AukListItemDefaults.supportingStyle(),
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.padding(top = 2.dp)
+                                                    )
+                                                },
+                                                avatarName = privacy.number(tag.number),
+                                                onClick = { contactPage.open("null", tag.number) }
+                                            )
+                                        }
+                                        IconButton(onClick = { callLauncher.dial(tag.number, null) }) {
+                                            Icon(Icons.Rounded.Call, stringResource(R.string.action_call), tint = MaterialTheme.colorScheme.primary)
                                         }
                                     }
                                 }

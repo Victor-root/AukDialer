@@ -507,4 +507,16 @@
         <item quantity="one">%1$d privater Kontakt</item>
         <item quantity="other">%1$d private Kontakte</item>
     </plurals>
+    <string name="number_tag_add">Etikett hinzufügen</string>
+    <string name="number_tag_edit">Etikett bearbeiten</string>
+    <string name="number_tag_remove">Entfernen</string>
+    <string name="number_tag_hint">Eine kurze Notiz, die überall bei dieser Nummer angezeigt wird, ohne sie als Kontakt zu speichern.</string>
+    <string name="number_tag_label">Etikett</string>
+    <string name="number_tag_keep_for">Dauer</string>
+    <string name="number_tag_forever">Immer</string>
+    <string name="number_tag_day">1 Tag</string>
+    <string name="number_tag_week">1 Woche</string>
+    <string name="number_tag_month">1 Monat</string>
+    <string name="number_tag_until">Bis %1$s</string>
+    <string name="number_tag_search_header">Nummern mit Etikett</string>
 </resources>

@@ -432,4 +432,16 @@
         <item quantity="many">%1$d contactos privados</item>
         <item quantity="other">%1$d contactos privados</item>
     </plurals>
+    <string name="number_tag_add">Añadir una etiqueta</string>
+    <string name="number_tag_edit">Editar la etiqueta</string>
+    <string name="number_tag_remove">Quitar</string>
+    <string name="number_tag_hint">Una nota breve que se muestra con este número allí donde aparezca, sin guardarlo como contacto.</string>
+    <string name="number_tag_label">Etiqueta</string>
+    <string name="number_tag_keep_for">Duración</string>
+    <string name="number_tag_forever">Siempre</string>
+    <string name="number_tag_day">1 día</string>
+    <string name="number_tag_week">1 semana</string>
+    <string name="number_tag_month">1 mes</string>
+    <string name="number_tag_until">Hasta el %1$s</string>
+    <string name="number_tag_search_header">Números etiquetados</string>
 </resources>
