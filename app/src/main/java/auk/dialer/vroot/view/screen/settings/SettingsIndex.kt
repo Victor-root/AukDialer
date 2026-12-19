@@ -20,6 +20,7 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
     Main(R.string.settings_title, null, 0xFFE91E63.toInt()),
     Interface(R.string.settings_interface_headline, Main, 0xFF673AB7.toInt()),
     NavigationBar(R.string.settings_bottom_nav_title, Interface),
+    NavigationStyles(R.string.settings_navigation_styles, Interface),
     Sound(R.string.settings_sound_vibration_headline, Main, 0xFFFF9800.toInt()),
     Calls(R.string.settings_call_settings_headline, Main, 0xFF4CAF50.toInt()),
     SpeedDial(R.string.settings_call_speed_dial, Calls),
@@ -41,6 +42,7 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
             Main -> null
             Interface -> InterfaceScreenDestination
             NavigationBar -> BottomNavScreenDestination
+            NavigationStyles -> NavigationStylesScreenDestination
             Sound -> SoundVibrationScreenDestination
             Calls -> CallAccountsScreenDestination
             SpeedDial -> SpeedDialScreenDestination

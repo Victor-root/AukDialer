@@ -668,6 +668,18 @@
     <string name="favorites_expand">Expand favorites</string>
 
     <!-- Bottom navigation layout -->
+    <string name="settings_navigation_styles">Styles</string>
+    <string name="settings_navigation_styles_summary">Header and bottom bar styles</string>
+    <string name="settings_top_bar_style">Header</string>
+    <string name="settings_bar_style_attached">Attached</string>
+    <string name="settings_top_bar_style_floating">Floating</string>
+    <string name="settings_top_bar_style_minimal">Minimal</string>
+    <string name="settings_bottom_nav_style_floating">Floating split dock</string>
+    <string name="settings_bottom_nav_style_side_menu">Turn off the side menu to use the bottom bar.</string>
+    <string name="settings_navigation_styles_glass">Glass effect already makes attached bars float. Floating makes the header more compact or separates the dialpad from the tabs.</string>
+    <string name="settings_navigation_styles_overflow">Open More to see all tabs when they do not fit.</string>
+    <string name="settings_navigation_styles_sample">Recents example</string>
+
     <string name="settings_bottom_nav_title">Bottom navigation</string>
     <string name="settings_bottom_nav_supporting">Reorder, show or hide the navigation buttons</string>
     <string name="settings_bottom_nav_description">Drag order and visibility of the buttons at the bottom of the app. At least one button has to stay visible.</string>

@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -80,6 +81,7 @@ import auk.dialer.vroot.view.theme.LocalOnHeaderColor
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.ramcosta.composedestinations.navigation.EmptyDestinationsNavigator
 import org.koin.compose.koinInject
 
 private val TopBarActionButtonSize = 44.dp
@@ -106,6 +108,7 @@ fun TopBar(
     val prefs = koinInject<PreferenceManager>()
     val filtersVisible by prefs.showHeaderFilters.collectAsState()
     val hasFilters = filters != null
+    val preview = navigator === EmptyDestinationsNavigator
     // Under the row: the filter row, or the gap it leaves when hidden, or 12dp on a tab without one.
     val inGlassHeader = LocalInGlassHeader.current
     val compact = style != PreferenceManager.TOP_BAR_ATTACHED
@@ -148,13 +151,13 @@ fun TopBar(
                         icon = Icons.Default.Search,
                         size = actionSize,
                         contentDescription = stringResource(R.string.top_bar_search_placeholder),
-                        onClick = search::open
+                        onClick = { if (!preview) search.open() }
                     )
 
                     if (hasFilters) {
                         Surface(
                             onClick = {
-                                prefs.setShowHeaderFilters(!filtersVisible)
+                                if (!preview) prefs.setShowHeaderFilters(!filtersVisible)
                             },
                             modifier = Modifier.size(actionSize),
                             shape = CircleShape,
@@ -206,7 +209,7 @@ fun TopBar(
         val minimal = style == PreferenceManager.TOP_BAR_MINIMAL
         val colors = MaterialTheme.colorScheme
         val background = if (minimal) colors.background else glassBarTint()
-        Box {
+        Box(Modifier.background(colors.background)) {
             StatusBarBand()
             val panel = if (minimal) Modifier else Modifier
                 .padding(horizontal = MainPageSideMargin, vertical = 8.dp)
@@ -226,6 +229,7 @@ fun TopBar(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HeaderRow(
     title: String,
@@ -310,7 +314,13 @@ private fun rememberHeaderRowAlpha(search: HeaderSearchState, compact: Boolean =
 
 /** The search field, unrolled over the header row from its right edge while [search] is open. */
 @Composable
-private fun HeaderSearchReveal(search: HeaderSearchState, placeholder: String, padding: PaddingValues, modifier: Modifier, actionSize: Dp = TopBarActionButtonSize) {
+private fun HeaderSearchReveal(
+    search: HeaderSearchState,
+    placeholder: String,
+    padding: PaddingValues,
+    modifier: Modifier,
+    actionSize: Dp = TopBarActionButtonSize
+) {
     AnimatedVisibility(
         visible = search.expanded,
         modifier = modifier,

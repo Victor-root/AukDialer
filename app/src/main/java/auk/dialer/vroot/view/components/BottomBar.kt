@@ -138,8 +138,43 @@ fun BottomBar(
     selectedPage: Int? = null,
     glassBackdrop: Backdrop? = null,
     floating: Boolean = false,
-    onDialpadClick: (() -> Unit)? = null,
-    onOverflowChange: ((Boolean) -> Unit)? = null
+    onDialpadClick: (() -> Unit)? = null
+) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+
+    BottomBarContent(
+        visibleTabs = visibleTabs,
+        selectedPage = if (pagerState == null) null else selectedPage ?: pagerState.currentPage,
+        isCurrentRoute = { route -> currentDestination?.hierarchy?.any { it.route == route } == true },
+        glassBackdrop = glassBackdrop,
+        floating = floating,
+        onDialpadClick = onDialpadClick
+    ) { tab ->
+        if (onPageSelected != null && pagerState != null) {
+            onPageSelected(tab.value)
+        } else {
+            navController.navigate(tab.route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+}
+
+@Composable
+internal fun BottomBarContent(
+    visibleTabs: List<Int>?,
+    selectedPage: Int?,
+    glassBackdrop: Backdrop?,
+    floating: Boolean,
+    onDialpadClick: (() -> Unit)?,
+    onOverflowChange: ((Boolean) -> Unit)? = null,
+    isCurrentRoute: (String) -> Boolean = { false },
+    select: ((NavigationTab) -> Unit)?
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -159,9 +194,6 @@ fun BottomBar(
         )
     }
 
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = navBackStackEntry?.destination
-
     val itemColors = ShortNavigationBarItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
         selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
@@ -171,24 +203,7 @@ fun BottomBar(
         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
-    val selected = if (pagerState != null) {
-        tabs.getOrNull(selectedPage ?: pagerState.currentPage)
-    } else {
-        tabs.firstOrNull { tab -> currentDestination?.hierarchy?.any { it.route == tab.route } == true }
-    }
-    val select: (NavigationTab) -> Unit = { tab ->
-        if (onPageSelected != null && pagerState != null) {
-            onPageSelected(tab.value)
-        } else {
-            navController.navigate(tab.route) {
-                popUpTo(navController.graph.findStartDestination().id) {
-                    saveState = true
-                }
-                launchSingleTop = true
-                restoreState = true
-            }
-        }
-    }
+    val selected = if (selectedPage != null) tabs.getOrNull(selectedPage) else tabs.firstOrNull { isCurrentRoute(it.route) }
 
     BoxWithConstraints {
     if (floating) {
@@ -246,7 +261,7 @@ fun BottomBar(
 private fun NavigationItem(
     tab: NavigationTab,
     isSelected: Boolean,
-    select: (NavigationTab) -> Unit,
+    select: ((NavigationTab) -> Unit)?,
     iconOnly: Boolean,
     itemColors: NavigationItemColors,
     labelWidth: Modifier,
@@ -254,7 +269,7 @@ private fun NavigationItem(
 ) {
     ShortNavigationBarItem(
         selected = isSelected,
-        onClick = { select(tab) },
+        onClick = { select?.invoke(tab) },
         icon = {
             Icon(
                 imageVector = if (isSelected) tab.icon else navigationTabUnselectedIcon(tab.id),
@@ -314,7 +329,7 @@ private fun FloatingBottomBar(
     width: Int,
     tabs: List<NavigationTab>,
     selected: NavigationTab?,
-    select: (NavigationTab) -> Unit,
+    select: ((NavigationTab) -> Unit)?,
     iconOnly: Boolean,
     colors: NavigationItemColors,
     backdrop: Backdrop?,
@@ -406,7 +421,7 @@ private fun FloatingBottomBar(
                             if (current != null) stateDescription = current.label
                         },
                         selected = current != null,
-                        onClick = { choosing = true },
+                        onClick = { if (select != null) choosing = true },
                         icon = { Icon(Icons.Default.MoreHoriz, if (iconOnly) more else null) },
                         label = if (iconOnly) null else ({ Text(more, style = style) }),
                         colors = colors
@@ -416,7 +431,7 @@ private fun FloatingBottomBar(
             if (!fit.stacked && onDialpadClick != null) dialpad()
         }
     }
-    if (choosing) {
+    if (choosing && select != null) {
         AukSelectionDialog(
             onDismissRequest = { choosing = false },
             title = more,
