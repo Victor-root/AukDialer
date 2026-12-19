@@ -59,6 +59,7 @@
     <string name="date_today">Hoy</string>
     <string name="date_yesterday">Ayer</string>
     <string name="nav_contacts">Contactos</string>
+    <string name="nav_more">Más</string>
     <string name="nav_recents">Recientes</string>
     <string name="nav_voicemail">Buzón de voz</string>
     <string name="nav_recordings">Grabaciones</string>
@@ -398,6 +399,18 @@
     <string name="settings_interface_bar_accent_none">Neutro</string>
     <string name="settings_interface_hide_header">Ocultar el encabezado al desplazarse</string>
     <string name="settings_interface_hide_header_supporting">El encabezado desaparece al bajar por una lista y vuelve al subir. Si se desactiva, permanece fijo.</string>
+    <string name="settings_navigation_styles">Estilos</string>
+    <string name="settings_navigation_styles_summary">Estilos de las barras superior e inferior</string>
+    <string name="settings_top_bar_style">Barra superior</string>
+    <string name="settings_bar_style_attached">Anclada</string>
+    <string name="settings_top_bar_style_floating">Flotante</string>
+    <string name="settings_top_bar_style_minimal">Minimalista</string>
+    <string name="settings_bottom_nav_style_floating">Barra flotante dividida</string>
+    <string name="settings_bottom_nav_style_side_menu">Desactive el menú lateral para usar la barra inferior.</string>
+    <string name="settings_navigation_styles_glass">Con el efecto cristal, las barras ancladas ya flotan. El estilo flotante compacta la barra superior o separa el teclado de las pestañas.</string>
+    <string name="settings_navigation_styles_overflow">Si no caben todas las pestañas, pulse Más para verlas todas.</string>
+    <string name="settings_navigation_styles_sample">Ejemplo de llamadas recientes</string>
+
     <string name="settings_interface_glass_effect">Efecto cristal</string>
     <string name="settings_interface_glass_effect_supporting">Encabezado, barra inferior, menús, botones flotantes y pantalla de llamada en cristal, sobre lo que hay detrás</string>
     <!-- Settings > Sound & Vibration -->

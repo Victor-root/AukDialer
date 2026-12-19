@@ -60,6 +60,7 @@
     <string name="date_today">Aujourd’hui</string>
     <string name="date_yesterday">Hier</string>
     <string name="nav_contacts">Contacts</string>
+    <string name="nav_more">Plus</string>
     <string name="nav_recents">Récents</string>
     <string name="nav_voicemail">Messagerie</string>
     <string name="nav_recordings">Enregistrements</string>
@@ -428,6 +429,18 @@
     <string name="settings_interface_bar_accent_none">Neutre</string>
     <string name="settings_interface_hide_header">Masquer l’en-tête au défilement</string>
     <string name="settings_interface_hide_header_supporting">L’en-tête disparaît en descendant dans une liste et revient en remontant. Désactivé, il reste en place.</string>
+    <string name="settings_navigation_styles">Styles</string>
+    <string name="settings_navigation_styles_summary">Styles des barres du haut et du bas</string>
+    <string name="settings_top_bar_style">Barre du haut</string>
+    <string name="settings_bar_style_attached">Ancrée</string>
+    <string name="settings_top_bar_style_floating">Flottante</string>
+    <string name="settings_top_bar_style_minimal">Minimaliste</string>
+    <string name="settings_bottom_nav_style_floating">Barre flottante divisée</string>
+    <string name="settings_bottom_nav_style_side_menu">Désactivez le menu latéral pour utiliser la barre du bas.</string>
+    <string name="settings_navigation_styles_glass">Avec l’effet verre, même les barres ancrées flottent. Le style flottant rend la barre du haut plus compacte ou sépare le clavier des onglets.</string>
+    <string name="settings_navigation_styles_overflow">Si la place manque, appuyez sur Plus pour voir tous les onglets.</string>
+    <string name="settings_navigation_styles_sample">Exemple d’appels récents</string>
+
     <string name="settings_interface_glass_effect">Effet verre</string>
     <string name="settings_interface_glass_effect_supporting">En-tête, barre du bas, menus, boutons flottants et écran d’appel en verre, au-dessus de ce qu’il y a derrière</string>
     <!-- Settings > Sound & Vibration -->
