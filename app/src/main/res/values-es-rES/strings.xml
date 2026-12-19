@@ -456,4 +456,5 @@
     <string name="settings_interface_settings_icon_shape_rounded">Cuadrado redondeado</string>
     <string name="settings_interface_call_button_color">Color del botón de llamada</string>
     <string name="settings_interface_call_button_color_supporting">Color de los botones de llamada en las listas y en el teclado</string>
+    <string name="settings_private_manage_hint">Guardados solo en esta aplicación, fuera del alcance de otras aplicaciones</string>
 </resources>

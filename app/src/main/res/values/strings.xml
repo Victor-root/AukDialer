@@ -577,7 +577,7 @@
     <string name="private_contacts_pick_button">Pick contacts to make private</string>
     <string name="private_contacts_pick_short_button">Pick contacts</string>
     <string name="settings_private_empty">No private contacts found</string>
-    <string name="settings_private_manage_hint">Manage your encrypted local contacts</string>
+    <string name="settings_private_manage_hint">Kept only in this app, out of other apps\' reach</string>
 
     <!-- Settings > Speed dial -->
     <string name="settings_speed_dial_title">Speed dial</string>

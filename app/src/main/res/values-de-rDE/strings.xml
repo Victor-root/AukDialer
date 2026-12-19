@@ -372,7 +372,7 @@
     <!-- Settings > Private contacts -->
     <string name="settings_private_title">Private Kontakte</string>
     <string name="settings_private_empty">Keine privaten Kontakte gefunden</string>
-    <string name="settings_private_manage_hint">Ihre verschlüsselten lokalen Kontakte verwalten</string>
+    <string name="settings_private_manage_hint">Nur in dieser App gespeichert, für andere Apps nicht sichtbar</string>
     <!-- Settings > Speed dial -->
     <string name="settings_speed_dial_title">Schnellwahl</string>
     <string name="settings_speed_dial_enable">Schnellwahl aktivieren</string>

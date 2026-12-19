@@ -376,7 +376,7 @@
     <!-- Settings > Private contacts -->
     <string name="settings_private_title">Prywatne kontakty</string>
     <string name="settings_private_empty">Nie znaleziono prywatnych kontaktów</string>
-    <string name="settings_private_manage_hint">Zarządzaj swoimi szyfrowanymi kontaktami lokalnymi</string>
+    <string name="settings_private_manage_hint">Przechowywane tylko w tej aplikacji, niedostępne dla innych aplikacji</string>
     <!-- Settings > Speed dial -->
     <string name="settings_speed_dial_title">Szybkie wybieranie</string>
     <string name="settings_speed_dial_enable">Włącz szybkie wybieranie</string>

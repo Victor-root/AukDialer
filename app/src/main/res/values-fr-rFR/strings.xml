@@ -540,7 +540,7 @@
     <string name="private_contacts_pick_button">Choisir des contacts à rendre privés</string>
     <string name="private_contacts_pick_short_button">Choisir des contacts</string>
     <string name="settings_private_empty">Aucun contact privé trouvé</string>
-    <string name="settings_private_manage_hint">Gérez vos contacts locaux chiffrés</string>
+    <string name="settings_private_manage_hint">Gardés uniquement dans l’application, hors de portée des autres applications</string>
     <!-- Settings > Speed dial -->
     <string name="settings_speed_dial_title">Numérotation rapide</string>
     <string name="settings_speed_dial_enable">Activer la numérotation rapide</string>

@@ -378,7 +378,7 @@
     <!-- Settings > Private contacts -->
     <string name="settings_private_title">Личные контакты</string>
     <string name="settings_private_empty">Личные контакты не найдены</string>
-    <string name="settings_private_manage_hint">Управление зашифрованными локальными контактами</string>
+    <string name="settings_private_manage_hint">Хранятся только в этом приложении, недоступны другим приложениям</string>
     <!-- Settings > Speed dial -->
     <string name="settings_speed_dial_title">Быстрый набор</string>
     <string name="settings_speed_dial_enable">Включить быстрый набор</string>
