@@ -12,7 +12,9 @@ import androidx.room.Query
 data class NumberTagEntity(
     @PrimaryKey val number: String,
     val label: String,
-    val expiresAt: Long? = null
+    val expiresAt: Long? = null,
+    /** The seed of its colour, from [NumberTagColors]; none for the theme's own. */
+    val color: Int? = null
 )
 
 @Dao

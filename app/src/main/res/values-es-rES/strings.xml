@@ -444,4 +444,6 @@
     <string name="number_tag_month">1 mes</string>
     <string name="number_tag_until">Hasta el %1$s</string>
     <string name="number_tag_search_header">Números etiquetados</string>
+    <string name="number_tag_color">Color</string>
+    <string name="number_tag_color_default">Color del tema</string>
 </resources>

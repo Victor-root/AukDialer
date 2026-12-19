@@ -30,6 +30,7 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.formatDate
 import auk.dialer.vroot.controller.util.formatTime
 import auk.dialer.vroot.modal.data.CallLogEntry
+import auk.dialer.vroot.modal.db.NumberTagEntity
 
 @Composable
 fun CallLogTileSimple(
@@ -144,7 +145,7 @@ fun CallLogTile(
     isFavorite: Boolean = false,
     icons: CallLogTileIcons = rememberCallLogTileIcons(),
     company: String? = null,
-    tag: String? = null
+    tag: NumberTagEntity? = null
 ) {
     val icon = when (log.type) {
         CallLog.Calls.MISSED_TYPE, CallLog.Calls.REJECTED_TYPE -> icons.missed
@@ -218,9 +219,9 @@ fun CallLogTile(
                                     Text(text = " · ", style = supportingStyle, color = supportingColor)
                                     ContactCompany(company, supportingStyle, supportingColor, detailModifier)
                                 }
-                                !tag.isNullOrBlank() -> {
+                                tag != null -> {
                                     Text(text = " · ", style = supportingStyle, color = supportingColor)
-                                    NumberTagText(tag, supportingStyle, supportingColor, detailModifier)
+                                    NumberTagText(tag.label, supportingStyle, rememberTagTones(tag.color)?.text ?: supportingColor, detailModifier)
                                 }
                             }
                         }

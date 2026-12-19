@@ -290,6 +290,20 @@ fun accentColorFromSeed(seedArgb: Int): Color {
     return toneColor(ACCENT_TONE, seed[1].coerceIn(0f, SEED_CHROMA_MAX), seed[2])
 }
 
+/** A number tag's colours from its seed: [text] on the app's surface, [container] and [onContainer] for its pill. */
+class TagTones(val text: Color, val container: Color, val onContainer: Color)
+
+fun tagTonesFromSeed(seedArgb: Int, darkTheme: Boolean): TagTones {
+    val seed = colorToLch(Color(seedArgb))
+    val chroma = seed[1].coerceIn(0f, SEED_CHROMA_MAX)
+    val hue = seed[2]
+    return if (darkTheme) {
+        TagTones(toneColor(80f, chroma, hue), toneColor(30f, chroma, hue), toneColor(90f, chroma, hue))
+    } else {
+        TagTones(toneColor(40f, chroma, hue), toneColor(90f, chroma, hue), toneColor(30f, chroma, hue))
+    }
+}
+
 fun aukColorSchemeFromSeed(seedArgb: Int, darkTheme: Boolean): ColorScheme {
     val seed = colorToLch(Color(seedArgb))
     val hue = seed[2]

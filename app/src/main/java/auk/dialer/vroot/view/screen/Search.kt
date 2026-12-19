@@ -273,7 +273,7 @@ private fun ContactSearchResults(
                                                     NumberTagText(
                                                         tag = tag.label,
                                                         style = AukListItemDefaults.supportingStyle(),
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        color = rememberTagTones(tag.color)?.text ?: MaterialTheme.colorScheme.onSurfaceVariant,
                                                         modifier = Modifier.padding(top = 2.dp)
                                                     )
                                                 },

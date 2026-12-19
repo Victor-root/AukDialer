@@ -23,6 +23,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.NumberTagDuration
+import auk.dialer.vroot.controller.util.NumberTagColors
+import auk.dialer.vroot.controller.util.LauncherIconManager
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringArrayResource
 import auk.dialer.vroot.modal.db.NumberTagEntity
 import android.text.format.DateUtils
 import androidx.compose.ui.platform.LocalContext
@@ -37,10 +41,11 @@ const val NumberTagMaxLength = 30
 fun NumberTagDialog(
     current: NumberTagEntity?,
     onDismissRequest: () -> Unit,
-    onSave: (String, NumberTagDuration?) -> Unit,
+    onSave: (String, NumberTagDuration?, Int?) -> Unit,
     onRemove: () -> Unit
 ) {
     var label by rememberSaveable { mutableStateOf(current?.label.orEmpty()) }
+    var color by rememberSaveable { mutableStateOf(current?.color) }
     var duration by rememberSaveable {
         mutableStateOf(if (current?.expiresAt != null) null else NumberTagDuration.Forever)
     }
@@ -51,7 +56,7 @@ fun NumberTagDialog(
         supportingText = stringResource(R.string.number_tag_hint),
         confirmAction = AukDialogAction(
             stringResource(R.string.action_save),
-            { onSave(label, duration) },
+            { onSave(label, duration, color) },
             enabled = label.isNotBlank()
         ),
         dismissAction = if (current == null) {
@@ -71,6 +76,35 @@ fun NumberTagDialog(
             singleLine = true,
             shape = RoundedCornerShape(16.dp)
         )
+        Text(
+            text = stringResource(R.string.number_tag_color),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        val paletteNames = stringArrayResource(R.array.palette_color_names)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            maxItemsInEachRow = 5
+        ) {
+            // The theme's own colour first: a tag with none follows the theme.
+            AukColorSwatch(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                selected = color == null,
+                onClick = { color = null },
+                icon = Icons.AutoMirrored.Outlined.Label,
+                name = stringResource(R.string.number_tag_color_default)
+            )
+            NumberTagColors.forEach { seed ->
+                AukColorSwatch(
+                    color = rememberTagTones(seed).text,
+                    selected = color == seed,
+                    onClick = { color = seed },
+                    name = paletteNames.getOrNull(LauncherIconManager.ICONS.indexOfFirst { it.color == seed })
+                )
+            }
+        }
         Text(
             text = stringResource(R.string.number_tag_keep_for),
             style = MaterialTheme.typography.titleSmall,

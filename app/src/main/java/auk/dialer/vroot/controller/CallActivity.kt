@@ -48,6 +48,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
+import auk.dialer.vroot.modal.db.NumberTagEntity
 
 private data class CallIdentity(
     val number: String,
@@ -55,7 +56,7 @@ private data class CallIdentity(
     val photoUri: String?,
     val backgroundUri: String?,
     val company: String? = null,
-    val tag: String? = null
+    val tag: NumberTagEntity? = null
 )
 
 private data class CachedCallIdentity(
@@ -310,7 +311,7 @@ class CallActivity : ComponentActivity() {
                 backgroundUri = background,
                 company = contact?.company ?: identity.company.takeIf { contactFailed },
                 tag = if (contact == null && !contactFailed && handle != null) {
-                    withContext(Dispatchers.IO) { numberTags.find(number)?.label }
+                    withContext(Dispatchers.IO) { numberTags.find(number) }
                 } else {
                     identity.tag.takeIf { contactFailed }
                 }

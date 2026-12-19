@@ -894,4 +894,6 @@
     <string name="number_tag_month">1 month</string>
     <string name="number_tag_until">Until %1$s</string>
     <string name="number_tag_search_header">Tagged numbers</string>
+    <string name="number_tag_color">Colour</string>
+    <string name="number_tag_color_default">Theme colour</string>
 </resources>

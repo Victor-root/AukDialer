@@ -739,7 +739,7 @@ fun CallLogFullContent(
                                         icons = callLogIcons,
                                         company = lg.contactId?.let { companies[it] },
                                         tag = if (lg.contactId == null) {
-                                            remember(lg.number, numberTags) { numberTags?.tagFor(lg.number)?.label }
+                                            remember(lg.number, numberTags) { numberTags?.tagFor(lg.number) }
                                         } else {
                                             null
                                         },

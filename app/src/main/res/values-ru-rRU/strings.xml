@@ -531,4 +531,6 @@
     <string name="number_tag_month">1 месяц</string>
     <string name="number_tag_until">До %1$s</string>
     <string name="number_tag_search_header">Номера с метками</string>
+    <string name="number_tag_color">Цвет</string>
+    <string name="number_tag_color_default">Цвет темы</string>
 </resources>

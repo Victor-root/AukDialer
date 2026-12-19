@@ -519,4 +519,6 @@
     <string name="number_tag_month">1 Monat</string>
     <string name="number_tag_until">Bis %1$s</string>
     <string name="number_tag_search_header">Nummern mit Etikett</string>
+    <string name="number_tag_color">Farbe</string>
+    <string name="number_tag_color_default">Farbe des Designs</string>
 </resources>

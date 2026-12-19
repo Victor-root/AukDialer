@@ -7,6 +7,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.TimeUnit
 
+/** The colours a tag can take, as seeds: a few far apart, from the app's palette. */
+val NumberTagColors: List<Int> = listOf(
+    0xFFD32F2F, 0xFFFF9800, 0xFFE6C400, 0xFF4CAF50, 0xFF009688,
+    0xFF2196F3, 0xFF3F51B5, 0xFFE91E63, 0xFF795548
+).map { it.toInt() }
+
 /** How long a new tag lasts. */
 enum class NumberTagDuration(val millis: Long?) {
     Forever(null),
@@ -36,12 +42,12 @@ class NumberTagStore(private val dao: NumberTagDao) {
         (_tags.value ?: load()).tagFor(number, now)
 
     /** Off the main thread. A null [duration] keeps the end the number's tag already has. */
-    fun set(number: String, label: String, duration: NumberTagDuration?) {
+    fun set(number: String, label: String, duration: NumberTagDuration?, color: Int?) {
         val now = System.currentTimeMillis()
         val existing = load().tagFor(number, now)
         existing?.let { dao.delete(it.number) }
         val expiresAt = if (duration == null) existing?.expiresAt else duration.millis?.let { now + it }
-        val tag = NumberTagEntity(number, label.trim(), expiresAt)
+        val tag = NumberTagEntity(number, label.trim(), expiresAt, color)
         dao.upsert(tag)
         _tags.value = load().filterNot { it.number == existing?.number || it.number == number } + tag
     }

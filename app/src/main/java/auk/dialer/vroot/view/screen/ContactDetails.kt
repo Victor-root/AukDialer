@@ -5,6 +5,7 @@ import auk.dialer.vroot.modal.db.NumberTagEntity
 import auk.dialer.vroot.view.components.NumberTagDialog
 import auk.dialer.vroot.view.components.NumberTagText
 import auk.dialer.vroot.view.components.numberTagUntil
+import auk.dialer.vroot.view.components.rememberTagTones
 import androidx.compose.material.icons.automirrored.outlined.Label
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.view.components.LocalPrivacyMask
@@ -446,9 +447,9 @@ fun ContactDetailsScreen(
         NumberTagDialog(
             current = numberTag,
             onDismissRequest = { showTagDialog = false },
-            onSave = { label, duration ->
+            onSave = { label, duration, color ->
                 showTagDialog = false
-                scope.launch(Dispatchers.IO) { tagStore.set(taggableNumber, label, duration) }
+                scope.launch(Dispatchers.IO) { tagStore.set(taggableNumber, label, duration, color) }
             },
             onRemove = {
                 showTagDialog = false
@@ -1188,17 +1189,19 @@ private fun NumberTagHeader(tag: NumberTagEntity?, onClick: () -> Unit, modifier
         }
         return
     }
+    val tones = rememberTagTones(tag.color)
+    val onContainer = tones?.onContainer ?: MaterialTheme.colorScheme.onSecondaryContainer
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(
             onClick = onClick,
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            color = tones?.container ?: MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = onContainer
         ) {
             NumberTagText(
                 tag = tag.label,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = onContainer,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
             )
         }

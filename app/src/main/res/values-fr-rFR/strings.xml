@@ -865,4 +865,6 @@
     <string name="number_tag_month">1 mois</string>
     <string name="number_tag_until">Jusqu\'au %1$s</string>
     <string name="number_tag_search_header">Numéros étiquetés</string>
+    <string name="number_tag_color">Couleur</string>
+    <string name="number_tag_color_default">Couleur du thème</string>
 </resources>

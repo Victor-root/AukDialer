@@ -16,6 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.runtime.remember
+import auk.dialer.vroot.view.theme.TagTones
+import auk.dialer.vroot.view.theme.tagTonesFromSeed
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -37,8 +41,19 @@ fun NumberTagText(
     tag: String,
     style: TextStyle,
     color: Color,
-    modifier: Modifier = Modifier
-) = IconLabel(tag, Icons.AutoMirrored.Outlined.Label, style, color, modifier)
+    modifier: Modifier = Modifier,
+    iconColor: Color = color
+) = IconLabel(tag, Icons.AutoMirrored.Outlined.Label, style, color, modifier, iconColor)
+
+/** The colours of a tag's [seed], for the theme in use; none for a tag in the theme's own. */
+@Composable
+fun rememberTagTones(seed: Int?): TagTones? = seed?.let { rememberTagTones(it) }
+
+@Composable
+fun rememberTagTones(seed: Int): TagTones {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    return remember(seed, dark) { tagTonesFromSeed(seed, dark) }
+}
 
 @Composable
 private fun IconLabel(
@@ -46,7 +61,8 @@ private fun IconLabel(
     icon: ImageVector,
     style: TextStyle,
     color: Color,
-    modifier: Modifier
+    modifier: Modifier,
+    iconColor: Color = color
 ) {
     val iconSize = with(LocalDensity.current) { style.fontSize.toDp() * 1.15f }
     Row(
@@ -54,7 +70,7 @@ private fun IconLabel(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(iconSize))
+        Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(iconSize))
         Text(text = LocalPrivacyMask.current.text(text), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
