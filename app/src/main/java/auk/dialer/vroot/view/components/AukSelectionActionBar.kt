@@ -50,7 +50,7 @@ fun AukSelectionActionBar(
                     if (inGlassHeader) {
                         Modifier
                     } else if (glassBackdrop == null) {
-                        Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        Modifier.padding(vertical = 8.dp)
                     } else {
                         // Floating: clear of the navigation bar, and of the screen's edges.
                         Modifier
@@ -67,7 +67,12 @@ fun AukSelectionActionBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = if (inGlassHeader) 8.dp else 4.dp),
+                    // In the accent band the close and action buttons sit where a top bar's would, by the
+                    // screen's edges; in a floating bar the bar's own rounded ends keep them in.
+                    .padding(
+                        horizontal = if (glassBackdrop == null && !inGlassHeader) 4.dp else 8.dp,
+                        vertical = if (inGlassHeader) 8.dp else 4.dp
+                    ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onClearSelection) {

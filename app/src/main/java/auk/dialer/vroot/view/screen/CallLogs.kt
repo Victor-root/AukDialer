@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.modal.data.taggableNumbers
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.provider.CallLog
 import androidx.activity.compose.BackHandler
@@ -138,7 +139,9 @@ fun CallLogFullScreen(
                                     auk.dialer.vroot.controller.util.BlockedNumbersManager.block(context, entry.number)
                                 }
                                 selectedEntries = emptySet()
-                            }
+                            },
+                            tagNumbers = remember(selectedEntries) { selectedEntries.taggableNumbers() },
+                            onTagged = { selectedEntries = emptySet() }
                         )
                     }
                 }

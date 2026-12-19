@@ -25,6 +25,11 @@ data class CallLogEntry(
     val count: Int get() = types.size.coerceAtLeast(1)
 }
 
+/** The numbers of these calls when none is a contact's or withheld: they can then be tagged together. */
+fun Collection<CallLogEntry>.taggableNumbers(): List<String> =
+    if (isEmpty() || any { it.number.isEmpty() || it.contactId != null }) emptyList()
+    else map { it.number }.distinct()
+
 /**
  * Folds back-to-back calls with the same number on the same day into one row, the newest call's,
  * which carries the types and ids of all of them. A row never spans days: the list files each row

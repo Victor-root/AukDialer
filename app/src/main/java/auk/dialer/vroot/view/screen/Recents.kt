@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.modal.data.taggableNumbers
 import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.controller.util.tagFor
 import auk.dialer.vroot.view.components.AukFloatingActionButton
@@ -138,6 +139,8 @@ fun RecentScreenContent(
                 }
                 selectedEntries = emptySet()
             },
+            tagNumbers = remember(selectedEntries) { selectedEntries.taggableNumbers() },
+            onTagged = { selectedEntries = emptySet() },
             onAddContact = if (singleSelected != null && isUnsaved) {
                 {
                     navigator.navigate(

@@ -31,6 +31,11 @@ import auk.dialer.vroot.controller.util.formatDate
 import auk.dialer.vroot.controller.util.formatTime
 import auk.dialer.vroot.modal.data.CallLogEntry
 import auk.dialer.vroot.modal.db.NumberTagEntity
+import auk.dialer.vroot.controller.util.NumberTagStore
+import androidx.compose.material.icons.automirrored.outlined.Label
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 @Composable
 fun CallLogTileSimple(
@@ -266,10 +271,14 @@ fun BatchCallLogActionBar(
     onAddContact: (() -> Unit)? = null,
     onCopy: (() -> Unit)? = null,
     // A selected row can stand for several calls in a row: the confirmation counts the calls.
-    deleteCount: Int = selectedCount
+    deleteCount: Int = selectedCount,
+    // Numbers that are no contact's, tagged together; none hides the action.
+    tagNumbers: List<String> = emptyList(),
+    onTagged: () -> Unit = {}
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showBlockConfirm by remember { mutableStateOf(false) }
+    var showTagDialog by remember { mutableStateOf(false) }
 
     AukSelectionActionBar(selectedCount, onClearSelection) {
         if (onAddContact != null) {
@@ -280,6 +289,11 @@ fun BatchCallLogActionBar(
         if (onCopy != null) {
             IconButton(onClick = onCopy) {
                 Icon(Icons.Default.ContentCopy, stringResource(R.string.action_copy_number))
+            }
+        }
+        if (tagNumbers.isNotEmpty()) {
+            IconButton(onClick = { showTagDialog = true }) {
+                Icon(Icons.AutoMirrored.Outlined.Label, stringResource(R.string.number_tag_add))
             }
         }
         IconButton(onClick = { showBlockConfirm = true }) {
@@ -300,6 +314,28 @@ fun BatchCallLogActionBar(
             dismissLabel = stringResource(R.string.action_cancel),
             icon = Icons.Default.Delete,
             isDestructive = true
+        )
+    }
+
+    if (showTagDialog) {
+        val tagStore = koinInject<NumberTagStore>()
+        val scope = rememberCoroutineScope()
+        // The tag the numbers share, to edit or remove for all of them; otherwise a new one for all.
+        val current = remember(tagNumbers) {
+            val tags = tagNumbers.map { tagStore.find(it) }
+            tags.first()?.takeIf { first -> tags.all { it?.label == first.label && it.color == first.color } }
+        }
+        fun apply(change: (String) -> Unit) {
+            showTagDialog = false
+            val numbers = tagNumbers
+            scope.launch(Dispatchers.IO) { numbers.forEach(change) }
+            onTagged()
+        }
+        NumberTagDialog(
+            current = current,
+            onDismissRequest = { showTagDialog = false },
+            onSave = { label, duration, color -> apply { tagStore.set(it, label, duration, color) } },
+            onRemove = { apply(tagStore::remove) }
         )
     }
 
