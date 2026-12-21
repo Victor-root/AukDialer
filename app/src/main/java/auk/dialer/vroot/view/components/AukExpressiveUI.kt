@@ -28,6 +28,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
@@ -216,8 +218,17 @@ fun AukExpressiveCard(
             // No edge: the card stands out from the background by its own shade alone.
             elevation = CardDefaults.cardElevation(defaultElevation = AukElevation.Flat)
         ) {
+            val pressHighlight = rememberRowPressHighlight()
+            val density = LocalDensity.current
             Column(
-                modifier = Modifier.padding(horizontal = horizontalPadding, vertical = padding),
+                modifier = Modifier
+                    .cardRowPressHighlight(
+                        highlight = pressHighlight,
+                        color = rowPressedColor(),
+                        verticalPadding = with(density) { padding.toPx() },
+                        spacing = with(density) { spacing.toPx() }
+                    )
+                    .padding(horizontal = horizontalPadding, vertical = padding),
                 verticalArrangement = Arrangement.spacedBy(spacing)
             ) {
                 if (title != null || icon != null) {
@@ -227,7 +238,9 @@ fun AukExpressiveCard(
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
                     )
                 }
-                content()
+                CompositionLocalProvider(LocalRowPressHighlight provides pressHighlight) {
+                    content()
+                }
             }
         }
     } else {
@@ -279,6 +292,8 @@ fun AukExpressiveCardSegment(
         val shape = MaterialTheme.shapes.extraLarge
         val isEnd = isFirst || isLast
         val selection = MaterialTheme.softAccentColors.selection
+        val pressHighlight = rememberRowPressHighlight()
+        val pressedColor = rowPressedColor()
         val fill by animateColorAsState(
             targetValue = if (selected) selection.compositeOver(containerColor) else containerColor,
             animationSpec = AukMotion.colorChange(),
@@ -293,7 +308,9 @@ fun AukExpressiveCardSegment(
                     } else {
                         // A row in the middle of the card shows none of its corners: a plain fill
                         // draws it, rather than a whole rounded card clipped down to it.
-                        Modifier.background(fill)
+                        Modifier
+                            .background(fill)
+                            .rowPressHighlight(pressHighlight, pressedColor, RectangleShape)
                     }
                 )
         ) {
@@ -315,11 +332,13 @@ fun AukExpressiveCardSegment(
                             }
                         }
                         .background(fill, shape)
+                        .rowPressHighlight(pressHighlight, pressedColor, shape)
                 )
             }
             CompositionLocalProvider(
                 LocalContentColor provides MaterialTheme.colorScheme.onSurface,
-                LocalSelectionShownByCard provides true
+                LocalSelectionShownByCard provides true,
+                LocalRowPressHighlight provides pressHighlight
             ) {
                 // The space between two rows is shared half and half, so a selected row's fill
                 // reaches as far above it as below it.
@@ -549,10 +568,15 @@ fun AukListItem(
     val selectedDescription = stringResource(R.string.content_desc_selected_item)
 
     val interactionSource = remember { MutableInteractionSource() }
+    // Inside a card the press is shown by the card, over the same area as a selection; the row
+    // itself then neither ripples nor shrinks.
+    val pressHighlight = currentRowPressHighlight()
+    val pressForwarder = if (pressHighlight != null) rowPressForwarder(pressHighlight, interactionSource) else Modifier
     val isPressed by interactionSource.collectIsPressedAsState()
+    val pressFeedback = isPressed && pressHighlight == null
 
     val itemScale by animateFloatAsState(
-        targetValue = if (isPressed) 0.97f else 1f,
+        targetValue = if (pressFeedback) 0.97f else 1f,
         animationSpec = AukMotion.pressFeedback(),
         label = "AukListItemScale"
     )
@@ -561,7 +585,7 @@ fun AukListItem(
     val restCorner = aukCornerDp(24, roundness)
     val pressedCorner = aukCornerDp(12, roundness)
     val animatedCornerRadius by animateCornerDpAsState(
-        targetValue = if (isPressed) pressedCorner else restCorner,
+        targetValue = if (pressFeedback) pressedCorner else restCorner,
         animationSpec = AukMotion.shapeMorph(),
         label = "AukListItemCorner"
     )
@@ -578,13 +602,14 @@ fun AukListItem(
         modifier = modifier
             .then(settingsTargetModifier(headline))
             .fillMaxWidth()
+            .then(pressForwarder)
             .graphicsLayer {
                 scaleX = itemScale
                 scaleY = itemScale
             }
             .combinedClickable(
                 interactionSource = interactionSource,
-                indication = ripple(),
+                indication = if (pressHighlight != null) null else ripple(),
                 enabled = enabled,
                 onClickLabel = onClickLabel,
                 role = resolvedRole,
