@@ -580,6 +580,21 @@
     <string name="private_contacts_pick_short_button">Pick contacts</string>
     <string name="settings_private_empty">No private contacts found</string>
     <string name="settings_private_manage_hint">Kept only in this app, out of other apps\' reach</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_hide">Hide</string>
+    <string name="action_unhide">Stop hiding</string>
+    <string name="private_hidden_title">Hidden contacts</string>
+    <string name="private_hidden_explain">A hidden contact only appears on this page: everywhere else, only their number shows. Press and hold a contact to hide it.</string>
+    <string name="private_hidden_badge">Hidden</string>
+    <string name="private_hidden_calls">Calls with hidden contacts</string>
+    <string name="private_hidden_calls_number_only">In the call history, number only</string>
+    <string name="private_hidden_calls_number_only_supporting">Shown under their number, without the name</string>
+    <string name="private_hidden_calls_kept_out">Out of the call history</string>
+    <string name="private_hidden_calls_kept_out_supporting">Only on the contact\'s page, and removed from the phone\'s call history</string>
+    <string name="private_lock_prompt_title">Unlock private contacts</string>
+    <string name="private_locked_title">Private contacts locked</string>
+    <string name="private_locked_text">Some contacts are hidden. Unlock with the phone\'s lock to see them.</string>
+    <string name="private_unlock">Unlock</string>
 
     <!-- Settings > Speed dial -->
     <string name="settings_speed_dial_title">Speed dial</string>

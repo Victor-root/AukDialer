@@ -764,7 +764,8 @@ fun AukSelectListItem(
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    preview: (@Composable (Int) -> Unit)? = null
+    preview: (@Composable (Int) -> Unit)? = null,
+    optionSupporting: ((Int) -> String)? = null
 ) {
     var showSelectionScreen by rememberSaveable { mutableStateOf(false) }
 
@@ -796,6 +797,7 @@ fun AukSelectListItem(
             icon = leadingIcon,
             items = options,
             itemLabel = { it.first },
+            itemSupporting = optionSupporting?.let { describe -> { option -> describe(option.second) } },
             onItemSelected = { onValueChange(it.second) },
             itemPreview = preview?.let { p -> { option -> p(option.second) } },
             isSelected = { it.second == selectedValue }

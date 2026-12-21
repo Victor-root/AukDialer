@@ -56,6 +56,7 @@ import androidx.core.content.IntentCompat
 import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import auk.dialer.vroot.R
+import auk.dialer.vroot.view.components.PrivateContactsLock
 import auk.dialer.vroot.controller.CallLogViewModel
 import auk.dialer.vroot.controller.ContactsViewModel
 import auk.dialer.vroot.controller.util.*
@@ -204,6 +205,13 @@ fun ContactDetailsScreen(
     val shareContactLabel = stringResource(R.string.contact_share)
 
     val context = LocalContext.current
+    // A hidden contact's page closes once the private contacts lock again, the app having left the
+    // screen: back on the private contacts, the phone's lock is asked again.
+    val lockedOut = fullContact?.isHidden == true && !PrivateContactsLock.isUnlocked &&
+        PrivateContactsLock.isAvailable(context)
+    LaunchedEffect(lockedOut) {
+        if (lockedOut) navigator.navigateUp()
+    }
     val callLauncher = rememberCallLauncher()
     val messageLauncher = rememberMessageLauncher()
     val emailLauncher = rememberEmailLauncher()

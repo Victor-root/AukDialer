@@ -97,6 +97,10 @@ fun RecentScreenContent(
     val context = LocalContext.current
     val viewModel: CallLogViewModel = koinActivityViewModel()
     val prefs = org.koin.compose.koinInject<auk.dialer.vroot.controller.util.PreferenceManager>()
+    val contactsViewModel: ContactsViewModel = koinActivityViewModel()
+    LaunchedEffect(contactsViewModel, viewModel) {
+        contactsViewModel.hiddenNumbers.collect(viewModel::setHiddenNumbers)
+    }
 
     var selectedEntries by remember { mutableStateOf(setOf<CallLogEntry>()) }
 

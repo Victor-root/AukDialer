@@ -20,7 +20,10 @@ import auk.dialer.vroot.modal.data.ContactSaveResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -79,6 +82,11 @@ class ContactsViewModel(
 
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    /** The numbers of the hidden contacts, once the contacts are loaded. */
+    val hiddenNumbers: Flow<Set<String>> = combine(_isLoading, _privateContacts) { loading, contacts ->
+        if (loading) null else contacts.filter { it.isHidden }.flatMapTo(HashSet()) { it.phoneNumbers }
+    }.filterNotNull().distinctUntilChanged()
 
     private val _standardizeProgress = MutableStateFlow<Float?>(null)
     val standardizeProgress: StateFlow<Float?> = _standardizeProgress.asStateFlow()

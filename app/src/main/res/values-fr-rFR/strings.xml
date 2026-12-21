@@ -543,6 +543,21 @@
     <string name="private_contacts_pick_short_button">Choisir des contacts</string>
     <string name="settings_private_empty">Aucun contact privé trouvé</string>
     <string name="settings_private_manage_hint">Gardés uniquement dans l’application, hors de portée des autres applications</string>
+    <string name="action_select_all">Tout sélectionner</string>
+    <string name="action_hide">Masquer</string>
+    <string name="action_unhide">Ne plus masquer</string>
+    <string name="private_hidden_title">Contacts masqués</string>
+    <string name="private_hidden_explain">Un contact masqué n’apparaît que sur cette page : partout ailleurs, seul son numéro s’affiche. Faites un appui long sur un contact pour le masquer.</string>
+    <string name="private_hidden_badge">Masqué</string>
+    <string name="private_hidden_calls">Appels des contacts masqués</string>
+    <string name="private_hidden_calls_number_only">Dans le journal, numéro seul</string>
+    <string name="private_hidden_calls_number_only_supporting">Affichés sous leur numéro, sans le nom</string>
+    <string name="private_hidden_calls_kept_out">Hors du journal</string>
+    <string name="private_hidden_calls_kept_out_supporting">Seulement sur la page du contact, et retirés du journal d’appels du téléphone</string>
+    <string name="private_lock_prompt_title">Déverrouiller les contacts privés</string>
+    <string name="private_locked_title">Contacts privés verrouillés</string>
+    <string name="private_locked_text">Certains contacts sont masqués. Déverrouillez avec le verrou du téléphone pour les voir.</string>
+    <string name="private_unlock">Déverrouiller</string>
     <!-- Settings > Speed dial -->
     <string name="settings_speed_dial_title">Numérotation rapide</string>
     <string name="settings_speed_dial_enable">Activer la numérotation rapide</string>

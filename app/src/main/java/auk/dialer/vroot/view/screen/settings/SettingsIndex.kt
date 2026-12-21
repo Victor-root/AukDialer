@@ -177,6 +177,7 @@ val SettingsIndex: List<SettingEntry> by lazy {
         }
 
         page(SettingsPage.PrivateContacts, R.string.settings_manage_private_contacts_supporting, Icons.Outlined.Lock)
+        add(SettingEntry(R.string.private_hidden_calls, R.string.private_hidden_explain, Icons.Outlined.History, SettingsPage.PrivateContacts, keywords = listOf(R.string.private_hidden_title, R.string.action_hide)))
         page(SettingsPage.Visibility, R.string.settings_manage_visibility_supporting, Icons.Outlined.Visibility, R.string.label_local_memory)
         add(SettingEntry(R.string.settings_screenshot_mode, R.string.settings_screenshot_mode_supporting, Icons.Outlined.Screenshot, SettingsPage.Main))
         page(SettingsPage.About, R.string.settings_about_supporting, Icons.Outlined.Info, R.string.about_source_code, R.string.about_check_updates, R.string.about_follow_github)

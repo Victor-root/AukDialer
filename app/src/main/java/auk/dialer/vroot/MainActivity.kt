@@ -58,6 +58,7 @@ import com.ramcosta.composedestinations.generated.destinations.RecentScreenDesti
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.compose.koinInject
+import auk.dialer.vroot.view.components.PrivateContactsLock
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.GlobalContext.startKoin
 
@@ -143,6 +144,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        PrivateContactsLock.lock()
     }
 
     override fun onNewIntent(intent: Intent) {

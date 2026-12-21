@@ -379,6 +379,21 @@
     <string name="settings_private_title">Prywatne kontakty</string>
     <string name="settings_private_empty">Nie znaleziono prywatnych kontaktów</string>
     <string name="settings_private_manage_hint">Przechowywane tylko w tej aplikacji, niedostępne dla innych aplikacji</string>
+    <string name="action_select_all">Zaznacz wszystko</string>
+    <string name="action_hide">Ukryj</string>
+    <string name="action_unhide">Przestań ukrywać</string>
+    <string name="private_hidden_title">Ukryte kontakty</string>
+    <string name="private_hidden_explain">Ukryty kontakt pojawia się tylko na tej stronie: wszędzie indziej widać tylko jego numer. Przytrzymaj kontakt, aby go ukryć.</string>
+    <string name="private_hidden_badge">Ukryty</string>
+    <string name="private_hidden_calls">Połączenia ukrytych kontaktów</string>
+    <string name="private_hidden_calls_number_only">W historii, tylko numer</string>
+    <string name="private_hidden_calls_number_only_supporting">Widoczne pod numerem, bez nazwy</string>
+    <string name="private_hidden_calls_kept_out">Poza historią</string>
+    <string name="private_hidden_calls_kept_out_supporting">Tylko na stronie kontaktu i usunięte z historii połączeń telefonu</string>
+    <string name="private_lock_prompt_title">Odblokuj prywatne kontakty</string>
+    <string name="private_locked_title">Prywatne kontakty zablokowane</string>
+    <string name="private_locked_text">Niektóre kontakty są ukryte. Odblokuj blokadą telefonu, aby je zobaczyć.</string>
+    <string name="private_unlock">Odblokuj</string>
     <!-- Settings > Speed dial -->
     <string name="settings_speed_dial_title">Szybkie wybieranie</string>
     <string name="settings_speed_dial_enable">Włącz szybkie wybieranie</string>

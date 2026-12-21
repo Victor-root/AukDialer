@@ -88,6 +88,18 @@ class CallLogViewModel(
 
     fun fetchLogs() = reload(0)
 
+    private var hiddenNumbers: Set<String>? = null
+
+    /**
+     * The numbers of the hidden contacts, as they load and change: their calls then show, or are
+     * filed, differently, so the log is read again.
+     */
+    fun setHiddenNumbers(numbers: Set<String>) {
+        val before = hiddenNumbers
+        hiddenNumbers = numbers
+        if (before != null && before != numbers) fetchLogs()
+    }
+
     /** One load at a time, the latest: an older one finishing last would bring back deleted calls. */
     private fun reload(debounceMs: Long) {
         fetchJob?.cancel()

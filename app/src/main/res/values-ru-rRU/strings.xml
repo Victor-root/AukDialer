@@ -381,6 +381,21 @@
     <string name="settings_private_title">Личные контакты</string>
     <string name="settings_private_empty">Личные контакты не найдены</string>
     <string name="settings_private_manage_hint">Хранятся только в этом приложении, недоступны другим приложениям</string>
+    <string name="action_select_all">Выбрать все</string>
+    <string name="action_hide">Скрыть</string>
+    <string name="action_unhide">Не скрывать</string>
+    <string name="private_hidden_title">Скрытые контакты</string>
+    <string name="private_hidden_explain">Скрытый контакт виден только на этой странице: во всех остальных местах отображается только его номер. Нажмите и удерживайте контакт, чтобы скрыть его.</string>
+    <string name="private_hidden_badge">Скрыт</string>
+    <string name="private_hidden_calls">Вызовы скрытых контактов</string>
+    <string name="private_hidden_calls_number_only">В журнале, только номер</string>
+    <string name="private_hidden_calls_number_only_supporting">Отображаются под номером, без имени</string>
+    <string name="private_hidden_calls_kept_out">Вне журнала</string>
+    <string name="private_hidden_calls_kept_out_supporting">Только на странице контакта, и удалены из журнала вызовов телефона</string>
+    <string name="private_lock_prompt_title">Разблокировать личные контакты</string>
+    <string name="private_locked_title">Личные контакты заблокированы</string>
+    <string name="private_locked_text">Некоторые контакты скрыты. Разблокируйте блокировкой телефона, чтобы их увидеть.</string>
+    <string name="private_unlock">Разблокировать</string>
     <!-- Settings > Speed dial -->
     <string name="settings_speed_dial_title">Быстрый набор</string>
     <string name="settings_speed_dial_enable">Включить быстрый набор</string>

@@ -375,6 +375,21 @@
     <string name="settings_private_title">Private Kontakte</string>
     <string name="settings_private_empty">Keine privaten Kontakte gefunden</string>
     <string name="settings_private_manage_hint">Nur in dieser App gespeichert, für andere Apps nicht sichtbar</string>
+    <string name="action_select_all">Alle auswählen</string>
+    <string name="action_hide">Ausblenden</string>
+    <string name="action_unhide">Nicht mehr ausblenden</string>
+    <string name="private_hidden_title">Ausgeblendete Kontakte</string>
+    <string name="private_hidden_explain">Ein ausgeblendeter Kontakt erscheint nur auf dieser Seite: überall sonst wird nur seine Nummer angezeigt. Halten Sie einen Kontakt gedrückt, um ihn auszublenden.</string>
+    <string name="private_hidden_badge">Ausgeblendet</string>
+    <string name="private_hidden_calls">Anrufe ausgeblendeter Kontakte</string>
+    <string name="private_hidden_calls_number_only">In der Anrufliste, nur Nummer</string>
+    <string name="private_hidden_calls_number_only_supporting">Unter ihrer Nummer angezeigt, ohne Namen</string>
+    <string name="private_hidden_calls_kept_out">Nicht in der Anrufliste</string>
+    <string name="private_hidden_calls_kept_out_supporting">Nur auf der Seite des Kontakts, und aus der Anrufliste des Telefons entfernt</string>
+    <string name="private_lock_prompt_title">Private Kontakte entsperren</string>
+    <string name="private_locked_title">Private Kontakte gesperrt</string>
+    <string name="private_locked_text">Einige Kontakte sind ausgeblendet. Entsperren Sie sie mit der Sperre des Telefons, um sie zu sehen.</string>
+    <string name="private_unlock">Entsperren</string>
     <!-- Settings > Speed dial -->
     <string name="settings_speed_dial_title">Schnellwahl</string>
     <string name="settings_speed_dial_enable">Schnellwahl aktivieren</string>
