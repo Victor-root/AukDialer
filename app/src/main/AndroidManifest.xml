@@ -26,6 +26,9 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- A fake call rings at the time the user set. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
@@ -636,9 +639,9 @@
                 android:name="android.telecom.IN_CALL_SERVICE_UI"
                 android:value="true" />
             <!--
-            Telecom hides self-managed calls (VoIP-style, incl. the debug test line above) from an
+            Telecom hides self-managed calls (VoIP-style, incl. the fake calls and debug test lines below) from an
             InCallService by default, even the default dialer, unless it opts in here. CallService
-            filters out any self-managed call that isn't its own debug test line, so this doesn't
+            filters out any self-managed call that isn't on one of these lines, so this doesn't
             pull other apps' VoIP calls (WhatsApp, Signal, ...) onto AukDialer's call screen.
             -->
             <meta-data
@@ -647,6 +650,67 @@
             <intent-filter>
                 <action android:name="android.telecom.InCallService" />
             </intent-filter>
+        </service>
+
+        <!-- The line fake calls come in on, registered with Telecom when the first one is asked for. -->
+        <service
+            android:name=".controller.fakecall.FakeCallConnectionService"
+            android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.telecom.ConnectionService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".controller.fakecall.FakeCallReceiver"
+            android:exported="false" />
+
+        <!-- Also what Android's accessibility shortcut opens, both volume buttons held, once the user
+             has pointed it at the app. -->
+        <activity
+            android:name=".controller.fakecall.FakeCallTriggerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="@string/fake_call_title"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.ACCESSIBILITY_SHORTCUT_TARGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityshortcut.target"
+                android:resource="@xml/fake_call_shortcut_target" />
+        </activity>
+
+        <service
+            android:name=".controller.fakecall.FakeCallTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_fake_call"
+            android:label="@string/fake_call_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <!-- Off until the user turns it on in the accessibility settings. -->
+        <service
+            android:name=".controller.fakecall.VolumeButtonsService"
+            android:exported="true"
+            android:label="@string/fake_call_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/fake_call_volume_service" />
         </service>
 
         <!--

@@ -340,6 +340,13 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_FLIP_TO_SILENCE = "flip_to_silence"
         /** Calls with hidden contacts: 0 in the call log under their number alone, 1 kept out of it. */
         const val KEY_HIDDEN_CONTACT_CALLS = "hidden_contact_calls"
+        const val KEY_FAKE_CALL_NAME = "fake_call_name"
+        const val KEY_FAKE_CALL_NUMBER = "fake_call_number"
+        const val KEY_FAKE_CALL_DELAY = "fake_call_delay"
+        const val KEY_FAKE_CALL_AUDIO_NAME = "fake_call_audio_name"
+        const val KEY_FAKE_CALL_REPEAT = "fake_call_repeat"
+        const val KEY_FAKE_CALL_GESTURE = "fake_call_gesture"
+        const val KEY_FAKE_CALL_AT = "fake_call_at"
         const val KEY_SILENCE_UNKNOWN = "silence_unknown_calls"
         const val KEY_DISPLAY_CARRIER_INFO = "display_carrier_info"
         const val KEY_CALL_DURATION_DISPLAY = "call_duration_display_mode"

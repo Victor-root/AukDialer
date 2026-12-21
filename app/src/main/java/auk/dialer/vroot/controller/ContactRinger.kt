@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
@@ -15,7 +16,7 @@ import android.util.Log
 import auk.dialer.vroot.BuildConfig
 
 /**
- * Rings for an incoming call in the two cases Telecom cannot handle from the contacts database:
+ * Rings for a fake call, and for an incoming one in the two cases Telecom cannot handle from the contacts database:
  * a contact set to no ringtone (Telecom plays a fallback ring for an empty ringtone), and a private
  * contact, which Telecom never sees. Telecom's own ringer is silenced and this one takes over,
  * playing the contact's ringtone, or nothing, and vibrating as the phone settings allow.
@@ -46,10 +47,7 @@ class ContactRinger(private val context: Context) {
         ) {
             ringtone = try {
                 RingtoneManager.getRingtone(context, Uri.parse(ringtoneUri))?.apply {
-                    audioAttributes = AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
+                    audioAttributes = RingtoneAudio
                     isLooping = true
                     play()
                 }
@@ -64,10 +62,13 @@ class ContactRinger(private val context: Context) {
         if (ringerMode != AudioManager.RINGER_MODE_SILENT) {
             val vibrator = (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
             if (vibrator.hasVibrator()) {
-                vibrator.vibrate(
-                    VibrationEffect.createWaveform(longArrayOf(0, 1000, 1000), 0),
-                    VibrationAttributes.createForUsage(VibrationAttributes.USAGE_RINGTONE)
-                )
+                val waveform = VibrationEffect.createWaveform(longArrayOf(0, 1000, 1000), 0)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    vibrator.vibrate(waveform, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_RINGTONE))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator.vibrate(waveform, RingtoneAudio)
+                }
                 vibrating = true
             }
         }
@@ -95,5 +96,9 @@ class ContactRinger(private val context: Context) {
     private companion object {
         const val TAG = "AukCallDebug"
         const val OWN_SILENCE_ECHO_MS = 2000L
+        val RingtoneAudio: AudioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
     }
 }

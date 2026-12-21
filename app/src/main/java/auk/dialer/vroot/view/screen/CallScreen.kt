@@ -85,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
+import auk.dialer.vroot.controller.util.callerLabel
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.view.components.FittedText
 import androidx.compose.ui.graphics.Shape
@@ -327,7 +328,7 @@ fun ExpressiveCallScreen(
             otherCall?.let { oc ->
                 var ocName by remember(oc, privacy) {
                     mutableStateOf(
-                        hiddenCallerLabel(context, oc.details)
+                        callerLabel(context, oc.details)
                             ?: privacy.number(oc.details.handle?.schemeSpecificPart.orEmpty())
                     )
                 }

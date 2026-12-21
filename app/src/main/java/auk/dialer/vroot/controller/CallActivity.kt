@@ -37,7 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import auk.dialer.vroot.controller.util.AukHaptics
 import auk.dialer.vroot.controller.util.CallBackgroundStore
 import auk.dialer.vroot.controller.util.PreferenceManager
-import auk.dialer.vroot.controller.util.hiddenCallerLabel
+import auk.dialer.vroot.controller.util.callerLabel
 import androidx.compose.ui.graphics.luminance
 import auk.dialer.vroot.view.theme.LocalAccentBarColor
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -253,8 +253,8 @@ class CallActivity : ComponentActivity() {
     private fun rememberCallIdentity(call: Call, settingsState: Int): CallIdentity {
         val context = LocalContext.current
         val number = remember(call) { call.details?.handle?.schemeSpecificPart.orEmpty() }
-        // A withheld, unknown or payphone caller is named as such, not by a number Telecom may still pass.
-        val hiddenLabel = remember(call) { hiddenCallerLabel(context, call.details) }
+        // A withheld, unknown or payphone caller is named as such, a fake one as the user chose, not by a number Telecom may still pass.
+        val hiddenLabel = remember(call) { callerLabel(context, call.details) }
 
         var identity by remember(number, hiddenLabel) {
             val base = cachedIdentity(number, settingsState)

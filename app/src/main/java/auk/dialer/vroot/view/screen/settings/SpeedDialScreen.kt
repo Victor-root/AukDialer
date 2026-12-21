@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -189,7 +190,7 @@ fun ContactPickerDialog(
     AukDialog(
         onDismissRequest = onDismissRequest,
         title = stringResource(R.string.settings_speed_dial_search_contact),
-        icon = Icons.Outlined.Speed,
+        icon = Icons.Outlined.PersonSearch,
         dismissAction = auk.dialer.vroot.view.components.AukDialogAction(
             label = stringResource(R.string.action_cancel),
             onClick = onDismissRequest

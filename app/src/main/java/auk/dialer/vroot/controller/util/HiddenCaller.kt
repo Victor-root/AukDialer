@@ -4,6 +4,7 @@ import android.content.Context
 import android.provider.CallLog
 import android.telecom.Call
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.fakecall.FakeCalls
 
 /**
  * What to call a caller who left no number to show, null for one who did. [presentation] is the
@@ -20,6 +21,14 @@ fun hiddenCallerLabel(context: Context, number: String?, presentation: Int): Str
     else -> null
 }
 
-/** The same for a call under way, from what Telecom says of its caller. */
+/**
+ * What to call the caller of a call under way when no contact has their number: the name given to a
+ * fake call's, else what stands for a number that does not show.
+ */
+fun callerLabel(context: Context, details: Call.Details): String? =
+    details.callerDisplayName?.takeIf { it.isNotBlank() && FakeCalls.isFakeCall(context, details) }
+        ?: hiddenCallerLabel(context, details)
+
+/** [hiddenCallerLabel] for a call under way, from what Telecom says of its caller. */
 fun hiddenCallerLabel(context: Context, details: Call.Details): String? =
     hiddenCallerLabel(context, details.handle?.schemeSpecificPart, details.handlePresentation)

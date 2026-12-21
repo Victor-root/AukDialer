@@ -9,6 +9,7 @@ import android.os.Build
 import android.util.Log
 import androidx.annotation.DrawableRes
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.fakecall.FakeCallLauncherShortcut
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -84,6 +85,7 @@ class LauncherIconManager(
         val pm = context.packageManager
         val active = enabledIcons(pm)
         if (active != listOf(target)) {
+            val fakeCallShortcut = FakeCallLauncherShortcut.isOn(context)
             val others = active.filter { it != target }
             val flags = PackageManager.DONT_KILL_APP or PackageManager.SYNCHRONOUS
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -116,6 +118,8 @@ class LauncherIconManager(
                     throw error
                 }
             }
+            // It goes with the entry it was tied to.
+            if (fakeCallShortcut) FakeCallLauncherShortcut.set(context, true)
         }
         preferenceManager.setInt(PreferenceManager.KEY_APP_ICON_COLOR, target.color)
     }

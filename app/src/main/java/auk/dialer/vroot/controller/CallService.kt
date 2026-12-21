@@ -15,6 +15,7 @@ import auk.dialer.vroot.controller.util.decodeSampledBitmap
 import android.graphics.Color
 import android.net.Uri
 import android.provider.BlockedNumberContract
+import android.provider.Settings
 import android.os.Bundle
 import android.telecom.Call
 import android.telecom.CallAudioState
@@ -28,7 +29,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.fakecall.FakeCalls
 import auk.dialer.vroot.controller.util.SimBadges
+import auk.dialer.vroot.controller.util.callerLabel
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
@@ -303,7 +306,7 @@ class CallService : InCallService() {
             if (state == Call.STATE_ACTIVE && connectedCalls.add(call)) {
                 redialCount = 0
                 redialNumber = null
-                startAutoRecordingIfEnabled(call)
+                if (!FakeCalls.isFakeCall(this@CallService, call.details)) startAutoRecordingIfEnabled(call)
             }
 
             if (state == Call.STATE_DISCONNECTED) {
@@ -438,6 +441,18 @@ class CallService : InCallService() {
             if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "ringForContact: app rings, silent=${ringtone.isNullOrEmpty()}")
             contactRingerCall = call
             contactRinger.start(ringtone.orEmpty())
+        }
+    }
+
+    /** Telecom leaves a self-managed line to ring by itself. */
+    private fun ringForFakeCall(call: Call, number: String) {
+        serviceScope.launch {
+            val contact = withContext(Dispatchers.IO) {
+                number.takeIf { it.isNotEmpty() }?.let { runCatching { contactsRepository.getContactByNumber(it) }.getOrNull() }
+            }
+            if (call.details.state != Call.STATE_RINGING) return@launch
+            contactRingerCall = call
+            contactRinger.start(contact?.customRingtone ?: Settings.System.DEFAULT_RINGTONE_URI.toString())
         }
     }
 
@@ -635,12 +650,13 @@ class CallService : InCallService() {
             Log.d(DEBUG_TAG, "onCallAdded: state=${call.details.state} direction=${call.details.callDirection} account=${call.details.accountHandle}")
         }
 
-        // INCLUDE_SELF_MANAGED_CALLS (needed for the debug test line below) also hands us every
-        // other app's self-managed calls, e.g. WhatsApp/Signal VoIP. Only our own debug line should
-        // ever reach CallActivity; anything else is left alone for its own app to handle.
+        // INCLUDE_SELF_MANAGED_CALLS (needed for the lines below) also hands us every other app's
+        // self-managed calls, e.g. WhatsApp/Signal VoIP. Only our own lines, the fake calls' and the
+        // debug one, should ever reach CallActivity; anything else is left for its own app to handle.
         val isSelfManaged = call.details.hasProperty(Call.Details.PROPERTY_SELF_MANAGED)
         val isOwnDebugAccount = call.details.accountHandle?.componentName == ComponentName(this, DebugCallConnectionService::class.java)
-        if (isSelfManaged && !isOwnDebugAccount) {
+        val isFakeCall = FakeCalls.isFakeCall(this, call.details)
+        if (isSelfManaged && !isOwnDebugAccount && !isFakeCall) {
             if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "onCallAdded: ignoring another app's self-managed call (${call.details.accountHandle})")
             return
         }
@@ -659,14 +675,14 @@ class CallService : InCallService() {
         // a call it learns of without the usual notice (seen right after airplane mode was left).
         val isIncoming = call.details.callDirection == Call.Details.DIRECTION_INCOMING ||
             call.details.state == Call.STATE_RINGING
-        if (isIncoming && isNumberBlocked(number)) {
+        if (isIncoming && !isFakeCall && isNumberBlocked(number)) {
             if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "onCallAdded: number $number is blocked, rejecting")
             handleBlockedCall(call, number)
             return
         }
 
         if (isIncoming && call.details.state == Call.STATE_RINGING && (getCalls()?.size ?: 1) == 1) {
-            ringForContact(call, number)
+            if (isFakeCall) ringForFakeCall(call, number) else ringForContact(call, number)
         }
 
         updateCallState()
@@ -768,7 +784,7 @@ class CallService : InCallService() {
         val privacy = PrivacyMask.of(this, preferenceManager)
         val contactName = when {
             contact != null -> privacy.name(contact.name)
-            else -> hiddenCallerLabel(this, call.details) ?: withNumberTag(privacy.number(number), number, privacy)
+            else -> callerLabel(this, call.details) ?: withNumberTag(privacy.number(number), number, privacy)
         }
 
         val contactPhoto = getContactBitmap(privacy.photo(contact?.photoUri))

@@ -1,0 +1,127 @@
+package auk.dialer.vroot.controller.fakecall
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.VibratorManager
+import android.telecom.Call
+import android.telecom.PhoneAccount
+import android.telecom.PhoneAccountHandle
+import android.telecom.TelecomManager
+import android.util.Log
+import android.widget.Toast
+import auk.dialer.vroot.BuildConfig
+import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.CallService
+import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
+
+/**
+ * Fake incoming calls, to get out of a conversation or a place. The call comes in on a self-managed
+ * Telecom line of the app's own ([FakeCallConnectionService]): the call screen, the ringing and the
+ * audio routes are those of a real call, nothing reaches a SIM, and Telecom leaves such a line out of
+ * the call log.
+ */
+class FakeCalls(private val context: Context, private val prefs: PreferenceManager) {
+
+    val callerName: String get() = prefs.getString(PreferenceManager.KEY_FAKE_CALL_NAME, null).orEmpty()
+    val callerNumber: String get() = prefs.getString(PreferenceManager.KEY_FAKE_CALL_NUMBER, null).orEmpty()
+    val delaySeconds: Int get() = prefs.getInt(PreferenceManager.KEY_FAKE_CALL_DELAY, DEFAULT_DELAY_SECONDS)
+
+    /** When the call waited for rings, in the clock's time, or null when none is. */
+    val scheduledAt: Long?
+        get() = prefs.getString(PreferenceManager.KEY_FAKE_CALL_AT, null)?.toLongOrNull()
+            ?.takeIf { it > System.currentTimeMillis() }
+
+    /** Has the call ring after the chosen delay, in place of one already waited for. */
+    fun start() {
+        if (!isAlreadyDefaultDialer(context)) {
+            // Only the default phone app is handed calls to show.
+            Toast.makeText(context, R.string.fake_call_needs_default, Toast.LENGTH_LONG).show()
+            return
+        }
+        cancel()
+        if (delaySeconds <= 0) {
+            ring()
+            return
+        }
+        val at = System.currentTimeMillis() + delaySeconds * 1000L
+        val alarms = context.getSystemService(AlarmManager::class.java)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && !alarms.canScheduleExactAlarms()) {
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarmIntent())
+        } else {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarmIntent())
+        }
+        setScheduledAt(at)
+        acknowledge()
+    }
+
+    fun cancel() {
+        context.getSystemService(AlarmManager::class.java).cancel(alarmIntent())
+        setScheduledAt(null)
+    }
+
+    /** Has the call ring now. Not over a call under way, which it would put on hold. */
+    fun ring() {
+        setScheduledAt(null)
+        if (isInCall()) return
+        try {
+            val telecom = context.getSystemService(TelecomManager::class.java)
+            val line = PhoneAccountHandle(lineComponent(context), LINE_ID)
+            telecom.registerPhoneAccount(
+                PhoneAccount.builder(line, context.getString(R.string.fake_call_title))
+                    .setCapabilities(PhoneAccount.CAPABILITY_SELF_MANAGED)
+                    .build()
+            )
+            val extras = Bundle()
+            callerNumber.takeIf { it.isNotBlank() }?.let {
+                extras.putParcelable(TelecomManager.EXTRA_INCOMING_CALL_ADDRESS, Uri.fromParts("tel", it, null))
+            }
+            telecom.addNewIncomingCall(line, extras)
+        } catch (e: SecurityException) {
+            if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "fake call refused", e)
+        }
+    }
+
+    private fun setScheduledAt(at: Long?) {
+        prefs.setString(PreferenceManager.KEY_FAKE_CALL_AT, at?.toString())
+        FakeCallTileService.refresh(context)
+    }
+
+    private fun alarmIntent(): PendingIntent = PendingIntent.getBroadcast(
+        context, 0, Intent(context, FakeCallReceiver::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    /** A short pulse: the call may have been asked for with the phone in a pocket, and nothing shows. */
+    private fun acknowledge() {
+        val vibrator = context.getSystemService(VibratorManager::class.java).defaultVibrator
+        val pulse = VibrationEffect.createOneShot(ACKNOWLEDGE_MS, VibrationEffect.DEFAULT_AMPLITUDE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            vibrator.vibrate(pulse, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_HARDWARE_FEEDBACK))
+        } else {
+            vibrator.vibrate(pulse)
+        }
+    }
+
+    companion object {
+        const val DEFAULT_DELAY_SECONDS = 10
+        private const val TAG = "AukCallDebug"
+        private const val LINE_ID = "auk_fake_call"
+        private const val ACKNOWLEDGE_MS = 40L
+
+        private fun lineComponent(context: Context) = ComponentName(context, FakeCallConnectionService::class.java)
+
+        fun isFakeCall(context: Context, details: Call.Details): Boolean =
+            details.accountHandle?.componentName == lineComponent(context)
+
+        fun isInCall(): Boolean = CallService.allCalls.value.any { it.details.state != Call.STATE_DISCONNECTED }
+    }
+}

@@ -24,6 +24,7 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
     Calls(R.string.settings_call_settings_headline, Main, 0xFF4CAF50.toInt()),
     SpeedDial(R.string.settings_call_speed_dial, Calls),
     CallButtons(R.string.settings_call_buttons, Calls),
+    FakeCall(R.string.fake_call_title, Calls),
     Recording(R.string.settings_call_recording, Main, 0xFFD32F2F.toInt()),
     Voicemail(R.string.settings_call_voicemail, Main, 0xFF2196F3.toInt()),
     Blocked(R.string.settings_blocked_numbers_headline, Main, 0xFFFF5722.toInt()),
@@ -44,6 +45,7 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
             Calls -> CallAccountsScreenDestination
             SpeedDial -> SpeedDialScreenDestination
             CallButtons -> CallButtonsScreenDestination
+            FakeCall -> FakeCallScreenDestination
             Recording -> CallRecordingSettingsScreenDestination
             Voicemail -> VoicemailScreenDestination
             Blocked -> BlockedNumbersScreenDestination
@@ -135,6 +137,14 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_call_incoming_ui, R.string.settings_call_incoming_ui_supporting, Icons.Outlined.PhoneInTalk, this, keywords = listOf(R.string.settings_call_incoming_ui_horizontal_swipe, R.string.settings_call_incoming_ui_buttons, R.string.settings_call_incoming_ui_slide_ios, R.string.settings_call_incoming_ui_vertical_swipe)))
             page(SettingsPage.CallButtons, R.string.settings_call_buttons_supporting, Icons.Outlined.GridView)
             add(SettingEntry(R.string.settings_call_buttons_show_action, R.string.settings_call_buttons_show_action_supporting, Icons.Outlined.TouchApp, SettingsPage.CallButtons))
+            page(SettingsPage.FakeCall, R.string.fake_call_supporting, Icons.Outlined.TheaterComedy)
+            add(SettingEntry(R.string.fake_call_caller, null, Icons.Outlined.Person, SettingsPage.FakeCall))
+            add(SettingEntry(R.string.fake_call_delay, null, Icons.Outlined.Timer, SettingsPage.FakeCall))
+            add(SettingEntry(R.string.fake_call_audio, null, Icons.Outlined.RecordVoiceOver, SettingsPage.FakeCall))
+            add(SettingEntry(R.string.fake_call_repeat, R.string.fake_call_repeat_supporting, Icons.Outlined.Repeat, SettingsPage.FakeCall, shownBy = R.string.fake_call_audio))
+            add(SettingEntry(R.string.fake_call_gesture, R.string.fake_call_gesture_hint, Icons.Outlined.TouchApp, SettingsPage.FakeCall))
+            add(SettingEntry(R.string.fake_call_tile, R.string.fake_call_tile_supporting, Icons.Outlined.DashboardCustomize, SettingsPage.FakeCall))
+            add(SettingEntry(R.string.fake_call_launcher, R.string.fake_call_launcher_supporting, Icons.Outlined.AppShortcut, SettingsPage.FakeCall))
             add(SettingEntry(R.string.settings_call_auto_redial, R.string.settings_call_auto_redial_supporting, Icons.Outlined.Replay, this))
             add(SettingEntry(R.string.settings_call_redial_attempts, R.string.settings_call_redial_attempts_supporting, Icons.Outlined.Refresh, this, shownBy = R.string.settings_call_auto_redial))
             add(SettingEntry(R.string.settings_call_redial_delay, R.string.settings_call_redial_delay_supporting, Icons.Outlined.Timer, this, shownBy = R.string.settings_call_auto_redial))

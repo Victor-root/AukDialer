@@ -49,7 +49,9 @@ import androidx.compose.material.icons.automirrored.outlined.PhoneCallback
 import auk.dialer.vroot.controller.util.makeCall
 import com.ramcosta.composedestinations.generated.destinations.SpeedDialScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.CallButtonsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.FakeCallScreenDestination
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.TheaterComedy
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
 import auk.dialer.vroot.view.theme.aukScrollContentPadding
@@ -259,6 +261,12 @@ fun CallAccountsScreen(
                         supporting = stringResource(R.string.settings_call_buttons_supporting),
                         leadingIcon = Icons.Outlined.GridView,
                         onClick = { navigator.navigate(CallButtonsScreenDestination) }
+                    )
+                    AukListItem(
+                        headline = stringResource(R.string.fake_call_title),
+                        supporting = stringResource(R.string.fake_call_supporting),
+                        leadingIcon = Icons.Outlined.TheaterComedy,
+                        onClick = { navigator.navigate(FakeCallScreenDestination) }
                     )
                 }
             }
