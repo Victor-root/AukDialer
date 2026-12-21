@@ -535,10 +535,10 @@
     <string name="settings_interface_call_button_color_supporting">Farbe der Anruftasten in Listen und auf der Wähltastatur</string>
     <string name="settings_call_buttons">Schaltflächen des Anrufbildschirms</string>
     <string name="settings_call_buttons_supporting">Ihre Position und ihre Anzeige</string>
-    <string name="settings_call_buttons_description">Halten Sie eine Schaltfläche gedrückt und ziehen Sie sie an eine andere Stelle. Tippen Sie auf eine Schaltfläche, um sie ein- und ausgeschaltet zu sehen.</string>
     <string name="settings_call_buttons_show_action">Aktion anzeigen</string>
-    <string name="settings_call_buttons_show_action_supporting">Die Schaltflächen für Stummschaltung und Audioausgabe zeigen, was ein Tippen bewirkt, zum Beispiel Lautsprecher bei Hörer, statt des aktuellen Zustands</string>
+    <string name="settings_call_buttons_show_action_supporting">Was ein Tippen bewirkt, nicht was aktiv ist</string>
     <string name="settings_call_buttons_move_earlier">Nach vorne</string>
     <string name="settings_call_buttons_move_later">Nach hinten</string>
     <string name="action_unmute">Mikrofon an</string>
+    <string name="settings_call_buttons_hint">Gedrückt halten zum Verschieben, tippen zum Ausprobieren</string>
 </resources>

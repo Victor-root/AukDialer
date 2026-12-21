@@ -547,10 +547,10 @@
     <string name="settings_interface_call_button_color_supporting">Цвет кнопок вызова в списках и на клавиатуре</string>
     <string name="settings_call_buttons">Кнопки экрана вызова</string>
     <string name="settings_call_buttons_supporting">Их расположение и то, что они показывают</string>
-    <string name="settings_call_buttons_description">Удерживайте кнопку, затем перетащите её в другое место. Нажмите на кнопку, чтобы увидеть её во включённом и выключенном виде.</string>
     <string name="settings_call_buttons_show_action">Показывать действие</string>
-    <string name="settings_call_buttons_show_action_supporting">Кнопки отключения микрофона и вывода звука показывают, что произойдёт при нажатии, например «Динамик» при разговоре через трубку, а не текущее состояние</string>
+    <string name="settings_call_buttons_show_action_supporting">Что произойдёт при нажатии, а не что включено</string>
     <string name="settings_call_buttons_move_earlier">Переместить раньше</string>
     <string name="settings_call_buttons_move_later">Переместить позже</string>
     <string name="action_unmute">Включить микрофон</string>
+    <string name="settings_call_buttons_hint">Удерживайте, чтобы переместить, нажмите, чтобы попробовать</string>
 </resources>

@@ -461,10 +461,10 @@
     <string name="settings_private_manage_hint">Guardados solo en esta aplicación, fuera del alcance de otras aplicaciones</string>
     <string name="settings_call_buttons">Botones de la pantalla de llamada</string>
     <string name="settings_call_buttons_supporting">Su posición y lo que muestran</string>
-    <string name="settings_call_buttons_description">Mantenga pulsado un botón y arrástrelo a otro lugar. Toque un botón para ver cómo se ve activado y desactivado.</string>
     <string name="settings_call_buttons_show_action">Mostrar la acción</string>
-    <string name="settings_call_buttons_show_action_supporting">Los botones de silencio y salida de audio indican lo que hará la pulsación, por ejemplo Altavoz con el auricular, en lugar de lo que está activo</string>
+    <string name="settings_call_buttons_show_action_supporting">Lo que hará la pulsación, no lo que está activo</string>
     <string name="settings_call_buttons_move_earlier">Mover antes</string>
     <string name="settings_call_buttons_move_later">Mover después</string>
     <string name="action_unmute">Activar micro</string>
+    <string name="settings_call_buttons_hint">Mantener pulsado para mover, tocar para probar</string>
 </resources>

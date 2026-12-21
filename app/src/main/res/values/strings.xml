@@ -910,10 +910,10 @@
     <string name="settings_interface_call_button_color_supporting">Colour of the call buttons in lists and on the dial pad</string>
     <string name="settings_call_buttons">Call screen buttons</string>
     <string name="settings_call_buttons_supporting">Their places and what they show</string>
-    <string name="settings_call_buttons_description">Hold a button down, then drag it to another place. Tap a button to see how it looks on and off.</string>
     <string name="settings_call_buttons_show_action">Show the action</string>
-    <string name="settings_call_buttons_show_action_supporting">The mute and audio buttons show what a press will do, such as Speaker while on the handset, rather than what is on</string>
+    <string name="settings_call_buttons_show_action_supporting">What a press will do, rather than what is on</string>
     <string name="settings_call_buttons_move_earlier">Move earlier</string>
     <string name="settings_call_buttons_move_later">Move later</string>
     <string name="action_unmute">Unmute</string>
+    <string name="settings_call_buttons_hint">Hold to move, tap to try</string>
 </resources>

@@ -881,10 +881,10 @@
     <string name="settings_interface_call_button_color_supporting">Couleur des boutons d’appel dans les listes et sur le clavier</string>
     <string name="settings_call_buttons">Boutons de l’écran d’appel</string>
     <string name="settings_call_buttons_supporting">Leur emplacement et ce qu’ils affichent</string>
-    <string name="settings_call_buttons_description">Maintenez un bouton appuyé, puis faites-le glisser à un autre emplacement. Touchez un bouton pour voir son aspect activé et désactivé.</string>
     <string name="settings_call_buttons_show_action">Afficher l’action</string>
-    <string name="settings_call_buttons_show_action_supporting">Les boutons Muet et sortie audio indiquent ce que fera l’appui, par exemple Haut-parleur quand le son est sur le combiné, plutôt que ce qui est actif</string>
+    <string name="settings_call_buttons_show_action_supporting">Ce que fera l’appui, pas ce qui est actif</string>
     <string name="settings_call_buttons_move_earlier">Déplacer avant</string>
     <string name="settings_call_buttons_move_later">Déplacer après</string>
     <string name="action_unmute">Activer le micro</string>
+    <string name="settings_call_buttons_hint">Appui long pour déplacer, toucher pour essayer</string>
 </resources>

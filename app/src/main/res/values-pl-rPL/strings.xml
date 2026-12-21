@@ -545,10 +545,10 @@
     <string name="settings_interface_call_button_color_supporting">Kolor przycisków połączenia na listach i na klawiaturze</string>
     <string name="settings_call_buttons">Przyciski ekranu połączenia</string>
     <string name="settings_call_buttons_supporting">Ich położenie i to, co pokazują</string>
-    <string name="settings_call_buttons_description">Przytrzymaj przycisk, a następnie przeciągnij go w inne miejsce. Dotknij przycisku, aby zobaczyć, jak wygląda włączony i wyłączony.</string>
     <string name="settings_call_buttons_show_action">Pokazuj działanie</string>
-    <string name="settings_call_buttons_show_action_supporting">Przyciski wyciszenia i wyjścia audio pokazują, co zrobi naciśnięcie, na przykład Głośnik przy słuchawce, zamiast bieżącego stanu</string>
+    <string name="settings_call_buttons_show_action_supporting">Co zrobi naciśnięcie, a nie co jest włączone</string>
     <string name="settings_call_buttons_move_earlier">Przesuń wcześniej</string>
     <string name="settings_call_buttons_move_later">Przesuń później</string>
     <string name="action_unmute">Włącz mikrofon</string>
+    <string name="settings_call_buttons_hint">Przytrzymaj, aby przenieść, dotknij, aby wypróbować</string>
 </resources>

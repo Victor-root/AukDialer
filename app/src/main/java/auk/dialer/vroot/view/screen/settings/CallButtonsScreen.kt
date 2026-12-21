@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import auk.dialer.vroot.view.components.AukSectionHeader
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,7 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -121,31 +125,24 @@ fun CallButtonsScreen(navigator: DestinationsNavigator) {
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item {
-                Text(
-                    text = stringResource(R.string.settings_call_buttons_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-            }
-
-            item {
                 AukExpressiveCard {
-                    AukSwitchListItem(
-                        headline = stringResource(R.string.settings_call_buttons_show_action),
-                        supporting = stringResource(R.string.settings_call_buttons_show_action_supporting),
-                        leadingIcon = Icons.Outlined.TouchApp,
-                        checked = showAction,
-                        onCheckedChange = {
-                            showAction = it
-                            prefs.setCallButtonsShowAction(it)
+                    // The title and, at its end, a reset that needs no words beside the preview.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        AukSectionHeader(
+                            title = stringResource(R.string.settings_bottom_nav_preview),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                            modifier = Modifier.weight(1f)
+                        )
+                        FilledTonalIconButton(
+                            onClick = {
+                                prefs.resetCallButtons()
+                                order = prefs.getCallButtonOrder()
+                                showAction = prefs.callButtonsShowAction()
+                            }
+                        ) {
+                            Icon(Icons.Outlined.Restore, contentDescription = stringResource(R.string.settings_bottom_nav_reset))
                         }
-                    )
-                }
-            }
-
-            item {
-                AukExpressiveCard(title = stringResource(R.string.settings_bottom_nav_preview)) {
+                    }
                     CallButtonsPreview(
                         order = order,
                         showAction = showAction,
@@ -157,22 +154,38 @@ fun CallButtonsScreen(navigator: DestinationsNavigator) {
                         onDraggingChange = { dragging = it },
                         onDrop = { prefs.setCallButtonOrder(order) }
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Outlined.TouchApp,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_call_buttons_hint),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 
             item {
-                OutlinedButton(
-                    onClick = {
-                        prefs.resetCallButtons()
-                        order = prefs.getCallButtonOrder()
-                        showAction = prefs.callButtonsShowAction()
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large
-                ) {
-                    Icon(Icons.Outlined.Restore, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_bottom_nav_reset))
+                AukExpressiveCard {
+                    AukSwitchListItem(
+                        headline = stringResource(R.string.settings_call_buttons_show_action),
+                        supporting = stringResource(R.string.settings_call_buttons_show_action_supporting),
+                        leadingIcon = Icons.AutoMirrored.Outlined.VolumeUp,
+                        checked = showAction,
+                        onCheckedChange = {
+                            showAction = it
+                            prefs.setCallButtonsShowAction(it)
+                        }
+                    )
                 }
             }
         }
