@@ -23,6 +23,7 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
     Sound(R.string.settings_sound_vibration_headline, Main, 0xFFFF9800.toInt()),
     Calls(R.string.settings_call_settings_headline, Main, 0xFF4CAF50.toInt()),
     SpeedDial(R.string.settings_call_speed_dial, Calls),
+    CallButtons(R.string.settings_call_buttons, Calls),
     Recording(R.string.settings_call_recording, Main, 0xFFD32F2F.toInt()),
     Voicemail(R.string.settings_call_voicemail, Main, 0xFF2196F3.toInt()),
     Blocked(R.string.settings_blocked_numbers_headline, Main, 0xFFFF5722.toInt()),
@@ -42,6 +43,7 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
             Sound -> SoundVibrationScreenDestination
             Calls -> CallAccountsScreenDestination
             SpeedDial -> SpeedDialScreenDestination
+            CallButtons -> CallButtonsScreenDestination
             Recording -> CallRecordingSettingsScreenDestination
             Voicemail -> VoicemailScreenDestination
             Blocked -> BlockedNumbersScreenDestination
@@ -129,7 +131,10 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_sim_show_name, R.string.settings_sim_show_name_supporting, Icons.Outlined.Badge, this, requires = SettingRequirement.SimCards))
             add(SettingEntry(R.string.settings_call_t9_dialing, R.string.settings_call_t9_dialing_supporting, Icons.Outlined.Dialpad, this))
             add(SettingEntry(R.string.settings_call_proximity_sensor, R.string.settings_call_proximity_sensor_supporting, Icons.Outlined.Sensors, this))
+            add(SettingEntry(R.string.settings_call_proximity_speaker_switch, R.string.settings_call_proximity_speaker_switch_supporting, Icons.Outlined.Hearing, this))
             add(SettingEntry(R.string.settings_call_incoming_ui, R.string.settings_call_incoming_ui_supporting, Icons.Outlined.PhoneInTalk, this, keywords = listOf(R.string.settings_call_incoming_ui_horizontal_swipe, R.string.settings_call_incoming_ui_buttons, R.string.settings_call_incoming_ui_slide_ios, R.string.settings_call_incoming_ui_vertical_swipe)))
+            page(SettingsPage.CallButtons, R.string.settings_call_buttons_supporting, Icons.Outlined.GridView)
+            add(SettingEntry(R.string.settings_call_buttons_show_action, R.string.settings_call_buttons_show_action_supporting, Icons.Outlined.TouchApp, SettingsPage.CallButtons))
             add(SettingEntry(R.string.settings_call_auto_redial, R.string.settings_call_auto_redial_supporting, Icons.Outlined.Replay, this))
             add(SettingEntry(R.string.settings_call_redial_attempts, R.string.settings_call_redial_attempts_supporting, Icons.Outlined.Refresh, this, shownBy = R.string.settings_call_auto_redial))
             add(SettingEntry(R.string.settings_call_redial_delay, R.string.settings_call_redial_delay_supporting, Icons.Outlined.Timer, this, shownBy = R.string.settings_call_auto_redial))

@@ -316,6 +316,8 @@
     <string name="settings_call_t9_dialing_supporting">Предиктивный ввод с цифровой клавиатуры</string>
     <string name="settings_call_proximity_sensor">Датчик приближения</string>
     <string name="settings_call_proximity_sensor_supporting">Датчик приближения во время вызова</string>
+    <string name="settings_call_proximity_speaker_switch">Переключение на динамик разговора у уха</string>
+    <string name="settings_call_proximity_speaker_switch_supporting">При включённой громкой связи поднесение телефона к уху переключает вызов на разговорный динамик, а при удалении возвращает громкую связь</string>
     <string name="settings_call_incoming_ui">Интерфейс входящего вызова</string>
     <string name="settings_call_incoming_ui_supporting">Выберите способ ответа на входящие вызовы</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Горизонтальный свайп</string>
@@ -543,4 +545,12 @@
     <string name="settings_interface_settings_icon_shape_rounded">Скруглённый квадрат</string>
     <string name="settings_interface_call_button_color">Цвет кнопки вызова</string>
     <string name="settings_interface_call_button_color_supporting">Цвет кнопок вызова в списках и на клавиатуре</string>
+    <string name="settings_call_buttons">Кнопки экрана вызова</string>
+    <string name="settings_call_buttons_supporting">Их расположение и то, что они показывают</string>
+    <string name="settings_call_buttons_description">Удерживайте кнопку, затем перетащите её в другое место. Нажмите на кнопку, чтобы увидеть её во включённом и выключенном виде.</string>
+    <string name="settings_call_buttons_show_action">Показывать действие</string>
+    <string name="settings_call_buttons_show_action_supporting">Кнопки отключения микрофона и вывода звука показывают, что произойдёт при нажатии, например «Динамик» при разговоре через трубку, а не текущее состояние</string>
+    <string name="settings_call_buttons_move_earlier">Переместить раньше</string>
+    <string name="settings_call_buttons_move_later">Переместить позже</string>
+    <string name="action_unmute">Включить микрофон</string>
 </resources>

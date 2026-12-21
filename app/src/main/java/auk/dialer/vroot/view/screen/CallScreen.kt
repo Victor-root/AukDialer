@@ -294,6 +294,8 @@ fun ExpressiveCallScreen(
     val backgroundStyle = remember(settingsState) {
         preferenceManager.getInt(PreferenceManager.KEY_CALL_BACKGROUND_STYLE, PreferenceManager.CALL_BACKGROUND_ANIMATED)
     }
+    val callButtonOrder = remember(settingsState) { preferenceManager.getCallButtonOrder() }
+    val callButtonsShowAction = remember(settingsState) { preferenceManager.callButtonsShowAction() }
     val recordingEnabled = remember(settingsState) {
         preferenceManager.getBoolean(PreferenceManager.KEY_CALL_RECORDING, false)
     }
@@ -659,7 +661,10 @@ fun ExpressiveCallScreen(
                     else -> microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
             },
-            onEndCall = { try { call.disconnect() } catch (e: Exception) {} }
+            onEndCall = { try { call.disconnect() } catch (e: Exception) {} },
+            order = callButtonOrder,
+            showAction = callButtonsShowAction,
+            audioActionRoute = audioState?.takeIf { !hasBluetooth }?.let(CallService::nextAudioRoute)
         )
     }
 

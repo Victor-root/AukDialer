@@ -505,6 +505,8 @@
     <string name="settings_call_t9_dialing_supporting">Predicts words from numeric keypad inputs</string>
     <string name="settings_call_proximity_sensor">Proximity sensor</string>
     <string name="settings_call_proximity_sensor_supporting">Turn off screen during calls when near ear</string>
+    <string name="settings_call_proximity_speaker_switch">Switch to the earpiece at the ear</string>
+    <string name="settings_call_proximity_speaker_switch_supporting">On speaker, bringing the phone to the ear moves the call to the earpiece, and back to speaker when moved away</string>
     <string name="settings_call_incoming_ui">Incoming call UI</string>
     <string name="settings_call_incoming_ui_supporting">Choose how to answer incoming calls</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Horizontal swipe</string>
@@ -906,4 +908,12 @@
     <string name="settings_interface_settings_icon_shape_rounded">Rounded square</string>
     <string name="settings_interface_call_button_color">Call button colour</string>
     <string name="settings_interface_call_button_color_supporting">Colour of the call buttons in lists and on the dial pad</string>
+    <string name="settings_call_buttons">Call screen buttons</string>
+    <string name="settings_call_buttons_supporting">Their places and what they show</string>
+    <string name="settings_call_buttons_description">Hold a button down, then drag it to another place. Tap a button to see how it looks on and off.</string>
+    <string name="settings_call_buttons_show_action">Show the action</string>
+    <string name="settings_call_buttons_show_action_supporting">The mute and audio buttons show what a press will do, such as Speaker while on the handset, rather than what is on</string>
+    <string name="settings_call_buttons_move_earlier">Move earlier</string>
+    <string name="settings_call_buttons_move_later">Move later</string>
+    <string name="action_unmute">Unmute</string>
 </resources>

@@ -315,6 +315,8 @@
     <string name="settings_call_t9_dialing_supporting">Przewiduje słowa i kontakty na podstawie wpisywanych cyfr</string>
     <string name="settings_call_proximity_sensor">Czujnik zbliżeniowy</string>
     <string name="settings_call_proximity_sensor_supporting">Wyłączaj ekran podczas rozmowy, gdy telefon znajduje się przy uchu</string>
+    <string name="settings_call_proximity_speaker_switch">Przełączanie na słuchawkę przy uchu</string>
+    <string name="settings_call_proximity_speaker_switch_supporting">Przy włączonym głośniku przyłożenie telefonu do ucha przełącza rozmowę na słuchawkę, a oddalenie go przywraca głośnik</string>
     <string name="settings_call_incoming_ui">Interfejs połączenia przychodzącego</string>
     <string name="settings_call_incoming_ui_supporting">Wybierz sposób odbierania połączeń przychodzących</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Przesunięcie poziome</string>
@@ -541,4 +543,12 @@
     <string name="settings_interface_settings_icon_shape_rounded">Zaokrąglony kwadrat</string>
     <string name="settings_interface_call_button_color">Kolor przycisku połączenia</string>
     <string name="settings_interface_call_button_color_supporting">Kolor przycisków połączenia na listach i na klawiaturze</string>
+    <string name="settings_call_buttons">Przyciski ekranu połączenia</string>
+    <string name="settings_call_buttons_supporting">Ich położenie i to, co pokazują</string>
+    <string name="settings_call_buttons_description">Przytrzymaj przycisk, a następnie przeciągnij go w inne miejsce. Dotknij przycisku, aby zobaczyć, jak wygląda włączony i wyłączony.</string>
+    <string name="settings_call_buttons_show_action">Pokazuj działanie</string>
+    <string name="settings_call_buttons_show_action_supporting">Przyciski wyciszenia i wyjścia audio pokazują, co zrobi naciśnięcie, na przykład Głośnik przy słuchawce, zamiast bieżącego stanu</string>
+    <string name="settings_call_buttons_move_earlier">Przesuń wcześniej</string>
+    <string name="settings_call_buttons_move_later">Przesuń później</string>
+    <string name="action_unmute">Włącz mikrofon</string>
 </resources>

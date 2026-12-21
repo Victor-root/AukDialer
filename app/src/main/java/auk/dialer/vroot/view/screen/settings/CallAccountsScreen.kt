@@ -48,6 +48,8 @@ import androidx.compose.material.icons.automirrored.outlined.PhoneCallback
 
 import auk.dialer.vroot.controller.util.makeCall
 import com.ramcosta.composedestinations.generated.destinations.SpeedDialScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.CallButtonsScreenDestination
+import androidx.compose.material.icons.outlined.GridView
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
 import auk.dialer.vroot.view.theme.aukScrollContentPadding
@@ -72,6 +74,7 @@ fun CallAccountsScreen(
     var speedDial by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SPEED_DIAL, true)) }
     var t9Dialing by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_T9_DIALING, true)) }
     var proximitySensor by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SENSOR, true)) }
+    var proximitySpeakerSwitch by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, false)) }
     var callBackgroundStyle by remember(settingsState) {
         mutableStateOf(prefs.getInt(PreferenceManager.KEY_CALL_BACKGROUND_STYLE, PreferenceManager.CALL_BACKGROUND_ANIMATED))
     }
@@ -222,6 +225,17 @@ fun CallAccountsScreen(
                         }
                     )
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    AukSwitchListItem(
+                        headline = stringResource(R.string.settings_call_proximity_speaker_switch),
+                        supporting = stringResource(R.string.settings_call_proximity_speaker_switch_supporting),
+                        leadingIcon = Icons.Outlined.Hearing,
+                        checked = proximitySpeakerSwitch,
+                        onCheckedChange = {
+                            proximitySpeakerSwitch = it
+                            prefs.setBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, it)
+                        }
+                    )
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     AukSelectListItem(
                         headline = stringResource(R.string.settings_call_incoming_ui),
                         supporting = stringResource(R.string.settings_call_incoming_ui_supporting),
@@ -238,6 +252,13 @@ fun CallAccountsScreen(
                             prefs.setInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, it)
                         },
                         preview = { value -> IncomingCallUiPreview(value) }
+                    )
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    AukListItem(
+                        headline = stringResource(R.string.settings_call_buttons),
+                        supporting = stringResource(R.string.settings_call_buttons_supporting),
+                        leadingIcon = Icons.Outlined.GridView,
+                        onClick = { navigator.navigate(CallButtonsScreenDestination) }
                     )
                 }
             }

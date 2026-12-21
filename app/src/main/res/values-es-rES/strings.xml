@@ -298,6 +298,8 @@
     <string name="settings_call_t9_dialing_supporting">Predice palabras de las entradas del teclado numérico</string>
     <string name="settings_call_proximity_sensor">Sensor de proximidad</string>
     <string name="settings_call_proximity_sensor_supporting">Apagar la pantalla durante las llamadas cerca de la oreja</string>
+    <string name="settings_call_proximity_speaker_switch">Cambiar al auricular junto al oído</string>
+    <string name="settings_call_proximity_speaker_switch_supporting">Con el altavoz activo, al acercar el teléfono al oído la llamada pasa al auricular, y vuelve al altavoz al alejarlo</string>
     <string name="settings_call_incoming_ui">IU de la llamada entrante</string>
     <string name="settings_call_incoming_ui_supporting">Elige cómo responder a llamadas entrantes</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Deslizamiento horizontal</string>
@@ -457,4 +459,12 @@
     <string name="settings_interface_call_button_color">Color del botón de llamada</string>
     <string name="settings_interface_call_button_color_supporting">Color de los botones de llamada en las listas y en el teclado</string>
     <string name="settings_private_manage_hint">Guardados solo en esta aplicación, fuera del alcance de otras aplicaciones</string>
+    <string name="settings_call_buttons">Botones de la pantalla de llamada</string>
+    <string name="settings_call_buttons_supporting">Su posición y lo que muestran</string>
+    <string name="settings_call_buttons_description">Mantenga pulsado un botón y arrástrelo a otro lugar. Toque un botón para ver cómo se ve activado y desactivado.</string>
+    <string name="settings_call_buttons_show_action">Mostrar la acción</string>
+    <string name="settings_call_buttons_show_action_supporting">Los botones de silencio y salida de audio indican lo que hará la pulsación, por ejemplo Altavoz con el auricular, en lugar de lo que está activo</string>
+    <string name="settings_call_buttons_move_earlier">Mover antes</string>
+    <string name="settings_call_buttons_move_later">Mover después</string>
+    <string name="action_unmute">Activar micro</string>
 </resources>

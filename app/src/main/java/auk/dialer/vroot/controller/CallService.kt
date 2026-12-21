@@ -83,6 +83,14 @@ class CallService : InCallService() {
     private val contactRinger by lazy { ContactRinger(this) }
     private var contactRingerCall: Call? = null
     private val flipToSilence by lazy { FlipToSilence(this, ::silenceRinging) }
+    private val proximityRouteSwitcher by lazy {
+        ProximityRouteSwitcher(
+            this,
+            audioState = { _audioState.value },
+            setRoute = { setAudioRoute(it) },
+            log = { if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, it) }
+        )
+    }
 
     private fun getContactBitmap(photoUri: String?): Bitmap? {
         if (photoUri == null) return null
@@ -145,26 +153,12 @@ class CallService : InCallService() {
             mute(!currentMute)
         }
 
-        /**
-         * Still on the CallAudioState route API rather than the CallEndpoint
-         * one that replaced it in Android 14. The two describe the audio
-         * devices differently, a bitmask against a list of endpoints, so
-         * supporting both means carrying both models for the Android 12 and 13
-         * devices this app still targets. Worth doing, but as its own change:
-         * everything here is on the live-call path.
-         */
+        /** The route the audio button switches to from [state]'s, or the same when there is none. */
         @Suppress("DEPRECATION")
-        fun setAudioRoute(route: Int) {
-            instance?.setAudioRoute(route)
-        }
-
-        @Suppress("DEPRECATION")
-        fun cycleAudioRoute() {
-            val state = _audioState.value ?: return
+        fun nextAudioRoute(state: CallAudioState): Int {
             val supported = state.supportedRouteMask
             val current = state.route
-
-            val nextRoute = when (current) {
+            return when (current) {
                 CallAudioState.ROUTE_EARPIECE -> {
                     if ((supported and CallAudioState.ROUTE_BLUETOOTH) != 0) CallAudioState.ROUTE_BLUETOOTH
                     else if ((supported and CallAudioState.ROUTE_SPEAKER) != 0) CallAudioState.ROUTE_SPEAKER
@@ -188,8 +182,30 @@ class CallService : InCallService() {
                 }
                 else -> if ((supported and CallAudioState.ROUTE_SPEAKER) != 0) CallAudioState.ROUTE_SPEAKER else current
             }
+        }
+
+        /**
+         * Still on the CallAudioState route API rather than the CallEndpoint
+         * one that replaced it in Android 14. The two describe the audio
+         * devices differently, a bitmask against a list of endpoints, so
+         * supporting both means carrying both models for the Android 12 and 13
+         * devices this app still targets. Worth doing, but as its own change:
+         * everything here is on the live-call path.
+         */
+        @Suppress("DEPRECATION")
+        fun setAudioRoute(route: Int) {
+            instance?.proximityRouteSwitcher?.onUserRouteChange()
+            instance?.setAudioRoute(route)
+        }
+
+        @Suppress("DEPRECATION")
+        fun cycleAudioRoute() {
+            val state = _audioState.value ?: return
+            val current = state.route
+            val nextRoute = nextAudioRoute(state)
 
             if (nextRoute != current) {
+                instance?.proximityRouteSwitcher?.onUserRouteChange()
                 instance?.setAudioRoute(nextRoute)
             }
         }
@@ -440,6 +456,16 @@ class CallService : InCallService() {
         }
     }
 
+    // Listens to the proximity sensor only while a call is live and the option is on.
+    private fun updateProximityRouteSwitcher(calls: List<Call>) {
+        val live = calls.any { it.details.state == Call.STATE_ACTIVE || it.details.state == Call.STATE_DIALING }
+        if (live && preferenceManager.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, false)) {
+            proximityRouteSwitcher.start()
+        } else {
+            proximityRouteSwitcher.stop()
+        }
+    }
+
     // Same as a volume key press: Telecom stops its ringer, and the app's own ringer follows.
     private fun silenceRinging() {
         if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "flip to silence")
@@ -562,6 +588,7 @@ class CallService : InCallService() {
         val calls = getCalls() ?: emptyList()
         _allCalls.value = ArrayList(calls)
         updateFlipToSilence(calls)
+        updateProximityRouteSwitcher(calls)
 
         calls.forEach { c ->
             if (c.details.state == Call.STATE_ACTIVE) {
@@ -871,6 +898,7 @@ class CallService : InCallService() {
     override fun onDestroy() {
         super.onDestroy()
         flipToSilence.stop()
+        proximityRouteSwitcher.stop()
         CallRecorder.stop()
         if (instance == this) instance = null
         serviceScope.cancel()

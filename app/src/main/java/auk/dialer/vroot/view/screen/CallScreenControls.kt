@@ -1,5 +1,8 @@
 package auk.dialer.vroot.view.screen
 
+import androidx.compose.ui.zIndex
+import androidx.compose.runtime.key
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.text.TextAutoSize
 import android.telecom.Call
 import android.telecom.CallAudioState
@@ -243,7 +246,16 @@ fun ActiveCallControls(
     onMessage: () -> Unit,
     onToggleRecording: () -> Unit,
     onEndCall: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    order: List<CallButton> = CallButton.Default,
+    // The toggles show what a press will do rather than what is on: [audioActionRoute] is the route
+    // the audio button switches to, null when it opens a choice instead (Bluetooth).
+    showAction: Boolean = false,
+    audioActionRoute: Int? = null,
+    // For the settings preview: lets each button be dragged to another place, the dragged one's row
+    // drawn over the other so the button can pass over it.
+    buttonModifier: (CallButton) -> Modifier = { Modifier },
+    draggedButton: CallButton? = null
 ) {
     val audioRoute = audioState?.route ?: CallAudioState.ROUTE_EARPIECE
     val audioActive = audioRoute == CallAudioState.ROUTE_SPEAKER ||
@@ -251,91 +263,99 @@ fun ActiveCallControls(
     val isHolding = callState == Call.STATE_HOLDING
 
     val cellSpacing = if (compact) 8.dp else 12.dp
+    val rows = order.chunked(CallButtonsPerRow)
+
+    @Composable
+    fun RowScope.Button(button: CallButton) {
+        val cell = Modifier.weight(1f).then(buttonModifier(button))
+        when (button) {
+            CallButton.AddCall -> CallActionButton(
+                icon = Icons.Default.Add,
+                isActive = false,
+                label = stringResource(R.string.action_add_call),
+                compact = compact,
+                modifier = cell,
+                onClick = onAddCall
+            )
+            CallButton.MessageOrRecord -> if (recordingEnabled) {
+                CallActionButton(
+                    icon = if (isRecording) Icons.Default.StopCircle else Icons.Default.FiberManualRecord,
+                    isActive = isRecording,
+                    isDanger = isRecording,
+                    label = if (isRecording) stringResource(R.string.action_stop_recording) else stringResource(R.string.action_record),
+                    compact = compact,
+                    modifier = cell,
+                    onClick = onToggleRecording
+                )
+            } else {
+                CallActionButton(
+                    icon = Icons.AutoMirrored.Filled.Message,
+                    isActive = false,
+                    label = stringResource(R.string.action_message),
+                    enabled = canMessage,
+                    compact = compact,
+                    modifier = cell,
+                    onClick = onMessage
+                )
+            }
+            CallButton.Hold -> CallActionButton(
+                icon = if (isHolding) Icons.Default.PlayArrow else Icons.Default.Pause,
+                isActive = isHolding,
+                label = if (isHolding) stringResource(R.string.action_resume) else stringResource(R.string.action_hold),
+                compact = compact,
+                modifier = cell,
+                onClick = onToggleHold
+            )
+            // The highlight always says whether the microphone is off; the icon and the label say
+            // either that, or what a press does.
+            CallButton.Mute -> CallActionButton(
+                icon = if (isMuted != showAction) Icons.Default.MicOff else Icons.Default.Mic,
+                isActive = isMuted,
+                label = if (showAction && isMuted) stringResource(R.string.action_unmute) else stringResource(R.string.action_mute),
+                compact = compact,
+                modifier = cell,
+                onClick = onToggleMute
+            )
+            CallButton.Keypad -> CallActionButton(
+                icon = Icons.Default.Dialpad,
+                isActive = showKeypad,
+                label = stringResource(R.string.action_keypad),
+                compact = compact,
+                modifier = cell,
+                onClick = onToggleKeypad
+            )
+            CallButton.Audio -> {
+                val shownRoute = if (showAction) audioActionRoute ?: audioRoute else audioRoute
+                CallActionButton(
+                    icon = callAudioRouteIcon(shownRoute),
+                    isActive = audioActive,
+                    label = callAudioRouteLabel(shownRoute),
+                    compact = compact,
+                    modifier = cell,
+                    onClick = onAudioClick
+                )
+            }
+        }
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Bottom
     ) {
-        if (!showKeypad) {
-            // Add call, message and hold wait until the keypad closes: alongside the header above,
-            // there isn't room for the keypad, this row and the one below it all at once.
+        // With the keypad open only the row with its button stays: alongside the header above,
+        // there isn't room for the keypad and both rows at once.
+        rows.filter { !showKeypad || CallButton.Keypad in it }.forEachIndexed { index, row ->
+            if (index > 0) Spacer(modifier = Modifier.height(cellSpacing))
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .zIndex(if (draggedButton in row) 1f else 0f),
                 horizontalArrangement = Arrangement.spacedBy(cellSpacing),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CallActionButton(
-                    icon = Icons.Default.Add,
-                    isActive = false,
-                    label = stringResource(R.string.action_add_call),
-                    compact = compact,
-                    modifier = Modifier.weight(1f),
-                    onClick = onAddCall
-                )
-                if (recordingEnabled) {
-                    CallActionButton(
-                        icon = if (isRecording) Icons.Default.StopCircle else Icons.Default.FiberManualRecord,
-                        isActive = isRecording,
-                        isDanger = isRecording,
-                        label = if (isRecording) stringResource(R.string.action_stop_recording) else stringResource(R.string.action_record),
-                        compact = compact,
-                        modifier = Modifier.weight(1f),
-                        onClick = onToggleRecording
-                    )
-                } else {
-                    CallActionButton(
-                        icon = Icons.AutoMirrored.Filled.Message,
-                        isActive = false,
-                        label = stringResource(R.string.action_message),
-                        enabled = canMessage,
-                        compact = compact,
-                        modifier = Modifier.weight(1f),
-                        onClick = onMessage
-                    )
-                }
-                CallActionButton(
-                    icon = if (isHolding) Icons.Default.PlayArrow else Icons.Default.Pause,
-                    isActive = isHolding,
-                    label = if (isHolding) stringResource(R.string.action_resume) else stringResource(R.string.action_hold),
-                    compact = compact,
-                    modifier = Modifier.weight(1f),
-                    onClick = onToggleHold
-                )
+                row.forEach { button -> key(button) { Button(button) } }
             }
-
-            Spacer(modifier = Modifier.height(cellSpacing))
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(cellSpacing),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CallActionButton(
-                icon = if (isMuted) Icons.Default.MicOff else Icons.Default.Mic,
-                isActive = isMuted,
-                label = stringResource(R.string.action_mute),
-                compact = compact,
-                modifier = Modifier.weight(1f),
-                onClick = onToggleMute
-            )
-            CallActionButton(
-                icon = Icons.Default.Dialpad,
-                isActive = showKeypad,
-                label = stringResource(R.string.action_keypad),
-                compact = compact,
-                modifier = Modifier.weight(1f),
-                onClick = onToggleKeypad
-            )
-            CallActionButton(
-                icon = callAudioRouteIcon(audioRoute),
-                isActive = audioActive,
-                label = callAudioRouteLabel(audioRoute),
-                compact = compact,
-                modifier = Modifier.weight(1f),
-                onClick = onAudioClick
-            )
         }
 
         Spacer(modifier = Modifier.height(if (compact) 16.dp else 24.dp))

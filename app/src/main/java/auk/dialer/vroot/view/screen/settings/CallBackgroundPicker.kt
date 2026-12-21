@@ -148,7 +148,7 @@ fun CallBackgroundPickerDialog(
 }
 
 // The call screen is laid out at a phone's size and shrunk, so the preview is the screen itself.
-private val PreviewScreenWidth = 360.dp
+internal val PreviewScreenWidth = 360.dp
 private val PreviewScreenHeight = 760.dp
 private val PreviewMaxHeight = 380.dp
 private val PreviewMinHeight = 200.dp
