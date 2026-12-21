@@ -11,7 +11,8 @@ import org.koin.android.ext.android.get
 class FakeCallTriggerActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        get<FakeCalls>().start()
+        // Android's shortcut comes without an action, and after the service when that saw the buttons too.
+        if (intent.action != null || !VolumeButtonsService.hasJustSeenBothHeld()) get<FakeCalls>().start()
         finish()
     }
 }

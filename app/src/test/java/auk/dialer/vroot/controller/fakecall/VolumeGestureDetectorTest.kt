@@ -11,6 +11,7 @@ class VolumeGestureDetectorTest {
     private var now = 0L
     private var due: Pair<Long, () -> Unit>? = null
     private var asked = 0
+    private var playing = false
     private val replayed = mutableListOf<VolumeButton>()
 
     private val timer = object : VolumeGestureDetector.Timer {
@@ -19,11 +20,17 @@ class VolumeGestureDetectorTest {
     }
 
     private fun detector(gesture: VolumeGesture) =
-        VolumeGestureDetector(gesture, timer, { replayed += it }, { asked++ })
+        VolumeGestureDetector(gesture, timer, { playing }, { replayed += it }, { asked++ })
 
     private fun elapse(ms: Long) {
-        now += ms
-        due?.takeIf { it.first <= now }?.let { due = null; it.second() }
+        val end = now + ms
+        while (true) {
+            val (at, action) = due?.takeIf { it.first <= end } ?: break
+            due = null
+            now = at
+            action()
+        }
+        now = end
     }
 
     private fun VolumeGestureDetector.press(button: VolumeButton, heldMs: Long = 80, thenMs: Long = 120) {
@@ -96,6 +103,69 @@ class VolumeGestureDetectorTest {
     @Test
     fun noGestureKeepsNothing() {
         assertFalse(detector(VolumeGesture.None).onButton(Up, true))
-        assertFalse(detector(VolumeGesture.BothHeld).onButton(Up, true))
+    }
+
+    @Test
+    fun bothHeldAsksOnceHoweverFarApart() {
+        for (gap in listOf(20L, 300L)) {
+            asked = 0
+            val detector = detector(VolumeGesture.BothHeld)
+            detector.onButton(Up, true)
+            elapse(gap)
+            detector.onButton(Down, true)
+            elapse(3000)
+            detector.onButton(Down, false)
+            elapse(1000)
+            detector.onButton(Up, false)
+            assertEquals(1, asked)
+        }
+        assertEquals(emptyList<VolumeButton>(), replayed)
+    }
+
+    @Test
+    fun bothPressedBrieflyDoesNothing() {
+        val detector = detector(VolumeGesture.BothHeld)
+        detector.onButton(Up, true)
+        detector.onButton(Down, true)
+        elapse(400)
+        detector.onButton(Up, false)
+        detector.onButton(Down, false)
+        elapse(3000)
+        assertEquals(0, asked)
+        assertEquals(emptyList<VolumeButton>(), replayed)
+    }
+
+    @Test
+    fun oneButtonStillChangesTheVolumeWhenBothAreWatched() {
+        val detector = detector(VolumeGesture.BothHeld)
+        detector.press(Down)
+        assertEquals(listOf(Down), replayed)
+        replayed.clear()
+        detector.press(Up, heldMs = 600)
+        elapse(1000)
+        assertEquals(List(5) { Up }, replayed)
+        assertEquals(0, asked)
+    }
+
+    @Test
+    fun aSingleButtonOnlyChangesTheVolumeWhilePlaying() {
+        playing = true
+        val held = detector(VolumeGesture.UpHeld)
+        assertFalse(held.onButton(Up, true))
+        elapse(2000)
+        assertFalse(held.onButton(Up, false))
+        val twice = detector(VolumeGesture.UpTwice)
+        repeat(2) { twice.press(Up) }
+        elapse(1000)
+        assertEquals(0, asked)
+    }
+
+    @Test
+    fun aPressBegunBeforePlayingIsStillGivenBack() {
+        val detector = detector(VolumeGesture.UpHeld)
+        assertTrue(detector.onButton(Up, true))
+        playing = true
+        assertTrue(detector.onButton(Up, false))
+        assertEquals(listOf(Up), replayed)
     }
 }

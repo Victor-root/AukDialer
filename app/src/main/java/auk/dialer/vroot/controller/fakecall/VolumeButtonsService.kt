@@ -6,6 +6,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
@@ -42,10 +43,14 @@ class VolumeButtonsService : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
+        val audio = getSystemService(AudioManager::class.java)
         scope.launch {
             prefs.settingsChanged.map { gesture(prefs) }.distinctUntilChanged().collect { gesture ->
                 detector?.reset()
-                detector = VolumeGestureDetector(gesture, timer, ::changeVolume, fakeCalls::start)
+                detector = VolumeGestureDetector(gesture, timer, audio::isMusicActive, ::changeVolume) {
+                    if (gesture == VolumeGesture.BothHeld) bothHeldAt = SystemClock.elapsedRealtime()
+                    fakeCalls.start()
+                }
             }
         }
     }
@@ -84,6 +89,13 @@ class VolumeButtonsService : AccessibilityService() {
     }
 
     companion object {
+        /** Longer than Android waits, both buttons held, before it runs its own shortcut. */
+        private const val BOTH_HELD_MS = 5000L
+        private var bothHeldAt: Long? = null
+
+        fun hasJustSeenBothHeld(): Boolean =
+            bothHeldAt?.let { SystemClock.elapsedRealtime() - it < BOTH_HELD_MS } ?: false
+
         fun gesture(prefs: PreferenceManager): VolumeGesture =
             VolumeGesture.of(prefs.getInt(PreferenceManager.KEY_FAKE_CALL_GESTURE, VolumeGesture.None.value))
 

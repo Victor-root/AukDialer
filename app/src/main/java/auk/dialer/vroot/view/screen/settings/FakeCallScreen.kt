@@ -216,7 +216,11 @@ fun FakeCallScreen(
                         AukListItem(
                             headline = stringResource(R.string.fake_call_turn_on),
                             supporting = if (gesture == VolumeGesture.BothHeld) {
-                                stringResource(R.string.fake_call_turn_on_both, stringResource(R.string.fake_call_title))
+                                stringResource(
+                                    R.string.fake_call_turn_on_both,
+                                    stringResource(R.string.fake_call_service_label),
+                                    stringResource(R.string.fake_call_title)
+                                )
                             } else {
                                 stringResource(R.string.fake_call_turn_on_service, stringResource(R.string.fake_call_service_label))
                             },
@@ -405,7 +409,7 @@ private fun isReady(context: Context, gesture: VolumeGesture): Boolean = when (g
     VolumeGesture.None -> true
     VolumeGesture.BothHeld -> runCatching {
         Settings.Secure.getString(context.contentResolver, "accessibility_shortcut_target_service")
-    }.getOrNull().orEmpty().contains(FakeCallTriggerActivity::class.java.name)
+    }.getOrNull().orEmpty().contains(FakeCallTriggerActivity::class.java.name) || VolumeButtonsService.isOn(context)
     else -> VolumeButtonsService.isOn(context)
 }
 
