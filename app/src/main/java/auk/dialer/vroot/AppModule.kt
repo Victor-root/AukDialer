@@ -13,6 +13,7 @@ import auk.dialer.vroot.modal.`interface`.IVoicemailRepository
 import auk.dialer.vroot.modal.repository.CallLogRepository
 import auk.dialer.vroot.modal.repository.ContactsRepository
 import auk.dialer.vroot.modal.repository.VoicemailRepository
+import auk.dialer.vroot.controller.callbubble.CallBubble
 import auk.dialer.vroot.controller.fakecall.FakeCallAudio
 import auk.dialer.vroot.controller.fakecall.FakeCalls
 import auk.dialer.vroot.controller.util.LauncherIconManager
@@ -52,6 +53,7 @@ val appModule = module {
     single {
         LauncherIconManager(androidContext(), get())
     }
+    single { CallBubble(androidContext(), get(), get()) }
     single { FakeCalls(androidContext(), get()) }
     single { FakeCallAudio(androidContext(), get()) }
     viewModel { ContactsViewModel(get(), get(), androidContext().contentResolver) }

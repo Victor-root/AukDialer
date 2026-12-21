@@ -931,6 +931,10 @@
     <string name="settings_call_buttons_move_later">Move later</string>
     <string name="action_unmute">Unmute</string>
     <string name="settings_call_buttons_hint">Hold to move, tap to try</string>
+    <string name="call_bubble_title">Floating call bubble</string>
+    <string name="call_bubble_supporting">Shows the call over the other apps once the call screen is left</string>
+    <string name="call_bubble_permission">Android has to allow %1$s to appear over other apps. On the page that opens, choose %1$s and turn the permission on. If Android refuses, open the app\'s info page and allow restricted settings from its menu.</string>
+    <string name="call_bubble_description">Call with %1$s</string>
     <string name="fake_call_title">Fake call</string>
     <string name="fake_call_supporting">Makes the phone ring to get out of a situation</string>
     <string name="fake_call_caller">Caller</string>

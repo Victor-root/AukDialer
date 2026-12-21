@@ -23,12 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,10 +34,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.CallService
+import auk.dialer.vroot.controller.callbubble.CallBubble
 import auk.dialer.vroot.controller.util.LauncherIconManager
+import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.screen.formatDuration
 import auk.dialer.vroot.view.theme.LocalAccentBarColor
 import auk.dialer.vroot.view.theme.LocalOnAccentBarColor
+import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.seconds
@@ -49,7 +49,12 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 fun OngoingCallBanner(modifier: Modifier = Modifier, glassBackdrop: Backdrop? = null) {
     val session by CallService.currentCallSession.collectAsState()
-    val ongoing = session?.state?.let { it != Call.STATE_DISCONNECTED } == true
+    val callBubble = koinInject<CallBubble>()
+    val settingsState by koinInject<PreferenceManager>().settingsChanged.collectAsState()
+    val state = session?.state
+    // The floating bubble already says so, and does more.
+    val inBubble = remember(state, settingsState) { state != null && callBubble.shows(state) }
+    val ongoing = state != null && state != Call.STATE_DISCONNECTED && !inBubble
     val connectTime = session?.connectTimeMillis ?: 0L
 
     AnimatedVisibility(
@@ -62,14 +67,7 @@ fun OngoingCallBanner(modifier: Modifier = Modifier, glassBackdrop: Backdrop? = 
         val launcherIconManager = koinInject<LauncherIconManager>()
         val label = stringResource(R.string.notif_active_call)
 
-        var elapsed by remember { mutableLongStateOf(0L) }
-        LaunchedEffect(connectTime) {
-            if (connectTime <= 0L) return@LaunchedEffect
-            while (true) {
-                elapsed = (System.currentTimeMillis() - connectTime) / 1000
-                delay(1.seconds)
-            }
-        }
+        val elapsed = rememberCallSeconds(connectTime)
 
         val accent = LocalAccentBarColor.current
         Surface(
@@ -109,4 +107,18 @@ fun OngoingCallBanner(modifier: Modifier = Modifier, glassBackdrop: Backdrop? = 
             }
         }
     }
+}
+
+/** How long a call connected at [connectTime] has lasted, 0 until it connects. */
+@Composable
+fun rememberCallSeconds(connectTime: Long): Long {
+    fun elapsed() = if (connectTime > 0L) (System.currentTimeMillis() - connectTime) / 1000 else 0L
+    val seconds by produceState(elapsed(), connectTime) {
+        value = elapsed()
+        while (connectTime > 0L) {
+            delay(1.seconds)
+            value = elapsed()
+        }
+    }
+    return seconds
 }

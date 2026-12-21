@@ -29,6 +29,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.callbubble.CallBubble
 import auk.dialer.vroot.controller.fakecall.FakeCalls
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.callerLabel
@@ -65,6 +66,7 @@ class CallService : InCallService() {
     private val preferenceManager: PreferenceManager by inject()
     private val launcherIconManager: LauncherIconManager by inject()
     private val numberTags: NumberTagStore by inject()
+    private val callBubble: CallBubble by inject()
 
     // Read once per binding: the service lives for the calls in progress, and the icon colour
     // only changes from the app's settings.
@@ -134,6 +136,10 @@ class CallService : InCallService() {
         val audioState = _audioState.asStateFlow()
 
         val isActivityVisible = MutableStateFlow(false)
+
+        // Not merely out of sight: at the start of a call its screen is about to open.
+        private val _callScreenLeft = MutableStateFlow(false)
+        val callScreenLeft = _callScreenLeft.asStateFlow()
 
         // Fires when a call that had connected ends. The call screen cannot tell from the session:
         // once the last call ends there is no session left, not a disconnected one.
@@ -260,12 +266,14 @@ class CallService : InCallService() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        callBubble.watch()
         serviceScope.launch {
             isActivityVisible.collect { visible ->
                 if (visible) {
                     callScreenStartJob?.cancel()
                     callScreenStartJob = null
                 }
+                _callScreenLeft.value = !visible && callScreenStartJob == null
                 _currentCallSession.value?.call?.let { currentCall ->
                     updateNotification(currentCall)
                 }
@@ -688,10 +696,12 @@ class CallService : InCallService() {
         updateCallState()
         if (!isActivityVisible.value) {
             callScreenStartJob?.cancel()
+            _callScreenLeft.value = false
             callScreenStartJob = serviceScope.launch {
                 delay(CALL_SCREEN_START_TIMEOUT_MS)
                 callScreenStartJob = null
                 if (!isActivityVisible.value) {
+                    _callScreenLeft.value = true
                     if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "onCallAdded: call screen not shown in time, notification alerts")
                     _currentCallSession.value?.call?.let { updateNotification(it) }
                 }

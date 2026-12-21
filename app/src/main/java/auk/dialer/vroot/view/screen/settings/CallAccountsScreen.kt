@@ -1,5 +1,12 @@
 package auk.dialer.vroot.view.screen.settings
 
+import auk.dialer.vroot.view.components.AukDialogAction
+import auk.dialer.vroot.view.components.AukDialog
+import auk.dialer.vroot.controller.callbubble.CallBubble
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import android.content.ActivityNotFoundException
+import android.net.Uri
+import android.provider.Settings
 import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.components.AukScaffold
 import androidx.compose.foundation.layout.*
@@ -115,6 +122,20 @@ fun CallAccountsScreen(
     var showSimDialog by rememberSaveable { mutableStateOf(false) }
     var showCallWaitingDialog by rememberSaveable { mutableStateOf(false) }
     var showCallBackgroundPicker by rememberSaveable { mutableStateOf(false) }
+
+    val callBubble = koinInject<CallBubble>()
+    var callBubbleOn by remember(settingsState) { mutableStateOf(callBubble.isOn()) }
+    var showBubblePermission by rememberSaveable { mutableStateOf(false) }
+    // Off to Android's settings for the bubble: turned on by coming back with the permission.
+    var awaitingBubblePermission by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        if (awaitingBubblePermission && Settings.canDrawOverlays(context)) {
+            prefs.setBoolean(PreferenceManager.KEY_CALL_BUBBLE, true)
+        }
+        awaitingBubblePermission = false
+        callBubbleOn = callBubble.isOn()
+        onPauseOrDispose { }
+    }
 
     AukScaffold(
         settingsIconStyle = rememberSettingsIconStyle(SettingsPage.Calls),
@@ -261,6 +282,19 @@ fun CallAccountsScreen(
                         supporting = stringResource(R.string.settings_call_buttons_supporting),
                         leadingIcon = Icons.Outlined.GridView,
                         onClick = { navigator.navigate(CallButtonsScreenDestination) }
+                    )
+                    AukSwitchListItem(
+                        headline = stringResource(R.string.call_bubble_title),
+                        supporting = stringResource(R.string.call_bubble_supporting),
+                        leadingIcon = Icons.Outlined.PictureInPictureAlt,
+                        checked = callBubbleOn,
+                        onCheckedChange = {
+                            if (it && !Settings.canDrawOverlays(context)) {
+                                showBubblePermission = true
+                            } else {
+                                prefs.setBoolean(PreferenceManager.KEY_CALL_BUBBLE, it)
+                            }
+                        }
                     )
                     AukListItem(
                         headline = stringResource(R.string.fake_call_title),
@@ -427,6 +461,26 @@ fun CallAccountsScreen(
                 Spacer(modifier = Modifier.height(100.dp))
             }
         }
+    }
+
+    if (showBubblePermission) {
+        AukDialog(
+            onDismissRequest = { showBubblePermission = false },
+            title = stringResource(R.string.call_bubble_title),
+            icon = Icons.Outlined.PictureInPictureAlt,
+            supportingText = stringResource(R.string.call_bubble_permission, context.applicationInfo.loadLabel(context.packageManager)),
+            confirmAction = AukDialogAction(stringResource(R.string.contact_save_open_settings), {
+                showBubblePermission = false
+                awaitingBubblePermission = true
+                val permissionPage = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", context.packageName, null))
+                try {
+                    context.startActivity(permissionPage)
+                } catch (_: ActivityNotFoundException) {
+                    context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                }
+            }),
+            dismissAction = AukDialogAction(stringResource(R.string.action_cancel), { showBubblePermission = false })
+        ) {}
     }
 
     if (showCallBackgroundPicker) {

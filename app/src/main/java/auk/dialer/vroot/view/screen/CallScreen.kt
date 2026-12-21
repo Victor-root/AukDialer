@@ -306,16 +306,7 @@ fun ExpressiveCallScreen(
     // those rows for the last beat before the screen closes reads as the call having connected.
     val callHasEnded = callState == Call.STATE_DISCONNECTED || callState == Call.STATE_DISCONNECTING
 
-    val statusText = when (callState) {
-        Call.STATE_DISCONNECTED -> stringResource(R.string.call_status_ended)
-        Call.STATE_HOLDING -> stringResource(R.string.call_status_on_hold)
-        Call.STATE_ACTIVE -> formatDuration(callDuration)
-        Call.STATE_DIALING -> stringResource(R.string.call_status_calling)
-        Call.STATE_RINGING -> stringResource(R.string.call_status_incoming)
-        Call.STATE_DISCONNECTING -> ""
-        Call.STATE_CONNECTING -> stringResource(R.string.call_status_connecting)
-        else -> ""
-    }
+    val statusText = callStatusText(callState, callDuration)
 
     val hasBluetooth = ((audioState?.supportedRouteMask ?: 0) and CallAudioState.ROUTE_BLUETOOTH) != 0
 
@@ -1012,6 +1003,18 @@ fun HeroAvatar(photoUri: String?, isLandscape: Boolean = false) {
             )
         }
     }
+}
+
+/** What the call is doing, or its running time once connected. */
+@Composable
+fun callStatusText(callState: Int, seconds: Long): String = when (callState) {
+    Call.STATE_DISCONNECTED -> stringResource(R.string.call_status_ended)
+    Call.STATE_HOLDING -> stringResource(R.string.call_status_on_hold)
+    Call.STATE_ACTIVE -> formatDuration(seconds)
+    Call.STATE_DIALING -> stringResource(R.string.call_status_calling)
+    Call.STATE_RINGING -> stringResource(R.string.call_status_incoming)
+    Call.STATE_CONNECTING -> stringResource(R.string.call_status_connecting)
+    else -> ""
 }
 
 fun formatDuration(seconds: Long): String {

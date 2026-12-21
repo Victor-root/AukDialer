@@ -556,6 +556,12 @@
     <string name="settings_call_buttons_move_later">Nach hinten</string>
     <string name="action_unmute">Mikrofon an</string>
     <string name="settings_call_buttons_hint">Gedrückt halten zum Verschieben, tippen zum Ausprobieren</string>
+    <string name="call_bubble_title">Schwebende Anrufblase</string>
+    <string name="call_bubble_supporting">Zeigt den Anruf über anderen Apps an, sobald der Anrufbildschirm verlassen wird</string>
+    <string name="call_bubble_permission">Android muss %1$s erlauben, über anderen Apps zu erscheinen. Auf der Seite, die sich öffnet, %1$s auswählen und die Berechtigung aktivieren. Falls Android dies ablehnt, die App-Info öffnen und dort im Menü eingeschränkte Einstellungen zulassen.</string>
+    <string name="call_bubble_description">Anruf mit %1$s</string>
+    <string name="ongoing_call_return">Zurück zum Anruf</string>
+    <string name="contact_save_open_settings">Einstellungen öffnen</string>
     <string name="fake_call_title">Fingierter Anruf</string>
     <string name="fake_call_supporting">Lässt das Telefon klingeln, um einer Situation zu entkommen</string>
     <string name="fake_call_caller">Anrufer</string>

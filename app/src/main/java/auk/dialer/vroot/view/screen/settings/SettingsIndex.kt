@@ -137,6 +137,7 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_call_incoming_ui, R.string.settings_call_incoming_ui_supporting, Icons.Outlined.PhoneInTalk, this, keywords = listOf(R.string.settings_call_incoming_ui_horizontal_swipe, R.string.settings_call_incoming_ui_buttons, R.string.settings_call_incoming_ui_slide_ios, R.string.settings_call_incoming_ui_vertical_swipe)))
             page(SettingsPage.CallButtons, R.string.settings_call_buttons_supporting, Icons.Outlined.GridView)
             add(SettingEntry(R.string.settings_call_buttons_show_action, R.string.settings_call_buttons_show_action_supporting, Icons.Outlined.TouchApp, SettingsPage.CallButtons))
+            add(SettingEntry(R.string.call_bubble_title, R.string.call_bubble_supporting, Icons.Outlined.PictureInPictureAlt, this))
             page(SettingsPage.FakeCall, R.string.fake_call_supporting, Icons.Outlined.TheaterComedy)
             add(SettingEntry(R.string.fake_call_caller, null, Icons.Outlined.Person, SettingsPage.FakeCall))
             add(SettingEntry(R.string.fake_call_delay, null, Icons.Outlined.Timer, SettingsPage.FakeCall))

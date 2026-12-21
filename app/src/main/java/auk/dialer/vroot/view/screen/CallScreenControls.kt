@@ -67,7 +67,7 @@ import auk.dialer.vroot.view.components.glassContainerColor
 import auk.dialer.vroot.view.theme.callColors
 
 @Composable
-private fun callAudioRouteLabel(route: Int): String = when (route) {
+fun callAudioRouteLabel(route: Int): String = when (route) {
     CallAudioState.ROUTE_SPEAKER -> stringResource(R.string.audio_route_speaker)
     CallAudioState.ROUTE_BLUETOOTH -> stringResource(R.string.audio_route_bluetooth)
     CallAudioState.ROUTE_WIRED_HEADSET -> stringResource(R.string.audio_route_headset)
@@ -75,7 +75,7 @@ private fun callAudioRouteLabel(route: Int): String = when (route) {
 }
 
 @Composable
-private fun callAudioRouteIcon(route: Int): ImageVector = when (route) {
+fun callAudioRouteIcon(route: Int): ImageVector = when (route) {
     CallAudioState.ROUTE_SPEAKER -> Icons.AutoMirrored.Filled.VolumeUp
     CallAudioState.ROUTE_BLUETOOTH -> Icons.Default.Bluetooth
     CallAudioState.ROUTE_WIRED_HEADSET -> Icons.Default.Headset

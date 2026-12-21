@@ -568,6 +568,12 @@
     <string name="settings_call_buttons_move_later">Переместить позже</string>
     <string name="action_unmute">Включить микрофон</string>
     <string name="settings_call_buttons_hint">Удерживайте, чтобы переместить, нажмите, чтобы попробовать</string>
+    <string name="call_bubble_title">Плавающий значок вызова</string>
+    <string name="call_bubble_supporting">Показывает вызов поверх других приложений после выхода с экрана вызова</string>
+    <string name="call_bubble_permission">Android должен разрешить %1$s отображаться поверх других приложений. На открывшейся странице выбрать %1$s и включить разрешение. Если Android отказывает, открыть сведения о приложении и разрешить ограниченные настройки в меню.</string>
+    <string name="call_bubble_description">Вызов: %1$s</string>
+    <string name="ongoing_call_return">Вернуться к вызову</string>
+    <string name="contact_save_open_settings">Открыть настройки</string>
     <string name="fake_call_title">Ложный звонок</string>
     <string name="fake_call_supporting">Телефон звонит, чтобы помочь выйти из ситуации</string>
     <string name="fake_call_caller">Звонящий</string>

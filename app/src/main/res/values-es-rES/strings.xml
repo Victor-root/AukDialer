@@ -482,6 +482,12 @@
     <string name="settings_call_buttons_move_later">Mover después</string>
     <string name="action_unmute">Activar micro</string>
     <string name="settings_call_buttons_hint">Mantener pulsado para mover, tocar para probar</string>
+    <string name="call_bubble_title">Burbuja de llamada flotante</string>
+    <string name="call_bubble_supporting">Muestra la llamada sobre las demás aplicaciones al salir de la pantalla de llamada</string>
+    <string name="call_bubble_permission">Android debe permitir que %1$s se muestre sobre otras aplicaciones. En la página que se abre, elegir %1$s y activar el permiso. Si Android lo rechaza, abrir la información de la aplicación y permitir los ajustes restringidos desde su menú.</string>
+    <string name="call_bubble_description">Llamada con %1$s</string>
+    <string name="ongoing_call_return">Volver a la llamada</string>
+    <string name="contact_save_open_settings">Abrir los ajustes</string>
     <string name="fake_call_title">Llamada falsa</string>
     <string name="fake_call_supporting">Hace sonar el teléfono para salir de una situación</string>
     <string name="fake_call_caller">Persona que llama</string>
