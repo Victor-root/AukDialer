@@ -12,20 +12,27 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.ramcosta.composedestinations.animations.NavHostAnimatedDestinationStyle
+import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.rememberNavHostEngine
+import com.ramcosta.composedestinations.spec.DestinationStyle
 import com.ramcosta.composedestinations.spec.Direction
 import com.ramcosta.composedestinations.spec.NavHostEngine
+import com.ramcosta.composedestinations.utils.findDestination
 
 /**
- * The engine the navigation runs on: the library's own, except that going back plays the style's
- * pop transitions, back gesture included. The library's engine leaves the navigation's own
- * predictive defaults in place, which shrink the screen away instead of sliding it out.
+ * The engine the navigation runs on: the library's own, except that the back gesture plays the same
+ * pop transitions as the back button, a screen's own style coming before the app's. The library's
+ * engine leaves the navigation's own predictive defaults in place, which shrink the screen away
+ * instead of sliding it out.
  */
 @Composable
 fun rememberAppNavHostEngine(): NavHostEngine {
     val base = rememberNavHostEngine()
     return remember(base) { AppNavHostEngine(base) }
 }
+
+private val NavBackStackEntry.ownStyle: DestinationStyle.Animated?
+    get() = destination.route?.let { NavGraphs.root.findDestination(it) }?.style as? DestinationStyle.Animated
 
 private class AppNavHostEngine(private val base: NavHostEngine) : NavHostEngine by base {
 
@@ -39,9 +46,9 @@ private class AppNavHostEngine(private val base: NavHostEngine) : NavHostEngine 
         builder: NavGraphBuilder.() -> Unit
     ) = with(defaultTransitions) {
         val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> EnterTransition =
-            { popEnterTransition(this) }
+            { targetState.ownStyle?.popEnterTransition?.invoke(this) ?: popEnterTransition(this) }
         val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> ExitTransition =
-            { popExitTransition(this) }
+            { initialState.ownStyle?.popExitTransition?.invoke(this) ?: popExitTransition(this) }
         NavHost(
             navController = navController,
             startDestination = start.route,
