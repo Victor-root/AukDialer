@@ -19,6 +19,9 @@ interface PrivateContactDao {
     @Delete
     fun delete(contact: PrivateContactEntity)
 
+    @Query("UPDATE private_contacts SET isHidden = :hidden WHERE localId IN (:ids)")
+    fun setHidden(ids: List<Long>, hidden: Boolean)
+
     @Query("DELETE FROM private_contacts WHERE localId = :id")
     fun deleteById(id: Long)
 }

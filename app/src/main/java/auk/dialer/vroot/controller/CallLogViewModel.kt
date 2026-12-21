@@ -8,6 +8,7 @@ import auk.dialer.vroot.modal.data.CallLogIndex
 import auk.dialer.vroot.modal.data.CallLogFilter
 import auk.dialer.vroot.modal.data.CallLogSort
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.modal.repository.CallLogRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -29,7 +30,11 @@ class CallLogViewModel(
     private val preferenceManager: PreferenceManager
 ) : ViewModel() {
 
-    /** One entry per call, for anything showing or deleting single calls. */
+    /**
+     * One entry per call, for anything showing or deleting single calls. Without the calls with
+     * hidden contacts when those are kept out of the call log: [callIndex], which a contact's page
+     * reads, still has them.
+     */
     private val _allCalls = MutableStateFlow<List<CallLogEntry>>(emptyList())
     val allCalls: StateFlow<List<CallLogEntry>> = _allCalls.asStateFlow()
 
@@ -94,8 +99,10 @@ class CallLogViewModel(
             val calls = callLogRepo.getCalls()
             val index = CallLogIndex(calls)
             ensureActive()
+            val keptOut = preferenceManager.getInt(PreferenceManager.KEY_HIDDEN_CONTACT_CALLS, 0) ==
+                CallLogRepository.HIDDEN_CALLS_KEPT_OUT
             _callIndex.value = index
-            _allCalls.value = calls
+            _allCalls.value = if (keptOut) calls.filterNot { it.isHiddenContact } else calls
             _isLoading.value = false
         }
     }

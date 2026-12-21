@@ -242,7 +242,8 @@ fun ContactEditScreen(
                                     val contactToSave = loadedContact?.let { loaded ->
                                         editedContact.copy(
                                             isFavorite = loaded.isFavorite,
-                                            customRingtone = loaded.customRingtone
+                                            customRingtone = loaded.customRingtone,
+                                            isHidden = loaded.isHidden
                                         )
                                     } ?: editedContact
                                     val result = contactsVM.saveContact(contactToSave)

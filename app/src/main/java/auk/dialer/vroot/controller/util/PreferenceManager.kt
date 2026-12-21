@@ -338,6 +338,8 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_SHOW_CALL_SUMMARY_TOAST = "show_call_summary_toast"
         const val KEY_VIBRATE_OUTGOING_RINGING = "vibrate_outgoing_ringing"
         const val KEY_FLIP_TO_SILENCE = "flip_to_silence"
+        /** Calls with hidden contacts: 0 in the call log under their number alone, 1 kept out of it. */
+        const val KEY_HIDDEN_CONTACT_CALLS = "hidden_contact_calls"
         const val KEY_SILENCE_UNKNOWN = "silence_unknown_calls"
         const val KEY_DISPLAY_CARRIER_INFO = "display_carrier_info"
         const val KEY_CALL_DURATION_DISPLAY = "call_duration_display_mode"

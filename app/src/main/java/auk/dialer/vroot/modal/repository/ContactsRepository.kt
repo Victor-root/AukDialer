@@ -693,9 +693,10 @@ class ContactsRepository(
             if (entity.localId == 0L) {
                 privateContactDao.insert(entity)
             } else {
-                val previousPhoto = privateContactDao.getById(entity.localId)?.photoUri
-                privateContactDao.update(entity)
-                if (previousPhoto != entity.photoUri) deletePrivatePhoto(previousPhoto)
+                val previous = privateContactDao.getById(entity.localId)
+                // Hiding is set on its own, never by the edit screen, which knows nothing of it.
+                privateContactDao.update(entity.copy(isHidden = previous?.isHidden ?: false))
+                if (previous?.photoUri != entity.photoUri) deletePrivatePhoto(previous?.photoUri)
             }
             return ContactSaveResult.SAVED
         }
@@ -1134,7 +1135,9 @@ class ContactsRepository(
         privateContactDao.getAll().forEach {
             val contact = it.toContact()
             if (contact.phoneNumbers.any { num -> areNumbersEqual(num, number) }) {
-                return contact
+                // A hidden contact's number is shown as an unknown one, even if the address book
+                // also has it.
+                return contact.takeUnless { it.isHidden }
             }
         }
 
@@ -1241,6 +1244,11 @@ class ContactsRepository(
         }
 
         applyInBatches(ops)
+    }
+
+    override fun setContactsHidden(contactIds: List<String>, hidden: Boolean) {
+        val ids = contactIds.mapNotNull { id -> id.takeIf { it.startsWith("p") }?.substring(1)?.toLongOrNull() }
+        if (ids.isNotEmpty()) privateContactDao.setHidden(ids, hidden)
     }
 
     override fun makeContactPrivate(contactId: String) {

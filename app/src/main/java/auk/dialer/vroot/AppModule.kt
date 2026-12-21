@@ -39,7 +39,7 @@ val appModule = module {
         ContactsRepository(androidContext(), get())
     }
     single<ICallLogRepository> {
-        CallLogRepository(androidContext().contentResolver, androidContext(), get())
+        CallLogRepository(androidContext().contentResolver, androidContext(), get(), get<AukDatabase>().hiddenCallDao())
     }
     single<IVoicemailRepository> {
         VoicemailRepository(androidContext(), get())

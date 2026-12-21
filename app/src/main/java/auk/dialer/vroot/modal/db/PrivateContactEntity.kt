@@ -1,5 +1,6 @@
 package auk.dialer.vroot.modal.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
@@ -30,7 +31,9 @@ data class PrivateContactEntity(
     val photoUri: String? = null,
     val isFavorite: Boolean = false,
     val customRingtone: String? = null,
-    val notes: String? = null
+    val notes: String? = null,
+    // Shown nowhere but on the private contacts page: elsewhere the contact's number stands alone.
+    @ColumnInfo(defaultValue = "0") val isHidden: Boolean = false
 ) {
     fun toContact(): Contact {
         val phones = decodeEntries(phoneNumbersJson) { PhoneNumberEntry(it) }
@@ -52,6 +55,7 @@ data class PrivateContactEntity(
             isFavorite = isFavorite,
             customRingtone = customRingtone,
             isPrivate = true,
+            isHidden = isHidden,
             notes = notes
         )
     }
@@ -73,7 +77,8 @@ data class PrivateContactEntity(
                 photoUri = contact.photoUri,
                 isFavorite = contact.isFavorite,
                 customRingtone = contact.customRingtone,
-                notes = contact.notes
+                notes = contact.notes,
+                isHidden = contact.isHidden
             )
         }
     }

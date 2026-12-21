@@ -20,7 +20,9 @@ data class CallLogEntry(
     val simLabel: String? = null,
     val isBlocked: Boolean = false,
     val types: List<Int> = emptyList(),
-    val ids: List<Long> = emptyList()
+    val ids: List<Long> = emptyList(),
+    /** A call with a hidden contact: shown under its number alone, or only on the contact's page. */
+    val isHiddenContact: Boolean = false
 ) {
     val count: Int get() = types.size.coerceAtLeast(1)
 }

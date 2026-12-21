@@ -59,6 +59,8 @@ data class Contact(
     val accountName: String? = null,
     val accountType: String? = null,
     val isPrivate: Boolean = false,
+    /** A private contact kept out of every list but its own page: see PrivateContactEntity. */
+    val isHidden: Boolean = false,
     val notes: String? = null
 )
 

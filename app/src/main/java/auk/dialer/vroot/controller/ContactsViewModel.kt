@@ -57,8 +57,13 @@ class ContactsViewModel(
     }
     private var observerJob: Job? = null
 
+    /** Every contact but the hidden ones, which only the private contacts page shows. */
     private val _allContacts = MutableStateFlow<List<Contact>>(emptyList())
     val allContacts: StateFlow<List<Contact>> = _allContacts.asStateFlow()
+
+    private val _privateContacts = MutableStateFlow<List<Contact>>(emptyList())
+    /** The private contacts, hidden ones included. */
+    val privateContacts: StateFlow<List<Contact>> = _privateContacts.asStateFlow()
 
     // Each contact as last loaded in full or saved, so its page opens on its details at once
     // instead of waiting for the contacts database.
@@ -67,6 +72,7 @@ class ContactsViewModel(
     /** What is known of [contactId] without a query: its full details if loaded before, else its list entry. */
     fun cachedContact(contactId: String): Contact? =
         fullContacts[contactId] ?: _allContacts.value.find { it.id == contactId }
+            ?: _privateContacts.value.find { it.id == contactId }
 
     /** [contactId] in full as last loaded or saved, without a query, if it was. */
     fun cachedFullContact(contactId: String): Contact? = fullContacts[contactId]
@@ -196,7 +202,8 @@ class ContactsViewModel(
                 _isLoading.value = true
             }
             val result = PerfLog.timed("contacts read") { contactsRepo.getContacts() }
-            _allContacts.value = result
+            _privateContacts.value = result.filter { it.isPrivate }
+            _allContacts.value = result.filterNot { it.isHidden }
             _isLoading.value = false
         }
     }
@@ -411,6 +418,14 @@ class ContactsViewModel(
     fun makeContactPrivate(contactId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             contactsRepo.makeContactPrivate(contactId)
+            fetchContacts()
+        }
+    }
+
+    fun setContactsHidden(contactIds: List<String>, hidden: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            contactsRepo.setContactsHidden(contactIds, hidden)
+            contactIds.forEach { fullContacts.remove(it) }
             fetchContacts()
         }
     }

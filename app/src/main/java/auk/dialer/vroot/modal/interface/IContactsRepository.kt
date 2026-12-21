@@ -6,6 +6,7 @@ import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactSaveResult
 
 interface IContactsRepository {
+    /** Hidden private contacts included, flagged so: each list decides whether to show them. */
     fun getContacts(includePrivate: Boolean = true): List<Contact>
     fun getContactById(contactId: String): Contact?
 
@@ -14,6 +15,7 @@ interface IContactsRepository {
      * with no number. Private contacts are not part of it: they have their own export.
      */
     fun getDeviceContactsWithDetails(): List<Contact>
+    /** Null for a hidden contact's number, which is then shown as unknown. */
     fun getContactByNumber(number: String): Contact?
     fun toggleFavorite(contactId: String, isFavorite: Boolean)
     /**
@@ -34,6 +36,8 @@ interface IContactsRepository {
     fun setCustomRingtone(contactId: String, ringtoneUri: String?)
     fun formatAllPhoneNumbers(onProgress: ((current: Int, total: Int) -> Unit)? = null)
 
+    /** Hides or shows again the private contacts among [contactIds]; the others have no such state. */
+    fun setContactsHidden(contactIds: List<String>, hidden: Boolean)
     fun makeContactPrivate(contactId: String)
     fun makeContactPublic(contactId: String)
     fun exportPrivateContacts(uri: Uri)
