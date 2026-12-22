@@ -1580,7 +1580,7 @@ fun CallWaitingButtons(
     ) {
         Button(
             onClick = onAnswerHold,
-            modifier = Modifier.fillMaxWidth().height(56.dp).glass(glassBackdrop, CircleShape, MaterialTheme.callColors.answer),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).glass(glassBackdrop, CircleShape, MaterialTheme.callColors.answer),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = glassContainerColor(glassBackdrop, MaterialTheme.callColors.answer),
@@ -1594,7 +1594,7 @@ fun CallWaitingButtons(
 
         Button(
             onClick = onEndAndAnswer,
-            modifier = Modifier.fillMaxWidth().height(56.dp).glass(glassBackdrop, CircleShape, MaterialTheme.colorScheme.secondaryContainer),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).glass(glassBackdrop, CircleShape, MaterialTheme.colorScheme.secondaryContainer),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = glassContainerColor(glassBackdrop, MaterialTheme.colorScheme.secondaryContainer),
@@ -1608,7 +1608,7 @@ fun CallWaitingButtons(
 
         TextButton(
             onClick = onDecline,
-            modifier = Modifier.fillMaxWidth().height(48.dp)
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
             Icon(Icons.Default.CallEnd, contentDescription = null, tint = MaterialTheme.callColors.decline, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(8.dp))
