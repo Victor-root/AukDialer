@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.fakecall
 
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Handler
@@ -33,6 +34,20 @@ class FakeCallConnectionService : ConnectionService() {
             Connection.CAPABILITY_HOLD or Connection.CAPABILITY_SUPPORT_HOLD or Connection.CAPABILITY_MUTE
         audioModeIsVoip = true
         setRinging()
+    }
+
+    /**
+     * Android 17 binds a second time while a call is answered and lets go 5 seconds later, on which
+     * the default ends every call. They end with the service instead, once nothing is bound to it.
+     */
+    override fun onUnbind(intent: Intent?): Boolean {
+        DebugCallTrace.add("line: a binding ended")
+        return false
+    }
+
+    override fun onDestroy() {
+        allConnections.forEach { it.onDisconnect() }
+        super.onDestroy()
     }
 
     private inner class FakeConnection : Connection() {
