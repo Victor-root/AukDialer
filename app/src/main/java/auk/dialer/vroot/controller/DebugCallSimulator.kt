@@ -12,7 +12,9 @@ import android.telecom.TelecomManager
 import android.util.Log
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.PrivacyMask
 import auk.dialer.vroot.controller.util.SimBadges
+import auk.dialer.vroot.controller.vvm.VvmNotifier
 
 /**
  * Backs the debug-only "Simulate an incoming call" Settings button. Guarded by BuildConfig.DEBUG_TOOLS so
@@ -60,5 +62,14 @@ object DebugCallSimulator {
                 Log.e(TAG, "simulateIncomingCall: addNewIncomingCall failed", e)
             }
         }, scenario.delaySeconds * 1000L)
+    }
+
+    /** One of each notification the app posts out of a call, to see how the phone shows them. */
+    fun showNotifications(context: Context, prefs: PreferenceManager) {
+        if (!BuildConfig.DEBUG_TOOLS) return
+        val privacy = PrivacyMask.of(context, prefs)
+        MissedCallNotifier.notify(context, TEST_NUMBER, privacy.number(TEST_NUMBER), photo = null, simLabel = null)
+        BlockedCallNotifier.notify(context, SECOND_CALLER_NUMBER, TelecomManager.PRESENTATION_ALLOWED, privacy)
+        VvmNotifier(context).notifyNewVoicemails(1)
     }
 }

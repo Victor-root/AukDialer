@@ -246,6 +246,12 @@ fun SettingsScreen(
                                     leadingIcon = Icons.Outlined.BugReport,
                                     onClick = { DebugCallSimulator.simulateIncomingCall(context, debugCall) }
                                 )
+                                AukListItem(
+                                    headline = stringResource(R.string.settings_debug_notifications),
+                                    supporting = stringResource(R.string.settings_debug_notifications_supporting),
+                                    leadingIcon = Icons.Outlined.Notifications,
+                                    onClick = { DebugCallSimulator.showNotifications(context, prefs) }
+                                )
                                 if (DebugCallTrace.text.isNotEmpty()) {
                                     AukListItem(
                                         headline = stringResource(R.string.settings_debug_call_trace),

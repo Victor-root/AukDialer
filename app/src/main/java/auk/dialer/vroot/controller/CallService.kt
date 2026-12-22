@@ -12,7 +12,6 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import auk.dialer.vroot.controller.util.decodeSampledBitmap
-import android.graphics.Color
 import android.net.Uri
 import android.provider.BlockedNumberContract
 import android.provider.Settings
@@ -109,7 +108,6 @@ class CallService : InCallService() {
         private const val CHANNEL_ID = "call_channel_silent"
         private const val LEGACY_CHANNEL_ID = "call_channel"
         private const val NOTIFICATION_PHOTO_SIZE = 256
-        private const val MISSED_CHANNEL_ID = "missed_call_channel"
         private const val NOTIFICATION_ID = 101
         private const val CALL_SCREEN_START_TIMEOUT_MS = 1500L
 
@@ -217,14 +215,6 @@ class CallService : InCallService() {
                 instance?.proximityRouteSwitcher?.onUserRouteChange()
                 instance?.setAudioRoute(nextRoute)
             }
-        }
-
-        /** Clears the missed-call notifications this service posted, once the call history is seen. */
-        fun cancelMissedCallNotifications(context: Context) {
-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.activeNotifications
-                .filter { it.notification.channelId == MISSED_CHANNEL_ID }
-                .forEach { notificationManager.cancel(it.tag, it.id) }
         }
 
         private fun isOwnLine(call: Call): Boolean =
@@ -535,19 +525,6 @@ class CallService : InCallService() {
             return
         }
 
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-        val channel = NotificationChannel(
-            MISSED_CHANNEL_ID,
-            getString(R.string.notif_channel_missed_calls),
-            NotificationManager.IMPORTANCE_DEFAULT
-        ).apply {
-            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            enableVibration(true)
-            setShowBadge(true)
-        }
-        notificationManager.createNotificationChannel(channel)
-
         val handle = call.details.handle
         val number = handle?.schemeSpecificPart ?: ""
 
@@ -566,51 +543,7 @@ class CallService : InCallService() {
         // Which SIM took the call only means something when there is more than one.
         val simLabel = simLabelFor(call)
 
-        val intent = Intent(this, auk.dialer.vroot.MainActivity::class.java).apply {
-            action = "auk.dialer.vroot.ACTION_VIEW_RECENTS"
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
-        val pendingIntent = PendingIntent.getActivity(this, 10, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-
-        val timeString = android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date())
-
-        val missedCallText = buildString {
-            append(getString(R.string.notif_missed_call_text, contactName, timeString))
-            if (simLabel != null) {
-                append(" ")
-                append(getString(R.string.notif_via_sim, simLabel))
-            }
-        }
-
-        val builder = NotificationCompat.Builder(this, MISSED_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.sym_call_missed)
-            .setContentTitle(getString(R.string.notif_missed_call_title))
-            .setContentText(missedCallText)
-            .setLargeIcon(contactPhoto)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-            .setContentIntent(pendingIntent)
-            .setAutoCancel(true)
-            .setColor(Color.RED)
-
-        // Call back or answer by text right from the notification, which then goes away.
-        val notificationId = number.hashCode()
-        if (number.isNotEmpty()) {
-            fun action(intentAction: String, requestOffset: Int): PendingIntent = PendingIntent.getActivity(
-                this,
-                notificationId * 31 + requestOffset,
-                Intent(this, auk.dialer.vroot.MainActivity::class.java)
-                    .setAction(intentAction)
-                    .setData(Uri.fromParts("tel", number, null))
-                    .putExtra(auk.dialer.vroot.MainActivity.EXTRA_DISMISS_NOTIFICATION, notificationId)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            builder.addAction(0, getString(R.string.notif_action_call_back), action(Intent.ACTION_CALL, 1))
-            builder.addAction(0, getString(R.string.action_message), action(auk.dialer.vroot.MainActivity.ACTION_MESSAGE_CALLER, 2))
-        }
-
-        notificationManager.notify(notificationId, builder.build())
+        MissedCallNotifier.notify(this, number, contactName, contactPhoto, simLabel)
     }
 
     private fun updateCallState() {

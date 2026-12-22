@@ -364,6 +364,8 @@
     <string name="settings_debug_call_second_number">Numéro du second appelant</string>
     <string name="settings_debug_simulate_call_headline">Simuler un appel entrant</string>
     <string name="settings_debug_simulate_call_supporting">Teste l’écran d’appel sans passer un vrai appel (versions de test uniquement)</string>
+    <string name="settings_debug_notifications">Afficher les notifications</string>
+    <string name="settings_debug_notifications_supporting">Un appel manqué, un appel bloqué et un message vocal</string>
     <string name="settings_debug_call_trace">Copier le journal du dernier faux appel</string>
     <string name="settings_debug_call_trace_supporting">Ce qui s’est passé pendant l’appel, sans nom ni numéro</string>
     <!-- Settings > Interface -->

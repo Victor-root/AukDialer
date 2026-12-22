@@ -38,7 +38,7 @@ import auk.dialer.vroot.view.components.rememberCurrentDay
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SearchableContact
 import auk.dialer.vroot.controller.CallLogViewModel
-import auk.dialer.vroot.controller.CallService
+import auk.dialer.vroot.controller.MissedCallNotifier
 import androidx.lifecycle.compose.currentStateAsState
 import auk.dialer.vroot.controller.util.groupedByDay
 import auk.dialer.vroot.view.components.*
@@ -112,7 +112,7 @@ fun RecentScreenContent(
     val lifecycleState by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val isSeen = isShown && lifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
     LaunchedEffect(isSeen) {
-        if (isSeen) CallService.cancelMissedCallNotifications(context)
+        if (isSeen) MissedCallNotifier.cancelAll(context)
     }
 
     val showButton by remember {
