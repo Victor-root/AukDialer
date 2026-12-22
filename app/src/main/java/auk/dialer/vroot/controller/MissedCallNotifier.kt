@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.net.Uri
 import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
@@ -53,7 +52,7 @@ object MissedCallNotifier {
         }
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.sym_call_missed)
+            .setSmallIcon(R.drawable.ic_notification_missed_call)
             .setContentTitle(context.getString(R.string.notif_missed_call_title))
             .setContentText(text)
             .setLargeIcon(photo)
@@ -61,7 +60,7 @@ object MissedCallNotifier {
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
-            .setColor(Color.RED)
+            .setColor(context.getColor(R.color.notification_missed_call))
 
         // Call back or answer by text right from the notification, which then goes away.
         val notificationId = number.hashCode()

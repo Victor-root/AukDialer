@@ -806,7 +806,7 @@ class CallService : InCallService() {
         }
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(if (isRinging) android.R.drawable.sym_call_incoming else R.drawable.ic_call_ongoing)
+            .setSmallIcon(if (isRinging) R.drawable.ic_notification_incoming_call else R.drawable.ic_call_ongoing)
             .setContentTitle(contactName)
             .setContentText(contentText)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -828,6 +828,7 @@ class CallService : InCallService() {
             )
 
         if (isRinging) {
+            builder.setColor(getColor(R.color.notification_incoming_call))
             if (alerts) builder.setFullScreenIntent(fullScreenPendingIntent, true)
         } else {
             // The call's running time rather than when the notification was last posted.

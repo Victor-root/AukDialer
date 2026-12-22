@@ -36,7 +36,8 @@ class VvmNotifier(private val context: Context) {
         )
 
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(android.R.drawable.stat_notify_voicemail)
+            .setSmallIcon(R.drawable.ic_notification_voicemail)
+            .setColor(context.getColor(R.color.notification_voicemail))
             .setContentTitle(context.getString(R.string.voicemail_notif_title))
             .setContentText(
                 context.resources.getQuantityString(

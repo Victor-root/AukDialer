@@ -39,7 +39,8 @@ object BlockedCallNotifier {
         )
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_close_clear_cancel)
+            .setSmallIcon(R.drawable.ic_notification_blocked_call)
+            .setColor(context.getColor(R.color.notification_blocked_call))
             .setContentTitle(context.getString(R.string.notif_blocked_call_title))
             .setContentText(context.getString(R.string.notif_blocked_call_text, caller))
             .setPriority(NotificationCompat.PRIORITY_LOW)

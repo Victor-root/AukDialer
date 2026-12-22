@@ -9,4 +9,9 @@
          (see values-night/themes.xml) since the glyph itself doesn't change. -->
     <color name="auk_splash_background">#FF111418</color>
     <color name="auk_launcher_monochrome_background">#FFDADCE0</color>
+    <!-- One colour per notification: its badge, and the icon itself on phones that keep the drawing in colour. -->
+    <color name="notification_missed_call">#FFE53935</color>
+    <color name="notification_incoming_call">#FF2EA04F</color>
+    <color name="notification_blocked_call">#FFF57C00</color>
+    <color name="notification_voicemail">#FF8E4FE0</color>
 </resources>
