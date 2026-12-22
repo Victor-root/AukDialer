@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -57,6 +58,10 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
         PerfLog.screen = route?.substringBefore('?')?.substringBefore('/') ?: "?"
         PerfLog.d("screen now ${PerfLog.screen}")
     }
+
+    // Kept built, the main screen would also keep the keyboard of its search open over the screen that comes.
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(onMain) { if (!onMain) focusManager.clearFocus() }
 
     val screenBackdrop = rememberScreenBackdrop(enabled = rememberGlassEnabled())
     Box(
