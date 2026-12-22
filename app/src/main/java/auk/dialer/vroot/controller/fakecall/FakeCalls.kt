@@ -20,6 +20,7 @@ import android.widget.Toast
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.CallService
+import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 
@@ -72,6 +73,7 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
     fun ring() {
         setScheduledAt(null)
         if (isInCall()) return
+        DebugCallTrace.start(context, prefs, "Fake call")
         try {
             val telecom = context.getSystemService(TelecomManager::class.java)
             val line = PhoneAccountHandle(lineComponent(context), LINE_ID)

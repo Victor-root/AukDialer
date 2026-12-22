@@ -102,6 +102,7 @@ import auk.dialer.vroot.view.components.LocalPrivacyMask
 import coil.compose.AsyncImage
 import auk.dialer.vroot.controller.CallRecorder
 import auk.dialer.vroot.controller.CallService
+import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.view.components.AukSelectionDialog
 import auk.dialer.vroot.view.components.ContactCompany
@@ -653,7 +654,10 @@ fun ExpressiveCallScreen(
                     else -> microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
             },
-            onEndCall = { try { call.disconnect() } catch (e: Exception) {} },
+            onEndCall = {
+                DebugCallTrace.add("app: hang up button")
+                try { call.disconnect() } catch (e: Exception) {}
+            },
             order = callButtonOrder,
             showAction = callButtonsShowAction,
             audioActionRoute = audioState?.takeIf { !hasBluetooth }?.let(CallService::nextAudioRoute)
@@ -663,6 +667,7 @@ fun ExpressiveCallScreen(
     val incomingControls: @Composable (Boolean) -> Unit = { compact ->
         val useCustomUI = preferenceManager.getInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, 0)
         val onDeclineCallAction = {
+            DebugCallTrace.add("app: decline button")
             try {
                 if (call.details.state == Call.STATE_RINGING) {
                     call.reject(Call.REJECT_REASON_DECLINED)

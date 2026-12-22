@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.CallService
+import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.controller.CallSession
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -314,7 +315,10 @@ fun CallBubblePanel(
                     container = MaterialTheme.callColors.decline,
                     content = MaterialTheme.callColors.onDecline,
                     haptic = HapticFeedbackConstants.REJECT,
-                    onClick = { runCatching { session.call.disconnect() } }
+                    onClick = {
+                        DebugCallTrace.add("app: hang up from the bubble")
+                        runCatching { session.call.disconnect() }
+                    }
                 )
             }
         }

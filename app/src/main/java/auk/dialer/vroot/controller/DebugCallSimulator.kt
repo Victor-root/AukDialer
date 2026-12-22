@@ -11,6 +11,7 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.util.Log
 import auk.dialer.vroot.BuildConfig
+import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.SimBadges
 
 /**
@@ -51,6 +52,7 @@ object DebugCallSimulator {
         }
         // A delay leaves time to lock the phone or leave the app, to see the call arrive there.
         Handler(Looper.getMainLooper()).postDelayed({
+            if (CallService.allCalls.value.isEmpty()) DebugCallTrace.start(context, PreferenceManager(context), "Simulated call")
             try {
                 telecomManager.addNewIncomingCall(handle, extras)
                 Log.d(TAG, "simulateIncomingCall: addNewIncomingCall called")

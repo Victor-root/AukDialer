@@ -12,6 +12,7 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.util.Log
 import auk.dialer.vroot.BuildConfig
+import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.controller.util.PreferenceManager
 import java.io.IOException
 import org.koin.android.ext.android.inject
@@ -41,25 +42,39 @@ class FakeCallConnectionService : ConnectionService() {
         init {
             // The caller gives up, as a real one would. Not a missed call: it would lead to a call
             // log that knows nothing of it.
-            handler.postDelayed({ end(DisconnectCause.CANCELED) }, RING_TIMEOUT_MS)
+            handler.postDelayed({
+                DebugCallTrace.add("line: rang too long")
+                end(DisconnectCause.CANCELED)
+            }, RING_TIMEOUT_MS)
         }
 
         override fun onAnswer(videoState: Int) {
+            DebugCallTrace.add("line: onAnswer")
             handler.removeCallbacksAndMessages(null)
             setActive()
         }
 
-        override fun onReject(rejectReason: Int) = end(DisconnectCause.REJECTED)
+        override fun onReject(rejectReason: Int) {
+            DebugCallTrace.add("line: onReject")
+            end(DisconnectCause.REJECTED)
+        }
 
-        override fun onDisconnect() = end(DisconnectCause.LOCAL)
+        override fun onDisconnect() {
+            DebugCallTrace.add("line: onDisconnect")
+            end(DisconnectCause.LOCAL)
+        }
 
-        override fun onAbort() = end(DisconnectCause.CANCELED)
+        override fun onAbort() {
+            DebugCallTrace.add("line: onAbort")
+            end(DisconnectCause.CANCELED)
+        }
 
         override fun onHold() = setOnHold()
 
         override fun onUnhold() = setActive()
 
         override fun onStateChanged(state: Int) {
+            DebugCallTrace.add("line: ${stateToString(state)}")
             when (state) {
                 STATE_ACTIVE -> speak()
                 STATE_HOLDING -> player?.pause()

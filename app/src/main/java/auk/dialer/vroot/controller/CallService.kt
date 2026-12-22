@@ -227,6 +227,9 @@ class CallService : InCallService() {
                 .forEach { notificationManager.cancel(it.tag, it.id) }
         }
 
+        private fun isOwnLine(call: Call): Boolean =
+            call.details.accountHandle?.componentName?.packageName == BuildConfig.APPLICATION_ID
+
         fun answerCall() {
             _currentCallSession.value?.call?.answer(VideoProfile.STATE_AUDIO_ONLY)
         }
@@ -238,6 +241,7 @@ class CallService : InCallService() {
 
             others.forEach { other ->
                 try {
+                    if (endActive) DebugCallTrace.add("app: ended for another call")
                     if (endActive) other.disconnect() else if (other.details.state == Call.STATE_ACTIVE) other.hold()
                 } catch (e: Exception) {
                 }
@@ -250,6 +254,7 @@ class CallService : InCallService() {
         }
 
         fun declineCall() {
+            DebugCallTrace.add("app: decline or hang up from the notification")
             val call = _currentCallSession.value?.call ?: return
             try {
                 if (call.details.state == Call.STATE_RINGING) {
@@ -308,6 +313,7 @@ class CallService : InCallService() {
 
         override fun onStateChanged(call: Call, state: Int) {
             super.onStateChanged(call, state)
+            if (isOwnLine(call)) DebugCallTrace.add("call: state $state, ${call.details.disconnectCause}")
             updateCallState()
             if (call == contactRingerCall && state != Call.STATE_RINGING) stopContactRinger()
             
@@ -670,6 +676,7 @@ class CallService : InCallService() {
         }
 
         instance = this
+        if (isOwnLine(call)) DebugCallTrace.add("call: added")
         call.registerCallback(callCallback)
         updateForwarding(call)
 
@@ -725,6 +732,7 @@ class CallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
+        if (isOwnLine(call)) DebugCallTrace.add("call: removed")
         call.unregisterCallback(callCallback)
         if (call == contactRingerCall) stopContactRinger()
         connectedCalls.remove(call)
@@ -733,6 +741,7 @@ class CallService : InCallService() {
         updateCallState()
         val calls = getCalls() ?: emptyList()
         if (calls.isEmpty()) {
+            DebugCallTrace.end()
             CallRecorder.stop()
             removeForeground()
             cancelNotification()

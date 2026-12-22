@@ -23,13 +23,14 @@ class DebugCallConnectionService : ConnectionService() {
 
     private fun d(message: String) {
         if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, message)
+        DebugCallTrace.add("line: $message")
     }
 
     override fun onCreateIncomingConnection(
         connectionManagerPhoneAccount: PhoneAccountHandle?,
         request: ConnectionRequest
     ): Connection {
-        d("onCreateIncomingConnection: address=${request.address}")
+        d("onCreateIncomingConnection: address given=${request.address != null}")
         return createTestConnection(request).apply { setRinging() }
     }
 
@@ -45,7 +46,7 @@ class DebugCallConnectionService : ConnectionService() {
         connectionManagerPhoneAccount: PhoneAccountHandle?,
         request: ConnectionRequest
     ): Connection {
-        d("onCreateOutgoingConnection: address=${request.address}")
+        d("onCreateOutgoingConnection: address given=${request.address != null}")
         return createTestConnection(request).apply { setDialing() }
     }
 
@@ -61,6 +62,8 @@ class DebugCallConnectionService : ConnectionService() {
         val scenario = DebugCallScenario.fromBundle(request.extras)
         val handler = Handler(Looper.getMainLooper())
         return object : Connection() {
+            override fun onStateChanged(state: Int) = d(stateToString(state))
+
             override fun onAnswer(videoState: Int) {
                 d("connection.onAnswer")
                 setActive()
