@@ -910,7 +910,7 @@
     <string name="action_unmute">Activer le micro</string>
     <string name="settings_call_buttons_hint">Appui long pour déplacer, toucher pour essayer</string>
     <string name="call_bubble_title">Bulle d’appel flottante</string>
-    <string name="call_bubble_supporting">Affiche l’appel par-dessus les autres applications une fois l’écran d’appel quitté</string>
+    <string name="call_bubble_supporting">Affiche l’appel par-dessus les autres applications une fois l’écran d’appel quitté, ou dès la sonnerie si une application est en plein écran</string>
     <string name="call_bubble_permission">Android doit autoriser %1$s à s’afficher par-dessus les autres applications. Sur la page qui s’ouvre, choisir %1$s et activer l’autorisation. Si Android refuse, ouvrir la page d’infos de l’application et autoriser les paramètres restreints depuis son menu.</string>
     <string name="call_bubble_description">Appel avec %1$s</string>
     <string name="fake_call_title">Faux appel</string>

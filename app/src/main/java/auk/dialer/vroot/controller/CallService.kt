@@ -2,13 +2,16 @@ package auk.dialer.vroot.controller
 
 import auk.dialer.vroot.controller.util.PrivacyMask
 import auk.dialer.vroot.controller.util.NumberTagStore
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import auk.dialer.vroot.controller.util.decodeSampledBitmap
@@ -37,12 +40,16 @@ import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import org.koin.android.ext.android.inject
 
@@ -138,6 +145,10 @@ class CallService : InCallService() {
         // Not merely out of sight: at the start of a call its screen is about to open.
         private val _callScreenLeft = MutableStateFlow(false)
         val callScreenLeft = _callScreenLeft.asStateFlow()
+
+        // The call ringing in the bubble rather than on the call screen, until it is answered or that screen opens.
+        private val _ringingInBubble = MutableStateFlow<Call?>(null)
+        val ringingInBubble = _ringingInBubble.asStateFlow()
 
         // Fires when a call that had connected ends. The call screen cannot tell from the session:
         // once the last call ends there is no session left, not a disconnected one.
@@ -267,12 +278,16 @@ class CallService : InCallService() {
                 if (visible) {
                     callScreenStartJob?.cancel()
                     callScreenStartJob = null
+                    _ringingInBubble.value = null
                 }
                 _callScreenLeft.value = !visible && callScreenStartJob == null
                 _currentCallSession.value?.call?.let { currentCall ->
                     updateNotification(currentCall)
                 }
             }
+        }
+        serviceScope.launch {
+            _ringingInBubble.collectLatest { if (it != null) openCallScreenOnceLocked(it) }
         }
         // Starting the service in the foreground with the microphone type is what lets the app keep
         // capturing once the call screen is left: without it, Android hands it silence.
@@ -305,7 +320,10 @@ class CallService : InCallService() {
             super.onStateChanged(call, state)
             if (isOwnLine(call)) DebugCallTrace.add("call: state $state, ${call.details.disconnectCause}")
             updateCallState()
-            if (call == contactRingerCall && state != Call.STATE_RINGING) stopContactRinger()
+            if (state != Call.STATE_RINGING) {
+                if (call == contactRingerCall) stopContactRinger()
+                _ringingInBubble.compareAndSet(call, null)
+            }
             
             if (state == Call.STATE_ACTIVE && connectedCalls.add(call)) {
                 redialCount = 0
@@ -634,6 +652,17 @@ class CallService : InCallService() {
         }
 
         updateCallState()
+        if (call.details.state == Call.STATE_RINGING && !isActivityVisible.value && callBubble.takesIncomingCall()) {
+            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "onCallAdded: an app fills the screen, ringing in the bubble")
+            _ringingInBubble.value = call
+            _callScreenLeft.value = true
+            updateNotification(call)
+        } else {
+            openCallScreen(call)
+        }
+    }
+
+    private fun openCallScreen(call: Call) {
         if (!isActivityVisible.value) {
             callScreenStartJob?.cancel()
             _callScreenLeft.value = false
@@ -642,7 +671,7 @@ class CallService : InCallService() {
                 callScreenStartJob = null
                 if (!isActivityVisible.value) {
                     _callScreenLeft.value = true
-                    if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "onCallAdded: call screen not shown in time, notification alerts")
+                    if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "openCallScreen: not shown in time, notification alerts")
                     _currentCallSession.value?.call?.let { updateNotification(it) }
                 }
             }
@@ -654,13 +683,29 @@ class CallService : InCallService() {
         }
         try {
             startActivity(intent)
-            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "onCallAdded: startActivity(CallActivity) succeeded")
+            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "openCallScreen: startActivity(CallActivity) succeeded")
         } catch (e: Exception) {
-            if (BuildConfig.DEBUG_TOOLS) Log.e(DEBUG_TAG, "onCallAdded: startActivity(CallActivity) failed", e)
+            if (BuildConfig.DEBUG_TOOLS) Log.e(DEBUG_TAG, "openCallScreen: startActivity(CallActivity) failed", e)
             callScreenStartJob?.cancel()
             callScreenStartJob = null
             updateNotification(call)
         }
+    }
+
+    /** The bubble does not show over the lock screen: a phone woken up there gets the call screen instead. */
+    private suspend fun openCallScreenOnceLocked(call: Call) {
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        callbackFlow {
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    trySend(Unit)
+                }
+            }
+            registerReceiver(receiver, IntentFilter(Intent.ACTION_SCREEN_ON))
+            awaitClose { unregisterReceiver(receiver) }
+        }.first { keyguard.isKeyguardLocked }
+        _ringingInBubble.value = null
+        openCallScreen(call)
     }
 
     override fun onCallRemoved(call: Call) {
@@ -668,6 +713,7 @@ class CallService : InCallService() {
         if (isOwnLine(call)) DebugCallTrace.add("call: removed")
         call.unregisterCallback(callCallback)
         if (call == contactRingerCall) stopContactRinger()
+        _ringingInBubble.compareAndSet(call, null)
         connectedCalls.remove(call)
         flaggedForwarded.remove(call)
         _forwarding.update { it - call }
@@ -696,11 +742,14 @@ class CallService : InCallService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             "ANSWER_CALL" -> {
+                val inBubble = _ringingInBubble.value != null
                 answerCall()
-                val activityIntent = Intent().setComponent(callScreenComponent).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                if (!inBubble) {
+                    val activityIntent = Intent().setComponent(callScreenComponent).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                    }
+                    startActivity(activityIntent)
                 }
-                startActivity(activityIntent)
             }
             "DECLINE_CALL" -> declineCall()
             "TOGGLE_MUTE" -> toggleMute()
@@ -798,9 +847,9 @@ class CallService : InCallService() {
             }
         }
 
-        // Over the call screen, a heads-up would only repeat it. It alerts while that screen is
-        // neither showing nor about to.
-        val alerts = isRinging && !isActivityVisible.value && callScreenStartJob == null
+        // Over the call screen or the bubble, a heads-up would only repeat it. It alerts while the
+        // call is on neither, nor about to be.
+        val alerts = isRinging && !isActivityVisible.value && callScreenStartJob == null && _ringingInBubble.value == null
         if (BuildConfig.DEBUG_TOOLS) {
             Log.d(DEBUG_TAG, "updateNotification: ringing=$isRinging visible=${isActivityVisible.value} starting=${callScreenStartJob != null} alerts=$alerts")
         }
@@ -870,6 +919,7 @@ class CallService : InCallService() {
         proximityRouteSwitcher.stop()
         CallRecorder.stop()
         if (instance == this) instance = null
+        _ringingInBubble.value = null
         serviceScope.cancel()
     }
 }

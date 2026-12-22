@@ -7,7 +7,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.rememberTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -24,6 +27,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Message
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
@@ -39,10 +44,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -62,7 +70,9 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.CallService
 import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.controller.CallSession
+import auk.dialer.vroot.controller.util.NumberTagStore
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.controller.util.callerLabel
 import auk.dialer.vroot.view.screen.callAudioRouteIcon
@@ -70,6 +80,9 @@ import auk.dialer.vroot.view.screen.callAudioRouteLabel
 import auk.dialer.vroot.view.screen.callButtonsShowAction
 import auk.dialer.vroot.view.screen.callStatusText
 import auk.dialer.vroot.view.screen.formatDuration
+import auk.dialer.vroot.view.screen.writeMessage
+import auk.dialer.vroot.view.theme.AukDurations
+import auk.dialer.vroot.view.theme.AukEasing
 import auk.dialer.vroot.view.theme.AukMotion
 import auk.dialer.vroot.view.theme.AukShapeDefaults
 import auk.dialer.vroot.view.theme.LocalCardRoundness
@@ -85,27 +98,30 @@ val CallBubbleSize = DpSize(80.dp, 88.dp)
 val CallBubblePanelWidth = 292.dp
 
 private val BubbleDiameter = 64.dp
+private val BubbleTop = 6.dp
 private val BubbleRing = 4.dp
 private val PanelButtonSize = 54.dp
 // Kept around the panel in its window, whose edges would cut its shadow.
 private val ShadowRoom = 12.dp
 
-private data class BubbleCaller(val name: String, val photoUri: String?, val isContact: Boolean)
+private data class BubbleCaller(val name: String, val photoUri: String?, val isContact: Boolean, val tag: String? = null)
 
 /** Who the call is with: the contact, else the number, or what stands for one that does not show. */
 @Composable
 private fun rememberCaller(call: Call): BubbleCaller {
     val context = LocalContext.current
     val contacts = koinInject<IContactsRepository>()
+    val tags = koinInject<NumberTagStore>()
     val privacy = LocalPrivacyMask.current
     val number = remember(call) { call.details.handle?.schemeSpecificPart.orEmpty() }
     val unnamed = remember(call, privacy) { callerLabel(context, call.details) ?: privacy.number(number) }
-    val contact by produceState<BubbleCaller?>(null, call) {
+    val known by produceState<BubbleCaller?>(null, call, unnamed) {
         value = if (number.isEmpty()) null else withContext(Dispatchers.IO) {
             runCatching { contacts.getContactByNumber(number) }.getOrNull()?.let { BubbleCaller(it.name, it.photoUri, isContact = true) }
+                ?: runCatching { tags.find(number) }.getOrNull()?.let { BubbleCaller(unnamed, null, isContact = false, tag = privacy.text(it.label)) }
         }
     }
-    return contact ?: BubbleCaller(unnamed, null, isContact = false)
+    return known ?: BubbleCaller(unnamed, null, isContact = false)
 }
 
 /** Grows in as [visible] says and shrinks back out, [onGone] being called at the end of that. */
@@ -132,6 +148,8 @@ fun CallBubbleContent(session: CallSession, visible: MutableTransitionState<Bool
     val callName = LocalPrivacyMask.current.name(caller.name)
     val openLabel = stringResource(R.string.call_bubble_description, callName)
 
+    val ringing = session.state == Call.STATE_RINGING
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -148,9 +166,10 @@ fun CallBubbleContent(session: CallSession, visible: MutableTransitionState<Bool
             },
         contentAlignment = Alignment.TopCenter
     ) {
+        if (ringing) RingingHalo()
         Surface(
             modifier = Modifier
-                .padding(top = 6.dp)
+                .padding(top = BubbleTop)
                 .size(BubbleDiameter),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -202,8 +221,16 @@ fun CallBubbleContent(session: CallSession, visible: MutableTransitionState<Bool
                 .height(22.dp),
             shape = CircleShape,
             border = ringBorder(),
-            color = if (onHold) MaterialTheme.callColors.holdContainer else MaterialTheme.colorScheme.primaryContainer,
-            contentColor = if (onHold) MaterialTheme.callColors.onHoldContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+            color = when {
+                onHold -> MaterialTheme.callColors.holdContainer
+                ringing -> MaterialTheme.callColors.answer
+                else -> MaterialTheme.colorScheme.primaryContainer
+            },
+            contentColor = when {
+                onHold -> MaterialTheme.callColors.onHoldContainer
+                ringing -> MaterialTheme.callColors.onAnswer
+                else -> MaterialTheme.colorScheme.onPrimaryContainer
+            },
             shadowElevation = AukElevation.Raised
         ) {
             Box(modifier = Modifier.padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
@@ -231,6 +258,30 @@ fun CallBubbleContent(session: CallSession, visible: MutableTransitionState<Bool
     }
 }
 
+/** Waves going out from the bubble while the call rings. */
+@Composable
+private fun RingingHalo() {
+    val color = MaterialTheme.callColors.answer
+    val wave = rememberInfiniteTransition(label = "RingingHalo").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(AukDurations.ExtraLong4, easing = AukEasing.StandardDecelerate)),
+        label = "wave"
+    )
+    Box(
+        modifier = Modifier
+            .size(CallBubbleSize.width, BubbleTop * 2 + BubbleDiameter)
+            .drawBehind {
+                val from = BubbleDiameter.toPx() / 2
+                drawCircle(
+                    color = color,
+                    radius = from + (size.minDimension / 2 - from) * wave.value,
+                    alpha = 0.7f * (1f - wave.value)
+                )
+            }
+    )
+}
+
 /** The controls the bubble opens beside itself, growing from the side it is on. */
 @Composable
 fun CallBubblePanel(
@@ -238,21 +289,22 @@ fun CallBubblePanel(
     visible: MutableTransitionState<Boolean>,
     fromRight: Boolean,
     onOpenCall: () -> Unit,
+    onClose: () -> Unit,
     onGone: () -> Unit
 ) {
-    val prefs = koinInject<PreferenceManager>()
-    val caller = rememberCaller(session.call)
-    val audioState by CallService.audioState.collectAsState()
-    val showAction = remember { prefs.callButtonsShowAction() }
+    // What it was opened for stays while it shrinks away, whatever its button made of the call.
+    var shown by remember { mutableStateOf(session) }
+    if (visible.targetState) shown = session
+    val caller = rememberCaller(shown.call)
     val (scale, alpha) = bubbleTransition(visible, onGone)
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
-                val shown = 0.6f + 0.4f * scale()
-                scaleX = shown
-                scaleY = shown
+                val size = 0.6f + 0.4f * scale()
+                scaleX = size
+                scaleY = size
                 this.alpha = alpha().coerceIn(0f, 1f)
                 transformOrigin = TransformOrigin(if (fromRight) 1f else 0f, 0.5f)
                 clip = false
@@ -278,8 +330,9 @@ fun CallBubblePanel(
                 Text(
                     // The bubble next to it has the running time.
                     text = when {
-                        session.state != Call.STATE_ACTIVE -> callStatusText(session.state, seconds = 0)
-                        caller.isContact -> LocalPrivacyMask.current.number(session.call.details.handle?.schemeSpecificPart.orEmpty())
+                        shown.state == Call.STATE_RINGING -> listOfNotNull(callStatusText(shown.state, seconds = 0), caller.tag).joinToString(" · ")
+                        shown.state != Call.STATE_ACTIVE -> callStatusText(shown.state, seconds = 0)
+                        caller.isContact -> LocalPrivacyMask.current.number(shown.call.details.handle?.schemeSpecificPart.orEmpty())
                         else -> stringResource(R.string.notif_active_call)
                     },
                     style = MaterialTheme.typography.bodyMedium,
@@ -289,40 +342,88 @@ fun CallBubblePanel(
                 )
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                val muted = audioState?.isMuted == true
-                PanelButton(
-                    icon = if (muted != showAction) Icons.Default.MicOff else Icons.Default.Mic,
-                    label = stringResource(if (muted) R.string.action_unmute else R.string.action_mute),
-                    active = muted,
-                    onClick = CallService::toggleMute
-                )
-                val route = audioState?.route ?: CallAudioState.ROUTE_EARPIECE
-                val nextRoute = audioState?.let(CallService::nextAudioRoute) ?: route
-                PanelButton(
-                    icon = callAudioRouteIcon(if (showAction) nextRoute else route),
-                    label = callAudioRouteLabel(nextRoute),
-                    active = route == CallAudioState.ROUTE_SPEAKER || route == CallAudioState.ROUTE_BLUETOOTH,
-                    onClick = CallService::cycleAudioRoute
-                )
-                PanelButton(
-                    icon = Icons.Default.OpenInFull,
-                    label = stringResource(R.string.ongoing_call_return),
-                    onClick = onOpenCall
-                )
-                PanelButton(
-                    icon = Icons.Default.CallEnd,
-                    label = stringResource(R.string.action_end_call),
-                    container = MaterialTheme.callColors.decline,
-                    content = MaterialTheme.callColors.onDecline,
-                    haptic = HapticFeedbackConstants.REJECT,
-                    onClick = {
-                        DebugCallTrace.add("app: hang up from the bubble")
-                        runCatching { session.call.disconnect() }
-                    }
-                )
+                if (shown.state == Call.STATE_RINGING) RingingButtons(shown.call, onOpenCall, onClose) else CallButtons(shown.call, onOpenCall)
             }
         }
     }
+}
+
+@Composable
+private fun RingingButtons(call: Call, onOpenCall: () -> Unit, onClose: () -> Unit) {
+    val context = LocalContext.current
+    PanelButton(
+        icon = Icons.Default.CallEnd,
+        label = stringResource(R.string.action_decline),
+        container = MaterialTheme.callColors.decline,
+        content = MaterialTheme.callColors.onDecline,
+        haptic = HapticFeedbackConstants.REJECT,
+        onClick = {
+            DebugCallTrace.add("app: decline from the bubble")
+            onClose()
+            runCatching { call.reject(Call.REJECT_REASON_DECLINED) }
+        }
+    )
+    if (hiddenCallerLabel(context, call.details) == null) {
+        PanelButton(
+            icon = Icons.AutoMirrored.Filled.Message,
+            label = stringResource(R.string.action_message),
+            onClick = { writeMessage(context, call.details.handle?.schemeSpecificPart.orEmpty()) }
+        )
+    }
+    PanelButton(
+        icon = Icons.Default.OpenInFull,
+        label = stringResource(R.string.ongoing_call_return),
+        onClick = onOpenCall
+    )
+    PanelButton(
+        icon = Icons.Default.Call,
+        label = stringResource(R.string.action_answer),
+        container = MaterialTheme.callColors.answer,
+        content = MaterialTheme.callColors.onAnswer,
+        haptic = HapticFeedbackConstants.CONFIRM,
+        onClick = {
+            onClose()
+            CallService.answerRingingCall(endActive = false)
+        }
+    )
+}
+
+@Composable
+private fun CallButtons(call: Call, onOpenCall: () -> Unit) {
+    val prefs = koinInject<PreferenceManager>()
+    val audioState by CallService.audioState.collectAsState()
+    val showAction = remember { prefs.callButtonsShowAction() }
+    val muted = audioState?.isMuted == true
+    PanelButton(
+        icon = if (muted != showAction) Icons.Default.MicOff else Icons.Default.Mic,
+        label = stringResource(if (muted) R.string.action_unmute else R.string.action_mute),
+        active = muted,
+        onClick = CallService::toggleMute
+    )
+    val route = audioState?.route ?: CallAudioState.ROUTE_EARPIECE
+    val nextRoute = audioState?.let(CallService::nextAudioRoute) ?: route
+    PanelButton(
+        icon = callAudioRouteIcon(if (showAction) nextRoute else route),
+        label = callAudioRouteLabel(nextRoute),
+        active = route == CallAudioState.ROUTE_SPEAKER || route == CallAudioState.ROUTE_BLUETOOTH,
+        onClick = CallService::cycleAudioRoute
+    )
+    PanelButton(
+        icon = Icons.Default.OpenInFull,
+        label = stringResource(R.string.ongoing_call_return),
+        onClick = onOpenCall
+    )
+    PanelButton(
+        icon = Icons.Default.CallEnd,
+        label = stringResource(R.string.action_end_call),
+        container = MaterialTheme.callColors.decline,
+        content = MaterialTheme.callColors.onDecline,
+        haptic = HapticFeedbackConstants.REJECT,
+        onClick = {
+            DebugCallTrace.add("app: hang up from the bubble")
+            runCatching { call.disconnect() }
+        }
+    )
 }
 
 /** The outline the app's dialogs have, which sets the bubble apart from an app of its own colour. */

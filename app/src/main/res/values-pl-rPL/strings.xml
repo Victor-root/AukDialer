@@ -892,7 +892,7 @@
     <string name="action_unmute">Włącz mikrofon</string>
     <string name="settings_call_buttons_hint">Przytrzymaj, aby przenieść, dotknij, aby wypróbować</string>
     <string name="call_bubble_title">Pływający dymek połączenia</string>
-    <string name="call_bubble_supporting">Pokazuje połączenie nad innymi aplikacjami po opuszczeniu ekranu połączenia</string>
+    <string name="call_bubble_supporting">Pokazuje połączenie nad innymi aplikacjami po opuszczeniu ekranu połączenia lub od razu, gdy telefon dzwoni, a aplikacja działa na pełnym ekranie</string>
     <string name="call_bubble_permission">Android musi zezwolić aplikacji %1$s na wyświetlanie nad innymi aplikacjami. Na otwartej stronie wybrać %1$s i włączyć uprawnienie. Jeśli Android odmówi, otworzyć informacje o aplikacji i w menu zezwolić na ustawienia z ograniczeniami.</string>
     <string name="call_bubble_description">Połączenie z: %1$s</string>
     <string name="ongoing_call_return">Wróć do połączenia</string>

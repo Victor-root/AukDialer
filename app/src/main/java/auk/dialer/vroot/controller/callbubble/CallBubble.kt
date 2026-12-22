@@ -1,11 +1,15 @@
 package auk.dialer.vroot.controller.callbubble
 
+import android.app.KeyguardManager
 import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Insets
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
+import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.telecom.Call
 import android.view.Display
@@ -61,18 +65,43 @@ class CallBubble(
 
     fun isOn(): Boolean = prefs.getBoolean(PreferenceManager.KEY_CALL_BUBBLE, false) && Settings.canDrawOverlays(context)
 
-    /** Whether a call in [state] is one the bubble shows: a ringing one is for the call screen to answer. */
+    /** Whether a call in [state] is one the bubble shows whatever is on screen, which a ringing one is not. */
     fun shows(state: Int): Boolean = when (state) {
         Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_ACTIVE, Call.STATE_HOLDING -> isOn()
         else -> false
     }
 
+    /** Whether a call coming in now is to ring in the bubble: the call screen would break into an app that fills the screen. */
+    fun takesIncomingCall(): Boolean =
+        isOn() &&
+            context.getSystemService(PowerManager::class.java).isInteractive &&
+            !context.getSystemService(KeyguardManager::class.java).isKeyguardLocked &&
+            anAppFillsTheScreen()
+
+    private fun anAppFillsTheScreen(): Boolean {
+        val insets = overlayContext().getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
+        // Android brings the status bar back over a full screen app while a call is under way, but
+        // not the navigation bar, which some phones do not have at all.
+        val navigationBar = WindowInsets.Type.navigationBars()
+        return !insets.isVisible(WindowInsets.Type.statusBars()) ||
+            (!insets.isVisible(navigationBar) && insets.getInsetsIgnoringVisibility(navigationBar) != Insets.NONE)
+    }
+
+    private fun overlayContext(): Context = context
+        .createDisplayContext(context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY))
+        .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
+
     /** Follows the calls from now on. Called as each series of calls begins, and harmless again. */
     fun watch() {
         if (watching != null) return
         watching = scope.launch {
-            combine(CallService.currentCallSession, CallService.callScreenLeft, prefs.settingsChanged) { session, left, _ ->
-                session.takeIf { left && it != null && shows(it.state) } != null
+            combine(
+                CallService.currentCallSession,
+                CallService.callScreenLeft,
+                CallService.ringingInBubble,
+                prefs.settingsChanged
+            ) { session, left, ringing, _ ->
+                left && session != null && (shows(session.state) || session.call == ringing)
             }.distinctUntilChanged().collectLatest { shown ->
                 if (shown) {
                     // The call screen stops and starts again within an instant when it is rebuilt.
@@ -89,9 +118,7 @@ class CallBubble(
     /** The bubble on screen, from its first appearance until it has shrunk away. */
     private inner class Bubble : ComponentCallbacks {
         val visible = MutableTransitionState(false)
-        private val windowContext = context
-            .createDisplayContext(context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY))
-            .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
+        private val windowContext = overlayContext()
         private val windowManager = windowContext.getSystemService(WindowManager::class.java)
         private var session by mutableStateOf(CallService.currentCallSession.value)
         private val position = Animatable(Offset.Zero, Offset.VectorConverter)
@@ -101,6 +128,10 @@ class CallBubble(
             CallService.currentCallSession.collect { if (it != null) session = it }
         }
         private var panel: Panel? = null
+        // A call that rings brings the panel along, which closes once it no longer does.
+        private val ringing = scope.launch {
+            CallService.ringingInBubble.collect { call -> if (call == null) panel?.dismiss() else openUnasked() }
+        }
         private var pressed by mutableStateOf(false)
 
         private val window: OverlayWindow = OverlayWindow(windowContext, ::onTouch) {
@@ -129,6 +160,7 @@ class CallBubble(
             bubble = null
             moving?.cancel()
             sessions.cancel()
+            ringing.cancel()
             panel?.remove()
             windowContext.unregisterComponentCallbacks(this)
             window.close()
@@ -247,8 +279,18 @@ class CallBubble(
             if (open == null) panel = Panel() else open.visible.targetState = !open.visible.targetState
         }
 
-        /** The controls beside the bubble, gone at the first touch elsewhere, which the app below gets all the same. */
-        private inner class Panel {
+        private fun openUnasked() {
+            panel?.remove()
+            panel = Panel(unasked = true)
+        }
+
+        /**
+         * The controls beside the bubble, gone at the first touch elsewhere, which the app below gets all
+         * the same. A ringing call's stay through those: a game gets them all the time. [unasked], they
+         * came up by themselves, perhaps under a finger busy with the app below.
+         */
+        private inner class Panel(unasked: Boolean = false) {
+            private val touchableAt = if (unasked) SystemClock.uptimeMillis() + UNASKED_TOUCH_DELAY_MS else 0L
             val visible = MutableTransitionState(false).apply { targetState = true }
             private val bounds = windowManager.currentWindowMetrics.bounds
             private val anchor = this@Bubble.window.params
@@ -261,6 +303,7 @@ class CallBubble(
                             visible = visible,
                             fromRight = onRight,
                             onOpenCall = ::openCallScreen,
+                            onClose = ::dismiss,
                             onGone = ::remove
                         )
                     }
@@ -293,7 +336,10 @@ class CallBubble(
             }
 
             private fun onTouch(event: MotionEvent): Boolean {
-                if (event.actionMasked != MotionEvent.ACTION_OUTSIDE) return false
+                if (event.actionMasked != MotionEvent.ACTION_OUTSIDE) {
+                    return !visible.targetState || event.downTime < touchableAt
+                }
+                if (CallService.ringingInBubble.value != null) return true
                 // A touch on the bubble is for the bubble, which closes the panel itself.
                 val onBubble = Rect(anchor.x, anchor.y, anchor.x + anchor.width, anchor.y + anchor.height)
                     .contains(event.rawX.toInt(), event.rawY.toInt())
@@ -313,10 +359,12 @@ class CallBubble(
 
         // The screen turned, or its size or text size changed.
         override fun onConfigurationChanged(newConfig: Configuration) {
+            val panelToMove = panel?.takeIf { it.visible.targetState && CallService.ringingInBubble.value != null }
             panel?.remove()
             window.params.width = px(CallBubbleSize.width)
             window.params.height = px(CallBubbleSize.height)
             place(restingPlace())
+            if (panelToMove != null) openUnasked()
         }
 
         @Deprecated("Deprecated in Java")
@@ -330,6 +378,7 @@ class CallBubble(
         /** Thousandths of the way down the screen. */
         const val DEFAULT_DOWN = 250
         val PANEL_HALF_HEIGHT = 84.dp
+        const val UNASKED_TOUCH_DELAY_MS = 600L
     }
 }
 
