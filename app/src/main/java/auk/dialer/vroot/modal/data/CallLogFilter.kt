@@ -8,9 +8,9 @@ import auk.dialer.vroot.R
 fun CallLogFilter.displayLabel(): String = when (this) {
     CallLogFilter.All -> stringResource(R.string.filter_all)
     CallLogFilter.Contacts -> stringResource(R.string.nav_contacts)
-    CallLogFilter.Incoming -> stringResource(R.string.call_type_incoming)
-    CallLogFilter.Outgoing -> stringResource(R.string.call_type_outgoing)
-    CallLogFilter.Missed -> stringResource(R.string.call_type_missed)
+    CallLogFilter.Incoming -> stringResource(R.string.filter_incoming)
+    CallLogFilter.Outgoing -> stringResource(R.string.filter_outgoing)
+    CallLogFilter.Missed -> stringResource(R.string.filter_missed)
 }
 
 enum class CallLogFilter {

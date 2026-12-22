@@ -70,6 +70,9 @@
     <string name="call_type_blocked">Blocked</string>
     <string name="call_type_declined">Declined</string>
     <string name="filter_all">All</string>
+    <string name="filter_incoming">Incoming</string>
+    <string name="filter_outgoing">Outgoing</string>
+    <string name="filter_missed">Missed</string>
     <string name="sim_ask_every_time">Ask every time</string>
     <string name="brand_whatsapp">WhatsApp</string>
     <string name="brand_google">Google</string>
@@ -214,7 +217,6 @@
     <string name="contact_qr_code">QR code</string>
     <string name="contact_qr_code_description">Show contact QR code</string>
     <string name="contact_move_to_public_storage">Stop keeping private</string>
-    <string name="contact_move_to_account">Move to account...</string>
     <string name="contact_visible_to_other_apps">Make visible to other apps</string>
     <string name="contact_hidden_from_other_apps">Hide from other apps</string>
     <string name="contact_remove_from_device">Remove this contact from device</string>

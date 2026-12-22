@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Телефон</string>
     <!-- Shared actions / generic labels reused across multiple screens -->
-    <string name="action_cancel">Закрыть</string>
+    <string name="action_cancel">Отмена</string>
     <string name="action_confirm">Подтвердить</string>
     <string name="action_delete">Удалить</string>
     <string name="action_delete_permanently">Удалить навсегда</string>
@@ -10,10 +10,10 @@
     <string name="action_close">Закрыть</string>
     <string name="action_back">Назад</string>
     <string name="action_edit">Редактировать</string>
-    <string name="action_done">Выполнено</string>
+    <string name="action_done">Готово</string>
     <string name="action_clear">Очистить</string>
     <string name="action_clear_selection">Снять выбор</string>
-    <string name="action_call">Вызов</string>
+    <string name="action_call">Позвонить</string>
     <string name="action_message">Сообщение</string>
     <string name="action_add_contact">Добавить контакт</string>
     <string name="action_grant_permission">Предоставить разрешение</string>
@@ -29,17 +29,19 @@
     <string name="action_end_call">Конец вызова</string>
     <string name="content_desc_selected_item">Выбрано</string>
     <string name="select_number_title">Выбрать номер</string>
-    <string name="select_email_title">Выбрать Email</string>
-    <string name="content_desc_remove_favorite">Удалить избранное </string>
+    <string name="select_email_title">Выбрать адрес эл. почты</string>
+    <string name="content_desc_remove_favorite">Удалить из избранного</string>
     <string name="content_desc_select_option">Выбрать вариант</string>
     <string name="content_desc_scroll_to_top">Прокрутить вверх</string>
     <string name="sim_picker_title">Выберите SIM-карту</string>
     <string name="sim_picker_unknown_sim">Неизвестная SIM-карта</string>
+    <string name="sim_slot_unknown_label">SIM %1$d (%2$s)</string>
+    <string name="sim_slot_supporting">Слот %1$d</string>
     <plurals name="selection_count_selected">
-        <item quantity="one">%1$d Выбрано</item>
-        <item quantity="few">%1$d Выбрано</item>
-        <item quantity="many">%1$d Выбрано</item>
-        <item quantity="other">%1$d Выбрано</item>
+        <item quantity="one">Выбрано: %1$d</item>
+        <item quantity="few">Выбрано: %1$d</item>
+        <item quantity="many">Выбрано: %1$d</item>
+        <item quantity="other">Выбрано: %1$d</item>
     </plurals>
     <string name="label_unknown">Неизвестно</string>
     <string name="label_unknown_number">Неизвестный номер</string>
@@ -60,13 +62,20 @@
     <string name="date_yesterday">Вчера</string>
     <string name="nav_contacts">Контакты</string>
     <string name="nav_recents">Недавние</string>
+    <string name="nav_voicemail">Голосовая почта</string>
+    <string name="nav_recordings">Записи</string>
     <string name="call_type_incoming">Входящий</string>
     <string name="call_type_outgoing">Исходящий</string>
     <string name="call_type_missed">Пропущенный</string>
     <string name="call_type_blocked">Заблокированный</string>
+    <string name="call_type_declined">Отклонённый</string>
     <string name="filter_all">Все</string>
+    <string name="filter_incoming">Входящие</string>
+    <string name="filter_outgoing">Исходящие</string>
+    <string name="filter_missed">Пропущенные</string>
     <string name="sim_ask_every_time">Всегда спрашивать</string>
     <string name="brand_whatsapp">WhatsApp</string>
+    <string name="brand_google">Google</string>
     <string name="brand_telegram">Telegram</string>
     <string name="brand_signal">Signal</string>
     <string name="brand_google_meet">Google Meet</string>
@@ -76,7 +85,56 @@
     <!-- Onboarding -->
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_next">Далее</string>
-    <string name="onboarding_get_started">Начало работы</string>
+    <string name="onboarding_get_started">Начать</string>
+    <string name="onboarding_finish">Начать</string>
+    <string name="onboarding_welcome_title">Добро пожаловать в AukDialer</string>
+    <string name="onboarding_welcome_description">Современное приложение для звонков: бесплатное, с открытым исходным кодом. Уделите минуту настройке под себя: всё остаётся доступным в настройках.</string>
+    <string name="onboarding_welcome_free">Бесплатно, с открытым исходным кодом</string>
+    <string name="onboarding_welcome_free_supporting">Код открыт: любой может изучить и улучшить его</string>
+    <string name="onboarding_welcome_private">Без рекламы и слежки</string>
+    <string name="onboarding_welcome_private_supporting">Ваши звонки и контакты остаются на телефоне</string>
+    <string name="onboarding_welcome_yours">Настраивается под вас</string>
+    <string name="onboarding_welcome_yours_supporting">Цвета, навигация, экран вызова: настройте их на следующих шагах</string>
+    <string name="onboarding_welcome_star">Нравится AukDialer? Звезда на GitHub поддержит проект</string>
+    <string name="onboarding_essentials_title">Основное</string>
+    <string name="onboarding_essentials_description">Чтобы совершать и принимать звонки, AukDialer должен быть приложением для звонков по умолчанию и иметь доступ к контактам и истории вызовов.</string>
+    <string name="onboarding_essentials_default">Приложение для звонков по умолчанию</string>
+    <string name="onboarding_essentials_default_supporting">Для совершения, приёма и фильтрации вызовов</string>
+    <string name="onboarding_essentials_permissions">Разрешения</string>
+    <string name="onboarding_essentials_permissions_supporting">Контакты, история вызовов и уведомления</string>
+    <string name="onboarding_essentials_allow">Разрешить</string>
+    <string name="onboarding_essentials_background">Работа в фоновом режиме</string>
+    <string name="onboarding_essentials_background_supporting">Чтобы не пропускать звонки: в разделе «Расход заряда» разрешите работу в фоновом режиме</string>
+    <string name="onboarding_essentials_open">Открыть</string>
+    <string name="onboarding_essentials_done">Готово</string>
+    <string name="onboarding_colors_title">Цвета</string>
+    <string name="onboarding_colors_description">Выберите цвет приложения: предпросмотр сразу его покажет.</string>
+    <string name="onboarding_colors_wallpaper_later">Цвета обоев применятся по завершении</string>
+    <string name="onboarding_navigation_title">Навигация</string>
+    <string name="onboarding_navigation_description">Переключайтесь между вкладками с помощью нижней панели или меню, открывающегося слева.</string>
+    <string name="onboarding_navigation_start_tab">Вкладка при запуске</string>
+    <string name="onboarding_navigation_tabs">Вкладки</string>
+    <string name="onboarding_call_title">Экран вызова</string>
+    <string name="onboarding_call_description">Как выглядит входящий вызов и как на него отвечать.</string>
+    <string name="onboarding_contacts_title">Контакты</string>
+    <string name="onboarding_contacts_description">Как выглядят аватары контактов во всём приложении.</string>
+    <string name="onboarding_options_title">Дополнительные параметры</string>
+    <string name="onboarding_options_description">Клавиатура, запись звонков и визуальная голосовая почта. Если не уверены, оставьте как есть.</string>
+    <string name="onboarding_options_recording_supporting">Кнопка записи во время вызовов, запись обеих сторон через Shizuku</string>
+    <string name="onboarding_options_recording_asking">Ожидание ответа в Shizuku…</string>
+    <string name="onboarding_options_recording_ready">Shizuku готов: обе стороны каждого звонка будут записываться</string>
+    <string name="onboarding_options_recording_unavailable">Shizuku не запущен на этом телефоне, поэтому запись отключена. Включить её можно позже в настройках, в разделе «Запись звонков».</string>
+    <string name="onboarding_options_recording_denied">Shizuku не предоставил доступ AukDialer, поэтому запись отключена. Включить её можно позже в настройках, в разделе «Запись звонков».</string>
+    <string name="onboarding_options_voicemail">Визуальная голосовая почта</string>
+    <string name="voicemail_setup_waiting">Запрос отправлен, ожидается ответ оператора…</string>
+    <string name="voicemail_setup_activating">Оператор подключает голосовую почту. Это может занять несколько минут.</string>
+    <string name="voicemail_setup_checking">Оператор ответил, выполняется подключение к голосовой почте…</string>
+    <string name="voicemail_setup_working">Визуальная голосовая почта работает</string>
+    <string name="voicemail_setup_no_answer">Оператор пока не ответил. Повторить попытку можно позже в настройках, в разделе «Голосовая почта».</string>
+    <string name="voicemail_setup_tab_hidden">Вкладка «Голосовая почта» скрыта: её можно вернуть в настройках, в разделе «Интерфейс», «Панель навигации снизу».</string>
+    <string name="onboarding_ready_title">Всё готово</string>
+    <string name="onboarding_ready_description">Любой из этих параметров можно изменить в настройках в любой момент.</string>
+    <string name="onboarding_ready_bottom_bar">Нижняя панель</string>
     <!-- Permission Popup -->
     <!-- Default dialer prompt -->
     <string name="default_dialer_headline">Сделать AukDialer приложением для звонков по умолчанию</string>
@@ -84,17 +142,19 @@
     <string name="default_dialer_denied_message">AukDialer не может работать без этого разрешения. Пожалуйста, попробуйте еще раз.</string>
     <string name="default_dialer_set_as_default">Назначить по умолчанию</string>
     <!-- Top bar / bottom navigation -->
-    <string name="top_bar_search_placeholder">Поиск в AukDialer</string>
+    <string name="top_bar_search_placeholder">Поиск</string>
+    <string name="content_desc_show_filters">Показать фильтры</string>
+    <string name="content_desc_hide_filters">Скрыть фильтры</string>
     <!-- Recents / Call log -->
     <string name="call_history_title">История вызовов</string>
     <string name="call_history_with_contact">История с %1$s</string>
     <string name="call_log_no_history_found">История вызовов не найдена</string>
     <string name="call_log_no_filter_match">Нет звонков, соответствующих этому фильтру</string>
     <plurals name="call_log_delete_confirm">
-        <item quantity="one">Вы уверены, что хотите удалить %1$d выбранных журналов вызовов?</item>
-        <item quantity="few">Вы уверены, что хотите удалить %1$d выбранных журналов вызовов?</item>
-        <item quantity="many">Вы уверены, что хотите удалить %1$d выбранных журналов вызовов?</item>
-        <item quantity="other">Вы уверены, что хотите удалить %1$d выбранных журналов вызовов?</item>
+        <item quantity="one">Удалить выбранные записи журнала вызовов: %1$d?</item>
+        <item quantity="few">Удалить выбранные записи журнала вызовов: %1$d?</item>
+        <item quantity="many">Удалить выбранные записи журнала вызовов: %1$d?</item>
+        <item quantity="other">Удалить выбранные записи журнала вызовов: %1$d?</item>
     </plurals>
     <string name="call_log_delete_title">Удалить журнал вызовов</string>
     <string name="content_desc_delete_selected">Удалить выбранное</string>
@@ -116,20 +176,33 @@
     <!-- Contact details -->
     <string name="contact_details_qr_title">QR-код контакта</string>
     <string name="contact_details_qr_content_desc">QR-код</string>
-    <string name="contact_details_call">Вызов</string>
+    <string name="contact_details_call">Позвонить</string>
     <string name="contact_details_video">Видео</string>
     <string name="contact_details_info_title">Информация о контакте</string>
-    <string name="contact_bullet_favorite">" • Избранные"</string>
-    <string name="contact_bullet_recent">" • Недавние"</string>
-    <string name="content_desc_favorite">Изар</string>
-    <string name="contact_clear_favorite">Очистить избранное</string>
+    <string name="contact_bullet_favorite">" • В избранном"</string>
+    <string name="contact_bullet_recent">" • Недавний"</string>
+    <string name="content_desc_favorite">Избранное</string>
+    <string name="contact_clear_favorite">Удалить из избранного</string>
     <string name="contact_set_as_favorite">Добавить в избранное</string>
     <string name="contact_copy_to_clipboard">Копировать в буфер обмена</string>
     <string name="contact_clear_default">Сбросить по умолчанию</string>
     <string name="contact_set_as_default">Назначить по умолчанию</string>
     <string name="contact_add_to_contacts">Добавить в контакты</string>
-    <string name="contact_event_birthday">День рождения:</string>
+    <string name="contact_event_birthday">День рождения</string>
     <string name="contact_event_generic">Событие</string>
+    <string name="contact_event_anniversary">Годовщина</string>
+    <string name="contact_event_other">Другое</string>
+    <string name="contact_edit_dates_header">Даты</string>
+    <string name="contact_edit_add_date">Добавить дату</string>
+    <string name="contact_edit_date_no_year">Без года</string>
+    <string name="contact_details_addresses_title">Адреса</string>
+    <string name="contact_details_dates_title">Даты</string>
+    <plurals name="contact_age">
+        <item quantity="one">%1$d год</item>
+        <item quantity="few">%1$d года</item>
+        <item quantity="many">%1$d лет</item>
+        <item quantity="other">%1$d года</item>
+    </plurals>
     <string name="contact_recent_activity_title">Недавние действия</string>
     <string name="contact_show_full_history">Показать всю историю</string>
     <string name="contact_settings_title">Настройки контакта</string>
@@ -146,22 +219,30 @@
     <string name="contact_remove_from_device">Удалить этот контакт с устройства</string>
     <string name="contact_delete_dialog_title">Удалить контакт?</string>
     <string name="contact_delete_dialog_message">Вы уверены, что хотите удалить этот контакт? Это действие нельзя отменить.</string>
+    <string name="contact_discard_title">Не сохранять изменения?</string>
+    <string name="contact_discard_message">Изменения, внесённые в этот контакт, не будут сохранены.</string>
+    <string name="contact_discard_confirm">Не сохранять</string>
+    <string name="contact_discard_keep">Продолжить</string>
+    <string name="contact_save_failed_title">Контакт не сохранён</string>
+    <string name="contact_save_failed_message">Телефон отказался сохранить этот контакт. Внесённые изменения сохранены на экране, можно повторить попытку.</string>
+    <string name="contact_save_device_refused_message">Телефон принимает новые контакты только в онлайн-аккаунт по умолчанию, но не в память устройства. Измените аккаунт по умолчанию для новых контактов в настройках или выберите аккаунт здесь.</string>
     <!-- Contact edit -->
     <string name="contact_create_title">Создать контакт</string>
     <string name="contact_edit_title">Изменить контакт</string>
-    <string name="contact_edit_account_header">Профиль</string>
+    <string name="contact_edit_account_header">Аккаунт</string>
     <string name="contact_edit_private_storage">Личное хранилище (только для приложения)</string>
-    <string name="contact_edit_select_account_title">Выберите учетную запись</string>
+    <string name="contact_edit_select_account_title">Выберите аккаунт</string>
     <string name="contact_edit_private_storage_description">Не виден другим приложениям</string>
     <string name="contact_edit_identity_header">Личные данные</string>
     <string name="contact_edit_first_name">Имя</string>
     <string name="contact_edit_last_name">Фамилия</string>
-    <string name="contact_edit_nickname">Никнейм</string>
-    <string name="contact_edit_phone_numbers_header">Номер телефона:</string>
+    <string name="contact_edit_nickname">Псевдоним</string>
+    <string name="contact_edit_company">Организация</string>
+    <string name="contact_edit_phone_numbers_header">Номера телефонов</string>
     <string name="contact_edit_phone_field_label">Телефон</string>
     <string name="contact_edit_add_phone">Добавить телефон</string>
     <string name="contact_edit_emails_header">Электронная почта</string>
-    <string name="contact_edit_add_email">Добавить Email</string>
+    <string name="contact_edit_add_email">Добавить эл. почту</string>
     <string name="contact_edit_address_header">Адрес</string>
     <string name="contact_edit_add_address">Добавить адрес</string>
     <string name="contact_edit_notes_header">Заметки</string>
@@ -169,8 +250,8 @@
     <string name="dialpad_title">Клавиатура</string>
     <string name="dialpad_start_dialing">Начать вызов</string>
     <string name="dialpad_start_hint">Введите имя или номер</string>
-    <string name="content_desc_call_named">Вызов %1$s</string>
-    <string name="content_desc_backspace">Назад</string>
+    <string name="content_desc_call_named">Позвонить: %1$s</string>
+    <string name="content_desc_backspace">Стереть</string>
     <string name="dialpad_connect_via_social">Связаться через соц. сети</string>
     <!-- Search -->
     <string name="search_contacts_placeholder">Поиск контактов</string>
@@ -185,8 +266,16 @@
     <string name="search_results_header">Результаты поиска</string>
     <string name="search_contacts_permission_title">Требуется разрешение на доступ к контактам</string>
     <string name="search_contacts_permission_description">Для отображения списка контактов и определения входящих вызовов AukDialer необходим доступ к контактам.</string>
+    <string name="content_desc_create_new_contact">Создать контакт</string>
+    <string name="contact_selection_hero_supporting">Доступно контактов: %1$d • Нажмите для выбора или введите номер</string>
+    <string name="contact_selection_filter_all">Все (%1$d)</string>
+    <string name="contact_selection_use_number">Использовать номер: %1$s</string>
+    <string name="contact_selection_tap_to_select">Нажмите, чтобы выбрать этот номер</string>
+    <string name="contact_selection_more_numbers">%1$s (ещё %2$d)</string>
     <!-- Call screen -->
     <string name="call_screen_sim_label">SIM %1$s</string>
+    <string name="call_forwarded">Переадресован</string>
+    <string name="call_forwarded_from">Переадресован с номера %1$s</string>
     <string name="call_status_ended">Вызов завершен</string>
     <string name="call_status_on_hold">На удержании</string>
     <string name="call_status_active">Идёт разговор</string>
@@ -197,14 +286,16 @@
     <string name="audio_route_speaker">Громкая связь</string>
     <string name="audio_route_headset">Наушники</string>
     <string name="audio_route_bluetooth">Bluetooth</string>
-    <string name="audio_output_title">Аудио выход</string>
+    <string name="audio_output_title">Аудиовыход</string>
     <string name="slide_to_answer">проведите для ответа</string>
     <!-- Call notifications (CallService) -->
     <string name="notif_channel_calls">Вызовы</string>
+    <string name="notif_channel_blocked_calls">Заблокированные вызовы</string>
     <string name="notif_channel_missed_calls">Пропущенные вызовы</string>
-    <string name="notif_blocked_call_title">Заблокированные вызовы</string>
+    <string name="notif_blocked_call_title">Заблокированный вызов</string>
     <string name="notif_blocked_call_text">Заблокированный вызов от %1$s</string>
     <string name="notif_missed_call_title">Пропущенный вызов</string>
+    <string name="notif_action_call_back">Перезвонить</string>
     <string name="notif_missed_call_text">Пропущенный вызов от %1$s в %2$s</string>
     <string name="notif_via_sim">через %1$s</string>
     <string name="notif_active_call">Активный вызов</string>
@@ -215,34 +306,68 @@
     <string name="backup_call_logs_import_success">Журналы вызовов успешно импортированы</string>
     <string name="backup_export_failed">Ошибка экспорта: %1$s</string>
     <string name="backup_import_failed">Ошибка импорта: %1$s</string>
+    <plurals name="backup_call_logs_not_restored">
+        <item quantity="one">%1$d звонок не удалось восстановить</item>
+        <item quantity="few">%1$d звонка не удалось восстановить</item>
+        <item quantity="many">%1$d звонков не удалось восстановить</item>
+        <item quantity="other">%1$d звонка не удалось восстановить</item>
+    </plurals>
     <!-- Settings > root -->
     <string name="settings_title">Настройки</string>
     <string name="settings_interface_headline">Интерфейс</string>
     <string name="settings_interface_supporting">Тема, цвета и доступность</string>
-    <string name="settings_sound_vibration_headline">Звук &amp; вибрация</string>
+    <string name="settings_sound_vibration_headline">Звук и вибрация</string>
     <string name="settings_sound_vibration_supporting">Рингтоны и звуки номеронабирателя</string>
     <string name="settings_call_settings_headline">Настройки вызовов</string>
     <string name="settings_call_settings_supporting">Управление SIM-картами, вызовы и автодозвон</string>
+    <string name="settings_default_dialer_headline">Сделать приложением для звонков по умолчанию</string>
+    <string name="settings_default_dialer_supporting">AukDialer сейчас не обрабатывает ваши вызовы</string>
     <string name="settings_blocked_numbers_headline">Заблокированные номера</string>
     <string name="settings_blocked_numbers_supporting">Управление блокировками и спамом</string>
-    <string name="settings_backup_restore_headline">Резервное копирование и восстановление
-  </string>
+    <string name="settings_backup_restore_headline">Резервное копирование и восстановление</string>
     <string name="settings_backup_restore_supporting">Импорт и экспорт контактов и журналов</string>
     <string name="settings_manage_contacts_headline">Управление контактами</string>
-    <string name="settings_about_headline">О проекте</string>
+    <string name="settings_screenshot_mode">Режим скриншотов</string>
+    <string name="settings_screenshot_mode_supporting">Скрывает имена, номера, фотографии и другие личные данные, чтобы скриншотами можно было безопасно делиться</string>
+    <string name="screenshot_mode_contact">Контакт %1$d</string>
+    <string name="settings_about_headline">О приложении AukDialer</string>
     <string name="settings_about_supporting">Версия, автор и исходный код</string>
+    <string name="settings_sim_test_rename_supporting">Тестовая SIM %1$s · нажмите, чтобы переименовать</string>
     <!-- Settings > Interface -->
     <string name="settings_interface_title">Пользовательский интерфейс</string>
     <string name="settings_group_color">Цвет</string>
     <string name="settings_group_avatars">Аватары</string>
-    <string name="settings_group_shape_motion">Форма &amp; движение</string>
+    <string name="app_icon_black">Чёрный</string>
+    <string name="app_icon_white">Белый</string>
+    <string name="app_icon_monochrome">Монохромный</string>
+    <string name="app_icon_change_failed">Не удалось изменить значок приложения. Повторите попытку.</string>
+    <string name="app_icon_change_title">Изменить значок приложения?</string>
+    <string name="app_icon_change_message">AukDialer закроется, чтобы главный экран подхватил новый значок. Сразу после этого откройте приложение снова.</string>
+    <string name="app_icon_change_confirm">Изменить и закрыть</string>
+    <string name="theme_color_change_title">Перейти на системные цвета?</string>
+    <string name="theme_color_change_message">AukDialer закроется, чтобы подхватить цвета обоев. Сразу после этого откройте приложение снова.</string>
+    <string name="settings_group_shape_motion">Форма и движение</string>
     <string name="settings_group_navigation">Навигация</string>
     <string name="settings_interface_restart_required">Для полного применения темы требуется перезапуск</string>
     <string name="settings_interface_restart_action">Перезапуск</string>
     <string name="settings_interface_material_you">Тема Material You</string>
     <string name="settings_interface_primary_color">Основной цвет</string>
+    <string name="settings_interface_primary_color_supporting">Акцентный цвет во всём приложении</string>
+    <string name="settings_interface_apply_color_to_icon">Применить также к значку приложения</string>
+    <string name="settings_interface_app_icon_color">Цвет значка</string>
+    <string name="settings_interface_app_icon_color_supporting">Цвет значка на главном экране</string>
     <string name="settings_interface_amoled">AMOLED тёмный режим</string>
     <string name="settings_interface_amoled_supporting">Использует чёрный тон для элементов интерфейса.</string>
+    <string name="settings_interface_vivid_colors">Насыщенные цвета</string>
+    <string name="settings_interface_vivid_colors_supporting">Значки, кнопки и выбранная вкладка заливаются полным акцентным цветом вместо бледного оттенка.</string>
+    <string name="settings_interface_edge_to_edge">От края до края</string>
+    <string name="settings_interface_edge_to_edge_supporting">Приложение отображается под строкой состояния и панелью навигации. Если выключено, они заливаются акцентным цветом.</string>
+    <string name="settings_interface_side_menu">Боковое меню</string>
+    <string name="settings_interface_side_menu_supporting">Вкладки отображаются в меню, открывающемся слева, вместо нижней панели.</string>
+    <string name="settings_interface_side_menu_swipe">Открытие меню свайпом</string>
+    <string name="settings_interface_side_menu_swipe_supporting">Свайп вправо на первой вкладке открывает боковое меню.</string>
+    <string name="drawer_subtitle">Телефон</string>
+    <string name="content_desc_open_menu">Открыть меню</string>
     <string name="settings_interface_colorful_avatars">Использовать цветные аватары</string>
     <string name="settings_interface_colorful_avatars_supporting">Генерация цвета аватара по имени контакта</string>
     <string name="settings_interface_gradient_avatars">Градиентные аватары контактов</string>
@@ -251,17 +376,17 @@
     <string name="settings_interface_show_picture_supporting">Изображение контакта, если доступно</string>
     <string name="settings_interface_avatar_shape">Форма аватара</string>
     <string name="settings_interface_avatar_shape_supporting">Выберите форму аватара контакта</string>
-    <string name="settings_interface_avatar_shape_squircle">Квадрат с круглыми углами.</string>
+    <string name="settings_interface_avatar_shape_squircle">Квадрат с круглыми углами</string>
     <string name="settings_interface_avatar_shape_circle">Круг</string>
-    <string name="settings_interface_avatar_shape_square">Квадратный</string>
+    <string name="settings_interface_avatar_shape_square">Квадрат</string>
     <string name="settings_interface_avatar_shape_cookie">Печенье</string>
     <string name="settings_interface_avatar_shape_clover">Клевер</string>
-    <string name="settings_interface_avatar_shape_arch">Скругленный</string>
-    <string name="settings_interface_avatar_shape_pill">Овальный</string>
+    <string name="settings_interface_avatar_shape_arch">Арка</string>
+    <string name="settings_interface_avatar_shape_pill">Капсула</string>
     <string name="settings_interface_avatar_shape_gem">Бриллиант</string>
     <string name="settings_interface_avatar_shape_sunny">Солнце</string>
     <string name="settings_interface_avatar_shape_heart">Сердце</string>
-    <string name="settings_interface_avatar_shape_burst">Мягкий взрыв</string>
+    <string name="settings_interface_avatar_shape_burst">Мягкая звезда</string>
     <string name="settings_interface_transition_animation">Анимация перехода</string>
     <string name="settings_interface_transition_animation_supporting">Стиль анимации между экранами</string>
     <string name="settings_interface_transition_zoom">Масштаб</string>
@@ -269,8 +394,9 @@
     <string name="settings_interface_transition_none">Нет</string>
     <string name="settings_interface_card_roundness">Скругление карточек</string>
     <string name="settings_interface_card_roundness_supporting">Регулировка радиуса скругления карточек</string>
+    <string name="settings_interface_card_roundness_value">%1$d dp</string>
     <string name="settings_interface_default_bottom_bar">Экран по умолчанию</string>
-    <string name="settings_interface_default_bottom_bar_supporting">Вкладка при запуске</string>
+    <string name="settings_interface_default_bottom_bar_supporting">Какая вкладка открывается первой</string>
     <string name="settings_interface_icon_only_bar">Иконки без подписей</string>
     <string name="settings_interface_icon_only_bar_supporting">Скрывает подписи на панели навигации</string>
     <string name="settings_interface_bar_accent">Цвет панелей</string>
@@ -281,9 +407,12 @@
     <string name="settings_interface_glass_effect">Эффект стекла</string>
     <string name="settings_interface_glass_effect_supporting">Заголовок, нижняя панель, меню, плавающие кнопки и экран вызова в виде стекла поверх того, что за ними</string>
     <!-- Settings > Sound & Vibration -->
-    <string name="settings_sound_title">Звук &amp; вибрация</string>
+    <string name="settings_sound_title">Звук и вибрация</string>
     <string name="settings_sound_dtmf_tone">Тоновый набор (DTMF)</string>
     <string name="settings_sound_dtmf_tone_supporting">Звук клавиш при наборе номера</string>
+    <string name="settings_sound_dtmf_volume">Громкость тонов клавиш</string>
+    <string name="settings_sound_dtmf_volume_supporting">Доля громкости звонка, с которой звучат клавиши. В беззвучном режиме и режиме вибрации звука нет</string>
+    <string name="settings_sound_dtmf_volume_slider">Используемая громкость звонка</string>
     <string name="settings_sound_dialpad_vibration">Вибрация клавиатуры</string>
     <string name="settings_sound_dialpad_vibration_supporting">Вибрация при нажатии клавиш</string>
     <string name="settings_sound_vibrate_on_answer">Вибрация при ответе</string>
@@ -294,8 +423,12 @@
     <string name="settings_sound_haptic_scroll_supporting">Легкая вибрация при прокрутке списков</string>
     <string name="settings_sound_flip_to_silence">Перевернуть для отключения звука</string>
     <string name="settings_sound_flip_to_silence_supporting">Положите телефон экраном вниз, чтобы отключить звук входящего вызова</string>
+    <string name="settings_sound_vibration_intensity">Сила вибрации</string>
+    <string name="settings_sound_vibration_intensity_supporting">Настройка силы каждой вибрации</string>
+    <string name="settings_sound_vibration_intensity_all">Все вибрации</string>
+    <string name="settings_sound_vibration_intensity_value">%1$d%%</string>
     <string name="settings_sound_missed_call_notifications">Уведомления о пропущенных вызовах</string>
-    <string name="settings_sound_missed_call_notifications_supporting">Показать уведомления о пропущенных вызовах</string>
+    <string name="settings_sound_missed_call_notifications_supporting">Показывать уведомления о пропущенных вызовах</string>
     <string name="settings_sound_ringtone_settings">Настройки мелодии звонка</string>
     <string name="settings_sound_ringtone_settings_supporting">Открыть системные настройки звука</string>
     <string name="call_failed_airplane_mode">Невозможно совершить вызов, пока включен режим полета</string>
@@ -311,12 +444,19 @@
     <string name="settings_call_enabled">Включено</string>
     <string name="settings_call_disabled">Выключено</string>
     <string name="settings_call_default_sim">SIM-карта по умолчанию</string>
+    <string name="settings_sim_show_name">Показывать названия SIM</string>
+    <string name="settings_sim_show_name_supporting">Рядом со значком SIM во время вызовов и в голосовой почте</string>
+    <string name="settings_sim_rename_supporting">SIM %1$s · нажмите, чтобы переименовать</string>
+    <string name="settings_sim_rename_title">Переименовать SIM %1$s</string>
+    <string name="settings_sim_rename_label">Название</string>
+    <string name="settings_sim_rename_hint_android">Оставьте пустым, чтобы использовать название из Android: %1$s</string>
+    <string name="settings_sim_rename_hint_none">Оставьте пустым, чтобы показывать номер слота</string>
     <string name="settings_call_calling_accounts">Аккаунты для вызовов</string>
     <string name="settings_call_calling_accounts_supporting">Настройки оператора (ожидание вызова, переадресация и др.)</string>
     <string name="settings_call_t9_dialing">Набор T9</string>
     <string name="settings_call_t9_dialing_supporting">Предиктивный ввод с цифровой клавиатуры</string>
     <string name="settings_call_proximity_sensor">Датчик приближения</string>
-    <string name="settings_call_proximity_sensor_supporting">Датчик приближения во время вызова</string>
+    <string name="settings_call_proximity_sensor_supporting">Выключать экран во время вызова, когда телефон у уха</string>
     <string name="settings_call_proximity_speaker_switch">Переключение на динамик разговора у уха</string>
     <string name="settings_call_proximity_speaker_switch_supporting">При включённой громкой связи поднесение телефона к уху переключает вызов на разговорный динамик, а при удалении возвращает громкую связь</string>
     <string name="settings_call_incoming_ui">Интерфейс входящего вызова</string>
@@ -325,7 +465,7 @@
     <string name="settings_call_incoming_ui_buttons">Кнопки</string>
     <string name="settings_call_incoming_ui_slide_ios">Слайдер ответа в стиле iOS</string>
     <string name="settings_call_incoming_ui_vertical_swipe">Вертикальный свайп</string>
-    <string name="settings_call_auto_redial">Авто дозвон</string>
+    <string name="settings_call_auto_redial">Автодозвон</string>
     <string name="settings_call_auto_redial_supporting">Повторять вызов, если линия занята</string>
     <string name="settings_call_redial_attempts">Количество попыток дозвона</string>
     <string name="settings_call_redial_attempts_supporting">Максимальное количество попыток повторного набора</string>
@@ -342,19 +482,18 @@
     <string name="settings_call_redial_delay_5s">5 секунд</string>
     <string name="settings_call_redial_delay_10s">10 секунд</string>
     <string name="settings_call_voicemail">Голосовая почта</string>
-    <string name="settings_call_voicemail_supporting">Настройка почтового ящика</string>
+    <string name="settings_call_voicemail_supporting">Настройка голосовой почты</string>
     <!-- Settings > Blocked numbers -->
     <string name="settings_blocked_title">Заблокированные номера</string>
-    <string name="settings_blocked_log_visibility">Показать журнал</string>
+    <string name="settings_blocked_log_visibility">Видимость в журнале</string>
     <string name="settings_blocked_log_visibility_supporting">Отображение заблокированных звонков в журнале вызовов</string>
     <string name="settings_blocked_log_hide">Скрыть из журналов</string>
     <string name="settings_blocked_log_show">Показать в журналах</string>
-    <string name="settings_blocked_notifications">Блокировать уведомления</string>
+    <string name="settings_blocked_notifications">Уведомления о блокировке</string>
     <string name="settings_blocked_notifications_supporting">Показывать уведомление с низким приоритетом для заблокированных вызовов</string>
     <string name="settings_blocked_system_button">Системный список заблокированных номеров</string>
     <!-- Settings > Backup & Restore -->
-    <string name="settings_backup_title">Резервное копирование и восстановление
-  </string>
+    <string name="settings_backup_title">Резервное копирование и восстановление</string>
     <string name="settings_backup_contacts_header">Контакты</string>
     <string name="settings_backup_export_contacts">Экспорт контактов</string>
     <string name="settings_backup_export_contacts_supporting">Сохранить контакты в файл VCF</string>
@@ -368,16 +507,16 @@
     <!-- Settings > Manage contacts -->
     <string name="settings_manage_private_contacts">Личные контакты</string>
     <string name="settings_manage_private_contacts_supporting">Локальные контакты приложения</string>
-    <string name="settings_manage_visibility">Отображение контакта</string>
-    <string name="settings_manage_visibility_supporting">Выберите, какие учетные записи будут отображаться в списке</string>
+    <string name="settings_manage_visibility">Отображение контактов</string>
+    <string name="settings_manage_visibility_supporting">Выберите, какие аккаунты отображать в списке</string>
     <string name="settings_manage_standardize_numbers">Стандартизировать номера телефонов</string>
     <string name="settings_manage_standardize_numbers_supporting">Удалить пробелы и специальные символы со всех номеров</string>
     <!-- Settings > Contact visibility -->
-    <string name="settings_visibility_title">Отображение контакта</string>
-    <string name="settings_visibility_description">Выбор учетных записей для отображения в списке контактов. Снятие галочки с учетной записи скроет ее контакты, но не удалит их.</string>
-    <string name="settings_visibility_accounts_header">Учётные записи</string>
+    <string name="settings_visibility_title">Отображение контактов</string>
+    <string name="settings_visibility_description">Выберите аккаунты для отображения в списке контактов. Снятие выбора скроет контакты аккаунта, но не удалит их.</string>
+    <string name="settings_visibility_accounts_header">Аккаунты</string>
     <string name="settings_visibility_local_memory_supporting">Контакты, сохранённые на устройстве</string>
-    <string name="settings_visibility_reset_all">Сброс отображения всех</string>
+    <string name="settings_visibility_reset_all">Показать все</string>
     <!-- Settings > Private contacts -->
     <string name="settings_private_title">Личные контакты</string>
     <string name="settings_private_empty">Личные контакты не найдены</string>
@@ -389,7 +528,55 @@
     <string name="action_import">Импорт</string>
     <string name="action_export">Экспорт</string>
     <string name="playback_more_options">Другие действия</string>
+    <string name="voicemail_mark_read">Отметить как прослушанное</string>
+    <string name="voicemail_mark_unread">Отметить как непрослушанное</string>
+    <string name="voicemail_empty_title">Голосовых сообщений нет</string>
+    <string name="voicemail_empty_description">Новые голосовые сообщения от оператора появятся здесь.</string>
+    <string name="voicemail_status_unsupported_title">Недоступно у вашего оператора</string>
+    <string name="voicemail_status_unsupported_description">Оператор не поддерживает стандарт голосовой почты, с которым работает AukDialer, поэтому сообщения получить нельзя.</string>
+    <string name="voicemail_status_not_provisioned_title">Требуется настройка</string>
+    <string name="voicemail_status_not_provisioned_description">AukDialer ещё не получил параметры голосовой почты. Запросите их у оператора в настройках голосовой почты.</string>
+    <string name="voicemail_status_activation_title">Идёт активация</string>
+    <string name="voicemail_status_activation_description">Оператор подключает голосовую почту. Это может занять несколько минут.</string>
+    <string name="voicemail_status_refused_title">Голосовая почта не активна на этой линии</string>
+    <string name="voicemail_status_refused_description">Оператор сообщает, что на этой линии нет услуги голосовой почты. Возможно, её нужно подключить в вашем тарифе.</string>
+    <string name="voicemail_status_auth_title">Оператор отклонил учётные данные</string>
+    <string name="voicemail_status_auth_description">Сервер голосовой почты отклонил параметры, полученные от оператора. Обычно помогает повторный запрос этих параметров у оператора.</string>
+    <string name="voicemail_status_unreachable_title">Голосовая почта недоступна</string>
+    <string name="voicemail_status_unreachable_description">AukDialer не удалось подключиться к голосовой почте оператора. Проверьте соединение и, если используется Wi‑Fi, попробуйте мобильный интернет.</string>
+    <string name="voicemail_copy_diagnostics">Копировать диагностику</string>
+    <string name="voicemail_copy_diagnostics_supporting">Чтобы сообщить об операторе, у которого визуальная голосовая почта пока не работает: вставьте её в обращение</string>
+    <string name="voicemail_diagnostics_copied">Диагностика скопирована</string>
+    <string name="voicemail_status_open_settings">Настройки голосовой почты</string>
+    <string name="voicemail_audio_unavailable">Эта запись больше недоступна.</string>
+    <string name="voicemail_delete_failed">Не удалось удалить голосовое сообщение. Проверьте соединение и повторите попытку.</string>
+    <string name="voicemail_playback_failed">Не удалось воспроизвести это голосовое сообщение.</string>
+    <string name="voicemail_audio_downloading">Загрузка сообщения</string>
+    <string name="voicemail_audio_not_offered">Телефон не передаёт звук этого сообщения. Позвоните на голосовую почту, чтобы его прослушать.</string>
+    <string name="voicemail_audio_download_failed">Звук сообщения не получен. Проверьте мобильный интернет или позвоните на голосовую почту, чтобы прослушать сообщение.</string>
+    <string name="voicemail_needs_default_dialer_title">Визуальная голосовая почта недоступна</string>
+    <string name="voicemail_needs_default_dialer_description">Чтобы получать голосовые сообщения от оператора, AukDialer должен быть приложением для звонков по умолчанию.</string>
+    <string name="notif_channel_voicemail">Голосовая почта</string>
+    <string name="voicemail_notif_title">Новое голосовое сообщение</string>
+    <plurals name="voicemail_notif_text">
+        <item quantity="one">У вас %1$d новое голосовое сообщение</item>
+        <item quantity="few">У вас %1$d новых голосовых сообщения</item>
+        <item quantity="many">У вас %1$d новых голосовых сообщений</item>
+        <item quantity="other">У вас %1$d нового голосового сообщения</item>
+    </plurals>
     <string name="contact_edit_local_memory_unavailable">Недоступно: телефон сохраняет новые контакты в онлайн-аккаунте по умолчанию</string>
+    <plurals name="contacts_delete_dialog_title">
+        <item quantity="one">Удалить %1$d контакт?</item>
+        <item quantity="few">Удалить %1$d контакта?</item>
+        <item quantity="many">Удалить %1$d контактов?</item>
+        <item quantity="other">Удалить %1$d контакта?</item>
+    </plurals>
+    <plurals name="contacts_delete_dialog_message">
+        <item quantity="one">Удаление окончательное, отменить его нельзя.</item>
+        <item quantity="few">Удаление окончательное, отменить его нельзя.</item>
+        <item quantity="many">Удаление окончательное, отменить его нельзя.</item>
+        <item quantity="other">Удаление окончательное, отменить его нельзя.</item>
+    </plurals>
     <string name="action_select_all">Выбрать все</string>
     <string name="action_hide">Скрыть</string>
     <string name="action_unhide">Не скрывать</string>
@@ -411,7 +598,7 @@
     <string name="settings_speed_dial_enable_supporting">Долгое нажатие кнопки для вызова контакта</string>
     <string name="settings_speed_dial_assignments_header">Назначение кнопок быстрого набора</string>
     <string name="settings_speed_dial_not_assigned">Не назначено</string>
-    <string name="content_desc_assign">Назначено</string>
+    <string name="content_desc_assign">Назначить</string>
     <string name="settings_speed_dial_search_contact">Поиск контакта</string>
     <string name="settings_speed_dial_no_number">Нет номеров</string>
     <!-- Settings > Voicemail -->
@@ -420,28 +607,36 @@
     <string name="settings_voicemail_number">Номер голосовой почты</string>
     <string name="content_desc_auto_detect_sim">Автоопределение с SIM</string>
     <string name="settings_voicemail_number_hint">Номер голосовой почты сотового оператора</string>
-    <string name="settings_voicemail_call_voicemail">Вызов голосовой почты</string>
+    <string name="settings_voicemail_call_voicemail">Позвонить на голосовую почту</string>
     <string name="settings_voicemail_call_voicemail_supporting">Прямой набор голосовой почты</string>
-    <string name="settings_voicemail_notifications_header">Уведомление</string>
+    <string name="settings_voicemail_notifications_header">Уведомления</string>
     <string name="settings_voicemail_ringtone">Рингтон голосовой почты</string>
     <string name="settings_voicemail_select_notification_ringtone">Выбор звука для уведомлений о голосовой почте</string>
     <string name="settings_voicemail_vibration">Вибрация</string>
     <string name="settings_voicemail_vibration_supporting">Вибрировать для новых уведомлений голосовой почты</string>
     <string name="settings_voicemail_visual_header">Визуальная голосовая почта</string>
-    <string name="settings_voicemail_visual_description">Визуальная голосовая почта в настоящее время управляется вашим оператором. Установите приложение оператора для наилучшего качества работы.</string>
+    <string name="settings_voicemail_visual_description">Получайте голосовые сообщения от оператора и прослушивайте их прямо здесь.</string>
+    <string name="settings_voicemail_visual_experimental">Экспериментальная функция: пока проверена лишь у нескольких операторов. Если она не работает у вашего, будем рады помощи: скопируйте диагностику ниже и приложите её к обращению на GitHub.</string>
+    <string name="settings_voicemail_visual_setup">Настроить у оператора</string>
+    <string name="settings_voicemail_visual_setup_supporting">Запросить у оператора параметры голосовой почты</string>
+    <string name="settings_voicemail_visual_setup_failed">Оператор не принял запрос</string>
+    <string name="settings_voicemail_visual_setup_denied">Для запроса к оператору требуется разрешение на SMS</string>
     <!-- Settings > About -->
-    <string name="about_title">О проекте</string>
+    <string name="about_title">О приложении</string>
     <string name="about_logo_content_desc">Значок AukDialer</string>
     <string name="about_app_display_name">AukDialer</string>
+    <string name="about_author_title">Автор</string>
+    <string name="about_author_repo_supporting">Репозиторий %1$s</string>
+    <string name="about_follow_github">Подписаться на GitHub</string>
     <string name="about_source_code">Исходный код</string>
     <string name="about_source_code_supporting">Ознакомьтесь с исходным кодом на GitHub.</string>
     <string name="about_check_updates">Проверить наличие обновлений</string>
     <string name="about_current_version">Текущая версия: %1$s</string>
-    <string name="about_copyright">©️ 2026 AukDialer Project</string>
+    <string name="about_copyright">© 2026 AukDialer Project</string>
     <!-- Favorites -->
     <string name="nav_favorites">Избранные</string>
     <string name="favorites_permission_title">Требуется разрешение на доступ к контактам</string>
-    <string name="favorites_permission_description">Разрешить доступ к вашим контактам для отображения избранного здесь.</string>
+    <string name="favorites_permission_description">Разрешите доступ к контактам, чтобы видеть здесь избранное.</string>
     <string name="favorites_empty_title">В избранных пока ничего нет</string>
     <string name="favorites_empty_description">Пометьте контакт как избранный, чтобы он появился в этой сетке</string>
     <string name="favorites_drag_to_reorder">Сортировка перетаскиванием</string>
@@ -451,14 +646,15 @@
     <string name="favorites_expand">Показать избранные</string>
     <!-- Bottom navigation layout -->
     <string name="settings_bottom_nav_title">Панель навигации снизу</string>
-    <string name="settings_bottom_nav_supporting">Порядок, отображение или скрытие кнопки навигации</string>
+    <string name="settings_bottom_nav_supporting">Порядок, отображение и скрытие кнопок навигации</string>
     <string name="settings_bottom_nav_description">Порядок и видимость кнопок в нижней части приложения. По крайней мере одна кнопка должна оставаться видимой.</string>
     <string name="settings_bottom_nav_preview">Предпросмотр</string>
     <string name="settings_bottom_nav_buttons">Кнопки</string>
     <string name="settings_bottom_nav_position">Расположение %1$d</string>
-    <string name="settings_bottom_nav_hidden">Скрыть</string>
+    <string name="settings_bottom_nav_hidden">Скрыто</string>
     <string name="settings_bottom_nav_move_up">Переместить вверх</string>
     <string name="settings_bottom_nav_move_down">Переместить вниз</string>
+    <string name="settings_bottom_nav_drag">Перетащите, чтобы переместить</string>
     <string name="settings_bottom_nav_reset">Сбросить по умолчанию</string>
     <string name="settings_interface_merge_favorites">Показывать избранное в недавних</string>
     <string name="settings_interface_merge_favorites_supporting">Показывать избранные контакты сверху в истории вызовов</string>
@@ -469,18 +665,23 @@
     <string name="action_unblock_number">Разблокировать номер</string>
     <string name="blocked_list_title">Заблокированные номера</string>
     <string name="blocked_list_empty">Вы еще не заблокировали ни одного номера.</string>
+    <string name="blocked_list_no_match">Подходящих заблокированных номеров нет</string>
     <string name="blocked_list_item_supporting">Звонки с этого номера заблокированы</string>
     <string name="contact_block">Заблокировать контакт</string>
     <string name="contact_block_supporting">Заблокировать звонки от этого контакта</string>
     <string name="contact_unblock">Разблокировать контакт</string>
-    <string name="contact_unblock_supporting">Разрешить вызовы от этого контакта</string>
-    <string name="call_log_block_title">Заблокировать номер?</string>
+    <string name="contact_unblock_supporting">Снова разрешить вызовы от этого контакта</string>
+    <string name="call_log_block_title">Заблокировать номера?</string>
     <plurals name="call_log_block_message">
-        <item quantity="one">Заблокировать звонки от выбранных контактов (%1$d)</item>
-        <item quantity="few">Заблокировать звонки от выбранных контактов (%1$d)</item>
-        <item quantity="many">Заблокировать звонки от выбранных контактов (%1$d)</item>
-        <item quantity="other">Заблокировать звонки от выбранных контактов (%1$d)</item>
+        <item quantity="one">Будут заблокированы звонки из выбранных записей: %1$d.</item>
+        <item quantity="few">Будут заблокированы звонки из выбранных записей: %1$d.</item>
+        <item quantity="many">Будут заблокированы звонки из выбранных записей: %1$d.</item>
+        <item quantity="other">Будут заблокированы звонки из выбранных записей: %1$d.</item>
     </plurals>
+    <string name="blocked_select_title">Блокировка номеров или контактов</string>
+    <string name="blocked_select_or_enter_button">Выбрать контакты или ввести номер</string>
+    <string name="blocked_search_hint">Поиск контактов или ввод номера</string>
+    <string name="blocked_search_list_placeholder">Поиск в списке заблокированных...</string>
     <!-- Contact call screen background -->
     <string name="contact_call_background">Фон экрана вызова</string>
     <string name="contact_call_background_set">Выбрано пользовательское изображение</string>
@@ -488,53 +689,165 @@
     <string name="contact_call_background_choose">Выберите изображение</string>
     <string name="contact_call_background_change">Изменить изображение</string>
     <string name="contact_call_background_remove">Убрать фон</string>
-    <string name="contact_call_background_saving">Сохранение изображения</string>
+    <string name="contact_call_background_saving">Сохранение изображения…</string>
     <string name="contact_call_background_error">Не удалось сохранить это изображение</string>
     <string name="contact_call_background_no_target">Сначала сохранить номер как контакт</string>
     <string name="contact_call_background_preview">Превью фона экрана вызова</string>
     <!-- Call waiting -->
     <string name="settings_call_waiting">Ожидание вызова</string>
-    <string name="settings_call_waiting_supporting">Параллельный вызов во время разговора</string>
-    <string name="settings_call_waiting_enable">Включить ожидание звонка</string>
-    <string name="settings_call_waiting_disable">Выключить ожидание звонков</string>
+    <string name="settings_call_waiting_supporting">Приём второго вызова во время разговора</string>
+    <string name="settings_call_waiting_enable">Включить ожидание вызова</string>
+    <string name="settings_call_waiting_disable">Выключить ожидание вызова</string>
     <string name="settings_call_waiting_check">Проверка текущего статуса</string>
-    <string name="call_waiting_answer_hold">Удержание вызова</string>
+    <string name="call_waiting_answer_hold">Ответить и удержать</string>
     <string name="call_waiting_end_and_answer">Завершить и ответить</string>
     <!-- Call recording -->
     <string name="settings_call_recording">Запись звонков</string>
-    <string name="settings_call_recording_supporting">Показать кнопку записи во время вызовов</string>
+    <string name="call_recording_microphone_denied">Для записи требуется доступ к микрофону</string>
+    <string name="settings_call_recording_entry_supporting">Параметры записи, Shizuku и сохранённые записи</string>
+    <string name="settings_call_recording_supporting">Показывать кнопку записи во время вызовов</string>
     <string name="settings_call_recording_auto">Записывать каждый звонок</string>
     <string name="settings_call_recording_auto_supporting">Запускать запись автоматически при подключении к вызову</string>
-    <string name="settings_call_default_background">Фон карточки по умолчанию</string>
+    <string name="settings_call_recording_shizuku">Запись через Shizuku</string>
+    <string name="settings_call_recording_shizuku_unavailable">Записывает обе стороны разговора. Для использования установите и запустите Shizuku</string>
+    <string name="settings_call_recording_shizuku_needs_permission">Shizuku запущен. Нажмите, чтобы разрешить доступ AukDialer</string>
+    <string name="settings_call_recording_shizuku_denied">Доступ отклонён. Разрешите AukDialer в приложении Shizuku</string>
+    <string name="settings_call_recording_shizuku_ready">Включено: звонки записываются с телефонной линии</string>
+    <string name="settings_call_recording_location">Где хранятся записи</string>
+    <string name="settings_call_recording_location_recordings">Папка Recordings/AukDialer</string>
+    <string name="settings_call_recording_location_recordings_supporting">Recordings/AukDialer на телефоне: сохраняется при удалении приложения</string>
+    <string name="settings_call_recording_location_private">Закрытая папка приложения</string>
+    <string name="settings_call_recording_location_private_supporting">Доступна только AukDialer: удаляется вместе с приложением</string>
+    <string name="settings_call_recording_location_custom">Папка по вашему выбору</string>
+    <string name="settings_call_recording_location_custom_supporting">Папка %1$s</string>
+    <string name="settings_call_recording_location_custom_missing">Выбранная папка больше недоступна: выберите её снова</string>
+    <string name="settings_call_recording_previous">Найти прежние записи</string>
+    <string name="settings_call_recording_previous_supporting">Те, что предыдущая установка AukDialer оставила в Recordings/AukDialer</string>
+    <string name="settings_call_background_style">Стиль фона вызова</string>
+    <string name="settings_call_background_style_animated">Плавающие круги</string>
+    <string name="settings_call_background_style_waves">Волны</string>
+    <string name="settings_call_background_style_rings">Кольца сигнала</string>
+    <string name="settings_call_background_style_bubbles">Пузыри</string>
+    <string name="settings_call_background_style_aurora">Северное сияние</string>
+    <string name="settings_call_background_style_choose">Выбрать</string>
+    <string name="settings_call_background_style_plain">Однотонный</string>
+    <string name="settings_call_background_style_gradient">Градиент</string>
+    <string name="settings_call_background_style_photo">Фото контакта</string>
+    <string name="settings_call_default_background">Фоновое изображение по умолчанию</string>
     <string name="settings_call_default_background_set">Пользовательское изображение для каждого вызова</string>
-    <string name="settings_call_default_background_none">Не выбрано — звонки используют тему приложения</string>
+    <string name="settings_call_default_background_none">Не выбрано: звонки используют тему приложения</string>
     <string name="settings_call_default_background_choose">Выбрать изображение</string>
     <string name="settings_call_default_background_change">Изменить</string>
     <string name="settings_call_default_background_supporting">Отображается при каждом входящем и исходящем вызове, если для контакта не задан собственный фон</string>
     <string name="action_remove">Удалить</string>
     <string name="action_record">Запись</string>
     <string name="action_stop_recording">Стоп</string>
-    <string name="call_recording_in_progress">Запись</string>
-    <string name="call_recordings_title">Идет запись</string>
+    <string name="call_recording_in_progress">Идёт запись</string>
+    <string name="call_recordings_title">Записи</string>
     <string name="call_recordings_supporting">Воспроизведение, отправка или удаление сохраненных записей</string>
     <string name="call_recordings_empty">Нет записей</string>
     <string name="call_recordings_empty_description">Здесь будут появляться записи, сделанные во время звонков.</string>
+    <string name="call_recordings_playback_failed">Не удалось воспроизвести эту запись.</string>
     <string name="call_recordings_share">Поделиться записью</string>
     <string name="call_recordings_delete_title">Удалить запись?</string>
+    <plurals name="call_recordings_delete_selected_title">
+        <item quantity="one">Удалить %d запись?</item>
+        <item quantity="few">Удалить %d записи?</item>
+        <item quantity="many">Удалить %d записей?</item>
+        <item quantity="other">Удалить %d записи?</item>
+    </plurals>
+    <plurals name="call_recordings_delete_selected_message">
+        <item quantity="one">Удаление с устройства окончательное, отменить его нельзя.</item>
+        <item quantity="few">Удаление с устройства окончательное, отменить его нельзя.</item>
+        <item quantity="many">Удаление с устройства окончательное, отменить его нельзя.</item>
+        <item quantity="other">Удаление с устройства окончательное, отменить его нельзя.</item>
+    </plurals>
+    <plurals name="voicemail_delete_selected_title">
+        <item quantity="one">Удалить %d голосовое сообщение?</item>
+        <item quantity="few">Удалить %d голосовых сообщения?</item>
+        <item quantity="many">Удалить %d голосовых сообщений?</item>
+        <item quantity="other">Удалить %d голосового сообщения?</item>
+    </plurals>
+    <plurals name="voicemail_delete_selected_message">
+        <item quantity="one">Удаление окончательное, отменить его нельзя.</item>
+        <item quantity="few">Удаление окончательное, отменить его нельзя.</item>
+        <item quantity="many">Удаление окончательное, отменить его нельзя.</item>
+        <item quantity="other">Удаление окончательное, отменить его нельзя.</item>
+    </plurals>
     <string name="call_recordings_delete_message">Эта запись будет навсегда удалена с вашего устройства.</string>
+    <string name="playback_play">Воспроизвести</string>
+    <string name="playback_pause">Пауза</string>
+    <string name="voicemail_sync_no_new">Новых голосовых сообщений нет</string>
+    <string name="playback_route_speaker">Воспроизведение через динамик, переключить на разговорный</string>
+    <string name="playback_route_earpiece">Воспроизведение через разговорный динамик, переключить на громкий</string>
     <!-- Video calling app picker -->
     <string name="video_call_title">Видеовызов</string>
     <string name="video_call_chooser_with">Видеовызов с</string>
     <string name="video_call_system">Системный видеовызов</string>
     <!-- Call screen background and active controls -->
     <!-- Incoming call controls and in-call keypad -->
-    <string name="callkp_digit_desc">Позвонить: %1$s</string>
+    <string name="callkp_digit_desc">Набрать %1$s</string>
     <string name="callkp_entered_desc">Введенные цифры: %1$s</string>
     <string name="callkp_entered_empty">Нет введенных цифр</string>
     <!-- IMEI / Secret codes -->
     <string name="imei_dialog_title">Информация об устройстве (IMEI)</string>
     <string name="imei_label">IMEI %1$d</string>
     <string name="imei_copied">Скопировано в буфер обмена</string>
+    <string-array name="palette_color_names">
+        <item>Фиолетовый</item>
+        <item>Красный</item>
+        <item>Розовый</item>
+        <item>Пурпурный</item>
+        <item>Тёмно-фиолетовый</item>
+        <item>Индиго</item>
+        <item>Синий</item>
+        <item>Голубой</item>
+        <item>Циан</item>
+        <item>Бирюзовый</item>
+        <item>Зелёный</item>
+        <item>Светло-зелёный</item>
+        <item>Лаймовый</item>
+        <item>Жёлтый</item>
+        <item>Янтарный</item>
+        <item>Оранжевый</item>
+        <item>Тёмно-оранжевый</item>
+        <item>Коричневый</item>
+        <item>Серый</item>
+        <item>Серо-голубой</item>
+    </string-array>
+    <string name="sort_group_by">Сортировка</string>
+    <string name="sort_group_display">Отображение</string>
+    <string name="contact_sort_title">Сортировка контактов</string>
+    <string name="contact_sort_first_name">По имени</string>
+    <string name="contact_sort_last_name">По фамилии</string>
+    <string name="contact_display_first_last">Имя Фамилия</string>
+    <string name="contact_display_last_first">Фамилия, Имя</string>
+    <string name="call_sort_title">Сортировка вызовов</string>
+    <string name="call_sort_newest">Сначала новые</string>
+    <string name="call_sort_newest_hint">Группировка по дням</string>
+    <string name="call_sort_oldest">Сначала старые</string>
+    <string name="call_sort_most_called">По числу вызовов</string>
+    <string name="call_sort_most_called_hint">Одна строка на абонента, с числом вызовов</string>
+    <string name="call_sort_name">По имени (А-Я)</string>
+    <string name="call_sort_name_hint">Одна строка на абонента</string>
+    <string name="contact_filter_title">Фильтр контактов</string>
+    <string name="sort_unread_first">Сначала непрослушанные</string>
+    <string name="sort_unread_first_hint">Затем уже прослушанные</string>
+    <string name="sort_header_unread">Непрослушанные</string>
+    <string name="sort_header_heard">Прослушанные</string>
+    <string name="sort_longest_first">Сначала длинные</string>
+    <string name="voicemail_sort_name">По абоненту (А-Я)</string>
+    <string name="voicemail_sort_title">Сортировка голосовых сообщений</string>
+    <string name="recordings_sort_title">Сортировка записей</string>
+    <string name="favorites_sort_title">Сортировка избранного</string>
+    <string name="favorites_sort_manual">Мой порядок</string>
+    <string name="favorites_sort_manual_hint">Порядок, заданный перетаскиванием</string>
+    <string name="favorites_layout_grid">Сетка</string>
+    <string name="favorites_layout_list">Список</string>
+    <string name="settings_interface_sheet_position">Меню сортировки и фильтров</string>
+    <string name="settings_interface_sheet_position_supporting">Откуда они открываются</string>
+    <string name="settings_interface_sheet_top">Сверху</string>
+    <string name="settings_interface_sheet_bottom">Снизу</string>
     <plurals name="blocked_numbers_count">
         <item quantity="one">%1$d заблокированный номер</item>
         <item quantity="few">%1$d заблокированных номера</item>
@@ -547,6 +860,7 @@
         <item quantity="many">%1$d личных контактов</item>
         <item quantity="other">%1$d личного контакта</item>
     </plurals>
+    <string name="blocked_unblock_confirm_message">Разблокировать %1$s?</string>
     <string name="number_tag_add">Добавить метку</string>
     <string name="number_tag_edit">Изменить метку</string>
     <string name="number_tag_remove">Удалить</string>

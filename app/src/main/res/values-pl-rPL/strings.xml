@@ -35,6 +35,8 @@
     <string name="content_desc_scroll_to_top">Przewiń na górę</string>
     <string name="sim_picker_title">Wybierz kartę SIM</string>
     <string name="sim_picker_unknown_sim">Nieznana karta SIM</string>
+    <string name="sim_slot_unknown_label">SIM %1$d (%2$s)</string>
+    <string name="sim_slot_supporting">Gniazdo %1$d</string>
     <plurals name="selection_count_selected">
         <item quantity="one">Zaznaczono: %1$d</item>
         <item quantity="few">Zaznaczono: %1$d</item>
@@ -60,13 +62,20 @@
     <string name="date_yesterday">Wczoraj</string>
     <string name="nav_contacts">Kontakty</string>
     <string name="nav_recents">Ostatnie</string>
+    <string name="nav_voicemail">Poczta głosowa</string>
+    <string name="nav_recordings">Nagrania</string>
     <string name="call_type_incoming">Przychodzące</string>
     <string name="call_type_outgoing">Wychodzące</string>
     <string name="call_type_missed">Nieodebrane</string>
     <string name="call_type_blocked">Zablokowane</string>
+    <string name="call_type_declined">Odrzucone</string>
     <string name="filter_all">Wszystkie</string>
+    <string name="filter_incoming">Przychodzące</string>
+    <string name="filter_outgoing">Wychodzące</string>
+    <string name="filter_missed">Nieodebrane</string>
     <string name="sim_ask_every_time">Pytaj za każdym razem</string>
     <string name="brand_whatsapp">WhatsApp</string>
+    <string name="brand_google">Google</string>
     <string name="brand_telegram">Telegram</string>
     <string name="brand_signal">Signal</string>
     <string name="brand_google_meet">Google Meet</string>
@@ -77,31 +86,82 @@
     <string name="onboarding_skip">Pomiń</string>
     <string name="onboarding_next">Dalej</string>
     <string name="onboarding_get_started">Rozpocznij</string>
+    <string name="onboarding_finish">Zaczynamy</string>
+    <string name="onboarding_welcome_title">Witamy w AukDialer</string>
+    <string name="onboarding_welcome_description">Nowoczesna aplikacja telefoniczna, bezpłatna i open source. Warto poświęcić chwilę na dostosowanie jej do siebie: wszystko można później zmienić w ustawieniach.</string>
+    <string name="onboarding_welcome_free">Bezpłatna i open source</string>
+    <string name="onboarding_welcome_free_supporting">Kod jest publiczny: każdy może go przeczytać i ulepszyć</string>
+    <string name="onboarding_welcome_private">Bez reklam i śledzenia</string>
+    <string name="onboarding_welcome_private_supporting">Połączenia i kontakty zostają na telefonie</string>
+    <string name="onboarding_welcome_yours">Dostosowana do Ciebie</string>
+    <string name="onboarding_welcome_yours_supporting">Kolory, nawigacja, ekran połączenia: do ustawienia w kolejnych krokach</string>
+    <string name="onboarding_welcome_star">Podoba się AukDialer? Gwiazdka na GitHubie pomaga projektowi</string>
+    <string name="onboarding_essentials_title">Najważniejsze</string>
+    <string name="onboarding_essentials_description">Aby wykonywać i odbierać połączenia, AukDialer musi być aplikacją telefoniczną oraz mieć dostęp do kontaktów i historii połączeń.</string>
+    <string name="onboarding_essentials_default">Domyślna aplikacja telefoniczna</string>
+    <string name="onboarding_essentials_default_supporting">Do wykonywania, odbierania i filtrowania połączeń</string>
+    <string name="onboarding_essentials_permissions">Uprawnienia</string>
+    <string name="onboarding_essentials_permissions_supporting">Kontakty, historia połączeń i powiadomienia</string>
+    <string name="onboarding_essentials_allow">Zezwól</string>
+    <string name="onboarding_essentials_background">Aktywność w tle</string>
+    <string name="onboarding_essentials_background_supporting">Aby nie przegapić żadnego połączenia: w ustawieniach użycia baterii zezwolić na aktywność w tle</string>
+    <string name="onboarding_essentials_open">Otwórz</string>
+    <string name="onboarding_essentials_done">Gotowe</string>
+    <string name="onboarding_colors_title">Kolory</string>
+    <string name="onboarding_colors_description">Wybierz kolor aplikacji: podgląd pokazuje go od razu.</string>
+    <string name="onboarding_colors_wallpaper_later">Kolory tapety zostaną zastosowane po zakończeniu</string>
+    <string name="onboarding_navigation_title">Nawigacja</string>
+    <string name="onboarding_navigation_description">Między kartami można przechodzić za pomocą dolnego paska lub menu wysuwanego z lewej strony.</string>
+    <string name="onboarding_navigation_start_tab">Karta początkowa</string>
+    <string name="onboarding_navigation_tabs">Karty</string>
+    <string name="onboarding_call_title">Ekran połączenia</string>
+    <string name="onboarding_call_description">Sposób wyświetlania dzwoniącego połączenia i jego odbierania.</string>
+    <string name="onboarding_contacts_title">Kontakty</string>
+    <string name="onboarding_contacts_description">Wygląd awatarów kontaktów w całej aplikacji.</string>
+    <string name="onboarding_options_title">Dodatkowe opcje</string>
+    <string name="onboarding_options_description">Klawiatura numeryczna, nagrywanie połączeń i wizualna poczta głosowa. W razie wątpliwości można zostawić bez zmian.</string>
+    <string name="onboarding_options_recording_supporting">Przycisk nagrywania podczas połączeń, z zapisem obu stron przez Shizuku</string>
+    <string name="onboarding_options_recording_asking">Oczekiwanie na odpowiedź w Shizuku…</string>
+    <string name="onboarding_options_recording_ready">Shizuku jest gotowe: obie strony każdego połączenia będą nagrywane</string>
+    <string name="onboarding_options_recording_unavailable">Shizuku nie działa na tym telefonie, więc nagrywanie pozostaje wyłączone. Można je włączyć później w Ustawieniach, w sekcji Nagrywanie połączeń.</string>
+    <string name="onboarding_options_recording_denied">Shizuku nie przyznało dostępu aplikacji AukDialer, więc nagrywanie pozostaje wyłączone. Można je włączyć później w Ustawieniach, w sekcji Nagrywanie połączeń.</string>
+    <string name="onboarding_options_voicemail">Wizualna poczta głosowa</string>
+    <string name="voicemail_setup_waiting">Żądanie wysłane, oczekiwanie na odpowiedź operatora…</string>
+    <string name="voicemail_setup_activating">Operator włącza skrzynkę głosową. Może to potrwać kilka minut.</string>
+    <string name="voicemail_setup_checking">Operator odpowiedział, trwa łączenie ze skrzynką…</string>
+    <string name="voicemail_setup_working">Wizualna poczta głosowa działa</string>
+    <string name="voicemail_setup_no_answer">Brak odpowiedzi od operatora. Można spróbować ponownie później w Ustawieniach, w sekcji Poczta głosowa.</string>
+    <string name="voicemail_setup_tab_hidden">Karta Poczta głosowa jest ukryta: można ją przywrócić w Ustawieniach, w sekcji Interfejs, Dolny pasek nawigacji.</string>
+    <string name="onboarding_ready_title">Wszystko gotowe</string>
+    <string name="onboarding_ready_description">Wszystko to można w każdej chwili zmienić w ustawieniach.</string>
+    <string name="onboarding_ready_bottom_bar">Dolny pasek</string>
     <!-- Permission Popup -->
     <!-- Default dialer prompt -->
-    <string name="default_dialer_headline">Ustaw AukDialer jako oficjalną aplikację do dzwonienia</string>
-    <string name="default_dialer_description">Aby móc wykonywać i odbierać połączenia, zarządzać historią oraz korzystać z ochrony przed spamem, musisz ustawić AukDialer jako domyślną aplikację telefoniczną.</string>
+    <string name="default_dialer_headline">Ustaw AukDialer jako domyślną aplikację telefoniczną</string>
+    <string name="default_dialer_description">Aby wykonywać i odbierać połączenia, zarządzać historią i korzystać z ochrony przed spamem, AukDialer musi być domyślną aplikacją telefoniczną.</string>
     <string name="default_dialer_denied_message">AukDialer nie może działać bez tego uprawnienia. Spróbuj ponownie.</string>
     <string name="default_dialer_set_as_default">Ustaw jako domyślną</string>
     <!-- Top bar / bottom navigation -->
-    <string name="top_bar_search_placeholder">Szukaj w AukDialer</string>
+    <string name="top_bar_search_placeholder">Szukaj</string>
+    <string name="content_desc_show_filters">Pokaż filtry</string>
+    <string name="content_desc_hide_filters">Ukryj filtry</string>
     <!-- Recents / Call log -->
     <string name="call_history_title">Historia połączeń</string>
     <string name="call_history_with_contact">Historia z: %1$s</string>
     <string name="call_log_no_history_found">Nie znaleziono historii połączeń</string>
     <string name="call_log_no_filter_match">Brak połączeń pasujących do tego filtra</string>
     <plurals name="call_log_delete_confirm">
-        <item quantity="one">Czy na pewno chcesz usunąć %1$d zaznaczone wpisy z rejestru połączeń?</item>
-        <item quantity="few">Czy na pewno chcesz usunąć %1$d zaznaczone wpisy z rejestru połączeń?</item>
-        <item quantity="many">Czy na pewno chcesz usunąć %1$d zaznaczone wpisy z rejestru połączeń?</item>
-        <item quantity="other">Czy na pewno chcesz usunąć %1$d zaznaczone wpisy z rejestru połączeń?</item>
+        <item quantity="one">Czy na pewno usunąć %1$d zaznaczony wpis z rejestru połączeń?</item>
+        <item quantity="few">Czy na pewno usunąć %1$d zaznaczone wpisy z rejestru połączeń?</item>
+        <item quantity="many">Czy na pewno usunąć %1$d zaznaczonych wpisów z rejestru połączeń?</item>
+        <item quantity="other">Czy na pewno usunąć %1$d zaznaczonego wpisu z rejestru połączeń?</item>
     </plurals>
     <string name="call_log_delete_title">Usuń rejestr połączeń</string>
     <string name="content_desc_delete_selected">Usuń zaznaczone</string>
     <string name="recents_permission_title">Historia połączeń</string>
     <string name="recents_permission_description">AukDialer potrzebuje dostępu do rejestru połączeń, aby wyświetlać ostatnią aktywność i nieodebrane połączenia.</string>
     <string name="recents_favorites">Ulubione</string>
-    <string name="recents_empty_call_log">Twój rejestr połączeń jest pusty</string>
+    <string name="recents_empty_call_log">Rejestr połączeń jest pusty</string>
     <string name="content_desc_dialpad">Klawiatura numeryczna</string>
     <!-- Contacts list -->
     <string name="contact_filter_private">Prywatne</string>
@@ -125,11 +185,24 @@
     <string name="contact_clear_favorite">Usuń z ulubionych</string>
     <string name="contact_set_as_favorite">Dodaj do ulubionych</string>
     <string name="contact_copy_to_clipboard">Skopiuj do schowka</string>
-    <string name="contact_clear_default">Usuń domyślne</string>
+    <string name="contact_clear_default">Nie używaj jako domyślnego</string>
     <string name="contact_set_as_default">Ustaw jako domyślne</string>
     <string name="contact_add_to_contacts">Dodaj do kontaktów</string>
     <string name="contact_event_birthday">Urodziny</string>
     <string name="contact_event_generic">Wydarzenie</string>
+    <string name="contact_event_anniversary">Rocznica</string>
+    <string name="contact_event_other">Inne</string>
+    <string name="contact_edit_dates_header">Daty</string>
+    <string name="contact_edit_add_date">Dodaj datę</string>
+    <string name="contact_edit_date_no_year">Bez roku</string>
+    <string name="contact_details_addresses_title">Adresy</string>
+    <string name="contact_details_dates_title">Daty</string>
+    <plurals name="contact_age">
+        <item quantity="one">%1$d rok</item>
+        <item quantity="few">%1$d lata</item>
+        <item quantity="many">%1$d lat</item>
+        <item quantity="other">%1$d roku</item>
+    </plurals>
     <string name="contact_recent_activity_title">Ostatnia aktywność</string>
     <string name="contact_show_full_history">Pokaż pełną historię</string>
     <string name="contact_settings_title">Ustawienia kontaktu</string>
@@ -146,6 +219,13 @@
     <string name="contact_remove_from_device">Usuń ten kontakt z urządzenia</string>
     <string name="contact_delete_dialog_title">Usunąć kontakt?</string>
     <string name="contact_delete_dialog_message">Czy na pewno chcesz usunąć ten kontakt? Tej operacji nie można cofnąć.</string>
+    <string name="contact_discard_title">Odrzucić zmiany?</string>
+    <string name="contact_discard_message">Zmiany wprowadzone w tym kontakcie nie zostaną zapisane.</string>
+    <string name="contact_discard_confirm">Odrzuć</string>
+    <string name="contact_discard_keep">Kontynuuj edycję</string>
+    <string name="contact_save_failed_title">Nie zapisano kontaktu</string>
+    <string name="contact_save_failed_message">Telefon odmówił zapisania tego kontaktu. Wprowadzone zmiany nadal są dostępne, można spróbować ponownie.</string>
+    <string name="contact_save_device_refused_message">Telefon przyjmuje nowe kontakty tylko na domyślnym koncie online, a nie w pamięci urządzenia. W ustawieniach można zmienić domyślne konto dla nowych kontaktów lub wybrać konto tutaj.</string>
     <!-- Contact edit -->
     <string name="contact_create_title">Utwórz kontakt</string>
     <string name="contact_edit_title">Edytuj kontakt</string>
@@ -157,6 +237,7 @@
     <string name="contact_edit_first_name">Imię</string>
     <string name="contact_edit_last_name">Nazwisko</string>
     <string name="contact_edit_nickname">Pseudonim</string>
+    <string name="contact_edit_company">Firma</string>
     <string name="contact_edit_phone_numbers_header">Numery telefonu</string>
     <string name="contact_edit_phone_field_label">Telefon</string>
     <string name="contact_edit_add_phone">Dodaj telefon</string>
@@ -185,26 +266,36 @@
     <string name="search_results_header">Wyniki wyszukiwania</string>
     <string name="search_contacts_permission_title">Wymagane uprawnienie do kontaktów</string>
     <string name="search_contacts_permission_description">Aby przeszukiwać kontakty i identyfikować połączenia przychodzące, AukDialer potrzebuje dostępu do Twoich kontaktów.</string>
+    <string name="content_desc_create_new_contact">Utwórz nowy kontakt</string>
+    <string name="contact_selection_hero_supporting">Dostępne kontakty: %1$d • Dotknij, aby wybrać, lub wpisz własny numer</string>
+    <string name="contact_selection_filter_all">Wszystkie (%1$d)</string>
+    <string name="contact_selection_use_number">Użyj numeru: %1$s</string>
+    <string name="contact_selection_tap_to_select">Dotknij, aby wybrać ten własny numer</string>
+    <string name="contact_selection_more_numbers">%1$s (+%2$d więcej)</string>
     <!-- Call screen -->
     <string name="call_screen_sim_label">SIM %1$s</string>
+    <string name="call_forwarded">Przekazane</string>
+    <string name="call_forwarded_from">Przekazane z: %1$s</string>
     <string name="call_status_ended">Połączenie zakończone</string>
     <string name="call_status_on_hold">Zawieszone</string>
     <string name="call_status_active">W trakcie rozmowy</string>
-    <string name="call_status_calling">Dzwonię...</string>
+    <string name="call_status_calling">Dzwonienie...</string>
     <string name="call_status_incoming">Połączenie przychodzące</string>
     <string name="call_status_connecting">Łączenie...</string>
     <string name="audio_route_handset">Słuchawka telefonu</string>
     <string name="audio_route_speaker">Głośnik</string>
-    <string name="audio_route_headset">Słuchawki nagłowne</string>
+    <string name="audio_route_headset">Zestaw słuchawkowy</string>
     <string name="audio_route_bluetooth">Bluetooth</string>
     <string name="audio_output_title">Wyjście audio</string>
-    <string name="slide_to_answer">Przesuń, aby odebrać</string>
+    <string name="slide_to_answer">przesuń, aby odebrać</string>
     <!-- Call notifications (CallService) -->
     <string name="notif_channel_calls">Połączenia</string>
+    <string name="notif_channel_blocked_calls">Zablokowane połączenia</string>
     <string name="notif_channel_missed_calls">Nieodebrane połączenia</string>
     <string name="notif_blocked_call_title">Zablokowane połączenie</string>
     <string name="notif_blocked_call_text">Zablokowano połączenie od: %1$s</string>
     <string name="notif_missed_call_title">Nieodebrane połączenie</string>
+    <string name="notif_action_call_back">Oddzwoń</string>
     <string name="notif_missed_call_text">Nieodebrane połączenie od: %1$s o %2$s</string>
     <string name="notif_via_sim">przez %1$s</string>
     <string name="notif_active_call">Aktywne połączenie</string>
@@ -215,6 +306,12 @@
     <string name="backup_call_logs_import_success">Pomyślnie zaimportowano rejestr połączeń</string>
     <string name="backup_export_failed">Błąd eksportu: %1$s</string>
     <string name="backup_import_failed">Błąd importu: %1$s</string>
+    <plurals name="backup_call_logs_not_restored">
+        <item quantity="one">Nie udało się przywrócić %1$d połączenia</item>
+        <item quantity="few">Nie udało się przywrócić %1$d połączeń</item>
+        <item quantity="many">Nie udało się przywrócić %1$d połączeń</item>
+        <item quantity="other">Nie udało się przywrócić %1$d połączenia</item>
+    </plurals>
     <!-- Settings > root -->
     <string name="settings_title">Ustawienia</string>
     <string name="settings_interface_headline">Interfejs</string>
@@ -223,25 +320,54 @@
     <string name="settings_sound_vibration_supporting">Dzwonki i dźwięki klawiatury</string>
     <string name="settings_call_settings_headline">Ustawienia połączeń</string>
     <string name="settings_call_settings_supporting">Zarządzanie kartami SIM, wybieraniem i ponownym wybieraniem</string>
+    <string name="settings_default_dialer_headline">Ustaw jako domyślną aplikację telefoniczną</string>
+    <string name="settings_default_dialer_supporting">AukDialer nie obsługuje obecnie połączeń</string>
     <string name="settings_blocked_numbers_headline">Zablokowane numery</string>
     <string name="settings_blocked_numbers_supporting">Zarządzanie zablokowanymi połączeniami i spamem</string>
     <string name="settings_backup_restore_headline">Kopia zapasowa i przywracanie</string>
     <string name="settings_backup_restore_supporting">Import i eksport kontaktów oraz rejestrów</string>
     <string name="settings_manage_contacts_headline">Zarządzanie kontaktami</string>
+    <string name="settings_screenshot_mode">Tryb zrzutów ekranu</string>
+    <string name="settings_screenshot_mode_supporting">Ukrywa nazwy, numery, zdjęcia i inne dane osobowe, aby można było bezpiecznie udostępniać zrzuty ekranu</string>
+    <string name="screenshot_mode_contact">Kontakt %1$d</string>
     <string name="settings_about_headline">O aplikacji AukDialer</string>
     <string name="settings_about_supporting">Wersja, autor i kod źródłowy</string>
+    <string name="settings_sim_test_rename_supporting">Testowa karta SIM %1$s · dotknij, aby zmienić nazwę</string>
     <!-- Settings > Interface -->
     <string name="settings_interface_title">Interfejs użytkownika</string>
     <string name="settings_group_color">Kolor</string>
     <string name="settings_group_avatars">Awatary</string>
+    <string name="app_icon_black">Czarna</string>
+    <string name="app_icon_white">Biała</string>
+    <string name="app_icon_monochrome">Monochromatyczna</string>
+    <string name="app_icon_change_failed">Nie udało się zmienić ikony aplikacji. Spróbuj ponownie.</string>
+    <string name="app_icon_change_title">Zmienić ikonę aplikacji?</string>
+    <string name="app_icon_change_message">AukDialer zostanie zamknięty, aby ekran główny mógł wczytać nową ikonę. Zaraz potem otwórz aplikację ponownie.</string>
+    <string name="app_icon_change_confirm">Zmień i zamknij</string>
+    <string name="theme_color_change_title">Przełączyć na kolory systemowe?</string>
+    <string name="theme_color_change_message">AukDialer zostanie zamknięty, aby wczytać kolory tapety. Zaraz potem otwórz aplikację ponownie.</string>
     <string name="settings_group_shape_motion">Kształt i ruch</string>
     <string name="settings_group_navigation">Nawigacja</string>
     <string name="settings_interface_restart_required">Pełne zastosowanie zmian motywu wymaga ponownego uruchomienia aplikacji.</string>
     <string name="settings_interface_restart_action">Uruchom ponownie</string>
     <string name="settings_interface_material_you">Motyw Material You</string>
     <string name="settings_interface_primary_color">Kolor główny</string>
+    <string name="settings_interface_primary_color_supporting">Kolor akcentu używany w całej aplikacji</string>
+    <string name="settings_interface_apply_color_to_icon">Zastosuj także do ikony aplikacji</string>
+    <string name="settings_interface_app_icon_color">Kolor ikony</string>
+    <string name="settings_interface_app_icon_color_supporting">Kolor ikony na ekranie głównym</string>
     <string name="settings_interface_amoled">Tryb ciemny AMOLED</string>
     <string name="settings_interface_amoled_supporting">Używa głębokiej czerni dla elementów interfejsu.</string>
+    <string name="settings_interface_vivid_colors">Intensywne kolory</string>
+    <string name="settings_interface_vivid_colors_supporting">Wypełnia ikony, przyciski i wybraną kartę pełnym kolorem akcentu zamiast bladego odcienia.</string>
+    <string name="settings_interface_edge_to_edge">Od krawędzi do krawędzi</string>
+    <string name="settings_interface_edge_to_edge_supporting">Rysuje aplikację pod paskiem stanu i paskiem nawigacji. Po wyłączeniu paski pozostają wypełnione kolorem akcentu.</string>
+    <string name="settings_interface_side_menu">Menu boczne</string>
+    <string name="settings_interface_side_menu_supporting">Pokazuje karty w menu wysuwanym z lewej strony zamiast na dolnym pasku.</string>
+    <string name="settings_interface_side_menu_swipe">Przesunięcie otwiera menu</string>
+    <string name="settings_interface_side_menu_swipe_supporting">Przesunięcie w prawo na pierwszej karcie otwiera menu boczne.</string>
+    <string name="drawer_subtitle">Telefon</string>
+    <string name="content_desc_open_menu">Otwórz menu</string>
     <string name="settings_interface_colorful_avatars">Używaj kolorowych awatarów</string>
     <string name="settings_interface_colorful_avatars_supporting">Losowe kolory na podstawie nazwy kontaktu</string>
     <string name="settings_interface_gradient_avatars">Awatary kontaktów z gradientem</string>
@@ -250,7 +376,7 @@
     <string name="settings_interface_show_picture_supporting">Wyświetla zdjęcie kontaktu, jeśli jest dostępne</string>
     <string name="settings_interface_avatar_shape">Kształt awatara</string>
     <string name="settings_interface_avatar_shape_supporting">Wybierz kształt awatarów kontaktów</string>
-    <string name="settings_interface_avatar_shape_squircle">Zaokrąglony kwadrat (Squircle)</string>
+    <string name="settings_interface_avatar_shape_squircle">Squircle</string>
     <string name="settings_interface_avatar_shape_circle">Koło</string>
     <string name="settings_interface_avatar_shape_square">Kwadrat</string>
     <string name="settings_interface_avatar_shape_cookie">Ciasteczko</string>
@@ -263,11 +389,12 @@
     <string name="settings_interface_avatar_shape_burst">Łagodna gwiazda</string>
     <string name="settings_interface_transition_animation">Animacja przejścia</string>
     <string name="settings_interface_transition_animation_supporting">Styl animacji między ekranami</string>
-    <string name="settings_interface_transition_zoom">Powiększenie (Zoom)</string>
-    <string name="settings_interface_transition_fade">Przenikanie (Fade)</string>
+    <string name="settings_interface_transition_zoom">Powiększenie</string>
+    <string name="settings_interface_transition_fade">Przenikanie</string>
     <string name="settings_interface_transition_none">Brak</string>
     <string name="settings_interface_card_roundness">Zaokrąglenie kart</string>
     <string name="settings_interface_card_roundness_supporting">Dostosuj promień zaokrąglenia rogów kart interfejsu</string>
+    <string name="settings_interface_card_roundness_value">%1$d dp</string>
     <string name="settings_interface_default_bottom_bar">Ekran domyślny</string>
     <string name="settings_interface_default_bottom_bar_supporting">Wybierz, która karta ma się otwierać jako pierwsza</string>
     <string name="settings_interface_icon_only_bar">Dolny pasek z samymi ikonami</string>
@@ -283,6 +410,9 @@
     <string name="settings_sound_title">Dźwięk i wibracje</string>
     <string name="settings_sound_dtmf_tone">Tony DTMF</string>
     <string name="settings_sound_dtmf_tone_supporting">Dźwięki klawiatury podczas wybierania numeru</string>
+    <string name="settings_sound_dtmf_volume">Głośność tonów klawiszy</string>
+    <string name="settings_sound_dtmf_volume_supporting">Część głośności dzwonka, z jaką odtwarzane są klawisze. Brak dźwięku w trybie cichym i wibracji</string>
+    <string name="settings_sound_dtmf_volume_slider">Używana głośność dzwonka</string>
     <string name="settings_sound_dialpad_vibration">Wibracje klawiatury</string>
     <string name="settings_sound_dialpad_vibration_supporting">Wibracja klawiatury podczas wybierania numeru</string>
     <string name="settings_sound_vibrate_on_answer">Wibracja przy odebraniu</string>
@@ -293,6 +423,10 @@
     <string name="settings_sound_haptic_scroll_supporting">Subtelna wibracja podczas przewijania list</string>
     <string name="settings_sound_flip_to_silence">Odwróć, aby wyciszyć</string>
     <string name="settings_sound_flip_to_silence_supporting">Połóż telefon ekranem do dołu, aby wyciszyć połączenie przychodzące</string>
+    <string name="settings_sound_vibration_intensity">Siła wibracji</string>
+    <string name="settings_sound_vibration_intensity_supporting">Określa, jak silna ma być każda wibracja</string>
+    <string name="settings_sound_vibration_intensity_all">Wszystkie wibracje</string>
+    <string name="settings_sound_vibration_intensity_value">%1$d%%</string>
     <string name="settings_sound_missed_call_notifications">Powiadomienia o nieodebranych połączeniach</string>
     <string name="settings_sound_missed_call_notifications_supporting">Pokazuj powiadomienia o nieodebranych połączeniach</string>
     <string name="settings_sound_ringtone_settings">Ustawienia dzwonka</string>
@@ -310,6 +444,13 @@
     <string name="settings_call_enabled">Włączone</string>
     <string name="settings_call_disabled">Wyłączone</string>
     <string name="settings_call_default_sim">Domyślna karta SIM</string>
+    <string name="settings_sim_show_name">Pokazuj nazwy kart SIM</string>
+    <string name="settings_sim_show_name_supporting">Obok ikony SIM, podczas połączeń i w poczcie głosowej</string>
+    <string name="settings_sim_rename_supporting">SIM %1$s · dotknij, aby zmienić nazwę</string>
+    <string name="settings_sim_rename_title">Zmień nazwę karty SIM %1$s</string>
+    <string name="settings_sim_rename_label">Nazwa</string>
+    <string name="settings_sim_rename_hint_android">Pozostaw puste, aby użyć nazwy ustawionej w Androidzie: %1$s</string>
+    <string name="settings_sim_rename_hint_none">Pozostaw puste, aby pokazywać numer gniazda</string>
     <string name="settings_call_calling_accounts">Konta telefoniczne</string>
     <string name="settings_call_calling_accounts_supporting">Konfiguruj ustawienia operatora (połączenia oczekujące, przekierowania itp.)</string>
     <string name="settings_call_t9_dialing">Wybieranie T9</string>
@@ -387,7 +528,55 @@
     <string name="action_import">Importuj</string>
     <string name="action_export">Eksportuj</string>
     <string name="playback_more_options">Więcej opcji</string>
+    <string name="voicemail_mark_read">Oznacz jako odsłuchaną</string>
+    <string name="voicemail_mark_unread">Oznacz jako nieodsłuchaną</string>
+    <string name="voicemail_empty_title">Brak wiadomości głosowych</string>
+    <string name="voicemail_empty_description">Nowe wiadomości głosowe od operatora pojawią się tutaj.</string>
+    <string name="voicemail_status_unsupported_title">Niedostępne u tego operatora</string>
+    <string name="voicemail_status_unsupported_description">Operator nie oferuje standardu poczty głosowej obsługiwanego przez AukDialer, więc nie można pobrać wiadomości.</string>
+    <string name="voicemail_status_not_provisioned_title">Wymagana konfiguracja</string>
+    <string name="voicemail_status_not_provisioned_description">AukDialer nie otrzymał jeszcze ustawień skrzynki. Można je zamówić u operatora w ustawieniach poczty głosowej.</string>
+    <string name="voicemail_status_activation_title">Trwa aktywacja</string>
+    <string name="voicemail_status_activation_description">Operator włącza skrzynkę głosową. Może to potrwać kilka minut.</string>
+    <string name="voicemail_status_refused_title">Poczta głosowa nieaktywna na tej linii</string>
+    <string name="voicemail_status_refused_description">Operator informuje, że ta linia nie ma usługi poczty głosowej. Może ją trzeba włączyć w abonamencie.</string>
+    <string name="voicemail_status_auth_title">Operator odrzucił dane logowania</string>
+    <string name="voicemail_status_auth_description">Skrzynka odrzuciła ustawienia przekazane przez operatora. Ponowne ich zamówienie zwykle rozwiązuje problem.</string>
+    <string name="voicemail_status_unreachable_title">Skrzynka niedostępna</string>
+    <string name="voicemail_status_unreachable_description">AukDialer nie mógł połączyć się ze skrzynką operatora. Sprawdź połączenie i spróbuj użyć danych mobilnych, jeśli używane jest Wi‑Fi.</string>
+    <string name="voicemail_copy_diagnostics">Kopiuj diagnostykę</string>
+    <string name="voicemail_copy_diagnostics_supporting">Aby zgłosić operatora, u którego wizualna poczta głosowa jeszcze nie działa: wklej ją do zgłoszenia</string>
+    <string name="voicemail_diagnostics_copied">Skopiowano diagnostykę</string>
+    <string name="voicemail_status_open_settings">Ustawienia poczty głosowej</string>
+    <string name="voicemail_audio_unavailable">To nagranie nie jest już dostępne.</string>
+    <string name="voicemail_delete_failed">Nie udało się usunąć wiadomości głosowej. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="voicemail_playback_failed">Nie udało się odtworzyć tej wiadomości głosowej.</string>
+    <string name="voicemail_audio_downloading">Pobieranie wiadomości</string>
+    <string name="voicemail_audio_not_offered">Telefon nie udostępnia dźwięku tej wiadomości. Zadzwoń na pocztę głosową, aby jej wysłuchać.</string>
+    <string name="voicemail_audio_download_failed">Nie pobrano dźwięku wiadomości. Sprawdź dane mobilne lub zadzwoń na pocztę głosową, aby jej wysłuchać.</string>
+    <string name="voicemail_needs_default_dialer_title">Wizualna poczta głosowa niedostępna</string>
+    <string name="voicemail_needs_default_dialer_description">Aby odbierać wiadomości głosowe od operatora, AukDialer musi być domyślną aplikacją telefoniczną.</string>
+    <string name="notif_channel_voicemail">Poczta głosowa</string>
+    <string name="voicemail_notif_title">Nowa wiadomość głosowa</string>
+    <plurals name="voicemail_notif_text">
+        <item quantity="one">%1$d nowa wiadomość głosowa</item>
+        <item quantity="few">%1$d nowe wiadomości głosowe</item>
+        <item quantity="many">%1$d nowych wiadomości głosowych</item>
+        <item quantity="other">%1$d nowej wiadomości głosowej</item>
+    </plurals>
     <string name="contact_edit_local_memory_unavailable">Niedostępne: telefon zapisuje nowe kontakty na domyślnym koncie online</string>
+    <plurals name="contacts_delete_dialog_title">
+        <item quantity="one">Usunąć %1$d kontakt?</item>
+        <item quantity="few">Usunąć %1$d kontakty?</item>
+        <item quantity="many">Usunąć %1$d kontaktów?</item>
+        <item quantity="other">Usunąć %1$d kontaktu?</item>
+    </plurals>
+    <plurals name="contacts_delete_dialog_message">
+        <item quantity="one">Ten kontakt zostanie trwale usunięty. Tej operacji nie można cofnąć.</item>
+        <item quantity="few">Te kontakty zostaną trwale usunięte. Tej operacji nie można cofnąć.</item>
+        <item quantity="many">Te kontakty zostaną trwale usunięte. Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Te kontakty zostaną trwale usunięte. Tej operacji nie można cofnąć.</item>
+    </plurals>
     <string name="action_select_all">Zaznacz wszystko</string>
     <string name="action_hide">Ukryj</string>
     <string name="action_unhide">Przestań ukrywać</string>
@@ -426,11 +615,19 @@
     <string name="settings_voicemail_vibration">Wibracje</string>
     <string name="settings_voicemail_vibration_supporting">Wibruj przy nowych powiadomieniach poczty głosowej</string>
     <string name="settings_voicemail_visual_header">Wizualna poczta głosowa</string>
-    <string name="settings_voicemail_visual_description">Wizualna poczta głosowa jest obecnie zarządzana przez Twojego operatora. Aby uzyskać najlepszą wydajność, upewnij się, że masz zainstalowaną aplikację operatora.</string>
+    <string name="settings_voicemail_visual_description">Pobieraj wiadomości głosowe od operatora i odsłuchuj je bezpośrednio tutaj.</string>
+    <string name="settings_voicemail_visual_experimental">Funkcja eksperymentalna: sprawdzona dotąd tylko u kilku operatorów. Jeśli nie działa u danego operatora, mile widziany jest wkład w projekt: skopiuj poniższą diagnostykę i dołącz ją do zgłoszenia na GitHubie.</string>
+    <string name="settings_voicemail_visual_setup">Konfiguruj z operatorem</string>
+    <string name="settings_voicemail_visual_setup_supporting">Poproś operatora o ustawienia skrzynki</string>
+    <string name="settings_voicemail_visual_setup_failed">Operator nie przyjął żądania</string>
+    <string name="settings_voicemail_visual_setup_denied">Do wysłania żądania do operatora wymagane jest uprawnienie do SMS-ów</string>
     <!-- Settings > About -->
     <string name="about_title">O aplikacji</string>
     <string name="about_logo_content_desc">Logo AukDialer</string>
     <string name="about_app_display_name">AukDialer</string>
+    <string name="about_author_title">Autor</string>
+    <string name="about_author_repo_supporting">Repozytorium %1$s</string>
+    <string name="about_follow_github">Obserwuj na GitHubie</string>
     <string name="about_source_code">Kod źródłowy</string>
     <string name="about_source_code_supporting">Zobacz kod źródłowy na GitHubie</string>
     <string name="about_check_updates">Sprawdź aktualizacje</string>
@@ -439,7 +636,7 @@
     <!-- Favorites -->
     <string name="nav_favorites">Ulubione</string>
     <string name="favorites_permission_title">Wymagane uprawnienie do kontaktów</string>
-    <string name="favorites_permission_description">Zezwalaj na dostęp do Twoich kontaktów, aby pokazać tutaj swoje ulubione.</string>
+    <string name="favorites_permission_description">Zezwól na dostęp do kontaktów, aby wyświetlać tutaj ulubione.</string>
     <string name="favorites_empty_title">Nie ma jeszcze ulubionych</string>
     <string name="favorites_empty_description">Zaznacz kontakt jako ulubiony, aby zobaczyć go w tej siatce.</string>
     <string name="favorites_drag_to_reorder">Przeciągnij, aby zmienić kolejność</string>
@@ -448,15 +645,16 @@
     <string name="favorites_collapse">Zwiń ulubione</string>
     <string name="favorites_expand">Rozwiń ulubione</string>
     <!-- Bottom navigation layout -->
-    <string name="settings_bottom_nav_title">Dolna część paska nawigacyjnego</string>
+    <string name="settings_bottom_nav_title">Dolny pasek nawigacji</string>
     <string name="settings_bottom_nav_supporting">Zmień kolejność, pokaż lub ukryj przyciski nawigacji</string>
-    <string name="settings_bottom_nav_description">Przeciągnij kolejność i widoczność przycisków na dole aplikacji. Przynajmniej jeden przycisk musi pozostać widoczny.</string>
+    <string name="settings_bottom_nav_description">Kolejność i widoczność przycisków na dole aplikacji. Co najmniej jeden przycisk musi pozostać widoczny.</string>
     <string name="settings_bottom_nav_preview">Podgląd</string>
     <string name="settings_bottom_nav_buttons">Przyciski</string>
     <string name="settings_bottom_nav_position">Pozycja %1$d</string>
     <string name="settings_bottom_nav_hidden">Ukryte</string>
     <string name="settings_bottom_nav_move_up">Przesuń w górę</string>
     <string name="settings_bottom_nav_move_down">Przesuń w dół</string>
+    <string name="settings_bottom_nav_drag">Przeciągnij, aby przenieść</string>
     <string name="settings_bottom_nav_reset">Przywróć domyślne</string>
     <string name="settings_interface_merge_favorites">Pokaż ulubione w ostatnich</string>
     <string name="settings_interface_merge_favorites_supporting">Pozostaw wiersz ulubionych na górze listy ostatnich połączeń</string>
@@ -467,6 +665,7 @@
     <string name="action_unblock_number">Odblokuj numer</string>
     <string name="blocked_list_title">Zablokowane numery</string>
     <string name="blocked_list_empty">Nie zablokowano jeszcze żadnego numeru.</string>
+    <string name="blocked_list_no_match">Brak pasujących zablokowanych numerów</string>
     <string name="blocked_list_item_supporting">Połączenia z tego numeru są zablokowane</string>
     <string name="contact_block">Zablokuj kontakt</string>
     <string name="contact_block_supporting">Przestań odbierać połączenia od tego kontaktu</string>
@@ -474,11 +673,15 @@
     <string name="contact_unblock_supporting">Zezwalaj ponownie na połączenia z tego kontaktu</string>
     <string name="call_log_block_title">Zablokować numery?</string>
     <plurals name="call_log_block_message">
-        <item quantity="one">Połączenia z %1$d zaznaczonych wpisów zostaną zablokowane.</item>
+        <item quantity="one">Połączenia z %1$d zaznaczonego wpisu zostaną zablokowane.</item>
         <item quantity="few">Połączenia z %1$d zaznaczonych wpisów zostaną zablokowane.</item>
         <item quantity="many">Połączenia z %1$d zaznaczonych wpisów zostaną zablokowane.</item>
-        <item quantity="other">Połączenia z %1$d zaznaczonych wpisów zostaną zablokowane.</item>
+        <item quantity="other">Połączenia z %1$d zaznaczonego wpisu zostaną zablokowane.</item>
     </plurals>
+    <string name="blocked_select_title">Blokuj numery lub kontakty</string>
+    <string name="blocked_select_or_enter_button">Wybierz kontakty lub wpisz numer</string>
+    <string name="blocked_search_hint">Szukaj kontaktów lub wpisz numer</string>
+    <string name="blocked_search_list_placeholder">Szukaj na liście zablokowanych...</string>
     <!-- Contact call screen background -->
     <string name="contact_call_background">Tło ekranu połączenia</string>
     <string name="contact_call_background_set">Wybrano niestandardowe zdjęcie</string>
@@ -492,7 +695,7 @@
     <string name="contact_call_background_preview">Podgląd tła ekranu połączenia</string>
     <!-- Call waiting -->
     <string name="settings_call_waiting">Połączenie oczekujące</string>
-    <string name="settings_call_waiting_supporting">Odbierz drugie połączenie, gdy jesteś już w trakcie rozmowy</string>
+    <string name="settings_call_waiting_supporting">Odbieranie drugiego połączenia w trakcie rozmowy</string>
     <string name="settings_call_waiting_enable">Włącz połączenia oczekujące</string>
     <string name="settings_call_waiting_disable">Wyłącz połączenia oczekujące</string>
     <string name="settings_call_waiting_check">Sprawdź bieżący status</string>
@@ -500,15 +703,42 @@
     <string name="call_waiting_end_and_answer">Zakończ i odbierz</string>
     <!-- Call recording -->
     <string name="settings_call_recording">Nagrywanie połączeń</string>
+    <string name="call_recording_microphone_denied">Nagrywanie wymaga dostępu do mikrofonu</string>
+    <string name="settings_call_recording_entry_supporting">Opcje nagrywania, Shizuku i zapisane nagrania</string>
     <string name="settings_call_recording_supporting">Pokaż przycisk nagrywania podczas połączenia</string>
     <string name="settings_call_recording_auto">Nagrywaj każde połączenie</string>
     <string name="settings_call_recording_auto_supporting">Rozpocznij nagrywanie automatycznie po nawiązaniu połączenia</string>
+    <string name="settings_call_recording_shizuku">Nagrywaj przez Shizuku</string>
+    <string name="settings_call_recording_shizuku_unavailable">Nagrywa obie strony rozmowy. Aby z tego skorzystać, zainstaluj i uruchom Shizuku</string>
+    <string name="settings_call_recording_shizuku_needs_permission">Shizuku działa. Dotknij, aby zezwolić aplikacji AukDialer na korzystanie z niego</string>
+    <string name="settings_call_recording_shizuku_denied">Odmówiono dostępu. Zezwól aplikacji AukDialer w aplikacji Shizuku</string>
+    <string name="settings_call_recording_shizuku_ready">Aktywne, połączenia są nagrywane z linii telefonicznej</string>
+    <string name="settings_call_recording_location">Miejsce zapisu nagrań</string>
+    <string name="settings_call_recording_location_recordings">Folder Recordings/AukDialer</string>
+    <string name="settings_call_recording_location_recordings_supporting">Recordings/AukDialer na telefonie: zostaje po odinstalowaniu aplikacji</string>
+    <string name="settings_call_recording_location_private">Folder prywatny aplikacji</string>
+    <string name="settings_call_recording_location_private_supporting">Dostęp ma tylko AukDialer: usuwany po odinstalowaniu aplikacji</string>
+    <string name="settings_call_recording_location_custom">Wybrany folder</string>
+    <string name="settings_call_recording_location_custom_supporting">Folder %1$s</string>
+    <string name="settings_call_recording_location_custom_missing">Wybrany folder jest już niedostępny: wybierz go ponownie</string>
+    <string name="settings_call_recording_previous">Znajdź wcześniejsze nagrania</string>
+    <string name="settings_call_recording_previous_supporting">Te, które wcześniejsza instalacja AukDialer zostawiła w Recordings/AukDialer</string>
+    <string name="settings_call_background_style">Styl tła połączenia</string>
+    <string name="settings_call_background_style_animated">Pływające kółka</string>
+    <string name="settings_call_background_style_waves">Fale</string>
+    <string name="settings_call_background_style_rings">Pierścienie sygnału</string>
+    <string name="settings_call_background_style_bubbles">Bąbelki</string>
+    <string name="settings_call_background_style_aurora">Zorza</string>
+    <string name="settings_call_background_style_choose">Wybierz</string>
+    <string name="settings_call_background_style_plain">Jednolite</string>
+    <string name="settings_call_background_style_gradient">Gradient</string>
+    <string name="settings_call_background_style_photo">Zdjęcie kontaktu</string>
     <string name="settings_call_default_background">Domyślne tło połączenia</string>
     <string name="settings_call_default_background_set">Niestandardowy obraz jest wyświetlany przy każdym połączeniu</string>
-    <string name="settings_call_default_background_none">Nie ustawione — połączenia używają motywu aplikacji</string>
+    <string name="settings_call_default_background_none">Nie ustawiono: połączenia używają motywu aplikacji</string>
     <string name="settings_call_default_background_choose">Wybierz obraz</string>
     <string name="settings_call_default_background_change">Zmień</string>
-    <string name="settings_call_default_background_supporting">Pokazuj na każdym połączeniu przychodzącym i wychodzącym, chyba że kontakt ma własne tło.</string>
+    <string name="settings_call_default_background_supporting">Wyświetlane przy każdym połączeniu przychodzącym i wychodzącym, chyba że kontakt ma własne tło.</string>
     <string name="action_remove">Usuń</string>
     <string name="action_record">Nagraj</string>
     <string name="action_stop_recording">Zatrzymaj</string>
@@ -517,22 +747,107 @@
     <string name="call_recordings_supporting">Odtwórz, udostępnij lub usuń zapisane nagrania</string>
     <string name="call_recordings_empty">Brak nagrań</string>
     <string name="call_recordings_empty_description">Tutaj pojawią się nagrania wykonywane podczas połączeń.</string>
+    <string name="call_recordings_playback_failed">Nie udało się odtworzyć tego nagrania.</string>
     <string name="call_recordings_share">Udostępnij nagranie</string>
     <string name="call_recordings_delete_title">Usunąć nagranie?</string>
+    <plurals name="call_recordings_delete_selected_title">
+        <item quantity="one">Usunąć %d nagranie?</item>
+        <item quantity="few">Usunąć %d nagrania?</item>
+        <item quantity="many">Usunąć %d nagrań?</item>
+        <item quantity="other">Usunąć %d nagrania?</item>
+    </plurals>
+    <plurals name="call_recordings_delete_selected_message">
+        <item quantity="one">To nagranie zostanie trwale usunięte z urządzenia.</item>
+        <item quantity="few">Te nagrania zostaną trwale usunięte z urządzenia.</item>
+        <item quantity="many">Te nagrania zostaną trwale usunięte z urządzenia.</item>
+        <item quantity="other">Te nagrania zostaną trwale usunięte z urządzenia.</item>
+    </plurals>
+    <plurals name="voicemail_delete_selected_title">
+        <item quantity="one">Usunąć %d wiadomość głosową?</item>
+        <item quantity="few">Usunąć %d wiadomości głosowe?</item>
+        <item quantity="many">Usunąć %d wiadomości głosowych?</item>
+        <item quantity="other">Usunąć %d wiadomości głosowej?</item>
+    </plurals>
+    <plurals name="voicemail_delete_selected_message">
+        <item quantity="one">Ta wiadomość głosowa zostanie trwale usunięta.</item>
+        <item quantity="few">Te wiadomości głosowe zostaną trwale usunięte.</item>
+        <item quantity="many">Te wiadomości głosowe zostaną trwale usunięte.</item>
+        <item quantity="other">Te wiadomości głosowe zostaną trwale usunięte.</item>
+    </plurals>
     <string name="call_recordings_delete_message">To nagranie zostanie trwale usunięte z Twojego urządzenia.</string>
+    <string name="playback_play">Odtwórz</string>
+    <string name="playback_pause">Wstrzymaj</string>
+    <string name="voicemail_sync_no_new">Brak nowych wiadomości głosowych</string>
+    <string name="playback_route_speaker">Odtwarzanie przez głośnik, przełącz na słuchawkę</string>
+    <string name="playback_route_earpiece">Odtwarzanie przez słuchawkę, przełącz na głośnik</string>
     <!-- Video calling app picker -->
     <string name="video_call_title">Wideorozmowa</string>
     <string name="video_call_chooser_with">Wideorozmowa z użytkownikiem</string>
     <string name="video_call_system">Systemowa wideorozmowa</string>
     <!-- Call screen background and active controls -->
     <!-- Incoming call controls and in-call keypad -->
-    <string name="callkp_digit_desc">Zadzwoń pod %1$s</string>
+    <string name="callkp_digit_desc">Wybierz %1$s</string>
     <string name="callkp_entered_desc">Wprowadzono cyfry: %1$s</string>
     <string name="callkp_entered_empty">Nie wprowadzono cyfr</string>
     <!-- IMEI / Secret codes -->
     <string name="imei_dialog_title">Informacje o urządzeniu (IMEI)</string>
     <string name="imei_label">IMEI %1$d</string>
     <string name="imei_copied">Skopiowano do schowka</string>
+    <string-array name="palette_color_names">
+        <item>Fioletowy</item>
+        <item>Czerwony</item>
+        <item>Różowy</item>
+        <item>Purpurowy</item>
+        <item>Ciemnofioletowy</item>
+        <item>Indygo</item>
+        <item>Niebieski</item>
+        <item>Jasnoniebieski</item>
+        <item>Cyjanowy</item>
+        <item>Morski</item>
+        <item>Zielony</item>
+        <item>Jasnozielony</item>
+        <item>Limonkowy</item>
+        <item>Żółty</item>
+        <item>Bursztynowy</item>
+        <item>Pomarańczowy</item>
+        <item>Ciemnopomarańczowy</item>
+        <item>Brązowy</item>
+        <item>Szary</item>
+        <item>Niebieskoszary</item>
+    </string-array>
+    <string name="sort_group_by">Sortuj według</string>
+    <string name="sort_group_display">Wyświetlanie</string>
+    <string name="contact_sort_title">Sortuj kontakty</string>
+    <string name="contact_sort_first_name">Imię</string>
+    <string name="contact_sort_last_name">Nazwisko</string>
+    <string name="contact_display_first_last">Imię Nazwisko</string>
+    <string name="contact_display_last_first">Nazwisko, Imię</string>
+    <string name="call_sort_title">Sortuj połączenia</string>
+    <string name="call_sort_newest">Najnowsze najpierw</string>
+    <string name="call_sort_newest_hint">Grupowane według dnia</string>
+    <string name="call_sort_oldest">Najstarsze najpierw</string>
+    <string name="call_sort_most_called">Najczęściej wybierane</string>
+    <string name="call_sort_most_called_hint">Jeden wiersz na dzwoniącego, z liczbą połączeń</string>
+    <string name="call_sort_name">Nazwa (A do Z)</string>
+    <string name="call_sort_name_hint">Jeden wiersz na dzwoniącego</string>
+    <string name="contact_filter_title">Filtruj kontakty</string>
+    <string name="sort_unread_first">Nieodsłuchane najpierw</string>
+    <string name="sort_unread_first_hint">Potem te już odsłuchane</string>
+    <string name="sort_header_unread">Nieodsłuchane</string>
+    <string name="sort_header_heard">Odsłuchane</string>
+    <string name="sort_longest_first">Najdłuższe najpierw</string>
+    <string name="voicemail_sort_name">Dzwoniący (A do Z)</string>
+    <string name="voicemail_sort_title">Sortuj wiadomości głosowe</string>
+    <string name="recordings_sort_title">Sortuj nagrania</string>
+    <string name="favorites_sort_title">Sortuj ulubione</string>
+    <string name="favorites_sort_manual">Mój porządek</string>
+    <string name="favorites_sort_manual_hint">Kolejność ustawiona przez przeciąganie</string>
+    <string name="favorites_layout_grid">Siatka</string>
+    <string name="favorites_layout_list">Lista</string>
+    <string name="settings_interface_sheet_position">Menu sortowania i filtrów</string>
+    <string name="settings_interface_sheet_position_supporting">Skąd się otwierają</string>
+    <string name="settings_interface_sheet_top">Góra</string>
+    <string name="settings_interface_sheet_bottom">Dół</string>
     <plurals name="blocked_numbers_count">
         <item quantity="one">%1$d zablokowany numer</item>
         <item quantity="few">%1$d zablokowane numery</item>
@@ -545,6 +860,7 @@
         <item quantity="many">%1$d kontaktów prywatnych</item>
         <item quantity="other">%1$d kontaktu prywatnego</item>
     </plurals>
+    <string name="blocked_unblock_confirm_message">Odblokować %1$s?</string>
     <string name="number_tag_add">Dodaj etykietę</string>
     <string name="number_tag_edit">Edytuj etykietę</string>
     <string name="number_tag_remove">Usuń</string>
@@ -628,5 +944,5 @@
     <string name="fake_call_tile_manual">Otworzyć szybkie ustawienia, dotknąć ołówka i dodać kafelek „Fałszywe połączenie”</string>
     <string name="fake_call_launcher">Skrót na ikonie aplikacji</string>
     <string name="fake_call_launcher_supporting">Widoczny po przytrzymaniu ikony aplikacji</string>
-    <string name="fake_call_needs_default">AukDialer musi być domyślną aplikacją telefonu, aby uruchomić fałszywe połączenie</string>
+    <string name="fake_call_needs_default">AukDialer musi być domyślną aplikacją telefoniczną, aby uruchomić fałszywe połączenie</string>
 </resources>

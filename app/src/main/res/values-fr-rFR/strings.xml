@@ -69,6 +69,9 @@
     <string name="call_type_blocked">Bloqué</string>
     <string name="call_type_declined">Refusé</string>
     <string name="filter_all">Tous</string>
+    <string name="filter_incoming">Entrants</string>
+    <string name="filter_outgoing">Sortants</string>
+    <string name="filter_missed">Manqués</string>
     <string name="sim_ask_every_time">Demander à chaque fois</string>
     <string name="brand_whatsapp">WhatsApp</string>
     <string name="brand_google">Google</string>
@@ -133,7 +136,7 @@
     <string name="onboarding_ready_bottom_bar">Barre du bas</string>
     <!-- Permission Popup -->
     <!-- Default dialer prompt -->
-    <string name="default_dialer_headline">Faites de AukDialer votre application d’appel officielle</string>
+    <string name="default_dialer_headline">Faites d’AukDialer votre application d’appel</string>
     <string name="default_dialer_description">Pour passer et recevoir des appels, gérer votre historique d’appels et bénéficier de la protection anti-spam, AukDialer doit être définie comme application téléphone par défaut.</string>
     <string name="default_dialer_denied_message">AukDialer ne peut pas fonctionner sans cette autorisation. Veuillez réessayer.</string>
     <string name="default_dialer_set_as_default">Définir par défaut</string>
@@ -179,7 +182,7 @@
     <string name="contact_clear_favorite">Retirer des favoris</string>
     <string name="contact_set_as_favorite">Définir comme favori</string>
     <string name="contact_copy_to_clipboard">Copier dans le presse-papiers</string>
-    <string name="contact_clear_default">Retirer par défaut</string>
+    <string name="contact_clear_default">Ne plus définir par défaut</string>
     <string name="contact_set_as_default">Définir par défaut</string>
     <string name="contact_add_to_contacts">Ajouter aux contacts</string>
     <string name="contact_event_birthday">Anniversaire</string>
@@ -207,7 +210,6 @@
     <string name="contact_qr_code">QR code</string>
     <string name="contact_qr_code_description">Afficher le QR code du contact</string>
     <string name="contact_move_to_public_storage">Ne plus rendre privé</string>
-    <string name="contact_move_to_account">Déplacer vers un compte...</string>
     <string name="contact_visible_to_other_apps">Rendre visible aux autres applications</string>
     <string name="contact_hidden_from_other_apps">Masquer aux autres applications</string>
     <string name="contact_remove_from_device">Supprimer ce contact de l’appareil</string>
@@ -303,7 +305,7 @@
     <string name="notif_missed_call_text">Appel manqué de %1$s à %2$s</string>
     <string name="notif_via_sim">via %1$s</string>
     <string name="notif_active_call">Appel en cours</string>
-    <string name="ongoing_call_return">Revenir à l\'appel</string>
+    <string name="ongoing_call_return">Revenir à l’appel</string>
     <!-- Backup & restore (status messages) -->
     <string name="backup_contacts_export_success">Contacts exportés avec succès</string>
     <string name="backup_contacts_import_success">Contacts importés avec succès</string>
@@ -333,7 +335,7 @@
     <string name="settings_screenshot_mode">Mode capture d’écran</string>
     <string name="settings_screenshot_mode_supporting">Masque les noms, numéros, photos et autres infos personnelles, pour partager des captures sans risque</string>
     <string name="screenshot_mode_contact">Contact %1$d</string>
-    <string name="settings_about_headline">À propos d\'AukDialer</string>
+    <string name="settings_about_headline">À propos d’AukDialer</string>
     <string name="settings_about_supporting">Version, auteur et code source</string>
     <string name="settings_debug_simulate_call_number_label">Numéro ou texte de l’appelant</string>
     <string name="settings_debug_simulate_call_number_placeholder">0600000000</string>
@@ -426,7 +428,7 @@
     <string name="settings_interface_hide_header">Masquer l’en-tête au défilement</string>
     <string name="settings_interface_hide_header_supporting">L’en-tête disparaît en descendant dans une liste et revient en remontant. Désactivé, il reste en place.</string>
     <string name="settings_interface_glass_effect">Effet verre</string>
-    <string name="settings_interface_glass_effect_supporting">En-tête, barre du bas, menus, boutons flottants et écran d\'appel en verre, au-dessus de ce qu\'il y a derrière</string>
+    <string name="settings_interface_glass_effect_supporting">En-tête, barre du bas, menus, boutons flottants et écran d’appel en verre, au-dessus de ce qu’il y a derrière</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Son et vibration</string>
     <string name="settings_sound_dtmf_tone">Tonalité DTMF</string>
@@ -591,7 +593,7 @@
     <string name="settings_voicemail_visual_setup">Configurer avec l’opérateur</string>
     <string name="settings_voicemail_visual_setup_supporting">Demander les paramètres de la boîte vocale à votre opérateur</string>
     <string name="settings_voicemail_visual_setup_failed">Votre opérateur n’a pas accepté la demande</string>
-    <string name="settings_voicemail_visual_setup_denied">La permission SMS est nécessaire pour interroger votre opérateur</string>
+    <string name="settings_voicemail_visual_setup_denied">L’autorisation SMS est nécessaire pour interroger votre opérateur</string>
 
     <!-- Settings > About -->
     <string name="about_title">À propos</string>
@@ -636,7 +638,7 @@
     <string name="voicemail_status_unsupported_title">Indisponible chez votre opérateur</string>
     <string name="voicemail_status_unsupported_description">Votre opérateur ne propose pas le standard de messagerie vocale pris en charge par AukDialer, les messages ne peuvent donc pas être récupérés.</string>
     <string name="voicemail_status_not_provisioned_title">Configuration nécessaire</string>
-    <string name="voicemail_status_not_provisioned_description">AukDialer n’a pas encore reçu les paramètres de votre boîte vocale. Demandez-les à votre opérateur depuis les réglages de messagerie vocale.</string>
+    <string name="voicemail_status_not_provisioned_description">AukDialer n’a pas encore reçu les paramètres de votre boîte vocale. Demandez-les à votre opérateur depuis les paramètres de messagerie vocale.</string>
     <string name="voicemail_status_activation_title">Activation en cours</string>
     <string name="voicemail_status_activation_description">Votre opérateur active votre boîte vocale. Cela peut prendre quelques minutes.</string>
     <string name="voicemail_status_refused_title">Messagerie vocale inactive sur cette ligne</string>
@@ -648,7 +650,7 @@
     <string name="voicemail_copy_diagnostics">Copier le diagnostic</string>
     <string name="voicemail_copy_diagnostics_supporting">Pour signaler un opérateur dont la messagerie visuelle ne fonctionne pas encore : collez-le dans une issue</string>
     <string name="voicemail_diagnostics_copied">Diagnostic copié</string>
-    <string name="voicemail_status_open_settings">Réglages de messagerie vocale</string>
+    <string name="voicemail_status_open_settings">Paramètres de messagerie vocale</string>
     <string name="voicemail_audio_unavailable">Cet enregistrement n’est plus disponible.</string>
     <string name="voicemail_delete_failed">Impossible de supprimer le message vocal. Vérifiez votre connexion et réessayez.</string>
     <string name="voicemail_playback_failed">Ce message vocal n’a pas pu être lu.</string>
@@ -705,7 +707,7 @@
     <string name="blocked_select_title">Bloquer des numéros ou des contacts</string>
     <string name="blocked_select_or_enter_button">Sélectionner des contacts ou saisir un numéro</string>
     <string name="blocked_search_hint">Rechercher un contact ou saisir un numéro</string>
-    <string name="blocked_search_list_placeholder">Rechercher dans la liste des numéros bloqués...</string>
+    <string name="blocked_search_list_placeholder">Rechercher un numéro bloqué...</string>
     <plurals name="blocked_numbers_count">
         <item quantity="one">%1$d numéro bloqué</item>
         <item quantity="many">%1$d numéros bloqués</item>
@@ -852,42 +854,42 @@
     <string name="contact_display_first_last">Prénom Nom</string>
     <string name="contact_display_last_first">Nom, Prénom</string>
     <string name="call_sort_title">Trier les appels</string>
-    <string name="call_sort_newest">Plus récents d\'abord</string>
+    <string name="call_sort_newest">Plus récents d’abord</string>
     <string name="call_sort_newest_hint">Groupés par jour</string>
-    <string name="call_sort_oldest">Plus anciens d\'abord</string>
+    <string name="call_sort_oldest">Plus anciens d’abord</string>
     <string name="call_sort_most_called">Les plus appelés</string>
     <string name="call_sort_most_called_hint">Total par correspondant</string>
     <string name="call_sort_name">Nom (A à Z)</string>
     <string name="call_sort_name_hint">Une ligne par correspondant</string>
     <string name="contact_filter_title">Filtrer les contacts</string>
-    <string name="sort_unread_first">Non lus d\'abord</string>
+    <string name="sort_unread_first">Non lus d’abord</string>
     <string name="sort_unread_first_hint">Puis ceux déjà écoutés</string>
     <string name="sort_header_unread">Non lus</string>
     <string name="sort_header_heard">Écoutés</string>
-    <string name="sort_longest_first">Plus longs d\'abord</string>
+    <string name="sort_longest_first">Plus longs d’abord</string>
     <string name="voicemail_sort_name">Appelant (A à Z)</string>
     <string name="voicemail_sort_title">Trier les messages</string>
     <string name="recordings_sort_title">Trier les enregistrements</string>
     <string name="favorites_sort_title">Trier les favoris</string>
     <string name="favorites_sort_manual">Mon ordre</string>
-    <string name="favorites_sort_manual_hint">L\'ordre choisi en les déplaçant</string>
+    <string name="favorites_sort_manual_hint">L’ordre choisi en les déplaçant</string>
     <string name="favorites_layout_grid">Grille</string>
     <string name="favorites_layout_list">Liste</string>
     <string name="settings_interface_sheet_position">Menus de tri et de filtre</string>
-    <string name="settings_interface_sheet_position_supporting">D\'où ils s\'ouvrent</string>
+    <string name="settings_interface_sheet_position_supporting">D’où ils s’ouvrent</string>
     <string name="settings_interface_sheet_top">Haut</string>
     <string name="settings_interface_sheet_bottom">Bas</string>
     <string name="number_tag_add">Ajouter une étiquette</string>
-    <string name="number_tag_edit">Modifier l\'étiquette</string>
+    <string name="number_tag_edit">Modifier l’étiquette</string>
     <string name="number_tag_remove">Retirer</string>
-    <string name="number_tag_hint">Une courte note affichée avec ce numéro partout où il apparaît, sans l\'enregistrer comme contact.</string>
+    <string name="number_tag_hint">Une courte note affichée avec ce numéro partout où il apparaît, sans l’enregistrer comme contact.</string>
     <string name="number_tag_label">Étiquette</string>
     <string name="number_tag_keep_for">Durée</string>
     <string name="number_tag_forever">Toujours</string>
     <string name="number_tag_day">1 jour</string>
     <string name="number_tag_week">1 semaine</string>
     <string name="number_tag_month">1 mois</string>
-    <string name="number_tag_until">Jusqu\'au %1$s</string>
+    <string name="number_tag_until">Jusqu’au %1$s</string>
     <string name="number_tag_search_header">Numéros étiquetés</string>
     <string name="number_tag_color">Couleur</string>
     <string name="number_tag_color_default">Couleur du thème</string>
