@@ -161,6 +161,14 @@ fun SettingsScreen(
                                     onClick = { navigator.navigate(VoicemailScreenDestination) }
                                 )
                             }
+                            SettingsPageIcons(SettingsPage.FakeCall) {
+                                AukListItem(
+                                    headline = stringResource(R.string.fake_call_title),
+                                    supporting = stringResource(R.string.fake_call_supporting),
+                                    leadingIcon = Icons.Outlined.TheaterComedy,
+                                    onClick = { navigator.navigate(FakeCallScreenDestination) }
+                                )
+                            }
                             SettingsPageIcons(SettingsPage.Blocked) {
                                 AukListItem(
                                     headline = stringResource(R.string.settings_blocked_numbers_headline),

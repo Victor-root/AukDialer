@@ -24,9 +24,9 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
     Calls(R.string.settings_call_settings_headline, Main, 0xFF4CAF50.toInt()),
     SpeedDial(R.string.settings_call_speed_dial, Calls),
     CallButtons(R.string.settings_call_buttons, Calls),
-    FakeCall(R.string.fake_call_title, Calls),
     Recording(R.string.settings_call_recording, Main, 0xFFD32F2F.toInt()),
     Voicemail(R.string.settings_call_voicemail, Main, 0xFF2196F3.toInt()),
+    FakeCall(R.string.fake_call_title, Main, 0xFF9C27B0.toInt()),
     Blocked(R.string.settings_blocked_numbers_headline, Main, 0xFFFF5722.toInt()),
     Backup(R.string.settings_backup_restore_headline, Main, 0xFF009688.toInt()),
     PrivateContacts(R.string.settings_manage_private_contacts, Main, 0xFF3F51B5.toInt()),
@@ -138,14 +138,6 @@ val SettingsIndex: List<SettingEntry> by lazy {
             page(SettingsPage.CallButtons, R.string.settings_call_buttons_supporting, Icons.Outlined.GridView)
             add(SettingEntry(R.string.settings_call_buttons_show_action, R.string.settings_call_buttons_show_action_supporting, Icons.Outlined.TouchApp, SettingsPage.CallButtons))
             add(SettingEntry(R.string.call_bubble_title, R.string.call_bubble_supporting, Icons.Outlined.PictureInPictureAlt, this))
-            page(SettingsPage.FakeCall, R.string.fake_call_supporting, Icons.Outlined.TheaterComedy)
-            add(SettingEntry(R.string.fake_call_caller, null, Icons.Outlined.Person, SettingsPage.FakeCall))
-            add(SettingEntry(R.string.fake_call_delay, null, Icons.Outlined.Timer, SettingsPage.FakeCall))
-            add(SettingEntry(R.string.fake_call_audio, null, Icons.Outlined.RecordVoiceOver, SettingsPage.FakeCall))
-            add(SettingEntry(R.string.fake_call_repeat, R.string.fake_call_repeat_supporting, Icons.Outlined.Repeat, SettingsPage.FakeCall, shownBy = R.string.fake_call_audio))
-            add(SettingEntry(R.string.fake_call_gesture, R.string.fake_call_gesture_hint, Icons.Outlined.TouchApp, SettingsPage.FakeCall))
-            add(SettingEntry(R.string.fake_call_tile, R.string.fake_call_tile_supporting, Icons.Outlined.DashboardCustomize, SettingsPage.FakeCall))
-            add(SettingEntry(R.string.fake_call_launcher, R.string.fake_call_launcher_supporting, Icons.Outlined.AppShortcut, SettingsPage.FakeCall))
             add(SettingEntry(R.string.settings_call_auto_redial, R.string.settings_call_auto_redial_supporting, Icons.Outlined.Replay, this))
             add(SettingEntry(R.string.settings_call_redial_attempts, R.string.settings_call_redial_attempts_supporting, Icons.Outlined.Refresh, this, shownBy = R.string.settings_call_auto_redial))
             add(SettingEntry(R.string.settings_call_redial_delay, R.string.settings_call_redial_delay_supporting, Icons.Outlined.Timer, this, shownBy = R.string.settings_call_auto_redial))
@@ -170,6 +162,17 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_voicemail_vibration, R.string.settings_voicemail_vibration_supporting, Icons.Outlined.Vibration, this))
             add(SettingEntry(R.string.settings_voicemail_visual_setup, R.string.settings_voicemail_visual_setup_supporting, Icons.Outlined.CloudSync, this, keywords = listOf(R.string.settings_voicemail_visual_header)))
             add(SettingEntry(R.string.voicemail_copy_diagnostics, R.string.voicemail_copy_diagnostics_supporting, Icons.Outlined.ContentCopy, this))
+        }
+
+        page(SettingsPage.FakeCall, R.string.fake_call_supporting, Icons.Outlined.TheaterComedy)
+        with(SettingsPage.FakeCall) {
+            add(SettingEntry(R.string.fake_call_caller, null, Icons.Outlined.Person, this))
+            add(SettingEntry(R.string.fake_call_delay, null, Icons.Outlined.Timer, this))
+            add(SettingEntry(R.string.fake_call_audio, null, Icons.Outlined.RecordVoiceOver, this))
+            add(SettingEntry(R.string.fake_call_repeat, R.string.fake_call_repeat_supporting, Icons.Outlined.Repeat, this, shownBy = R.string.fake_call_audio))
+            add(SettingEntry(R.string.fake_call_gesture, R.string.fake_call_gesture_hint, Icons.Outlined.TouchApp, this))
+            add(SettingEntry(R.string.fake_call_tile, R.string.fake_call_tile_supporting, Icons.Outlined.DashboardCustomize, this))
+            add(SettingEntry(R.string.fake_call_launcher, R.string.fake_call_launcher_supporting, Icons.Outlined.AppShortcut, this))
         }
 
         page(SettingsPage.Blocked, R.string.settings_blocked_numbers_supporting, Icons.Outlined.Block)
