@@ -208,7 +208,6 @@
     <string name="contact_qr_code_description">Afficher le QR code du contact</string>
     <string name="contact_move_to_public_storage">Ne plus rendre privé</string>
     <string name="contact_move_to_account">Déplacer vers un compte...</string>
-    <string name="contact_move_to_private_storage">Déplacer vers le stockage privé</string>
     <string name="contact_visible_to_other_apps">Rendre visible aux autres applications</string>
     <string name="contact_hidden_from_other_apps">Masquer aux autres applications</string>
     <string name="contact_remove_from_device">Supprimer ce contact de l’appareil</string>

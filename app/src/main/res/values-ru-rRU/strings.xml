@@ -141,7 +141,6 @@
     <string name="contact_qr_code">QR-код</string>
     <string name="contact_qr_code_description">Показать QR-код</string>
     <string name="contact_move_to_public_storage">Больше не хранить как личный</string>
-    <string name="contact_move_to_private_storage">Переместить в личное хранилище</string>
     <string name="contact_visible_to_other_apps">Сделать видимым для других приложений</string>
     <string name="contact_hidden_from_other_apps">Скрыть от других приложений</string>
     <string name="contact_remove_from_device">Удалить этот контакт с устройства</string>
@@ -383,6 +382,14 @@
     <string name="settings_private_title">Личные контакты</string>
     <string name="settings_private_empty">Личные контакты не найдены</string>
     <string name="settings_private_manage_hint">Хранятся только в этом приложении, недоступны другим приложениям</string>
+    <string name="private_contacts_select_title">Сделать личными</string>
+    <string name="private_contacts_make_private_action">Сделать личным</string>
+    <string name="private_contacts_pick_button">Выбрать контакты</string>
+    <string name="private_contacts_pick_short_button">Выбрать</string>
+    <string name="action_import">Импорт</string>
+    <string name="action_export">Экспорт</string>
+    <string name="playback_more_options">Другие действия</string>
+    <string name="contact_edit_local_memory_unavailable">Недоступно: телефон сохраняет новые контакты в онлайн-аккаунте по умолчанию</string>
     <string name="action_select_all">Выбрать все</string>
     <string name="action_hide">Скрыть</string>
     <string name="action_unhide">Не скрывать</string>

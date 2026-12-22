@@ -215,7 +215,6 @@
     <string name="contact_qr_code_description">Show contact QR code</string>
     <string name="contact_move_to_public_storage">Stop keeping private</string>
     <string name="contact_move_to_account">Move to account...</string>
-    <string name="contact_move_to_private_storage">Move to private storage</string>
     <string name="contact_visible_to_other_apps">Make visible to other apps</string>
     <string name="contact_hidden_from_other_apps">Hide from other apps</string>
     <string name="contact_remove_from_device">Remove this contact from device</string>

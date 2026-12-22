@@ -1156,7 +1156,7 @@ fun ContactDetailsScreen(
                                 )
                                 AukDivider(Modifier.padding(horizontal = 16.dp))
                                 AukListItem(
-                                    headline = if (fc.isPrivate) stringResource(R.string.contact_move_to_public_storage) else stringResource(R.string.contact_move_to_private_storage),
+                                    headline = if (fc.isPrivate) stringResource(R.string.contact_move_to_public_storage) else stringResource(R.string.private_contacts_make_private_action),
                                     supporting = if (fc.isPrivate) stringResource(R.string.contact_visible_to_other_apps) else stringResource(R.string.contact_hidden_from_other_apps),
                                     leadingIcon = if (fc.isPrivate) Icons.Default.LockOpen else Icons.Default.Lock,
                                     onClick = {

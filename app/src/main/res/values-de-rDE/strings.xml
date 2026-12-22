@@ -137,7 +137,6 @@
     <string name="contact_qr_code">QR-Code</string>
     <string name="contact_qr_code_description">Kontakt-QR-Code anzeigen</string>
     <string name="contact_move_to_public_storage">Nicht mehr privat speichern</string>
-    <string name="contact_move_to_private_storage">In privaten Speicher verschieben</string>
     <string name="contact_visible_to_other_apps">Für andere Apps sichtbar machen</string>
     <string name="contact_hidden_from_other_apps">Vor anderen Apps verbergen</string>
     <string name="contact_remove_from_device">Diesen Kontakt vom Gerät entfernen</string>
@@ -377,6 +376,14 @@
     <string name="settings_private_title">Private Kontakte</string>
     <string name="settings_private_empty">Keine privaten Kontakte gefunden</string>
     <string name="settings_private_manage_hint">Nur in dieser App gespeichert, für andere Apps nicht sichtbar</string>
+    <string name="private_contacts_select_title">Privat zu speichernde Kontakte</string>
+    <string name="private_contacts_make_private_action">Privat speichern</string>
+    <string name="private_contacts_pick_button">Kontakte auswählen</string>
+    <string name="private_contacts_pick_short_button">Kontakte wählen</string>
+    <string name="action_import">Importieren</string>
+    <string name="action_export">Exportieren</string>
+    <string name="playback_more_options">Weitere Optionen</string>
+    <string name="contact_edit_local_memory_unavailable">Nicht verfügbar: Das Telefon speichert neue Kontakte in seinem Standard-Onlinekonto</string>
     <string name="action_select_all">Alle auswählen</string>
     <string name="action_hide">Ausblenden</string>
     <string name="action_unhide">Nicht mehr ausblenden</string>

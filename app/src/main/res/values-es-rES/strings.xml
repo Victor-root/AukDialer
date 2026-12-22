@@ -134,7 +134,6 @@
     <string name="contact_qr_code">Código QR</string>
     <string name="contact_qr_code_description">Mostrar código QR de contacto</string>
     <string name="contact_move_to_public_storage">Dejar de mantener en privado</string>
-    <string name="contact_move_to_private_storage">Mover al almacenamiento privado</string>
     <string name="contact_visible_to_other_apps">Hacer visible a otras aplicaciones</string>
     <string name="contact_hidden_from_other_apps">Ocultar de otras aplicaciones</string>
     <string name="contact_remove_from_device">Eliminar este contacto del dispositivo</string>
@@ -462,6 +461,15 @@
     <string name="settings_interface_call_button_color">Color del botón de llamada</string>
     <string name="settings_interface_call_button_color_supporting">Color de los botones de llamada en las listas y en el teclado</string>
     <string name="settings_private_manage_hint">Guardados solo en esta aplicación, fuera del alcance de otras aplicaciones</string>
+    <string name="private_contacts_select_title">Hacer privados</string>
+    <string name="private_contacts_make_private_action">Hacer privado</string>
+    <string name="private_contacts_pick_button">Elegir contactos</string>
+    <string name="private_contacts_pick_short_button">Elegir contactos</string>
+    <string name="action_import">Importar</string>
+    <string name="action_export">Exportar</string>
+    <string name="playback_more_options">Más opciones</string>
+    <string name="contact_edit_local_memory_unavailable">No disponible: el teléfono guarda los contactos nuevos en su cuenta en línea predeterminada</string>
+    <string name="settings_manage_private_contacts_supporting">Contactos guardados solo en esta aplicación</string>
     <string name="action_select_all">Seleccionar todo</string>
     <string name="action_hide">Ocultar</string>
     <string name="action_unhide">Dejar de ocultar</string>
