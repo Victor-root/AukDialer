@@ -187,7 +187,7 @@ fun PrivateContactsScreen(
                         Icon(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.contact_move_to_public_storage))
                     }
                     IconButton(onClick = { pendingDeletion = selectedContactIds.toList() }) {
-                        Icon(Icons.Outlined.Delete, stringResource(R.string.action_delete))
+                        Icon(Icons.Outlined.Delete, stringResource(R.string.action_delete_permanently))
                     }
                 }
             } else {
@@ -518,7 +518,7 @@ private fun PrivateContactRow(
                             leadingIcon = { Icon(Icons.AutoMirrored.Outlined.DriveFileMove, contentDescription = null) }
                         )
                         AukDropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_delete)) },
+                            text = { Text(stringResource(R.string.action_delete_permanently)) },
                             onClick = {
                                 showMenu = false
                                 onDelete()

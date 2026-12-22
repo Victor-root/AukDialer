@@ -5,6 +5,7 @@
     <string name="action_cancel">Закрыть</string>
     <string name="action_confirm">Подтвердить</string>
     <string name="action_delete">Удалить</string>
+    <string name="action_delete_permanently">Удалить навсегда</string>
     <string name="action_save">Сохранить</string>
     <string name="action_close">Закрыть</string>
     <string name="action_back">Назад</string>
@@ -139,7 +140,7 @@
     <string name="contact_share_text">Имя: %1$s\nТел: %2$s</string>
     <string name="contact_qr_code">QR-код</string>
     <string name="contact_qr_code_description">Показать QR-код</string>
-    <string name="contact_move_to_public_storage">Переместить в публичное хранилище</string>
+    <string name="contact_move_to_public_storage">Больше не хранить как личный</string>
     <string name="contact_move_to_private_storage">Переместить в личное хранилище</string>
     <string name="contact_visible_to_other_apps">Сделать видимым для других приложений</string>
     <string name="contact_hidden_from_other_apps">Скрыть от других приложений</string>

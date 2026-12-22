@@ -7,6 +7,7 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_confirm">Confirm</string>
     <string name="action_delete">Delete</string>
+    <string name="action_delete_permanently">Delete permanently</string>
     <string name="action_save">Save</string>
     <string name="action_close">Close</string>
     <string name="action_back">Back</string>
@@ -212,7 +213,7 @@
     <string name="contact_share_text">Name: %1$s\nPhone: %2$s</string>
     <string name="contact_qr_code">QR code</string>
     <string name="contact_qr_code_description">Show contact QR code</string>
-    <string name="contact_move_to_public_storage">Move to public storage</string>
+    <string name="contact_move_to_public_storage">Stop keeping private</string>
     <string name="contact_move_to_account">Move to account...</string>
     <string name="contact_move_to_private_storage">Move to private storage</string>
     <string name="contact_visible_to_other_apps">Make visible to other apps</string>

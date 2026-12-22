@@ -5,6 +5,7 @@
     <string name="action_cancel">Anuluj</string>
     <string name="action_confirm">Potwierdź</string>
     <string name="action_delete">Usuń</string>
+    <string name="action_delete_permanently">Usuń trwale</string>
     <string name="action_save">Zapisz</string>
     <string name="action_close">Zamknij</string>
     <string name="action_back">Wstecz</string>
@@ -139,7 +140,7 @@
     <string name="contact_share_text">Imię i nazwisko: %1$s\nTelefon: %2$s</string>
     <string name="contact_qr_code">Kod QR</string>
     <string name="contact_qr_code_description">Pokaż kod QR kontaktu</string>
-    <string name="contact_move_to_public_storage">Przenieś do pamięci publicznej</string>
+    <string name="contact_move_to_public_storage">Nie przechowuj prywatnie</string>
     <string name="contact_move_to_private_storage">Przenieś do pamięci prywatnej</string>
     <string name="contact_visible_to_other_apps">Ustaw jako widoczny dla innych aplikacji</string>
     <string name="contact_hidden_from_other_apps">Ukryj przed innymi aplikacjami</string>
