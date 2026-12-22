@@ -1,7 +1,9 @@
 package auk.dialer.vroot.controller.callbubble
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.view.ContextThemeWrapper
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
@@ -46,12 +48,17 @@ class OverlayWindow(
         layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
     }
 
-    val view: View = object : FrameLayout(context) {
+    // A window context follows the phone's language, not the one chosen for the app.
+    private val viewContext = ContextThemeWrapper(context, 0).apply {
+        applyOverrideConfiguration(Configuration().apply { setLocales(context.applicationContext.resources.configuration.locales) })
+    }
+
+    val view: View = object : FrameLayout(viewContext) {
         override fun dispatchTouchEvent(event: MotionEvent): Boolean = onTouch(event) || super.dispatchTouchEvent(event)
     }.apply {
         setViewTreeLifecycleOwner(this@OverlayWindow)
         setViewTreeSavedStateRegistryOwner(this@OverlayWindow)
-        addView(ComposeView(context).apply { setContent(content) })
+        addView(ComposeView(viewContext).apply { setContent(content) })
     }
 
     fun open() {
