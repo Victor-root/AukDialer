@@ -6,6 +6,8 @@ import android.content.ContentProviderOperation
 import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
@@ -29,6 +31,7 @@ import auk.dialer.vroot.controller.util.CallBackgroundStore
 import auk.dialer.vroot.controller.util.decodeSampledBitmap
 import java.io.File
 import java.util.UUID
+import org.xmlpull.v1.XmlPullParser
 
 class ContactsRepository(
     private val context: Context,
@@ -43,6 +46,8 @@ class ContactsRepository(
         const val DEBUG_TAG = "AukContactDebug"
         const val CONTACT_PHOTO_SIZE = 720
         const val MAX_BATCH_OPERATIONS = 400
+        // Known to take contacts without saying so, as in Android's own contacts app.
+        val EditableAccountTypes = setOf("com.google", "com.android.exchange", "com.google.android.gm.exchange")
     }
 
     private fun formatName(rawName: String): String {
@@ -664,38 +669,78 @@ class ContactsRepository(
 
     /**
      * Saves [contact], edits included, into the storage it now asks for, then removes the copy
-     * left in the other one. Only once the new copy exists: until then the old one is the only one.
+     * left in the other one. Only once the new copy is seen there: until then the old one is the only one.
      */
     private fun moveContact(contact: Contact): ContactSaveResult {
         val oldId = contact.id
-        val newId: String?
+        val newId: String
         if (contact.isPrivate) {
+            val home = writableAccountOf(oldId)
             val localId = privateContactDao.insert(
                 PrivateContactEntity.fromContact(contact.copy(id = "0", photoUri = keepPrivatePhoto(contact.photoUri)))
+                    .copy(homeAccountName = home?.name, homeAccountType = home?.type)
             )
             if (localId <= 0) return ContactSaveResult.FAILED
             newId = "p$localId"
         } else {
-            val result = writeContact(contact.copy(id = ""))
+            var created: Uri? = null
+            val result = writeContact(contact.copy(id = "")) { created = it }
             if (result != ContactSaveResult.SAVED) return result
-            newId = contact.phoneNumbers.firstNotNullOfOrNull { number ->
-                getContactByNumber(number)?.id?.takeIf { it.isNotBlank() && !it.startsWith("p") }
-            }
+            newId = created?.let(::contactIdOfRawContact) ?: return ContactSaveResult.FAILED
         }
         deleteContactInternal(oldId, false)
         CallBackgroundStore.carryBlocking(context, oldId, newId, contact.phoneNumbers)
         return ContactSaveResult.SAVED
     }
 
-    private fun writeContact(contact: Contact): ContactSaveResult {
+    /** The contact the entry at [rawContactUri] belongs to, or null when that entry is not there. */
+    private fun contactIdOfRawContact(rawContactUri: Uri): String? = try {
+        contentResolver.query(
+            rawContactUri,
+            arrayOf(ContactsContract.RawContacts.CONTACT_ID),
+            "${ContactsContract.RawContacts.DELETED} = 0",
+            null,
+            null
+        )?.use { if (it.moveToFirst()) it.getString(0) else null }
+    } catch (e: SecurityException) {
+        null
+    }
+
+    /** The first account holding [contactId] that a contact can be written back into. */
+    private fun writableAccountOf(contactId: String): Account? {
+        val writable = getWritableAccounts()
+        return try {
+            contentResolver.query(
+                ContactsContract.RawContacts.CONTENT_URI,
+                arrayOf(ContactsContract.RawContacts.ACCOUNT_NAME, ContactsContract.RawContacts.ACCOUNT_TYPE),
+                "${ContactsContract.RawContacts.CONTACT_ID} = ? AND ${ContactsContract.RawContacts.DELETED} = 0",
+                arrayOf(contactId),
+                "${ContactsContract.RawContacts._ID} ASC"
+            )?.use { cursor ->
+                generateSequence { if (cursor.moveToNext()) cursor.getString(0) to cursor.getString(1) else null }
+                    .firstNotNullOfOrNull { (name, type) -> writable.find { it.name == name && it.type == type } }
+            }
+        } catch (e: SecurityException) {
+            null
+        }
+    }
+
+    /** [onCreated] gets the entry made for a new contact out of the private ones. */
+    private fun writeContact(contact: Contact, onCreated: (Uri) -> Unit = {}): ContactSaveResult {
         if (contact.isPrivate) {
             val entity = PrivateContactEntity.fromContact(contact.copy(photoUri = keepPrivatePhoto(contact.photoUri)))
             if (entity.localId == 0L) {
                 privateContactDao.insert(entity)
             } else {
                 val previous = privateContactDao.getById(entity.localId)
-                // Hiding is set on its own, never by the edit screen, which knows nothing of it.
-                privateContactDao.update(entity.copy(isHidden = previous?.isHidden ?: false))
+                // What the edit screen knows nothing of stays as it was.
+                privateContactDao.update(
+                    entity.copy(
+                        isHidden = previous?.isHidden ?: false,
+                        homeAccountName = previous?.homeAccountName,
+                        homeAccountType = previous?.homeAccountType
+                    )
+                )
                 if (previous?.photoUri != entity.photoUri) deletePrivatePhoto(previous?.photoUri)
             }
             return ContactSaveResult.SAVED
@@ -945,6 +990,7 @@ class ContactsRepository(
             if (BuildConfig.DEBUG_TOOLS) {
                 Log.d(DEBUG_TAG, "writeContact id=${contact.id} account=${contact.accountType}|${contact.accountName} ops=${ops.size} first=${results.firstOrNull()?.uri}")
             }
+            if (isNew) results.firstOrNull()?.uri?.let(onCreated)
             ContactSaveResult.SAVED
         } catch (e: Exception) {
             if (BuildConfig.DEBUG_TOOLS) {
@@ -1033,12 +1079,15 @@ class ContactsRepository(
         applyInBatches(ops)
     }
 
-    override fun moveContacts(contactIds: List<String>, accountName: String?, accountType: String?) {
+    override fun moveContacts(contactIds: List<String>, accountName: String?, accountType: String?): Boolean {
         val ops = ArrayList<ContentProviderOperation>()
+        var allMoved = true
         contactIds.forEach { id ->
             // A private contact has no system entry to re-file: it is copied into the account instead.
             if (id.startsWith("p")) {
-                getContactById(id)?.let { moveContact(it.copy(isPrivate = false, accountName = accountName, accountType = accountType)) }
+                val contact = getContactById(id) ?: return@forEach
+                val result = moveContact(contact.copy(isPrivate = false, accountName = accountName, accountType = accountType))
+                if (result != ContactSaveResult.SAVED) allMoved = false
                 return@forEach
             }
             val rawContactId = getRawContactId(id)
@@ -1053,6 +1102,7 @@ class ContactsRepository(
             }
         }
         applyInBatches(ops)
+        return allMoved
     }
 
     /** Sends [ops] in chunks: the provider refuses a single batch beyond about 500 operations. */
@@ -1119,6 +1169,30 @@ class ContactsRepository(
         } catch (e: SecurityException) {
             e.printStackTrace()
             emptyList()
+        }
+    }
+
+    override fun getWritableAccounts(): List<Account> {
+        val owners = AccountManager.get(context).authenticatorTypes.associate { it.type to it.packageName }
+        return getAvailableAccounts().filter { account ->
+            account.type in EditableAccountTypes || owners[account.type]?.let(::takesContacts) ?: true
+        }
+    }
+
+    /**
+     * Whether contacts can be created in the accounts of [packageName], told as Android's own contacts
+     * app does: by the edit schema their sync adapter declares. A messaging app's has none: it keeps
+     * there only the contacts it finds itself, and removes the others. A phone maker's needs none.
+     */
+    private fun takesContacts(packageName: String): Boolean {
+        val packages = context.packageManager
+        if (packages.checkSignatures(packageName, "android") == PackageManager.SIGNATURE_MATCH) return true
+        val adapters = Intent("android.content.SyncAdapter").setPackage(packageName)
+        return packages.queryIntentServices(adapters, PackageManager.GET_META_DATA).any { adapter ->
+            adapter.serviceInfo.loadXmlMetaData(packages, "android.provider.CONTACTS_STRUCTURE")?.use { xml ->
+                generateSequence { xml.next().takeIf { it != XmlPullParser.END_DOCUMENT } }
+                    .any { it == XmlPullParser.START_TAG && xml.name == "EditSchema" }
+            } ?: false
         }
     }
 
@@ -1256,9 +1330,16 @@ class ContactsRepository(
         if (!contact.isPrivate) moveContact(contact.copy(isPrivate = true))
     }
 
-    override fun makeContactPublic(contactId: String) {
-        val contact = getContactById(contactId) ?: return
-        if (contact.isPrivate) moveContact(contact.copy(isPrivate = false))
+    override fun makeContactPublic(contactId: String): Boolean {
+        if (!contactId.startsWith("p")) return true
+        val account = getHomeAccount(contactId) ?: getCloudDefaultAccount()
+        return moveContacts(listOf(contactId), account?.name, account?.type)
+    }
+
+    override fun getHomeAccount(contactId: String): Account? {
+        if (!contactId.startsWith("p")) return null
+        val entity = contactId.substring(1).toLongOrNull()?.let(privateContactDao::getById) ?: return null
+        return getWritableAccounts().find { it.name == entity.homeAccountName && it.type == entity.homeAccountType }
     }
 
     override fun exportPrivateContacts(uri: Uri) {

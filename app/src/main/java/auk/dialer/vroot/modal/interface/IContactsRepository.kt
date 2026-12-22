@@ -25,8 +25,12 @@ interface IContactsRepository {
     fun saveContact(contact: Contact): ContactSaveResult
     fun deleteContact(contactId: String)
     fun deleteContacts(contactIds: List<String>)
-    fun moveContacts(contactIds: List<String>, accountName: String?, accountType: String?)
+    /** False when a private contact could not be moved: it is then still where it was. */
+    fun moveContacts(contactIds: List<String>, accountName: String?, accountType: String?): Boolean
     fun getAvailableAccounts(): List<Account>
+
+    /** The [getAvailableAccounts] a contact can be put in, which those of messaging apps are not. */
+    fun getWritableAccounts(): List<Account>
 
     /**
      * The cloud account the system puts new contacts in when that is its default. Device storage
@@ -39,7 +43,12 @@ interface IContactsRepository {
     /** Hides or shows again the private contacts among [contactIds]; the others have no such state. */
     fun setContactsHidden(contactIds: List<String>, hidden: Boolean)
     fun makeContactPrivate(contactId: String)
-    fun makeContactPublic(contactId: String)
+
+    /** Puts a private contact back in its [getHomeAccount], or else where new contacts go. False when it could not be. */
+    fun makeContactPublic(contactId: String): Boolean
+
+    /** The account a private contact was in before, while it is still on the phone. */
+    fun getHomeAccount(contactId: String): Account?
     fun exportPrivateContacts(uri: Uri)
     fun importPrivateContacts(uri: Uri)
 }

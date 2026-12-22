@@ -5,7 +5,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [PrivateContactEntity::class, NumberTagEntity::class, HiddenCallEntity::class], version = 6, exportSchema = true)
+@Database(entities = [PrivateContactEntity::class, NumberTagEntity::class, HiddenCallEntity::class], version = 7, exportSchema = true)
 abstract class AukDatabase : RoomDatabase() {
     abstract fun privateContactDao(): PrivateContactDao
     abstract fun numberTagDao(): NumberTagDao
@@ -40,6 +40,13 @@ abstract class AukDatabase : RoomDatabase() {
                 override fun migrate(db: SupportSQLiteDatabase) {
                     db.execSQL("ALTER TABLE private_contacts ADD COLUMN isHidden INTEGER NOT NULL DEFAULT 0")
                     db.execSQL("CREATE TABLE IF NOT EXISTS `hidden_calls` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `number` TEXT NOT NULL, `type` INTEGER NOT NULL, `date` INTEGER NOT NULL, `duration` INTEGER NOT NULL, `accountComponent` TEXT, `accountId` TEXT)")
+                }
+            },
+            // Private contacts remember the account they came from.
+            object : Migration(6, 7) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE private_contacts ADD COLUMN homeAccountName TEXT")
+                    db.execSQL("ALTER TABLE private_contacts ADD COLUMN homeAccountType TEXT")
                 }
             }
         )

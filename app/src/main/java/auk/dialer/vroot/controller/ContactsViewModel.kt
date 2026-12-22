@@ -21,7 +21,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.SharingStarted
@@ -93,6 +95,16 @@ class ContactsViewModel(
 
     private val _availableAccounts = MutableStateFlow<List<Account>>(emptyList())
     val availableAccounts = _availableAccounts.asStateFlow()
+
+    private val _writableAccounts = MutableStateFlow<List<Account>>(emptyList())
+
+    /** Those of [availableAccounts] a contact can be put in. */
+    val writableAccounts = _writableAccounts.asStateFlow()
+
+    private val _moveFailed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** A private contact could not be moved out, and still is one. */
+    val moveFailed = _moveFailed.asSharedFlow()
 
     private val _selectedAccount = MutableStateFlow<Account?>(null)
     val selectedAccount = _selectedAccount.asStateFlow()
@@ -253,6 +265,7 @@ class ContactsViewModel(
     fun fetchAccounts() {
         viewModelScope.launch(Dispatchers.IO) {
             _availableAccounts.value = contactsRepo.getAvailableAccounts()
+            _writableAccounts.value = contactsRepo.getWritableAccounts()
         }
     }
 
@@ -401,9 +414,14 @@ class ContactsViewModel(
 
     fun moveContacts(contactIds: List<String>, account: Account?) {
         viewModelScope.launch(Dispatchers.IO) {
-            contactsRepo.moveContacts(contactIds, account?.name, account?.type)
+            if (!contactsRepo.moveContacts(contactIds, account?.name, account?.type)) _moveFailed.emit(Unit)
             fetchContacts()
         }
+    }
+
+    /** The account the private contacts [contactIds] all came from, or null. */
+    suspend fun getHomeAccount(contactIds: List<String>): Account? = withContext(Dispatchers.IO) {
+        contactIds.map(contactsRepo::getHomeAccount).distinct().singleOrNull()
     }
 
     fun setCustomRingtone(contactId: String, ringtoneUri: String?) {
@@ -440,7 +458,7 @@ class ContactsViewModel(
 
     fun makeContactPublic(contactId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            contactsRepo.makeContactPublic(contactId)
+            if (!contactsRepo.makeContactPublic(contactId)) _moveFailed.emit(Unit)
             fetchContacts()
         }
     }

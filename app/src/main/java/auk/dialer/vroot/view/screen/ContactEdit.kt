@@ -88,7 +88,7 @@ fun ContactEditScreen(
     navigator: DestinationsNavigator
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
-    val availableAccounts by contactsVM.availableAccounts.collectAsState()
+    val writableAccounts by contactsVM.writableAccounts.collectAsState()
     val context = LocalContext.current
 
     // Opened from its page, the contact is already loaded in full: the form opens filled, rather than
@@ -134,7 +134,7 @@ fun ContactEditScreen(
     // An account added to the phone since the list was read, still without contacts, is offered too.
     LaunchedEffect(Unit) { contactsVM.fetchAccounts() }
 
-    LaunchedEffect(contactId, availableAccounts) {
+    LaunchedEffect(contactId, writableAccounts) {
         cloudDefaultAccount = contactsVM.getCloudDefaultAccount()
         if (contactId != null && contactId != "0" && contactId != "null") {
             val existing = contactsVM.getFullContactById(contactId)
@@ -165,7 +165,7 @@ fun ContactEditScreen(
             if (selectedAccount == null) {
                 selectedAccount = listOfNotNull(contactsVM.getLastUsedAccount(), cloudDefaultAccount)
                     .firstNotNullOfOrNull { preferred ->
-                        availableAccounts.find { it.name == preferred.name && it.type == preferred.type }
+                        writableAccounts.find { it.name == preferred.name && it.type == preferred.type }
                     }
             }
 
@@ -372,8 +372,8 @@ fun ContactEditScreen(
 
                 // The contact's own account stays offered even when it is not one new contacts can use
                 // (a phone maker's own account): editing must not quietly move the contact out of it.
-                val pickerAccounts = remember(availableAccounts, loadedContact) {
-                    (availableAccounts + listOfNotNull(loadedContact?.account())).distinct()
+                val pickerAccounts = remember(writableAccounts, loadedContact) {
+                    (writableAccounts + listOfNotNull(loadedContact?.account())).distinct()
                 }
                 val privacy = LocalPrivacyMask.current
                 val accountOptions = remember(pickerAccounts, privateTitle, localTitle, localDesc, privacy) {

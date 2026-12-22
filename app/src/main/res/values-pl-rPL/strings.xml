@@ -104,6 +104,7 @@
     <string name="content_desc_dialpad">Klawiatura numeryczna</string>
     <!-- Contacts list -->
     <string name="contact_filter_private">Prywatne</string>
+    <string name="contact_move_failed">Nie przeniesiono kontaktu: nadal jest w kontaktach prywatnych</string>
     <string name="contact_move_to_storage">Przenieś do pamięci</string>
     <string name="contact_move_private_storage_title">Prywatna pamięć</string>
     <string name="contact_move_private_storage_supporting">Pamięć tylko dla aplikacji</string>

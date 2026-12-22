@@ -100,6 +100,7 @@
     <string name="content_desc_dialpad">Tastenfeld</string>
     <!-- Contacts list -->
     <string name="contact_filter_private">Privat</string>
+    <string name="contact_move_failed">Kontakt nicht verschoben: Er befindet sich weiterhin in den privaten Kontakten</string>
     <string name="contact_move_to_storage">In den Speicher verschieben</string>
     <string name="contact_move_private_storage_title">Privater Speicher</string>
     <string name="contact_move_private_storage_supporting">App-spezifischer Speicher</string>

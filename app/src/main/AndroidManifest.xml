@@ -58,6 +58,10 @@
         <package android:name="com.google.android.apps.meetings" />
         <package android:name="us.zoom.videomeetings" />
         <package android:name="org.telegram.messenger" />
+        <!-- The apps that hold contacts, to tell which of their accounts take new ones. -->
+        <intent>
+            <action android:name="android.content.SyncAdapter" />
+        </intent>
         <!-- The phone's own visual voicemail, asked to download a message's audio. -->
         <intent>
             <action android:name="android.intent.action.FETCH_VOICEMAIL" />

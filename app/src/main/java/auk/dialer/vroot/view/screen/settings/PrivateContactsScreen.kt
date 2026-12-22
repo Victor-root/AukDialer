@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
+import android.accounts.Account
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.CallLogViewModel
 import auk.dialer.vroot.controller.ContactsViewModel
+import auk.dialer.vroot.controller.util.ContactUtils
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.makeCall
 import auk.dialer.vroot.controller.util.matchesSearch
@@ -60,6 +62,7 @@ import com.ramcosta.composedestinations.generated.destinations.ContactSelectionS
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.ramcosta.composedestinations.result.NavResult
 import com.ramcosta.composedestinations.result.ResultRecipient
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 
@@ -77,7 +80,7 @@ fun PrivateContactsScreen(
     val contactPage = rememberContactPageOpener(navigator)
     val allContacts by viewModel.allContacts.collectAsState()
     val privateContacts by viewModel.privateContacts.collectAsState()
-    val availableAccounts by viewModel.availableAccounts.collectAsState()
+    val writableAccounts by viewModel.writableAccounts.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
 
     // Hidden contacts are kept behind the phone's own lock.
@@ -100,7 +103,16 @@ fun PrivateContactsScreen(
             }
         )
     }
-    var targetContactsToMove by remember { mutableStateOf<List<Contact>>(emptyList()) }
+    val scope = rememberCoroutineScope()
+    var pendingMove by remember { mutableStateOf<PendingMove?>(null) }
+    val askWhereToMove = { contacts: List<Contact> ->
+        scope.launch {
+            val ids = contacts.map { it.id }
+            pendingMove = PendingMove(ids, viewModel.getHomeAccount(ids), viewModel.getCloudDefaultAccount())
+        }
+        Unit
+    }
+    LaunchedEffect(Unit) { viewModel.fetchAccounts() }
 
     val isSelecting = selectedContactIds.isNotEmpty()
     BackHandler(enabled = isSelecting) { selectedContactIds = emptySet() }
@@ -171,7 +183,7 @@ fun PrivateContactsScreen(
                             Icon(Icons.Outlined.VisibilityOff, stringResource(R.string.action_hide))
                         }
                     }
-                    IconButton(onClick = { targetContactsToMove = selectedContacts }) {
+                    IconButton(onClick = { askWhereToMove(selectedContacts) }) {
                         Icon(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.contact_move_to_public_storage))
                     }
                     IconButton(onClick = { pendingDeletion = selectedContactIds.toList() }) {
@@ -275,7 +287,7 @@ fun PrivateContactsScreen(
                                 onLongClick = toggleSelection,
                                 onCall = { contact.phoneNumbers.firstOrNull()?.let { num -> makeCall(context, num) } },
                                 onToggleHidden = { viewModel.setContactsHidden(listOf(contact.id), !contact.isHidden) },
-                                onMove = { targetContactsToMove = listOf(contact) },
+                                onMove = { askWhereToMove(listOf(contact)) },
                                 onEdit = { navigator.navigate(ContactEditScreenDestination(contactId = contact.id)) },
                                 onDelete = { pendingDeletion = listOf(contact.id) }
                             )
@@ -288,35 +300,38 @@ fun PrivateContactsScreen(
         }
     }
 
-    if (targetContactsToMove.isNotEmpty()) {
-        val publicLabel = stringResource(R.string.contact_move_to_public_storage)
-        val publicDesc = stringResource(R.string.contact_visible_to_other_apps)
+    pendingMove?.let { move ->
         val privacy = LocalPrivacyMask.current
-        val storageOptions = remember(availableAccounts, publicLabel, privacy) {
-            listOf("public" to Pair(publicLabel, publicDesc)) +
-                availableAccounts.map { acc -> acc.name to Pair(privacy.text(acc.name), acc.type) }
-        }
         AukSelectionDialog(
-            onDismissRequest = { targetContactsToMove = emptyList() },
-            title = publicLabel,
+            onDismissRequest = { pendingMove = null },
+            title = stringResource(R.string.contact_move_to_public_storage),
             icon = Icons.AutoMirrored.Outlined.DriveFileMove,
-            items = storageOptions,
-            itemLabel = { option -> option.second.first },
-            itemSupporting = { option -> option.second.second },
-            itemIcon = { option -> if (option.first == "public") Icons.Outlined.PhoneAndroid else Icons.Outlined.Cloud },
-            onItemSelected = { selected ->
-                val ids = targetContactsToMove.map { contact -> contact.id }
-                if (selected.first == "public") {
-                    ids.forEach { id -> viewModel.makeContactPublic(id) }
-                } else {
-                    availableAccounts.find { acc -> acc.name == selected.first }?.let { viewModel.moveContacts(ids, it) }
+            // Null is the phone's own memory.
+            items = listOf<Account?>(null) + writableAccounts,
+            itemLabel = { account ->
+                if (account == null) context.getString(R.string.label_local_memory)
+                else ContactUtils.getAccountTitle(context, account, privacy)
+            },
+            itemSupporting = { account ->
+                when {
+                    account != null -> ContactUtils.getAccountSubtitle(context, account, privacy).orEmpty()
+                    move.cloudDefault != null -> context.getString(R.string.contact_edit_local_memory_unavailable)
+                    else -> context.getString(R.string.contact_move_local_memory_supporting)
                 }
+            },
+            itemIcon = { account -> account?.let(ContactUtils::getAccountIcon) ?: Icons.Outlined.PhoneAndroid },
+            isEnabled = { account -> account != null || move.cloudDefault == null },
+            isSelected = { account -> account != null && account == move.home },
+            onItemSelected = { account ->
+                viewModel.moveContacts(move.contactIds, account)
                 selectedContactIds = emptySet()
-                targetContactsToMove = emptyList()
             }
         )
     }
 }
+
+/** Private contacts about to leave: the account they came from is shown as the one to pick. */
+private class PendingMove(val contactIds: List<String>, val home: Account?, val cloudDefault: Account?)
 
 @Composable
 private fun PrivateContactsHeader(

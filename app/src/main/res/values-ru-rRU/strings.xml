@@ -104,6 +104,7 @@
     <string name="content_desc_dialpad">Клавиатура</string>
     <!-- Contacts list -->
     <string name="contact_filter_private">Личный</string>
+    <string name="contact_move_failed">Контакт не перемещён: он по-прежнему в личных контактах</string>
     <string name="contact_move_to_storage">Переместить в хранилище</string>
     <string name="contact_move_private_storage_title">Личное хранилище</string>
     <string name="contact_move_private_storage_supporting">Хранилище приложения</string>

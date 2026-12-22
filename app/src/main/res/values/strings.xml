@@ -165,6 +165,7 @@
 
     <!-- Contacts list -->
     <string name="contact_filter_private">Private</string>
+    <string name="contact_move_failed">Contact not moved: it is still in the private contacts</string>
     <string name="contact_move_to_storage">Move to storage</string>
     <string name="contact_move_private_storage_title">Private storage</string>
     <string name="contact_move_private_storage_supporting">App-only storage</string>

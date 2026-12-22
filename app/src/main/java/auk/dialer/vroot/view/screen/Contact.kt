@@ -131,7 +131,7 @@ fun ContactScreenContent(
         }
     }
 
-    val availableAccounts by contactsVM.availableAccounts.collectAsState()
+    val writableAccounts by contactsVM.writableAccounts.collectAsState()
     val isSelecting = selectedIds.isNotEmpty()
     val batchActionBar: @Composable () -> Unit = {
         BatchActionBar(
@@ -146,13 +146,13 @@ fun ContactScreenContent(
                 selectedIds.forEach { contactsVM.makeContactPrivate(it) }
                 selectedIds = emptySet()
             },
-            availableAccounts = availableAccounts
+            writableAccounts = writableAccounts
         )
     }
 
     val filterBar: @Composable () -> Unit = { AccountFilterBar(contactsVM) }
 
-    LaunchedEffect(isSelecting, selectedIds.size, availableAccounts) {
+    LaunchedEffect(isSelecting, selectedIds.size, writableAccounts) {
         onSelectionStateChange?.invoke(isSelecting, if (isSelecting) batchActionBar else null)
     }
 
@@ -307,7 +307,7 @@ fun BatchActionBar(
     onDelete: () -> Unit,
     onMove: (Account?) -> Unit,
     onMoveToPrivate: () -> Unit,
-    availableAccounts: List<Account>
+    writableAccounts: List<Account>
 ) {
     var showMoveDialog by remember { mutableStateOf(false) }
 
@@ -411,7 +411,7 @@ fun BatchActionBar(
                 }
             }
 
-            availableAccounts.forEachIndexed { index, account ->
+            writableAccounts.forEachIndexed { index, account ->
                 Surface(
                     onClick = {
                         onMove(account)

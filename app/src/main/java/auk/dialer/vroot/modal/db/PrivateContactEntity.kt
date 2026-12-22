@@ -33,7 +33,10 @@ data class PrivateContactEntity(
     val customRingtone: String? = null,
     val notes: String? = null,
     // Shown nowhere but on the private contacts page: elsewhere the contact's number stands alone.
-    @ColumnInfo(defaultValue = "0") val isHidden: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isHidden: Boolean = false,
+    // The account it was in before it was made private, and goes back to. Null: none, or not known.
+    val homeAccountName: String? = null,
+    val homeAccountType: String? = null
 ) {
     fun toContact(): Contact {
         val phones = decodeEntries(phoneNumbersJson) { PhoneNumberEntry(it) }

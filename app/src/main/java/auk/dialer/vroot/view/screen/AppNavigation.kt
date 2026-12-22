@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
@@ -23,6 +24,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import android.widget.Toast
+import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.ContactsViewModel
 import auk.dialer.vroot.controller.util.PerfLog
 import auk.dialer.vroot.view.components.LocalSettingsTarget
 import auk.dialer.vroot.view.components.SettingsTarget
@@ -33,6 +37,7 @@ import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
 import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
+import org.koin.compose.viewmodel.koinActivityViewModel
 
 /**
  * The navigation, with the main screen under it instead of in it. The main screen is the heaviest to
@@ -62,6 +67,15 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
     // Kept built, the main screen would also keep the keyboard of its search open over the screen that comes.
     val focusManager = LocalFocusManager.current
     LaunchedEffect(onMain) { if (!onMain) focusManager.clearFocus() }
+
+    // Told from here: the screen the contact was moved from may have been left since.
+    val context = LocalContext.current
+    val contactsViewModel: ContactsViewModel = koinActivityViewModel()
+    LaunchedEffect(contactsViewModel) {
+        contactsViewModel.moveFailed.collect {
+            Toast.makeText(context, R.string.contact_move_failed, Toast.LENGTH_LONG).show()
+        }
+    }
 
     val screenBackdrop = rememberScreenBackdrop(enabled = rememberGlassEnabled())
     Box(
