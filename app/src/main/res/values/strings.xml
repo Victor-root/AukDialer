@@ -106,6 +106,7 @@
     <string name="onboarding_essentials_allow">Allow</string>
     <string name="onboarding_essentials_background">Background activity</string>
     <string name="onboarding_essentials_background_supporting">So that no call is missed, even with the phone locked</string>
+    <string name="background_activity_how_to">On the page that opens, tap the blinking row, then allow background activity.</string>
     <string name="onboarding_essentials_done">Done</string>
     <string name="onboarding_colors_title">Your colors</string>
     <string name="onboarding_colors_description">Pick the app’s color: the preview shows it at once.</string>

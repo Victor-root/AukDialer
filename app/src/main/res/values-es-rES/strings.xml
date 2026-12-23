@@ -103,6 +103,7 @@
     <string name="onboarding_essentials_allow">Permitir</string>
     <string name="onboarding_essentials_background">Actividad en segundo plano</string>
     <string name="onboarding_essentials_background_supporting">Para no perder ninguna llamada, incluso con el teléfono bloqueado</string>
+    <string name="background_activity_how_to">En la página que se abre, toque la fila que parpadea y permita la actividad en segundo plano.</string>
     <string name="onboarding_essentials_done">Listo</string>
     <string name="onboarding_colors_title">Sus colores</string>
     <string name="onboarding_colors_description">Elija el color de la aplicación: la vista previa lo muestra al instante.</string>

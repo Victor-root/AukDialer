@@ -105,6 +105,7 @@
     <string name="onboarding_essentials_allow">Разрешить</string>
     <string name="onboarding_essentials_background">Работа в фоновом режиме</string>
     <string name="onboarding_essentials_background_supporting">Чтобы не пропускать звонки, даже когда телефон заблокирован</string>
+    <string name="background_activity_how_to">На открывшейся странице нажмите мигающую строку, затем разрешите работу в фоновом режиме.</string>
     <string name="onboarding_essentials_done">Готово</string>
     <string name="onboarding_colors_title">Цвета</string>
     <string name="onboarding_colors_description">Выберите цвет приложения: предпросмотр сразу его покажет.</string>

@@ -4,7 +4,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.runtime.Composable
@@ -22,9 +21,9 @@ import auk.dialer.vroot.controller.util.getDefaultDialerIntent
 import auk.dialer.vroot.controller.util.hasEssentialPermissions
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.util.isUnrestrictedInBackground
-import auk.dialer.vroot.controller.util.requestUnrestrictedInBackground
 import auk.dialer.vroot.view.components.AukDivider
 import auk.dialer.vroot.view.components.AukExpressiveCard
+import auk.dialer.vroot.view.components.BackgroundActivityListItem
 import auk.dialer.vroot.view.components.RequirementListItem
 
 /** Being the phone app, and the permissions a phone app needs: without them nothing else works. */
@@ -67,12 +66,6 @@ internal fun EssentialsPage() {
             onRequest = { permissionRequest.launch(ESSENTIAL_PERMISSIONS) }
         )
         AukDivider(Modifier.padding(horizontal = 16.dp))
-        RequirementListItem(
-            icon = Icons.Outlined.BatteryChargingFull,
-            title = R.string.onboarding_essentials_background,
-            supporting = R.string.onboarding_essentials_background_supporting,
-            done = runsInBackground,
-            onRequest = { requestUnrestrictedInBackground(context) }
-        )
+        BackgroundActivityListItem(R.string.onboarding_essentials_background_supporting, done = runsInBackground)
     }
 }

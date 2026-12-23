@@ -105,6 +105,7 @@
     <string name="onboarding_essentials_allow">Zezwól</string>
     <string name="onboarding_essentials_background">Aktywność w tle</string>
     <string name="onboarding_essentials_background_supporting">Aby nie przegapić żadnego połączenia, nawet przy zablokowanym telefonie</string>
+    <string name="background_activity_how_to">Na otwartej stronie proszę dotknąć migającego wiersza, a następnie zezwolić na aktywność w tle.</string>
     <string name="onboarding_essentials_done">Gotowe</string>
     <string name="onboarding_colors_title">Kolory</string>
     <string name="onboarding_colors_description">Wybierz kolor aplikacji: podgląd pokazuje go od razu.</string>

@@ -104,6 +104,7 @@
     <string name="onboarding_essentials_allow">Autoriser</string>
     <string name="onboarding_essentials_background">Activité en arrière-plan</string>
     <string name="onboarding_essentials_background_supporting">Pour ne manquer aucun appel, même téléphone verrouillé</string>
+    <string name="background_activity_how_to">Sur la page qui s’ouvre, appuyez sur la ligne qui clignote, puis autorisez l’activité en arrière-plan.</string>
     <string name="onboarding_essentials_done">Fait</string>
     <string name="onboarding_colors_title">Vos couleurs</string>
     <string name="onboarding_colors_description">Choisissez la couleur de l’app : l’aperçu la montre aussitôt.</string>

@@ -62,6 +62,8 @@
         <package android:name="com.google.android.apps.meetings" />
         <package android:name="us.zoom.videomeetings" />
         <package android:name="org.telegram.messenger" />
+        <!-- Tells the phones whose background activity is decided on a page of their own. -->
+        <package android:name="com.oplus.battery" />
         <!-- The apps that hold contacts, to tell which of their accounts take new ones. -->
         <intent>
             <action android:name="android.content.SyncAdapter" />

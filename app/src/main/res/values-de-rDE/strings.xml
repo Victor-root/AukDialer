@@ -103,6 +103,7 @@
     <string name="onboarding_essentials_allow">Zulassen</string>
     <string name="onboarding_essentials_background">Hintergrundaktivität</string>
     <string name="onboarding_essentials_background_supporting">Damit kein Anruf verpasst wird, auch bei gesperrtem Telefon</string>
+    <string name="background_activity_how_to">Tippen Sie auf der geöffneten Seite auf die blinkende Zeile und erlauben Sie dann die Hintergrundaktivität.</string>
     <string name="onboarding_essentials_done">Erledigt</string>
     <string name="onboarding_colors_title">Ihre Farben</string>
     <string name="onboarding_colors_description">Wählen Sie die Farbe der App: Die Vorschau zeigt sie sofort.</string>
