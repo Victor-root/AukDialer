@@ -19,6 +19,7 @@ import android.net.Uri
 import android.provider.BlockedNumberContract
 import android.provider.Settings
 import android.os.Bundle
+import android.os.PowerManager
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.Connection
@@ -117,6 +118,8 @@ class CallService : InCallService() {
         private const val NOTIFICATION_PHOTO_SIZE = 256
         private const val NOTIFICATION_ID = 101
         private const val CALL_SCREEN_START_TIMEOUT_MS = 1500L
+        private const val SCREEN_WAKE_CHECK_MS = 400L
+        private const val SCREEN_WAKE_MS = 3000L
 
         // Android's own names for the network's notice that an incoming call was forwarded: its public
         // API gives the forwarded numbers (Connection.EXTRA_LAST_FORWARDED_NUMBER) but not this notice.
@@ -660,6 +663,26 @@ class CallService : InCallService() {
             updateNotification(call)
         } else {
             openCallScreen(call)
+            if (call.details.state == Call.STATE_RINGING) wakeScreenIfAsleep(call)
+        }
+    }
+
+    /**
+     * The call screen lights the screen as it opens. Some phones (Honor, over the always-on display)
+     * open it and stay asleep all the same: the call then rang unseen.
+     */
+    private fun wakeScreenIfAsleep(call: Call) {
+        val power = getSystemService(PowerManager::class.java)
+        if (power.isInteractive) return
+        serviceScope.launch {
+            delay(SCREEN_WAKE_CHECK_MS)
+            if (power.isInteractive || call.details.state != Call.STATE_RINGING) return@launch
+            DebugCallTrace.add("app: the screen is still asleep, waking it")
+            // The flag for an activity to do it, FLAG_TURN_SCREEN_ON, is the very one left unheeded.
+            @Suppress("DEPRECATION")
+            power.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "AukDialer::IncomingCall")
+                .acquire(SCREEN_WAKE_MS)
+            DebugCallTrace.add("app: screen asked to wake")
         }
     }
 
