@@ -3,7 +3,6 @@ package auk.dialer.vroot.view.components
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -18,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.hasOplusBatteryPage
@@ -59,9 +59,10 @@ fun RequirementListItem(
 @Composable
 fun BackgroundActivityListItem(@StringRes supporting: Int, done: Boolean) {
     val context = LocalContext.current
+    val icon = ImageVector.vectorResource(R.drawable.ic_background_activity)
     var showSteps by remember { mutableStateOf(false) }
     RequirementListItem(
-        icon = Icons.Outlined.BatteryChargingFull,
+        icon = icon,
         title = R.string.onboarding_essentials_background,
         supporting = supporting,
         done = done,
@@ -71,7 +72,7 @@ fun BackgroundActivityListItem(@StringRes supporting: Int, done: Boolean) {
         AukDialog(
             onDismissRequest = { showSteps = false },
             title = stringResource(R.string.onboarding_essentials_background),
-            icon = Icons.Outlined.BatteryChargingFull,
+            icon = icon,
             supportingText = stringResource(R.string.background_activity_how_to),
             confirmAction = AukDialogAction(stringResource(R.string.contact_save_open_settings), {
                 showSteps = false
