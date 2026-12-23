@@ -58,8 +58,6 @@ fun SettingsScreen(
     val prefs = koinInject<PreferenceManager>()
     var screenshotMode by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, false)) }
     var debugCall by remember { mutableStateOf(DebugCallScenario.load(prefs)) }
-    var showBatteryPages by remember { mutableStateOf(false) }
-    if (BuildConfig.DEBUG_TOOLS && showBatteryPages) DebugBatteryPagesDialog(onDismissRequest = { showBatteryPages = false })
     fun setDebugCall(scenario: DebugCallScenario) {
         debugCall = scenario
         scenario.save(prefs)
@@ -261,12 +259,6 @@ fun SettingsScreen(
                                     supporting = stringResource(R.string.settings_debug_notifications_supporting),
                                     leadingIcon = Icons.Outlined.Notifications,
                                     onClick = { DebugCallSimulator.showNotifications(context, prefs) }
-                                )
-                                AukListItem(
-                                    headline = stringResource(R.string.settings_debug_battery_pages),
-                                    supporting = stringResource(R.string.settings_debug_battery_pages_supporting),
-                                    leadingIcon = Icons.Outlined.BatteryChargingFull,
-                                    onClick = { showBatteryPages = true }
                                 )
                                 if (DebugCallTrace.text.isNotEmpty()) {
                                     AukListItem(

@@ -367,9 +367,6 @@
     <string name="settings_debug_simulate_call_supporting">Teste l’écran d’appel sans passer un vrai appel (versions de test uniquement)</string>
     <string name="settings_debug_notifications">Afficher les notifications</string>
     <string name="settings_debug_notifications_supporting">Un appel manqué, un appel bloqué et un message vocal</string>
-    <string name="settings_debug_battery_pages">Raccourcis vers la page de batterie</string>
-    <string name="settings_debug_battery_pages_supporting">Essaie chaque moyen connu d’ouvrir la page qui autorise l’activité en arrière-plan</string>
-    <string name="settings_debug_battery_pages_copy">Copier les résultats</string>
     <string name="settings_debug_call_trace">Copier le journal des derniers faux appels</string>
     <string name="settings_debug_call_trace_supporting">Ce qui s’est passé depuis chaque demande d’appel, sans nom ni numéro</string>
     <!-- Settings > Interface -->

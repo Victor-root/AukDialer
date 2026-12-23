@@ -381,9 +381,6 @@
     <string name="settings_debug_simulate_call_supporting">Test the call screen without placing a real call (debug builds only)</string>
     <string name="settings_debug_notifications">Show the notifications</string>
     <string name="settings_debug_notifications_supporting">A missed call, a blocked call and a voice message</string>
-    <string name="settings_debug_battery_pages">Battery page shortcuts</string>
-    <string name="settings_debug_battery_pages_supporting">Tries each known way to open the page that allows background activity</string>
-    <string name="settings_debug_battery_pages_copy">Copy results</string>
     <string name="settings_debug_call_trace">Copy the log of the last fake calls</string>
     <string name="settings_debug_call_trace_supporting">What happened from the moment each was asked for, without any name or number</string>
 
