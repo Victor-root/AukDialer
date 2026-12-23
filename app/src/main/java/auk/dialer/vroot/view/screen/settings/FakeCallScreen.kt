@@ -45,6 +45,8 @@ import auk.dialer.vroot.controller.fakecall.FakeCalls
 import auk.dialer.vroot.controller.fakecall.VolumeButtonsService
 import auk.dialer.vroot.controller.fakecall.VolumeGesture
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.isUnrestrictedInBackground
+import auk.dialer.vroot.controller.util.requestUnrestrictedInBackground
 import auk.dialer.vroot.view.components.AukDialog
 import auk.dialer.vroot.view.components.AukDialogAction
 import auk.dialer.vroot.view.components.AukExpressiveCard
@@ -54,6 +56,7 @@ import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.view.components.LocalPrivacyMask
+import auk.dialer.vroot.view.components.RequirementListItem
 import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
@@ -95,8 +98,10 @@ fun FakeCallScreen(
 
     // Changed in Android's own settings, so looked at again on coming back from there.
     var gestureReady by remember { mutableStateOf(true) }
+    var runsInBackground by remember { mutableStateOf(isUnrestrictedInBackground(context)) }
     LifecycleResumeEffect(gesture) {
         gestureReady = isReady(context, gesture)
+        runsInBackground = isUnrestrictedInBackground(context)
         onPauseOrDispose { }
     }
     var launcherShortcut by remember { mutableStateOf(FakeCallLauncherShortcut.isOn(context)) }
@@ -198,6 +203,16 @@ fun FakeCallScreen(
                         leadingIcon = if (scheduledAt == null) Icons.Outlined.PhoneInTalk else Icons.Outlined.Close,
                         onClick = { if (scheduledAt == null) fakeCalls.start() else fakeCalls.cancel() }
                     )
+                    if (!runsInBackground) {
+                        RowDivider()
+                        RequirementListItem(
+                            icon = Icons.Outlined.BatteryChargingFull,
+                            title = R.string.onboarding_essentials_background,
+                            supporting = R.string.fake_call_background,
+                            done = false,
+                            onRequest = { requestUnrestrictedInBackground(context) }
+                        )
+                    }
                 }
             }
 

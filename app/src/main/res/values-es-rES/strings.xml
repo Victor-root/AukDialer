@@ -102,8 +102,7 @@
     <string name="onboarding_essentials_permissions_supporting">Contactos, historial de llamadas y notificaciones</string>
     <string name="onboarding_essentials_allow">Permitir</string>
     <string name="onboarding_essentials_background">Actividad en segundo plano</string>
-    <string name="onboarding_essentials_background_supporting">Para no perder ninguna llamada: en Uso de la batería, permita la actividad en segundo plano</string>
-    <string name="onboarding_essentials_open">Abrir</string>
+    <string name="onboarding_essentials_background_supporting">Para no perder ninguna llamada, incluso con el teléfono bloqueado</string>
     <string name="onboarding_essentials_done">Listo</string>
     <string name="onboarding_colors_title">Sus colores</string>
     <string name="onboarding_colors_description">Elija el color de la aplicación: la vista previa lo muestra al instante.</string>
@@ -904,6 +903,7 @@
     <string name="fake_call_cancel">Cancelar la llamada falsa</string>
     <string name="fake_call_planned">Sonará a las %1$s</string>
     <string name="fake_call_reminder">Recordatorio a las %1$s</string>
+    <string name="fake_call_background">Sin ella, la llamada no suena en algunos teléfonos bloqueados</string>
     <string name="fake_call_shortcuts">Inicio discreto</string>
     <string name="fake_call_gesture">Botones de volumen</string>
     <string name="fake_call_gesture_hint">Un gesto que inicia la llamada falsa, incluso desde otra aplicación</string>

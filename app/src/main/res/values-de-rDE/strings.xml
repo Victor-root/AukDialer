@@ -102,8 +102,7 @@
     <string name="onboarding_essentials_permissions_supporting">Kontakte, Anrufliste und Benachrichtigungen</string>
     <string name="onboarding_essentials_allow">Zulassen</string>
     <string name="onboarding_essentials_background">Hintergrundaktivität</string>
-    <string name="onboarding_essentials_background_supporting">Damit kein Anruf verpasst wird: Hintergrundaktivität unter „Akkunutzung“ zulassen</string>
-    <string name="onboarding_essentials_open">Öffnen</string>
+    <string name="onboarding_essentials_background_supporting">Damit kein Anruf verpasst wird, auch bei gesperrtem Telefon</string>
     <string name="onboarding_essentials_done">Erledigt</string>
     <string name="onboarding_colors_title">Ihre Farben</string>
     <string name="onboarding_colors_description">Wählen Sie die Farbe der App: Die Vorschau zeigt sie sofort.</string>
@@ -888,6 +887,7 @@
     <string name="fake_call_cancel">Fingierten Anruf abbrechen</string>
     <string name="fake_call_planned">Klingelt um %1$s</string>
     <string name="fake_call_reminder">Erinnerung um %1$s</string>
+    <string name="fake_call_background">Ohne sie klingelt der Anruf auf manchen gesperrten Telefonen nicht</string>
     <string name="fake_call_shortcuts">Unauffällig starten</string>
     <string name="fake_call_gesture">Lautstärketasten</string>
     <string name="fake_call_gesture_hint">Eine Geste, die den fingierten Anruf startet, auch aus einer anderen App</string>

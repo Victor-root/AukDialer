@@ -105,8 +105,7 @@
     <string name="onboarding_essentials_permissions_supporting">Contacts, call history and notifications</string>
     <string name="onboarding_essentials_allow">Allow</string>
     <string name="onboarding_essentials_background">Background activity</string>
-    <string name="onboarding_essentials_background_supporting">So that no call is missed: in Battery usage, allow background activity</string>
-    <string name="onboarding_essentials_open">Open</string>
+    <string name="onboarding_essentials_background_supporting">So that no call is missed, even with the phone locked</string>
     <string name="onboarding_essentials_done">Done</string>
     <string name="onboarding_colors_title">Your colors</string>
     <string name="onboarding_colors_description">Pick the app’s color: the preview shows it at once.</string>
@@ -961,6 +960,7 @@
     <string name="fake_call_cancel">Cancel the fake call</string>
     <string name="fake_call_planned">Rings at %1$s</string>
     <string name="fake_call_reminder">Reminder at %1$s</string>
+    <string name="fake_call_background">Without it, some phones keep the call from ringing once locked</string>
     <string name="fake_call_shortcuts">Start it discreetly</string>
     <string name="fake_call_gesture">Volume buttons</string>
     <string name="fake_call_gesture_hint">A gesture that starts the fake call, even from another app</string>

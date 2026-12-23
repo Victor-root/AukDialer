@@ -103,8 +103,7 @@
     <string name="onboarding_essentials_permissions_supporting">Contacts, historique des appels et notifications</string>
     <string name="onboarding_essentials_allow">Autoriser</string>
     <string name="onboarding_essentials_background">Activité en arrière-plan</string>
-    <string name="onboarding_essentials_background_supporting">Pour ne manquer aucun appel : dans Utilisation de la batterie, autorisez l’activité en arrière-plan</string>
-    <string name="onboarding_essentials_open">Ouvrir</string>
+    <string name="onboarding_essentials_background_supporting">Pour ne manquer aucun appel, même téléphone verrouillé</string>
     <string name="onboarding_essentials_done">Fait</string>
     <string name="onboarding_colors_title">Vos couleurs</string>
     <string name="onboarding_colors_description">Choisissez la couleur de l’app : l’aperçu la montre aussitôt.</string>
@@ -932,6 +931,7 @@
     <string name="fake_call_cancel">Annuler le faux appel</string>
     <string name="fake_call_planned">Sonnera à %1$s</string>
     <string name="fake_call_reminder">Rappel à %1$s</string>
+    <string name="fake_call_background">Sans elle, l’appel ne sonne pas sur certains téléphones verrouillés</string>
     <string name="fake_call_shortcuts">Lancement discret</string>
     <string name="fake_call_gesture">Boutons de volume</string>
     <string name="fake_call_gesture_hint">Un geste qui lance le faux appel, même depuis une autre application</string>

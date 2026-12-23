@@ -104,8 +104,7 @@
     <string name="onboarding_essentials_permissions_supporting">Контакты, история вызовов и уведомления</string>
     <string name="onboarding_essentials_allow">Разрешить</string>
     <string name="onboarding_essentials_background">Работа в фоновом режиме</string>
-    <string name="onboarding_essentials_background_supporting">Чтобы не пропускать звонки: в разделе «Расход заряда» разрешите работу в фоновом режиме</string>
-    <string name="onboarding_essentials_open">Открыть</string>
+    <string name="onboarding_essentials_background_supporting">Чтобы не пропускать звонки, даже когда телефон заблокирован</string>
     <string name="onboarding_essentials_done">Готово</string>
     <string name="onboarding_colors_title">Цвета</string>
     <string name="onboarding_colors_description">Выберите цвет приложения: предпросмотр сразу его покажет.</string>
@@ -916,6 +915,7 @@
     <string name="fake_call_cancel">Отменить ложный звонок</string>
     <string name="fake_call_planned">Звонок в %1$s</string>
     <string name="fake_call_reminder">Напоминание в %1$s</string>
+    <string name="fake_call_background">Без неё на некоторых заблокированных телефонах звонок не прозвучит</string>
     <string name="fake_call_shortcuts">Незаметный запуск</string>
     <string name="fake_call_gesture">Кнопки громкости</string>
     <string name="fake_call_gesture_hint">Жест, запускающий ложный звонок даже из другого приложения</string>

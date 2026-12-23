@@ -30,6 +30,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Asked by Android 14 of an app that wakes the screen with a wake lock, as an incoming call may. -->
     <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
+    <!-- Android's dialog to let the app run in the background, for phones that put it to sleep. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- A fake call rings at the time the user set. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
