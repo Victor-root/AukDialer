@@ -36,6 +36,11 @@ class FakeCallConnectionService : ConnectionService() {
         setRinging()
     }
 
+    override fun onCreateIncomingConnectionFailed(connectionManagerPhoneAccount: PhoneAccountHandle?, request: ConnectionRequest?) {
+        super.onCreateIncomingConnectionFailed(connectionManagerPhoneAccount, request)
+        DebugCallTrace.add("line: call refused by Telecom")
+    }
+
     /**
      * Android 17 binds a second time while a call is answered and lets go 5 seconds later, on which
      * the default ends every call. They end with the service instead, once nothing is bound to it.

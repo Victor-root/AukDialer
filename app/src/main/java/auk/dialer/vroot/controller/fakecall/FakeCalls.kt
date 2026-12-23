@@ -36,10 +36,11 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
     val callerNumber: String get() = prefs.getString(PreferenceManager.KEY_FAKE_CALL_NUMBER, null).orEmpty()
     val delaySeconds: Int get() = prefs.getInt(PreferenceManager.KEY_FAKE_CALL_DELAY, DEFAULT_DELAY_SECONDS)
 
+    /** When the call that has not rung yet was to ring, in the clock's time, be it in the past. */
+    val askedAt: Long? get() = prefs.getString(PreferenceManager.KEY_FAKE_CALL_AT, null)?.toLongOrNull()
+
     /** When the call waited for rings, in the clock's time, or null when none is. */
-    val scheduledAt: Long?
-        get() = prefs.getString(PreferenceManager.KEY_FAKE_CALL_AT, null)?.toLongOrNull()
-            ?.takeIf { it > System.currentTimeMillis() }
+    val scheduledAt: Long? get() = askedAt?.takeIf { it > System.currentTimeMillis() }
 
     /** Has the call ring after the chosen delay, in place of one already waited for. */
     fun start() {
@@ -50,6 +51,7 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
         }
         cancel()
         if (delaySeconds <= 0) {
+            DebugCallTrace.start(context, prefs, TRACE_KIND)
             ring()
             return
         }
@@ -61,19 +63,27 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarmIntent())
         }
         setScheduledAt(at)
+        DebugCallTrace.start(context, prefs, TRACE_KIND, at)
         acknowledge()
     }
 
     fun cancel() {
         context.getSystemService(AlarmManager::class.java).cancel(alarmIntent())
+        if (askedAt != null) {
+            DebugCallTrace.add("app: called off")
+            DebugCallTrace.end()
+        }
         setScheduledAt(null)
     }
 
     /** Has the call ring now. Not over a call under way, which it would put on hold. */
     fun ring() {
+        askedAt?.let { DebugCallTrace.add("alarm: came ${DebugCallTrace.seconds(System.currentTimeMillis() - it)} late") }
         setScheduledAt(null)
-        if (isInCall()) return
-        DebugCallTrace.start(context, prefs, "Fake call")
+        if (isInCall()) {
+            DebugCallTrace.add("app: a call is under way, no fake one")
+            return
+        }
         try {
             val telecom = context.getSystemService(TelecomManager::class.java)
             val line = PhoneAccountHandle(lineComponent(context), LINE_ID)
@@ -87,7 +97,9 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
                 extras.putParcelable(TelecomManager.EXTRA_INCOMING_CALL_ADDRESS, Uri.fromParts("tel", it, null))
             }
             telecom.addNewIncomingCall(line, extras)
+            DebugCallTrace.add("app: Telecom told of the call")
         } catch (e: SecurityException) {
+            DebugCallTrace.add("app: refused by Telecom, $e")
             if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "fake call refused", e)
         }
     }
@@ -116,6 +128,7 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
     companion object {
         const val DEFAULT_DELAY_SECONDS = 10
         private const val TAG = "AukCallDebug"
+        private const val TRACE_KIND = "Fake call"
         private const val LINE_ID = "auk_fake_call"
         private const val ACKNOWLEDGE_MS = 40L
 

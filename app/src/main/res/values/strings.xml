@@ -382,8 +382,8 @@
     <string name="settings_debug_simulate_call_supporting">Test the call screen without placing a real call (debug builds only)</string>
     <string name="settings_debug_notifications">Show the notifications</string>
     <string name="settings_debug_notifications_supporting">A missed call, a blocked call and a voice message</string>
-    <string name="settings_debug_call_trace">Copy the last fake or simulated call</string>
-    <string name="settings_debug_call_trace_supporting">What happened during it, without any name or number</string>
+    <string name="settings_debug_call_trace">Copy the log of the last fake calls</string>
+    <string name="settings_debug_call_trace_supporting">What happened from the moment each was asked for, without any name or number</string>
 
     <!-- Settings > Interface -->
     <string name="settings_interface_title">User interface</string>

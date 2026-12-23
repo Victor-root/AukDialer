@@ -654,6 +654,7 @@ class CallService : InCallService() {
         updateCallState()
         if (call.details.state == Call.STATE_RINGING && !isActivityVisible.value && callBubble.takesIncomingCall()) {
             if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "onCallAdded: an app fills the screen, ringing in the bubble")
+            DebugCallTrace.add("app: an app fills the screen, rings in the bubble")
             _ringingInBubble.value = call
             _callScreenLeft.value = true
             updateNotification(call)
@@ -672,6 +673,7 @@ class CallService : InCallService() {
                 if (!isActivityVisible.value) {
                     _callScreenLeft.value = true
                     if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "openCallScreen: not shown in time, notification alerts")
+                    DebugCallTrace.add("app: call screen not shown in time, the notification alerts")
                     _currentCallSession.value?.call?.let { updateNotification(it) }
                 }
             }
@@ -684,8 +686,10 @@ class CallService : InCallService() {
         try {
             startActivity(intent)
             if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "openCallScreen: startActivity(CallActivity) succeeded")
+            DebugCallTrace.add("app: call screen asked for")
         } catch (e: Exception) {
             if (BuildConfig.DEBUG_TOOLS) Log.e(DEBUG_TAG, "openCallScreen: startActivity(CallActivity) failed", e)
+            DebugCallTrace.add("app: call screen refused, $e")
             callScreenStartJob?.cancel()
             callScreenStartJob = null
             updateNotification(call)
@@ -710,7 +714,10 @@ class CallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
-        if (isOwnLine(call)) DebugCallTrace.add("call: removed")
+        if (isOwnLine(call)) {
+            DebugCallTrace.add("call: removed")
+            if (getCalls().orEmpty().none(::isOwnLine)) DebugCallTrace.end()
+        }
         call.unregisterCallback(callCallback)
         if (call == contactRingerCall) stopContactRinger()
         _ringingInBubble.compareAndSet(call, null)
@@ -720,7 +727,6 @@ class CallService : InCallService() {
         updateCallState()
         val calls = getCalls() ?: emptyList()
         if (calls.isEmpty()) {
-            DebugCallTrace.end()
             CallRecorder.stop()
             removeForeground()
             cancelNotification()
