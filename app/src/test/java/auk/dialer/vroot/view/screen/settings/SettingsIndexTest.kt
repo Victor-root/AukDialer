@@ -17,6 +17,7 @@ class SettingsIndexTest {
         // Debug builds only.
         "settings_debug_simulate_call_headline", "settings_debug_call_presentation", "settings_debug_call_sim",
         "settings_debug_call_forwarding", "settings_debug_call_delay", "settings_debug_call_hang_up", "settings_debug_call_second", "settings_debug_call_trace", "settings_debug_notifications",
+        "settings_debug_battery_pages",
         // Not a setting: a button of the fake call's own dialog, and a step that goes once done.
         "fake_call_choose_contact", "fake_call_turn_on"
     )
