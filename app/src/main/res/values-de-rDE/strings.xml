@@ -888,7 +888,7 @@
     <string name="fake_call_cancel">Fingierten Anruf abbrechen</string>
     <string name="fake_call_planned">Klingelt um %1$s</string>
     <string name="fake_call_reminder">Erinnerung um %1$s</string>
-    <string name="fake_call_background">Ohne sie klingelt der Anruf auf manchen gesperrten Telefonen nicht</string>
+    <string name="fake_call_background">Nötig, damit der Anruf klingelt, auch bei gesperrtem Telefon</string>
     <string name="fake_call_shortcuts">Unauffällig starten</string>
     <string name="fake_call_gesture">Lautstärketasten</string>
     <string name="fake_call_gesture_hint">Eine Geste, die den fingierten Anruf startet, auch aus einer anderen App</string>
@@ -919,4 +919,5 @@
     <string name="fake_call_launcher">Verknüpfung am App-Symbol</string>
     <string name="fake_call_launcher_supporting">Erscheint beim Halten des App-Symbols</string>
     <string name="fake_call_needs_default">AukDialer muss die Standard-Telefon-App sein, um einen fingierten Anruf zu starten</string>
+    <string name="fake_call_needs_background">Erlauben Sie die Hintergrundaktivität, um einen fingierten Anruf zu starten</string>
 </resources>

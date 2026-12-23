@@ -916,7 +916,7 @@
     <string name="fake_call_cancel">Отменить ложный звонок</string>
     <string name="fake_call_planned">Звонок в %1$s</string>
     <string name="fake_call_reminder">Напоминание в %1$s</string>
-    <string name="fake_call_background">Без неё на некоторых заблокированных телефонах звонок не прозвучит</string>
+    <string name="fake_call_background">Нужна, чтобы звонок прозвучал, даже когда телефон заблокирован</string>
     <string name="fake_call_shortcuts">Незаметный запуск</string>
     <string name="fake_call_gesture">Кнопки громкости</string>
     <string name="fake_call_gesture_hint">Жест, запускающий ложный звонок даже из другого приложения</string>
@@ -947,4 +947,5 @@
     <string name="fake_call_launcher">Ярлык на значке приложения</string>
     <string name="fake_call_launcher_supporting">Появляется при удерживании значка приложения</string>
     <string name="fake_call_needs_default">Чтобы запустить ложный звонок, AukDialer должен быть приложением для звонков по умолчанию</string>
+    <string name="fake_call_needs_background">Чтобы запустить ложный звонок, разрешите работу в фоновом режиме</string>
 </resources>

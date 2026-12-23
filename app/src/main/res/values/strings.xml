@@ -961,7 +961,7 @@
     <string name="fake_call_cancel">Cancel the fake call</string>
     <string name="fake_call_planned">Rings at %1$s</string>
     <string name="fake_call_reminder">Reminder at %1$s</string>
-    <string name="fake_call_background">Without it, some phones keep the call from ringing once locked</string>
+    <string name="fake_call_background">Needed for the call to ring, even with the phone locked</string>
     <string name="fake_call_shortcuts">Start it discreetly</string>
     <string name="fake_call_gesture">Volume buttons</string>
     <string name="fake_call_gesture_hint">A gesture that starts the fake call, even from another app</string>
@@ -992,4 +992,5 @@
     <string name="fake_call_launcher">Shortcut on the app icon</string>
     <string name="fake_call_launcher_supporting">Shown by holding the app\'s icon</string>
     <string name="fake_call_needs_default">AukDialer has to be the default phone app to make a fake call</string>
+    <string name="fake_call_needs_background">Allow background activity to make a fake call</string>
 </resources>

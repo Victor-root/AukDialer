@@ -140,10 +140,18 @@ fun FakeCallScreen(
         ) {
             item {
                 AukExpressiveCard {
+                    BackgroundActivityListItem(R.string.fake_call_background, done = runsInBackground)
+                }
+            }
+
+            // The rest waits for it: a call that may not ring is worse than none.
+            item {
+                AukExpressiveCard {
                     AukListItem(
                         headline = stringResource(R.string.fake_call_caller),
                         supporting = callerSummary(name, number),
                         leadingIcon = Icons.Outlined.Person,
+                        enabled = runsInBackground,
                         onClick = { editingCaller = true }
                     )
                     RowDivider()
@@ -151,6 +159,7 @@ fun FakeCallScreen(
                         headline = stringResource(R.string.fake_call_delay),
                         supporting = delayLabel(delaySeconds),
                         leadingIcon = Icons.Outlined.Timer,
+                        enabled = runsInBackground,
                         options = DelaysInSeconds.map { delayLabel(it) to it },
                         selectedValue = delaySeconds,
                         onValueChange = { prefs.setInt(PreferenceManager.KEY_FAKE_CALL_DELAY, it) }
@@ -160,6 +169,7 @@ fun FakeCallScreen(
                         headline = stringResource(R.string.fake_call_audio),
                         supporting = audioName ?: stringResource(R.string.fake_call_audio_none),
                         leadingIcon = Icons.Outlined.RecordVoiceOver,
+                        enabled = runsInBackground,
                         onClick = {
                             try {
                                 audioPicker.launch(arrayOf("audio/*"))
@@ -169,7 +179,7 @@ fun FakeCallScreen(
                         },
                         trailingContent = if (audioName == null) null else {
                             {
-                                IconButton(onClick = audio::remove) {
+                                IconButton(onClick = audio::remove, enabled = runsInBackground) {
                                     Icon(
                                         Icons.Outlined.Delete,
                                         contentDescription = stringResource(R.string.fake_call_audio_remove),
@@ -185,6 +195,7 @@ fun FakeCallScreen(
                             headline = stringResource(R.string.fake_call_repeat),
                             supporting = stringResource(R.string.fake_call_repeat_supporting),
                             leadingIcon = Icons.Outlined.Repeat,
+                            enabled = runsInBackground,
                             checked = repeat,
                             onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_FAKE_CALL_REPEAT, it) }
                         )
@@ -200,12 +211,9 @@ fun FakeCallScreen(
                             stringResource(R.string.fake_call_planned, DateFormat.getTimeFormat(context).format(Date(it)))
                         } ?: startsInLabel(delaySeconds),
                         leadingIcon = if (scheduledAt == null) Icons.Outlined.PhoneInTalk else Icons.Outlined.Close,
+                        enabled = runsInBackground || scheduledAt != null,
                         onClick = { if (scheduledAt == null) fakeCalls.start() else fakeCalls.cancel() }
                     )
-                    if (!runsInBackground) {
-                        RowDivider()
-                        BackgroundActivityListItem(R.string.fake_call_background, done = false)
-                    }
                 }
             }
 
@@ -215,6 +223,7 @@ fun FakeCallScreen(
                         headline = stringResource(R.string.fake_call_gesture),
                         supporting = if (gesture == VolumeGesture.None) stringResource(R.string.fake_call_gesture_hint) else stringResource(gesture.label),
                         leadingIcon = Icons.Outlined.TouchApp,
+                        enabled = runsInBackground,
                         options = VolumeGesture.entries.map { stringResource(it.label) to it.value },
                         selectedValue = gesture.value,
                         onValueChange = { prefs.setInt(PreferenceManager.KEY_FAKE_CALL_GESTURE, it) },
@@ -233,6 +242,7 @@ fun FakeCallScreen(
                                 stringResource(R.string.fake_call_turn_on_service, stringResource(R.string.fake_call_service_label))
                             },
                             leadingIcon = Icons.Outlined.SettingsAccessibility,
+                            enabled = runsInBackground,
                             onClick = { openAccessibilitySettings(context) }
                         )
                     }
@@ -241,6 +251,7 @@ fun FakeCallScreen(
                         headline = stringResource(R.string.fake_call_tile),
                         supporting = stringResource(R.string.fake_call_tile_supporting),
                         leadingIcon = Icons.Outlined.DashboardCustomize,
+                        enabled = runsInBackground,
                         onClick = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 FakeCallTileService.offer(context)
@@ -254,6 +265,7 @@ fun FakeCallScreen(
                         headline = stringResource(R.string.fake_call_launcher),
                         supporting = stringResource(R.string.fake_call_launcher_supporting),
                         leadingIcon = Icons.Outlined.AppShortcut,
+                        enabled = runsInBackground,
                         checked = launcherShortcut,
                         onCheckedChange = {
                             FakeCallLauncherShortcut.set(context, it)

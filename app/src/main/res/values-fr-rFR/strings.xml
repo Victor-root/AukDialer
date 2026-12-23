@@ -932,7 +932,7 @@
     <string name="fake_call_cancel">Annuler le faux appel</string>
     <string name="fake_call_planned">Sonnera à %1$s</string>
     <string name="fake_call_reminder">Rappel à %1$s</string>
-    <string name="fake_call_background">Sans elle, l’appel ne sonne pas sur certains téléphones verrouillés</string>
+    <string name="fake_call_background">Nécessaire pour que l’appel sonne, même téléphone verrouillé</string>
     <string name="fake_call_shortcuts">Lancement discret</string>
     <string name="fake_call_gesture">Boutons de volume</string>
     <string name="fake_call_gesture_hint">Un geste qui lance le faux appel, même depuis une autre application</string>
@@ -963,4 +963,5 @@
     <string name="fake_call_launcher">Raccourci sur l’icône de l’application</string>
     <string name="fake_call_launcher_supporting">Affiché par un appui long sur l’icône de l’application</string>
     <string name="fake_call_needs_default">AukDialer doit être l’application Téléphone par défaut pour lancer un faux appel</string>
+    <string name="fake_call_needs_background">Autorisez l’activité en arrière-plan pour lancer un faux appel</string>
 </resources>

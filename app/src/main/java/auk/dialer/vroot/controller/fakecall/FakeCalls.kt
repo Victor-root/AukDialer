@@ -23,6 +23,7 @@ import auk.dialer.vroot.controller.CallService
 import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
+import auk.dialer.vroot.controller.util.isUnrestrictedInBackground
 
 /**
  * Fake incoming calls, to get out of a conversation or a place. The call comes in on a self-managed
@@ -47,6 +48,11 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
         if (!isAlreadyDefaultDialer(context)) {
             // Only the default phone app is handed calls to show.
             Toast.makeText(context, R.string.fake_call_needs_default, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!isUnrestrictedInBackground(context)) {
+            // The phone could put the app to sleep before the call rings.
+            Toast.makeText(context, R.string.fake_call_needs_background, Toast.LENGTH_LONG).show()
             return
         }
         cancel()

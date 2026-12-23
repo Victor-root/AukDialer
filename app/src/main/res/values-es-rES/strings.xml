@@ -904,7 +904,7 @@
     <string name="fake_call_cancel">Cancelar la llamada falsa</string>
     <string name="fake_call_planned">Sonará a las %1$s</string>
     <string name="fake_call_reminder">Recordatorio a las %1$s</string>
-    <string name="fake_call_background">Sin ella, la llamada no suena en algunos teléfonos bloqueados</string>
+    <string name="fake_call_background">Necesaria para que la llamada suene, incluso con el teléfono bloqueado</string>
     <string name="fake_call_shortcuts">Inicio discreto</string>
     <string name="fake_call_gesture">Botones de volumen</string>
     <string name="fake_call_gesture_hint">Un gesto que inicia la llamada falsa, incluso desde otra aplicación</string>
@@ -935,4 +935,5 @@
     <string name="fake_call_launcher">Acceso directo en el icono</string>
     <string name="fake_call_launcher_supporting">Aparece al mantener pulsado el icono de la aplicación</string>
     <string name="fake_call_needs_default">AukDialer debe ser la aplicación de teléfono predeterminada para hacer una llamada falsa</string>
+    <string name="fake_call_needs_background">Permita la actividad en segundo plano para hacer una llamada falsa</string>
 </resources>

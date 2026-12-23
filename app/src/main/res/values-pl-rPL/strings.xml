@@ -916,7 +916,7 @@
     <string name="fake_call_cancel">Anuluj fałszywe połączenie</string>
     <string name="fake_call_planned">Zadzwoni o %1$s</string>
     <string name="fake_call_reminder">Przypomnienie o %1$s</string>
-    <string name="fake_call_background">Bez niej na niektórych zablokowanych telefonach połączenie nie zadzwoni</string>
+    <string name="fake_call_background">Potrzebna, aby połączenie zadzwoniło, nawet przy zablokowanym telefonie</string>
     <string name="fake_call_shortcuts">Dyskretne uruchamianie</string>
     <string name="fake_call_gesture">Przyciski głośności</string>
     <string name="fake_call_gesture_hint">Gest uruchamiający fałszywe połączenie, także z innej aplikacji</string>
@@ -947,4 +947,5 @@
     <string name="fake_call_launcher">Skrót na ikonie aplikacji</string>
     <string name="fake_call_launcher_supporting">Widoczny po przytrzymaniu ikony aplikacji</string>
     <string name="fake_call_needs_default">AukDialer musi być domyślną aplikacją telefoniczną, aby uruchomić fałszywe połączenie</string>
+    <string name="fake_call_needs_background">Aby uruchomić fałszywe połączenie, proszę zezwolić na aktywność w tle</string>
 </resources>
