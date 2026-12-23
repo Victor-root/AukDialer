@@ -915,6 +915,7 @@
     <string name="fake_call_start">Запустить ложный звонок</string>
     <string name="fake_call_cancel">Отменить ложный звонок</string>
     <string name="fake_call_planned">Звонок в %1$s</string>
+    <string name="fake_call_reminder">Напоминание в %1$s</string>
     <string name="fake_call_shortcuts">Незаметный запуск</string>
     <string name="fake_call_gesture">Кнопки громкости</string>
     <string name="fake_call_gesture_hint">Жест, запускающий ложный звонок даже из другого приложения</string>

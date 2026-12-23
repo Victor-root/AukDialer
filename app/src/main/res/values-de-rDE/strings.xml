@@ -887,6 +887,7 @@
     <string name="fake_call_start">Fingierten Anruf starten</string>
     <string name="fake_call_cancel">Fingierten Anruf abbrechen</string>
     <string name="fake_call_planned">Klingelt um %1$s</string>
+    <string name="fake_call_reminder">Erinnerung um %1$s</string>
     <string name="fake_call_shortcuts">Unauffällig starten</string>
     <string name="fake_call_gesture">Lautstärketasten</string>
     <string name="fake_call_gesture_hint">Eine Geste, die den fingierten Anruf startet, auch aus einer anderen App</string>

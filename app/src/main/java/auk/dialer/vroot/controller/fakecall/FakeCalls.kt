@@ -64,6 +64,7 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
         }
         setScheduledAt(at)
         DebugCallTrace.start(context, prefs, TRACE_KIND, at)
+        FakeCallWaitService.start(context)
         acknowledge()
     }
 
@@ -74,16 +75,18 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
             DebugCallTrace.end()
         }
         setScheduledAt(null)
+        FakeCallWaitService.stop()
     }
 
     /** Has the call ring now. Not over a call under way, which it would put on hold. */
     fun ring() {
         askedAt?.let { DebugCallTrace.add("alarm: came ${DebugCallTrace.seconds(System.currentTimeMillis() - it)} late") }
         setScheduledAt(null)
-        if (isInCall()) {
-            DebugCallTrace.add("app: a call is under way, no fake one")
-            return
-        }
+        if (isInCall()) DebugCallTrace.add("app: a call is under way, no fake one") else tellTelecom()
+        FakeCallWaitService.stop()
+    }
+
+    private fun tellTelecom() {
         try {
             val telecom = context.getSystemService(TelecomManager::class.java)
             val line = PhoneAccountHandle(lineComponent(context), LINE_ID)

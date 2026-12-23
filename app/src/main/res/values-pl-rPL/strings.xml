@@ -915,6 +915,7 @@
     <string name="fake_call_start">Uruchom fałszywe połączenie</string>
     <string name="fake_call_cancel">Anuluj fałszywe połączenie</string>
     <string name="fake_call_planned">Zadzwoni o %1$s</string>
+    <string name="fake_call_reminder">Przypomnienie o %1$s</string>
     <string name="fake_call_shortcuts">Dyskretne uruchamianie</string>
     <string name="fake_call_gesture">Przyciski głośności</string>
     <string name="fake_call_gesture_hint">Gest uruchamiający fałszywe połączenie, także z innej aplikacji</string>

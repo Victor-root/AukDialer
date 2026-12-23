@@ -931,6 +931,7 @@
     <string name="fake_call_start">Lancer le faux appel</string>
     <string name="fake_call_cancel">Annuler le faux appel</string>
     <string name="fake_call_planned">Sonnera à %1$s</string>
+    <string name="fake_call_reminder">Rappel à %1$s</string>
     <string name="fake_call_shortcuts">Lancement discret</string>
     <string name="fake_call_gesture">Boutons de volume</string>
     <string name="fake_call_gesture_hint">Un geste qui lance le faux appel, même depuis une autre application</string>

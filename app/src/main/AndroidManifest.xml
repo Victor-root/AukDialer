@@ -674,6 +674,11 @@
             android:name=".controller.fakecall.FakeCallReceiver"
             android:exported="false" />
 
+        <service
+            android:name=".controller.fakecall.FakeCallWaitService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall" />
+
         <!-- Also what Android's accessibility shortcut opens, both volume buttons held, once the user
              has pointed it at the app. -->
         <activity

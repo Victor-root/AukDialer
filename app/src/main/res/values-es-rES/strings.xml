@@ -903,6 +903,7 @@
     <string name="fake_call_start">Iniciar la llamada falsa</string>
     <string name="fake_call_cancel">Cancelar la llamada falsa</string>
     <string name="fake_call_planned">Sonará a las %1$s</string>
+    <string name="fake_call_reminder">Recordatorio a las %1$s</string>
     <string name="fake_call_shortcuts">Inicio discreto</string>
     <string name="fake_call_gesture">Botones de volumen</string>
     <string name="fake_call_gesture_hint">Un gesto que inicia la llamada falsa, incluso desde otra aplicación</string>
