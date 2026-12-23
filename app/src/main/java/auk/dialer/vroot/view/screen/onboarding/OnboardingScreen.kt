@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.annotation.StringRes
-import androidx.compose.animation.ContentTransform
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Celebration
@@ -31,13 +30,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.platform.LocalDensity
 import auk.dialer.vroot.view.components.AukLogoTile
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,7 +45,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -76,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukLeadingIconTile
 import auk.dialer.vroot.view.components.AukListItemDefaults
 import auk.dialer.vroot.view.theme.AukMaterialShapes
@@ -121,15 +114,10 @@ fun OnboardingScreen(onFinished: () -> Unit) {
     AukPlainStatusBar()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
-            AnimatedContent(
-                targetState = current,
-                transitionSpec = { stepTransition(forward = targetState > initialState) },
-                modifier = Modifier.weight(1f),
-                label = "onboardingStep"
-            ) { index ->
+            OnboardingPages(current = current, count = steps.size, modifier = Modifier.weight(1f)) { index, scroll ->
                 val step = steps[index]
                 // Skip belongs to the page: it scrolls away with it rather than staying over its text.
-                OnboardingPage(step = step, onSkip = if (index == steps.lastIndex) null else finish) {
+                OnboardingPage(step = step, scroll = scroll, onSkip = if (index == steps.lastIndex) null else finish) {
                     when (step) {
                         OnboardingStep.Welcome -> WelcomePage()
                         OnboardingStep.Essentials -> EssentialsPage()
@@ -175,11 +163,6 @@ fun OnboardingScreen(onFinished: () -> Unit) {
         }
     }
 }
-
-/** Pages slide the way the user goes. */
-private fun stepTransition(forward: Boolean): ContentTransform =
-    (slideInHorizontally { width -> if (forward) width / 4 else -width / 4 } + fadeIn()) togetherWith
-        (slideOutHorizontally { width -> if (forward) -width / 4 else width / 4 } + fadeOut())
 
 /** The step's emblem: the app's logo on the welcome, a shaped icon after. */
 @Composable
@@ -328,20 +311,18 @@ private fun StepIndicator(current: Int, count: Int, modifier: Modifier = Modifie
  * the compact one otherwise. Scrolls when even that is too tall.
  */
 @Composable
-private fun OnboardingPage(step: OnboardingStep, onSkip: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
-    val scroll = rememberScrollState()
+private fun OnboardingPage(step: OnboardingStep, scroll: ScrollState, onSkip: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize().fadingEdges(scroll)) {
         val viewport = constraints.maxHeight
         Layout(
             contents = listOf(
-                { TallHeader(step, onSkip) },
-                { CompactHeader(step, onSkip) },
+                { Box { Piece { TallHeader(step, onSkip) } } },
+                { Box { Piece { CompactHeader(step, onSkip) } } },
                 {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        content = content
-                    )
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) { Piece { content() } }
                 }
             ),
             modifier = Modifier
@@ -400,6 +381,12 @@ private val PageMaxWidth = 560.dp
 
 /** A text button's height, which Skip's line takes. */
 private val SkipHeight = 48.dp
+
+/** A card of a page, one of its [Piece]s. */
+@Composable
+internal fun PageCard(title: String? = null, icon: ImageVector? = null, content: @Composable ColumnScope.() -> Unit) {
+    Piece { AukExpressiveCard(title = title, icon = icon, content = content) }
+}
 
 /** A line to read, not to tap: an icon, what it is about and a word on it. */
 @Composable

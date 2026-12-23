@@ -22,7 +22,6 @@ import auk.dialer.vroot.controller.util.hasEssentialPermissions
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.util.isUnrestrictedInBackground
 import auk.dialer.vroot.view.components.AukDivider
-import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.BackgroundActivityListItem
 import auk.dialer.vroot.view.components.RequirementListItem
 
@@ -49,7 +48,7 @@ internal fun EssentialsPage() {
         hasPermissions = hasEssentialPermissions(context)
     }
 
-    AukExpressiveCard {
+    PageCard {
         RequirementListItem(
             icon = Icons.Outlined.PhoneAndroid,
             title = R.string.onboarding_essentials_default,

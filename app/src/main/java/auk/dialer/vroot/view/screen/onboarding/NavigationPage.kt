@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.AukDivider
-import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukNavigationDrawer
 import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
@@ -67,7 +66,7 @@ internal fun NavigationPage() {
     ) {
         RecentsPreview(showBottomBar = !sideMenu)
     }
-    AukExpressiveCard {
+    PageCard {
         AukSwitchListItem(
             headline = stringResource(R.string.settings_interface_side_menu),
             supporting = stringResource(R.string.settings_interface_side_menu_supporting),
@@ -115,15 +114,17 @@ internal fun NavigationPage() {
             }
         )
     }
-    NavigationTabsCard(
-        title = stringResource(R.string.onboarding_navigation_tabs),
-        order = tabOrder,
-        hidden = hiddenTabs,
-        onChange = { order, hidden ->
-            tabOrder = order
-            hiddenTabs = hidden
-            prefs.setBottomNavOrder(order)
-            prefs.setHiddenBottomNavTabs(hidden)
-        }
-    )
+    Piece {
+        NavigationTabsCard(
+            title = stringResource(R.string.onboarding_navigation_tabs),
+            order = tabOrder,
+            hidden = hiddenTabs,
+            onChange = { order, hidden ->
+                tabOrder = order
+                hiddenTabs = hidden
+                prefs.setBottomNavOrder(order)
+                prefs.setHiddenBottomNavTabs(hidden)
+            }
+        )
+    }
 }

@@ -128,24 +128,28 @@ internal fun PhonePreview(
                     .then(if (systemBarsColor != null) Modifier.background(systemBarsColor) else Modifier)
             ) {
                 if (systemBarsColor != null) Spacer(Modifier.height(PreviewStatusBarHeight))
-                Box(Modifier.weight(1f)) { content() }
+                Box(Modifier.weight(1f)) { Piece(detail = true, content) }
                 if (systemBarsColor != null) Spacer(Modifier.height(PreviewNavigationBarHeight))
             }
             // Over the whole screen, bars included, as a menu or a dialog lies over the real one.
             if (overlay != null) {
                 Box(Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.systemBars)) {
-                    overlay(
-                        if (systemBarsColor != null) WindowInsets(top = PreviewStatusBarHeight, bottom = PreviewNavigationBarHeight)
-                        else WindowInsets(0)
-                    )
+                    Piece(detail = true) {
+                        overlay(
+                            if (systemBarsColor != null) WindowInsets(top = PreviewStatusBarHeight, bottom = PreviewNavigationBarHeight)
+                            else WindowInsets(0)
+                        )
+                    }
                 }
             }
             // Drawn by the system over everything: on the bar's colour when there is one, on the
             // screen's own otherwise, a menu's sheet or a screen drawn behind the bars.
-            PreviewSystemBarsContent(
-                color = if (systemBarsColor != null && overlay == null) LocalOnHeaderColor.current
-                else MaterialTheme.colorScheme.onSurface
-            )
+            Piece(detail = true) {
+                PreviewSystemBarsContent(
+                    color = if (systemBarsColor != null && overlay == null) LocalOnHeaderColor.current
+                    else MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
         PreviewTouchShield()
     }
@@ -243,7 +247,7 @@ internal fun CenteredPreview(
 @Composable
 internal fun PreviewScreen(header: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
-        header()
+        Piece(detail = true, header)
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surface),
             content = content
@@ -343,12 +347,12 @@ private fun ColumnScope.RecentsPreviewBody(
                     .background(MaterialTheme.colorScheme.surface)
                     .padding(top = if (glassHeader != null) PreviewGlassHeaderHeight else 0.dp)
             )
-            if (glassHeader != null) GlassHeader(backdrop, MainPageSideMargin, content = glassHeader)
-            if (showBottomBar) Box(Modifier.align(Alignment.BottomCenter)) { bottomBar(backdrop) }
+            if (glassHeader != null) Piece(detail = true) { GlassHeader(backdrop, MainPageSideMargin, content = glassHeader) }
+            if (showBottomBar) Box(Modifier.align(Alignment.BottomCenter)) { Piece(detail = true) { bottomBar(backdrop) } }
         }
     } else {
         SampleCallList(Modifier.weight(1f))
-        if (showBottomBar) bottomBar(null)
+        if (showBottomBar) Piece(detail = true) { bottomBar(null) }
     }
 }
 
@@ -369,7 +373,7 @@ private fun SampleCallList(modifier: Modifier = Modifier) {
                         .padding(horizontal = MainPageSideMargin)
                         .padding(bottom = if (index == dayCalls.lastIndex) 8.dp else 0.dp)
                 ) {
-                    CallLogTile(log = call, onTileClick = {}, onButtonClick = {})
+                    Piece(detail = true) { CallLogTile(log = call, onTileClick = {}, onButtonClick = {}) }
                 }
             }
         }

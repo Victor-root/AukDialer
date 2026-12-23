@@ -30,7 +30,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,25 +47,28 @@ import auk.dialer.vroot.view.theme.accentColorFromSeed
 import auk.dialer.vroot.view.theme.aukAvatarShape
 import auk.dialer.vroot.view.theme.callColors
 
+private val StillSlide: State<Float> = mutableFloatStateOf(0f)
+private val StillPulse: State<Float> = mutableFloatStateOf(1f)
+
 @Composable
-fun IncomingCallUiPreview(mode: Int) {
+fun IncomingCallUiPreview(mode: Int, animated: Boolean = true) {
     val scheme = MaterialTheme.colorScheme
     val answer = MaterialTheme.callColors.answer
     val decline = MaterialTheme.callColors.decline
 
-    val transition = rememberInfiniteTransition(label = "previewAnim")
-    val slideAnim by transition.animateFloat(
+    val transition = if (animated) rememberInfiniteTransition(label = "previewAnim") else null
+    val slideAnim by transition?.animateFloat(
         initialValue = 0f,
         targetValue = 14f,
         animationSpec = infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "slide"
-    )
-    val pulseAnim by transition.animateFloat(
+    ) ?: StillSlide
+    val pulseAnim by transition?.animateFloat(
         initialValue = 1f,
         targetValue = 1.15f,
         animationSpec = infiniteRepeatable(tween(800, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "pulse"
-    )
+    ) ?: StillPulse
 
     when (mode) {
         0 -> Box(

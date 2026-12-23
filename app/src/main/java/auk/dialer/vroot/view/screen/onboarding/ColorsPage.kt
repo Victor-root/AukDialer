@@ -28,7 +28,6 @@ import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.AukColorSwatch
 import auk.dialer.vroot.view.components.AukDivider
-import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukSwitchListItem
 import auk.dialer.vroot.view.theme.DEFAULT_PRIMARY_COLOR
 import auk.dialer.vroot.view.theme.KEY_CUSTOM_PRIMARY_COLOR
@@ -52,7 +51,7 @@ internal fun ColorsPage(dynamicAtStart: Boolean) {
     val names = stringArrayResource(R.array.palette_color_names)
 
     CenteredPreview { RecentsPreview() }
-    AukExpressiveCard(title = stringResource(R.string.settings_interface_primary_color), icon = Icons.Outlined.ColorLens) {
+    PageCard(title = stringResource(R.string.settings_interface_primary_color), icon = Icons.Outlined.ColorLens) {
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
@@ -68,18 +67,23 @@ internal fun ColorsPage(dynamicAtStart: Boolean) {
                     prefs.setBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true)
                 }
             )
-            palette.forEachIndexed { index, (seed, swatch) ->
-                AukColorSwatch(
-                    color = swatch,
-                    selected = !dynamic && customColor == seed,
-                    name = names.getOrNull(index),
-                    onClick = {
-                        dynamic = false
-                        customColor = seed
-                        prefs.setBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, false)
-                        prefs.setInt(KEY_CUSTOM_PRIMARY_COLOR, seed)
+            palette.withIndex().chunked(SwatchesPerPiece).forEach { swatches ->
+                Piece(detail = true) {
+                    swatches.forEach { (index, seedAndSwatch) ->
+                        val (seed, swatch) = seedAndSwatch
+                        AukColorSwatch(
+                            color = swatch,
+                            selected = !dynamic && customColor == seed,
+                            name = names.getOrNull(index),
+                            onClick = {
+                                dynamic = false
+                                customColor = seed
+                                prefs.setBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, false)
+                                prefs.setInt(KEY_CUSTOM_PRIMARY_COLOR, seed)
+                            }
+                        )
                     }
-                )
+                }
             }
         }
         if (dynamic && !dynamicAtStart) {
@@ -91,7 +95,7 @@ internal fun ColorsPage(dynamicAtStart: Boolean) {
             )
         }
     }
-    AukExpressiveCard {
+    PageCard {
         AukSwitchListItem(
             headline = stringResource(R.string.settings_interface_vivid_colors),
             supporting = stringResource(R.string.settings_interface_vivid_colors_supporting),
@@ -115,3 +119,5 @@ internal fun ColorsPage(dynamicAtStart: Boolean) {
         )
     }
 }
+
+private const val SwatchesPerPiece = 5

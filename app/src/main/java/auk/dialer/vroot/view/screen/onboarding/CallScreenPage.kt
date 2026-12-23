@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.AukDivider
-import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukListItem
 import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.screen.ExpressiveBackground
@@ -55,7 +54,7 @@ internal fun CallScreenPage() {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         PhonePreview(systemBarsColor = null) { IncomingCallPreview(background, answerMode) }
     }
-    AukExpressiveCard {
+    PageCard {
         AukListItem(
             headline = stringResource(R.string.settings_call_background_style),
             supporting = callBackgroundStyleLabel(background),
@@ -73,7 +72,7 @@ internal fun CallScreenPage() {
                 answerMode = it
                 prefs.setInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, it)
             },
-            preview = { value -> IncomingCallUiPreview(value) }
+            preview = { value -> IncomingCallUiPreview(value, animated = isPageLive()) }
         )
     }
 
@@ -98,8 +97,9 @@ private fun IncomingCallPreview(background: Int, answerMode: Int) {
     } else {
         null
     }
+    val isLive = isPageLive()
     Box(modifier = Modifier.fillMaxSize()) {
-        ExpressiveBackground(photoUri = samplePhoto, backgroundUri = null, style = background)
+        if (isLive) ExpressiveBackground(photoUri = samplePhoto, backgroundUri = null, style = background)
         Column(
             modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = 96.dp, bottom = 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -118,11 +118,13 @@ private fun IncomingCallPreview(background: Int, answerMode: Int) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.weight(1f))
-            when (answerMode) {
-                1 -> IncomingCallButtons(onAnswer = {}, onDecline = {})
-                2 -> IPhoneSwipeToAnswer(onAnswer = {}, onDecline = {}, onMessage = {})
-                3 -> VerticalSwipeToAnswer(onAnswer = {}, onDecline = {})
-                else -> HorizontalSwipeToAnswer(onAnswer = {}, onDecline = {})
+            if (isLive) {
+                when (answerMode) {
+                    1 -> IncomingCallButtons(onAnswer = {}, onDecline = {})
+                    2 -> IPhoneSwipeToAnswer(onAnswer = {}, onDecline = {}, onMessage = {})
+                    3 -> VerticalSwipeToAnswer(onAnswer = {}, onDecline = {})
+                    else -> HorizontalSwipeToAnswer(onAnswer = {}, onDecline = {})
+                }
             }
         }
     }

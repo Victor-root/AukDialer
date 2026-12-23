@@ -22,7 +22,7 @@ import com.ramcosta.composedestinations.navigation.EmptyDestinationsNavigator
 @Composable
 internal fun ContactsPage() {
     CenteredPreview { ContactsPreview() }
-    AvatarSettingsCard()
+    Piece { AvatarSettingsCard() }
 }
 
 /** The contacts tab as the app shows it: made-up contacts filed by letter, the letters at the side. */
@@ -63,25 +63,29 @@ private fun ContactsPreview() {
                                 .padding(start = 16.dp, end = 36.dp)
                                 .padding(bottom = if (isLast) 8.dp else 0.dp)
                         ) {
-                            AukListItem(
-                                headline = contact.name,
-                                supporting = contact.company,
-                                avatarName = contact.name,
-                                photoUri = contact.photoUri,
-                                onClick = {},
-                                isCompact = true
-                            )
+                            Piece(detail = true) {
+                                AukListItem(
+                                    headline = contact.name,
+                                    supporting = contact.company,
+                                    avatarName = contact.name,
+                                    photoUri = contact.photoUri,
+                                    onClick = {},
+                                    isCompact = true
+                                )
+                            }
                         }
                     }
                 }
             }
-            AlphabetSideBar(
-                alphabet = ('A'..'Z').toList(),
-                selectedChar = { 'A' },
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp),
-                onLetterSelected = {},
-                onDragEnd = {}
-            )
+            Piece(detail = true) {
+                AlphabetSideBar(
+                    alphabet = ('A'..'Z').toList(),
+                    selectedChar = { 'A' },
+                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp),
+                    onLetterSelected = {},
+                    onDragEnd = {}
+                )
+            }
         }
     }
 }

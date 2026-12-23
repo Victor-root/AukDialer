@@ -25,12 +25,11 @@ import androidx.compose.ui.unit.em
 import auk.dialer.vroot.GITHUB_URL
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.openLink
-import auk.dialer.vroot.view.components.AukExpressiveCard
 
 @Composable
 internal fun WelcomePage() {
     val context = LocalContext.current
-    AukExpressiveCard {
+    PageCard {
         InfoRow(Icons.Outlined.VolunteerActivism, stringResource(R.string.onboarding_welcome_free), stringResource(R.string.onboarding_welcome_free_supporting))
         InfoRow(Icons.Outlined.Lock, stringResource(R.string.onboarding_welcome_private), stringResource(R.string.onboarding_welcome_private_supporting))
         InfoRow(Icons.Outlined.Palette, stringResource(R.string.onboarding_welcome_yours), stringResource(R.string.onboarding_welcome_yours_supporting))

@@ -18,7 +18,6 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.ShizukuBridge
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.AukDivider
-import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukSwitchListItem
 import auk.dialer.vroot.view.screen.settings.CarrierSetupListItem
 import kotlinx.coroutines.launch
@@ -59,7 +58,7 @@ internal fun OptionsPage() {
         }
     }
 
-    AukExpressiveCard {
+    PageCard {
         AukSwitchListItem(
             headline = stringResource(R.string.settings_sound_dtmf_tone),
             supporting = stringResource(R.string.settings_sound_dtmf_tone_supporting),
@@ -82,7 +81,7 @@ internal fun OptionsPage() {
             }
         )
     }
-    AukExpressiveCard {
+    PageCard {
         AukSwitchListItem(
             headline = stringResource(R.string.settings_call_recording),
             supporting = stringResource(
