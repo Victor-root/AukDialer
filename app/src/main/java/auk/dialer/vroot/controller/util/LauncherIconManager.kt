@@ -72,12 +72,6 @@ class LauncherIconManager(
         }
     }
 
-    /** Restores the alias after a backup restore, which only restores the preference. */
-    fun applySavedColor() {
-        val saved = preferenceManager.getInt(PreferenceManager.KEY_APP_ICON_COLOR, 0)
-        if (saved != 0) switchIcon(saved)
-    }
-
     @Synchronized
     private fun switchIcon(color: Int) {
         val target = SELECTABLE_ICONS.firstOrNull { it.color == color }
