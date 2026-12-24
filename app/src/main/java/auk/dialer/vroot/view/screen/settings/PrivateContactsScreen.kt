@@ -4,6 +4,7 @@ import android.accounts.Account
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -18,11 +19,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.CallLogViewModel
@@ -374,44 +380,72 @@ private fun PrivateContactsHeader(
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
+            HeaderButtons {
                 Button(
                     onClick = onPick,
-                    modifier = Modifier.weight(1.2f),
-                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    contentPadding = HeaderButtonPadding,
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Icon(Icons.Outlined.PersonSearch, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.private_contacts_pick_short_button), style = MaterialTheme.typography.labelMedium)
+                    HeaderButtonContent(Icons.Outlined.PersonSearch, R.string.private_contacts_pick_short_button)
                 }
                 FilledTonalButton(
                     onClick = onImport,
-                    modifier = Modifier.weight(0.9f),
-                    contentPadding = PaddingValues(horizontal = 6.dp),
+                    contentPadding = HeaderButtonPadding,
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Icon(Icons.Outlined.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.action_import), style = MaterialTheme.typography.labelMedium)
+                    HeaderButtonContent(Icons.Outlined.FileDownload, R.string.action_import)
                 }
                 FilledTonalButton(
                     onClick = onExport,
-                    modifier = Modifier.weight(0.9f),
-                    contentPadding = PaddingValues(horizontal = 6.dp),
+                    contentPadding = HeaderButtonPadding,
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Icon(Icons.Outlined.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.action_export), style = MaterialTheme.typography.labelMedium)
+                    HeaderButtonContent(Icons.Outlined.FileUpload, R.string.action_export)
                 }
             }
         }
     }
 }
+
+private val HeaderButtonPadding = PaddingValues(horizontal = 8.dp)
+private val HeaderButtonGap = 6.dp
+
+@Composable
+private fun HeaderButtonContent(icon: ImageVector, @StringRes label: Int) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
+    Spacer(Modifier.width(4.dp))
+    Text(stringResource(label), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+/** Buttons on one row while each label holds on a line, else the first on a row of its own above the others. */
+@Composable
+private fun HeaderButtons(content: @Composable () -> Unit) {
+    Layout(content = content, modifier = Modifier.fillMaxWidth()) { buttons, constraints ->
+        val gap = HeaderButtonGap.roundToPx()
+        val width = constraints.maxWidth
+        val rows = if (fitsOnARow(buttons, width, gap)) listOf(buttons) else listOf(buttons.take(1), buttons.drop(1))
+        val placed = rows.map { row ->
+            val widths = row.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+            val spare = width - gap * (row.size - 1) - widths.sum()
+            row.mapIndexed { index, button -> button.measure(Constraints.fixedWidth((widths[index] + spare / row.size).coerceAtLeast(0))) }
+        }
+        val heights = placed.map { row -> row.maxOf { it.height } }
+        layout(width, heights.sum()) {
+            var y = 0
+            placed.forEachIndexed { index, row ->
+                var x = 0
+                row.forEach { button ->
+                    button.placeRelative(x, y)
+                    x += button.width + gap
+                }
+                y += heights[index]
+            }
+        }
+    }
+}
+
+private fun fitsOnARow(buttons: List<Measurable>, width: Int, gap: Int): Boolean =
+    buttons.sumOf { it.maxIntrinsicWidth(Constraints.Infinity) } + gap * (buttons.size - 1) <= width
 
 /** What hiding does, and where the calls with hidden contacts go. */
 @Composable
