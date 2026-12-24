@@ -1,5 +1,26 @@
 # 📋 Changelog
 
+## 🚀 v0.9.8-alpha (2026-12-24)
+
+Fake calls, a floating call bubble, number tags and hidden contacts. Most of it comes from the ideas and tests of [nesquix](https://github.com/nesquix), [#9](https://github.com/Victor-root/AukDialer/discussions/9), thank you.
+
+### ✨ Added
+- **Fake call**, to get out of a situation: pick the caller, the delay and even a voice, then start it from the app, the volume buttons, a quick settings tile or the app icon.
+- **Floating call bubble** over the other apps, which can also answer when an app fills the screen.
+- **Tags on unsaved numbers**, with a color and an optional duration.
+- **Hidden private contacts**, behind the phone's own lock. A contact that stops being private returns to the account it came from.
+- **Call screen buttons** can be rearranged, and call buttons can have their own color.
+- **Speaker to earpiece** at the ear, as an option.
+
+### 🔄 Changed
+- **Much smoother welcome screen**.
+- New notification icons, and settings icons with their own colors and shape.
+- Translations completed in every language.
+- Android's automatic backup is off for the app's data.
+
+### 🐛 Fixed
+- Various fixes.
+
 ## 🚀 v0.9.7-alpha (2026-12-18)
 
 A glass look across the app, settings you can search, and smoother motion on modest phones.
