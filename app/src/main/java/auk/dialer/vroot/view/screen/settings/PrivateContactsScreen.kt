@@ -159,7 +159,7 @@ fun PrivateContactsScreen(
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/vcard")) { uri ->
         uri?.let { viewModel.exportPrivateContacts(it) }
     }
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { viewModel.importPrivateContacts(it) }
     }
 
@@ -229,7 +229,7 @@ fun PrivateContactsScreen(
                     PrivateContactsHeader(
                         count = privateContacts.size,
                         onPick = pickContacts,
-                        onImport = { importLauncher.launch("text/vcard") },
+                        onImport = { importLauncher.launch(VCARD_TYPES) },
                         onExport = { exportLauncher.launch("private_contacts.vcf") },
                         modifier = Modifier.padding(bottom = 16.dp)
                     )

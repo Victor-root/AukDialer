@@ -34,6 +34,9 @@ import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
 import auk.dialer.vroot.view.theme.aukScrollContentPadding
 
+/** What a contact file goes by: Android gives a saved .vcf the second type. */
+internal val VCARD_TYPES = arrayOf("text/vcard", "text/x-vcard")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>
 @Composable
@@ -122,7 +125,7 @@ fun BackupRestoreScreen(
                         headline = stringResource(R.string.settings_backup_import_contacts),
                         supporting = stringResource(R.string.settings_backup_import_contacts_supporting),
                         leadingIcon = Icons.Outlined.FileDownload,
-                        onClick = { importContactsLauncher.launch(arrayOf("text/vcard", "text/x-vcard")) }
+                        onClick = { importContactsLauncher.launch(VCARD_TYPES) }
                     )
                 }
             }
