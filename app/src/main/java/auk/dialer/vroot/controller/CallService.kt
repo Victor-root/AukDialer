@@ -40,6 +40,7 @@ import auk.dialer.vroot.controller.journal.callName
 import auk.dialer.vroot.controller.journal.callState
 import auk.dialer.vroot.controller.journal.contactKind
 import auk.dialer.vroot.controller.journal.ending
+import auk.dialer.vroot.controller.journal.plainWords
 import auk.dialer.vroot.controller.journal.routes
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.callerLabel
@@ -230,7 +231,11 @@ class CallService : InCallService() {
 
         @Suppress("DEPRECATION")
         fun cycleAudioRoute() {
-            val state = _audioState.value ?: return
+            val state = _audioState.value
+            if (state == null) {
+                Journal.note { "app: audio button without effect, Telecom has not told where the call is heard" }
+                return
+            }
             val current = state.route
             val nextRoute = nextAudioRoute(state)
 
@@ -249,7 +254,11 @@ class CallService : InCallService() {
 
         fun answerRingingCall(endActive: Boolean) {
             val calls = instance?.getCalls() ?: return
-            val ringing = calls.find { it.details.state == Call.STATE_RINGING } ?: return
+            val ringing = calls.find { it.details.state == Call.STATE_RINGING }
+            if (ringing == null) {
+                Journal.note { "app: nothing to answer, no call rings" }
+                return
+            }
             val others = calls.filter { it != ringing && it.details.state != Call.STATE_DISCONNECTED }
 
             others.forEach { other ->
@@ -270,7 +279,11 @@ class CallService : InCallService() {
         }
 
         fun declineCall() {
-            val call = _currentCallSession.value?.call ?: return
+            val call = _currentCallSession.value?.call
+            if (call == null) {
+                Journal.note { "app: nothing to decline, no call is there" }
+                return
+            }
             Journal.note { "app: declines or hangs up ${callName(call)} from the notification" }
             try {
                 if (call.details.state == Call.STATE_RINGING) {
@@ -327,7 +340,7 @@ class CallService : InCallService() {
         override fun onConnectionEvent(call: Call, event: String?, extras: Bundle?) {
             super.onConnectionEvent(call, event, extras)
             // The names of what comes along, not what it holds.
-            Journal.note { "${callName(call)}: network event ${event?.substringAfterLast('.')}, with ${extras?.keySet()?.joinToString { it.substringAfterLast('.') }}" }
+            Journal.note { "${callName(call)}: network event ${plainWords(event?.substringAfterLast('.').orEmpty())}, with ${plainWords(extras?.keySet().orEmpty().joinToString(" ") { it.substringAfterLast('.') })}" }
             if (event == EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION &&
                 extras?.getInt(EXTRA_NOTIFICATION_TYPE, -1) == NOTIFICATION_TYPE_INCOMING_CALL &&
                 extras.getInt(EXTRA_NOTIFICATION_CODE, -1) == NOTIFICATION_CODE_FORWARDED_CALL
@@ -384,7 +397,10 @@ class CallService : InCallService() {
     private fun startAutoRecordingIfEnabled(call: Call) {
         if (!preferenceManager.getBoolean(PreferenceManager.KEY_CALL_RECORDING, false)) return
         if (!preferenceManager.getBoolean(PreferenceManager.KEY_CALL_RECORDING_AUTO, false)) return
-        if (CallRecorder.isRecording.value) return
+        if (CallRecorder.isRecording.value) {
+            Journal.note { "recording: not started by itself, one is already under way" }
+            return
+        }
 
         val number = call.details.handle?.schemeSpecificPart ?: ""
         serviceScope.launch(Dispatchers.IO) {
@@ -473,7 +489,11 @@ class CallService : InCallService() {
         if (isIncoming && wasNeverConnected && (cause?.code == DisconnectCause.MISSED || cause?.code == DisconnectCause.REMOTE)) {
             if (!isNumberBlocked(number) || preferenceManager.getInt(PreferenceManager.KEY_BLOCK_LOG_VISIBILITY, 0) == 1) {
                 showMissedCallNotification(call)
+            } else {
+                Journal.note { "missed call: not notified, from a blocked number" }
             }
+        } else if (isIncoming && wasNeverConnected) {
+            Journal.note { "missed call: not one, ${ending(cause)}" }
         }
     }
 
@@ -483,7 +503,10 @@ class CallService : InCallService() {
      * unknown to the system. For those the app silences Telecom and rings itself.
      */
     private fun ringForContact(call: Call, number: String) {
-        if (number.isEmpty()) return
+        if (number.isEmpty()) {
+            Journal.note { "ringing: left to the phone, the caller has no number" }
+            return
+        }
         serviceScope.launch {
             val contact = withContext(Dispatchers.IO) {
                 try {
@@ -497,7 +520,10 @@ class CallService : InCallService() {
             if (contact == null) return@launch
             val ringtone = contact.customRingtone
             val ringsItself = ringtone == "" || (contact.id.startsWith("p") && !ringtone.isNullOrEmpty())
-            if (!ringsItself || call.details.state != Call.STATE_RINGING) return@launch
+            if (!ringsItself || call.details.state != Call.STATE_RINGING) {
+                Journal.note { "ringing: left to the phone" }
+                return@launch
+            }
             Journal.note { "ringing: by the app in place of the phone, ${if (ringtone.isNullOrEmpty()) "no ringtone" else "the contact's ringtone"}" }
             contactRingerCall = call
             contactRinger.start(ringtone.orEmpty())
@@ -581,6 +607,7 @@ class CallService : InCallService() {
 
     private fun showMissedCallNotification(call: Call) {
         if (!preferenceManager.getBoolean(PreferenceManager.KEY_MISSED_CALL_NOTIFICATIONS, true)) {
+            Journal.note { "missed call: not notified, the setting is off" }
             return
         }
 
@@ -642,6 +669,9 @@ class CallService : InCallService() {
             ?: calls.find { it.details.state == Call.STATE_HOLDING }
             ?: calls.firstOrNull { it.details.state != Call.STATE_DISCONNECTED }
 
+        if (priorityCall != null && priorityCall != _currentCallSession.value?.call) {
+            Journal.note { "call screen: about ${callName(priorityCall)}, of ${calls.size}" }
+        }
         if (priorityCall != null) {
             val connectTime = callStartTimes[priorityCall] ?: 0L
             _currentCallSession.value = CallSession(priorityCall, priorityCall.details.state, connectTimeMillis = connectTime)
@@ -691,6 +721,8 @@ class CallService : InCallService() {
 
         if (isIncoming && call.details.state == Call.STATE_RINGING && (getCalls()?.size ?: 1) == 1) {
             if (isFakeCall) ringForFakeCall(call, number) else ringForContact(call, number)
+        } else if (call.details.state == Call.STATE_RINGING) {
+            Journal.note { "ringing: left to the phone, another call is there" }
         }
 
         updateCallState()

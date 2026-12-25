@@ -2,8 +2,6 @@ package auk.dialer.vroot.controller.util
 
 import android.content.Context
 import android.content.SharedPreferences
-import auk.dialer.vroot.controller.journal.Journal
-import auk.dialer.vroot.controller.journal.setting
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,12 +32,14 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         if (key == KEY_EDGE_TO_EDGE) {
             _edgeToEdge.value = getBoolean(KEY_EDGE_TO_EDGE, false)
         }
-        Journal.note { if (key == null) "setting: all cleared" else "setting: ${setting(key, prefs.all[key])}" }
         _settingsChanged.value += 1
     }
 
     /** Every setting ever written, for the journal of a test build to tell those that hold nothing personal. */
     fun all(): Map<String, *> = prefs.all
+
+    /** Tells [listener], to be kept by the caller, of every setting written. */
+    fun watch(listener: SharedPreferences.OnSharedPreferenceChangeListener) = prefs.registerOnSharedPreferenceChangeListener(listener)
 
     fun getBoolean(key: String, defaultValue: Boolean): Boolean {
         return try {

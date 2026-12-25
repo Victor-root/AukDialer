@@ -72,6 +72,7 @@ class BlockedCallWorker(
         if (!preferenceManager.getBoolean(PreferenceManager.KEY_BLOCK_NOTIFICATION, true)) {
             return Result.success()
         }
+        Journal.note { "blocked calls: the call history changed, looks for new ones" }
         val seen = context.getSharedPreferences(STATE_FILE, Context.MODE_PRIVATE)
         val seenUntil = seen.getLong(KEY_SEEN_UNTIL, System.currentTimeMillis())
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED) {
@@ -96,6 +97,8 @@ class BlockedCallWorker(
                 }
             }.noted { "blocked calls" }
             seen.edit().putLong(KEY_SEEN_UNTIL, latest).apply()
+        } else {
+            Journal.note { "blocked calls: the call history is not allowed to be read" }
         }
         // A content trigger fires once: the next change of the call log needs a new request,
         // queued behind this one.
@@ -111,7 +114,10 @@ class BlockedCallWorker(
         /** Starts watching, or stops it, as the blocked call notifications setting says. */
         fun schedule(context: Context, preferenceManager: PreferenceManager) {
             // WorkManager keeps its queue in storage that stays locked until the first unlock.
-            if (!context.getSystemService(UserManager::class.java).isUserUnlocked) return
+            if (!context.getSystemService(UserManager::class.java).isUserUnlocked) {
+                Journal.note { "blocked calls: not watched, the phone has not been unlocked since it started" }
+                return
+            }
             val seen = context.getSharedPreferences(STATE_FILE, Context.MODE_PRIVATE)
             if (preferenceManager.getBoolean(PreferenceManager.KEY_BLOCK_NOTIFICATION, true)) {
                 // What was blocked before the watch started is old news.

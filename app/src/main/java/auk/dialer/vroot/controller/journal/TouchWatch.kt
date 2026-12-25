@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Resources
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
 import android.view.Menu
@@ -125,28 +126,50 @@ object TouchWatch {
                     val moved = Offset(event.rawX, event.rawY) - fromScreen
                     val slop = ViewConfiguration.get(root.context).scaledTouchSlop
                     val held = event.eventTime - event.downTime >= ViewConfiguration.getLongPressTimeout()
-                    Journal.note {
-                        "touch: " + when {
-                            fingers > 1 -> "$fingers fingers"
-                            maxOf(abs(moved.x), abs(moved.y)) > slop -> "swipe " + when {
-                                abs(moved.x) > abs(moved.y) -> if (moved.x > 0) "right" else "left"
-                                else -> if (moved.y > 0) "down" else "up"
-                            }
-                            else -> (if (held) "long press on " else "tap on ") + under(root, from)
-                        } + ", $place"
+                    val what = when {
+                        fingers > 1 -> "$fingers fingers"
+                        maxOf(abs(moved.x), abs(moved.y)) > slop -> "swipe " + when {
+                            abs(moved.x) > abs(moved.y) -> if (moved.x > 0) "right" else "left"
+                            else -> if (moved.y > 0) "down" else "up"
+                        }
+                        else -> under(root, from)?.let { (if (held) "long press on " else "tap on ") + it } ?: return
                     }
+                    Journal.note { "touch: $what, $place" }
                 }
             }
         }
     }
 
-    /** What stands under [point] of the window [root]. */
-    private fun under(root: View, point: Offset): String = readScreens(root) { screens ->
-        screens.asReversed().firstNotNullOfOrNull { touchable(it, point) }?.let(::nameOf) ?: "no button"
+    /** What stands under [point] of the window [root], or null for what must not be noted. */
+    private fun under(root: View, point: Offset): String? = readScreens(root) { screens ->
+        val node = screens.asReversed().firstNotNullOfOrNull { touchable(it, point) }
+        when {
+            node == null -> "no button"
+            isKeypadKey(node) -> if (isKeypadNews()) "a keypad, whose keys are not told" else null
+            else -> nameOf(node)
+        }
     }
 
+    // How many keys were tapped, and how fast, would already say something of what was dialed.
+    private var keypadAt = 0L
+
+    private fun isKeypadNews(): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        return (now - keypadAt > KEYPAD_LEFT_MS).also { keypadAt = now }
+    }
+
+    private const val KEYPAD_LEFT_MS = 15_000L
+
+    /** A key that types a digit, or takes one back. */
+    private fun isKeypadKey(node: SemanticsNode): Boolean = textsOn(node).any { text ->
+        text.split(' ').any { it.length == 1 && it[0] in KEYPAD } || label(text)?.contains(BACKSPACE) == true
+    }
+
+    private const val KEYPAD = "0123456789*#+"
+    private const val BACKSPACE = "backspace"
+
     /** Has [read] go through the screens of the window [root]. One caught while it changes is not worth a crash. */
-    private fun readScreens(root: View, read: (List<SemanticsNode>) -> String): String = try {
+    private fun <T : String?> readScreens(root: View, read: (List<SemanticsNode>) -> T): String? = try {
         val screens = mutableListOf<RootForTest>()
         root.collect(screens)
         read(screens.map { it.semanticsOwner.unmergedRootSemanticsNode })
@@ -201,7 +224,7 @@ object TouchWatch {
             node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
 
     /** The app's own texts found in [root], the first few, which tell which dialog it is. */
-    private fun labelsIn(root: View): String = readScreens(root) { screens ->
+    private fun labelsIn(root: View): String? = readScreens(root) { screens ->
         val found = LinkedHashSet<String>()
         fun look(node: SemanticsNode) {
             textsOf(node).mapNotNullTo(found, ::label)
@@ -235,8 +258,9 @@ object TouchWatch {
             while (holes < LARGEST_HOLE) {
                 try {
                     val text = resources.getString(id)
+                    val name = resources.getResourceEntryName(id)
                     // Two texts apart in one language may be the same in another: both are told.
-                    if (text.count(Char::isLetter) > 1 && '%' !in text) read.merge(text, resources.getResourceEntryName(id)) { one, other -> "$one/$other" }
+                    if (text.count(Char::isLetter) > 1 && '%' !in text && SIM_NAME !in name) read.merge(text, name) { one, other -> "$one/$other" }
                     holes = 0
                 } catch (e: Resources.NotFoundException) {
                     holes++
@@ -247,6 +271,8 @@ object TouchWatch {
         }
     }
 
+    // Names a SIM, or a contact, may well have.
+    private const val SIM_NAME = "sim_name"
     private const val FIRST_OF_KIND = 0xFFFF0000.toInt()
     private const val LARGEST_HOLE = 500
 
@@ -262,7 +288,10 @@ object TouchWatch {
     }
 
     /** For a menu, whose window lets nothing else through. */
-    internal fun noteTap(root: View, point: Offset, place: String) = Journal.note { "touch: tap on ${under(root, point)}, $place" }
+    internal fun noteTap(root: View, point: Offset, place: String) {
+        val what = under(root, point) ?: return
+        Journal.note { "touch: tap on $what, $place" }
+    }
 
     /** The buttons of the phone itself, never what is typed on a keyboard. */
     private fun noteKey(event: KeyEvent, place: String) {

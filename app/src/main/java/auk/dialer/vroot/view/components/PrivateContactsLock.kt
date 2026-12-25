@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.app.KeyguardManager
 import android.content.Context
 import android.hardware.biometrics.BiometricManager.Authenticators
@@ -19,6 +20,7 @@ object PrivateContactsLock {
         private set
 
     fun lock() {
+        if (isUnlocked) Journal.note { "private contacts: locked" }
         isUnlocked = false
     }
 
@@ -29,6 +31,7 @@ object PrivateContactsLock {
     /** Asks for a fingerprint, face or the phone's own code, and unlocks once given. */
     fun unlock(context: Context) {
         if (!isAvailable(context)) {
+            Journal.note { "private contacts: shown, the phone has no lock" }
             isUnlocked = true
             return
         }
@@ -38,8 +41,14 @@ object PrivateContactsLock {
             .build()
             .authenticate(CancellationSignal(), context.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    Journal.note { "private contacts: unlocked" }
                     isUnlocked = true
                 }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) =
+                    Journal.note { "private contacts: not unlocked, code $errorCode" }
+
+                override fun onAuthenticationFailed() = Journal.note { "private contacts: finger or face not recognised" }
             })
     }
 }

@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.controller.journal.onOff
+import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.view.theme.callButtonColors
 import androidx.compose.ui.unit.Dp
@@ -84,6 +86,8 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import auk.dialer.vroot.controller.util.subtitle
+import auk.dialer.vroot.BuildConfig
+import kotlinx.coroutines.delay
 import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.controller.ContactsViewModel
@@ -277,6 +281,16 @@ fun DialPadScreen(
             .map { it.contact }
             .take(50)
             .toList()
+    }
+
+    if (BuildConfig.DEBUG_TOOLS) {
+        LaunchedEffect(searchResults) {
+            // Once the typing pauses: a line for each key would tell how many there were.
+            delay(TYPING_PAUSE_MS)
+            if (number.isNotEmpty()) {
+                Journal.note { "dialpad: ${searchResults.size} matches among ${searchableContacts.size} contacts, by letters ${onOff(t9Enabled)}" }
+            }
+        }
     }
 
     val performCall = { targetNumber: String, contactId: String? ->
@@ -572,7 +586,11 @@ fun DialPadScreen(
                                                     val speedNumber = mapping?.takeIf { "|" in it }?.substringAfterLast("|")
                                                     if (speedNumber != null) {
                                                         callLauncher.dial(speedNumber, null)
+                                                    } else {
+                                                        Journal.note { "dialpad: held a key without a speed dial number" }
                                                     }
+                                                } else {
+                                                    Journal.note { "dialpad: held a key, speed dial is ${if (speedDialEnabled) "for an empty number only" else "off"}" }
                                                 }
                                             }
                                         )
@@ -876,3 +894,5 @@ private fun ImeiDialog(imeis: List<String>, onDismissRequest: () -> Unit) {
         }
     }
 }
+
+private const val TYPING_PAUSE_MS = 1500L

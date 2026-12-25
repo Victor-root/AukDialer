@@ -73,11 +73,17 @@ class CallBubble(
     }
 
     /** Whether a call coming in now is to ring in the bubble: the call screen would break into an app that fills the screen. */
-    fun takesIncomingCall(): Boolean =
-        isOn() &&
-            context.getSystemService(PowerManager::class.java).isInteractive &&
-            !context.getSystemService(KeyguardManager::class.java).isKeyguardLocked &&
-            anAppFillsTheScreen()
+    fun takesIncomingCall(): Boolean {
+        val reason = when {
+            !isOn() -> "it is off, or not allowed over other apps"
+            !context.getSystemService(PowerManager::class.java).isInteractive -> "the phone sleeps"
+            context.getSystemService(KeyguardManager::class.java).isKeyguardLocked -> "the phone is locked"
+            !anAppFillsTheScreen() -> "no app fills the screen"
+            else -> return true
+        }
+        Journal.note { "bubble: does not take the ringing call, $reason" }
+        return false
+    }
 
     private fun anAppFillsTheScreen(): Boolean {
         val insets = overlayContext().getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets

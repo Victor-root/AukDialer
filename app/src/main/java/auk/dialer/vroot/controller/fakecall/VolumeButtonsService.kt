@@ -71,7 +71,10 @@ class VolumeButtonsService : AccessibilityService() {
             return false
         }
         val kept = detector?.onButton(button, event.action == KeyEvent.ACTION_DOWN) ?: false
-        Journal.note { "volume buttons: $button ${pressed(event)}${if (kept) ", kept from Android" else ""}" }
+        Journal.note {
+            val playing = getSystemService(AudioManager::class.java).isMusicActive
+            "volume buttons: $button ${pressed(event)}${if (kept) ", kept from Android" else ""}${if (playing) ", while sound plays" else ""}"
+        }
         return kept
     }
 

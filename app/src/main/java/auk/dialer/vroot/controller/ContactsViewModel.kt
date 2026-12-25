@@ -52,6 +52,7 @@ class ContactsViewModel(
     // in bursts, taken here as one change.
     private val contactsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
+            Journal.note { "contacts: the phone says they changed" }
             observerJob?.cancel()
             observerJob = viewModelScope.launch {
                 delay(CHANGE_DEBOUNCE_MS)
@@ -169,6 +170,7 @@ class ContactsViewModel(
             }
             else -> contacts.filter { it.accountName == account.name && it.accountType == account.type }
         }
+        if (baseFiltered.size != contacts.size) Journal.note { "contacts: ${baseFiltered.size} of ${contacts.size} shown, the others filtered out" }
         
         val collator = nameCollator()
         if (sortOrder == 1) {
@@ -221,7 +223,7 @@ class ContactsViewModel(
             if (_allContacts.value.isEmpty()) {
                 _isLoading.value = true
             }
-            val result = PerfLog.timed({ "contacts: ${it.size} read" }) { contactsRepo.getContacts() }
+            val result = PerfLog.timed({ all -> "contacts: ${all.size} read, ${all.count { it.isPrivate }} private, ${all.count { it.isHidden }} hidden," }) { contactsRepo.getContacts() }
             _privateContacts.value = result.filter { it.isPrivate }
             _allContacts.value = result.filterNot { it.isHidden }
             _isLoading.value = false

@@ -66,6 +66,7 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
         val at = System.currentTimeMillis() + delaySeconds * 1000L
         val alarms = context.getSystemService(AlarmManager::class.java)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && !alarms.canScheduleExactAlarms()) {
+            Journal.note { "fake call: exact alarms are not allowed, it may be late" }
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarmIntent())
         } else {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarmIntent())

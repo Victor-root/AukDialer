@@ -14,7 +14,11 @@ class FakeCallTriggerActivity : Activity() {
         super.onCreate(savedInstanceState)
         // Android's shortcut comes without an action, and after the service when that saw the buttons too.
         Journal.note { "fake call: asked for by ${if (intent.action != null) "the icon's shortcut" else "Android's accessibility shortcut or a button of the phone"}" }
-        if (intent.action != null || !VolumeButtonsService.hasJustSeenBothHeld()) get<FakeCalls>().start()
+        if (intent.action != null || !VolumeButtonsService.hasJustSeenBothHeld()) {
+            get<FakeCalls>().start()
+        } else {
+            Journal.note { "fake call: the volume buttons have just asked for it" }
+        }
         finish()
     }
 }

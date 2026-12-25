@@ -175,7 +175,10 @@ object CallRecorder {
     }
 
     fun start(context: Context, label: String) {
-        if (_isRecording.value || _isStarting.value) return
+        if (_isRecording.value || _isStarting.value) {
+            Journal.note { "recording: asked for again, already ${if (_isRecording.value) "under way" else "starting"}" }
+            return
+        }
         if (!canStart(context)) {
             Journal.note { "recording: cannot start, neither the microphone nor Shizuku is allowed" }
             return

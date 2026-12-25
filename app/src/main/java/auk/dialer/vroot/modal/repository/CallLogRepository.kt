@@ -152,6 +152,7 @@ class CallLogRepository(
                 runCatching { contentResolver.insert(CallLog.Calls.CONTENT_URI, values) }.noted { "call history" }.getOrNull() != null
             }
             hiddenCallDao.delete(restored.map { it.id })
+            Journal.note { "call history: ${restored.size} of ${toRestore.size} hidden calls put back in the phone's" }
         }
         if (keptOut.isEmpty()) return
 
@@ -186,6 +187,7 @@ class CallLogRepository(
         }
         if (moving.isEmpty()) return
         hiddenCallDao.insert(moving.map { it.second })
+        Journal.note { "call history: ${moving.size} calls of hidden contacts taken out of the phone's" }
         deleteSystemCalls(moving.map { it.first })
     }
 
@@ -338,7 +340,8 @@ class CallLogRepository(
         if (ids.isEmpty()) return
         try {
             val selection = "${CallLog.Calls._ID} IN (${ids.joinToString(",")})"
-            contentResolver.delete(CallLog.Calls.CONTENT_URI, selection, null)
+            val deleted = contentResolver.delete(CallLog.Calls.CONTENT_URI, selection, null)
+            Journal.note { "call history: the phone deleted $deleted of ${ids.size} calls" }
         } catch (e: Exception) {
             Journal.failed(e) { "call history" }
         }

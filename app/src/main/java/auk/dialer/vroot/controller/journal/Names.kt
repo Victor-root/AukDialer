@@ -11,6 +11,7 @@ import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.DisconnectCause
 import android.telecom.TelecomManager
+import android.telephony.ServiceState
 import android.view.Display
 import auk.dialer.vroot.controller.util.PreferenceManager
 import java.time.Instant
@@ -144,6 +145,14 @@ fun display(configuration: Configuration) = buildString {
     append(", language ").append(configuration.locales[0].toLanguageTag())
 }
 
+fun serviceState(state: Int?) = when (state) {
+    ServiceState.STATE_IN_SERVICE -> "in service"
+    ServiceState.STATE_OUT_OF_SERVICE -> "without service"
+    ServiceState.STATE_EMERGENCY_ONLY -> "for emergency calls only"
+    ServiceState.STATE_POWER_OFF -> "off"
+    else -> "unknown"
+}
+
 fun callState(state: Int) = when (state) {
     Call.STATE_NEW -> "new"
     Call.STATE_DIALING -> "dialing"
@@ -191,7 +200,7 @@ fun ending(cause: DisconnectCause?): String {
         DisconnectCause.CALL_PULLED -> "pulled to another device"
         else -> "unknown"
     }
-    val reason = cause.reason?.takeIf { it.isNotBlank() }?.let { ", network reason: $it" }.orEmpty()
+    val reason = cause.reason?.takeIf { it.isNotBlank() }?.let { ", network reason: ${plainWords(it)}" }.orEmpty()
     return "$kind$reason"
 }
 

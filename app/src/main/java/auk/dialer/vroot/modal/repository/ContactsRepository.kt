@@ -686,13 +686,21 @@ class ContactsRepository(
                 PrivateContactEntity.fromContact(contact.copy(id = "0", photoUri = keepPrivatePhoto(contact.photoUri)))
                     .copy(homeAccountName = home?.name, homeAccountType = home?.type)
             )
-            if (localId <= 0) return ContactSaveResult.FAILED
+            if (localId <= 0) {
+                Journal.note { "contacts: not moved, the private copy was not stored" }
+                return ContactSaveResult.FAILED
+            }
             newId = "p$localId"
         } else {
             var created: Uri? = null
             val result = writeContact(contact.copy(id = "")) { created = it }
             if (result != ContactSaveResult.SAVED) return result
-            newId = created?.let(::contactIdOfRawContact) ?: return ContactSaveResult.FAILED
+            val createdId = created?.let(::contactIdOfRawContact)
+            if (createdId == null) {
+                Journal.note { "contacts: not moved, the new copy is not in the address book" }
+                return ContactSaveResult.FAILED
+            }
+            newId = createdId
         }
         deleteContactInternal(oldId, false)
         CallBackgroundStore.carryBlocking(context, oldId, newId, contact.phoneNumbers)
@@ -896,7 +904,10 @@ class ContactsRepository(
         } else {
             val rawContactIds = getRawContactIds(contact.id)
             val current = getContactById(contact.id)
-            if (rawContactIds.isEmpty() || current == null) return ContactSaveResult.FAILED
+            if (rawContactIds.isEmpty() || current == null) {
+                Journal.note { "contacts: not written, ${if (current == null) "the contact is gone" else "it has no entry in the address book"}" }
+                return ContactSaveResult.FAILED
+            }
             // A linked contact gathers several entries (another account, WhatsApp): each keeps its own
             // data, changed only where the user changed it. What is new goes to the first entry, the
             // one whose account the contact shows, and so does a change of account.
@@ -1103,6 +1114,8 @@ class ContactsRepository(
                         .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, accountName)
                         .build()
                 )
+            } else {
+                Journal.note { "contacts: one not moved, it has no entry in the address book" }
             }
         }
         applyInBatches(ops)
@@ -1217,6 +1230,7 @@ class ContactsRepository(
             if (contact.phoneNumbers.any { num -> areNumbersEqual(num, number) }) {
                 // A hidden contact's number is shown as an unknown one, even if the address book
                 // also has it.
+                if (contact.isHidden) Journal.note { "contacts: a hidden one is taken for an unknown number" }
                 return contact.takeUnless { it.isHidden }
             }
         }
@@ -1333,7 +1347,10 @@ class ContactsRepository(
 
     override fun makeContactPrivate(contactId: String) {
         val contact = getContactById(contactId) ?: return
-        if (!contact.isPrivate) moveContact(contact.copy(isPrivate = true))
+        if (!contact.isPrivate) {
+            val result = moveContact(contact.copy(isPrivate = true))
+            Journal.note { "contacts: made private, $result" }
+        }
     }
 
     override fun makeContactPublic(contactId: String): Boolean {
@@ -1363,7 +1380,9 @@ class ContactsRepository(
     override fun importPrivateContacts(uri: Uri) {
         try {
             val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return
-            auk.dialer.vroot.controller.util.VCardReader.parse(content).forEach { entry ->
+            val entries = auk.dialer.vroot.controller.util.VCardReader.parse(content)
+            Journal.note { "contacts: ${entries.size} found in the file" }
+            entries.forEach { entry ->
                 saveContact(Contact(
                     id = "0",
                     name = entry.name.ifBlank { entry.phoneNumbers.firstOrNull() ?: unknownLabel },

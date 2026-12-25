@@ -17,7 +17,6 @@ import android.os.PowerManager
 import android.os.UserManager
 import android.provider.Settings
 import android.telecom.Call
-import android.telephony.ServiceState
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import auk.dialer.vroot.BuildConfig
@@ -43,6 +42,8 @@ internal object PhoneReport {
     } else {
         listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
     }
+
+    private val ChannelNumber = Regex("_-?[0-9a-f]{4,8}(?=_|$)")
 
     fun build(context: Context): String = buildString {
         // Each part by itself: a phone that refuses one still gives the others.
@@ -73,28 +74,40 @@ internal object PhoneReport {
         return "${moment(info.firstInstallTime)}, updated ${moment(info.lastUpdateTime)}"
     }
 
-    private fun allowed(context: Context): String {
+    private fun allowed(context: Context): String =
+        rights(context).entries.joinToString { (what, yes) -> "$what ${if (yes) "yes" else "NO"}" } +
+            blockedChannels(context.service<NotificationManager>())
+
+    /** What the user or the phone may give the app and take back, by name. */
+    fun allowedAndPermissions(context: Context): Map<String, Boolean> =
+        rights(context) + Permissions.associate { it.substringAfterLast('.') to isGiven(context, it) }
+
+    private fun rights(context: Context): Map<String, Boolean> {
         val notifications = context.service<NotificationManager>()
-        val fullScreen = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()
-        val keyguard = context.service<KeyguardManager>()
-        return listOf(
+        return mapOf(
             "default phone app" to isAlreadyDefaultDialer(context),
             "over other apps" to Settings.canDrawOverlays(context),
-            "full screen calls" to fullScreen,
+            "full screen calls" to
+                (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()),
             "notifications" to notifications.areNotificationsEnabled(),
             "exact alarms" to context.service<AlarmManager>().canScheduleExactAlarms(),
             "volume buttons service" to VolumeButtonsService.isOn(context),
-            "lock code" to keyguard.isDeviceSecure,
+            "unrestricted in the background" to isUnrestrictedInBackground(context),
+            "lock code" to context.service<KeyguardManager>().isDeviceSecure,
             "unlocked since it started" to context.service<UserManager>().isUserUnlocked
-        ).joinToString { (what, yes) -> "$what ${if (yes) "yes" else "NO"}" } + blockedChannels(notifications)
+        )
     }
+
+    private fun isGiven(context: Context, permission: String) =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     private fun blockedChannels(notifications: NotificationManager): String =
         notifications.notificationChannels.filter { it.importance == NotificationManager.IMPORTANCE_NONE }
-            .joinToString("") { ", notifications of ${it.id} turned off" }
+            // One of them is numbered after its ringtone.
+            .joinToString("") { ", notifications of ${it.id.replace(ChannelNumber, "")} turned off" }
 
     private fun permissions(context: Context): String {
-        val (given, refused) = Permissions.partition { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+        val (given, refused) = Permissions.partition { isGiven(context, it) }
         fun names(list: List<String>) = list.joinToString { it.substringAfterLast('.') }.ifEmpty { "none" }
         return "given ${names(given)}; REFUSED ${names(refused)}"
     }
@@ -105,7 +118,6 @@ internal object PhoneReport {
         val activity = context.service<ActivityManager>()
         return "${battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)} %" +
             (if (battery.isCharging) ", charging" else "") +
-            ", app unrestricted ${yes(isUnrestrictedInBackground(context))}" +
             ", restricted by the user ${yes(activity.isBackgroundRestricted)}" +
             ", standby ${standby(context.service<UsageStatsManager>().appStandbyBucket)}" +
             ", battery saver ${onOff(power.isPowerSaveMode)}"
@@ -139,13 +151,7 @@ internal object PhoneReport {
         val telephony = context.service<TelephonyManager>()
         val sims = context.service<SubscriptionManager>().activeSubscriptionInfoList.orEmpty().joinToString { sim ->
             val line = telephony.createForSubscriptionId(sim.subscriptionId)
-            val service = when (line.serviceState?.state) {
-                ServiceState.STATE_IN_SERVICE -> "in service"
-                ServiceState.STATE_OUT_OF_SERVICE -> "no service"
-                ServiceState.STATE_EMERGENCY_ONLY -> "emergency calls only"
-                ServiceState.STATE_POWER_OFF -> "radio off"
-                else -> "service unknown"
-            }
+            val service = serviceState(line.serviceState?.state)
             "SIM ${sim.simSlotIndex + 1} ${if (sim.isEmbedded) "eSIM" else "card"}, $service, calls over network type ${line.voiceNetworkType}"
         }.ifEmpty { "none" }
         return "$sims; ${telephony.activeModemCount} places, airplane mode ${onOff(isAirplaneModeOn(context))}"

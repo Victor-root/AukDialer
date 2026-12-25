@@ -56,6 +56,7 @@ class CallLogViewModel(
     // The system writes the log several times as a call ends: those changes are taken as one.
     private val contentObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
+            Journal.note { "call history: the phone says it changed" }
             reload(CHANGE_DEBOUNCE_MS)
         }
     }

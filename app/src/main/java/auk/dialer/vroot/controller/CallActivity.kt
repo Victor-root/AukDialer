@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.contactKind
+import auk.dialer.vroot.controller.journal.callName
 import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.view.components.runAnimationsOnSteadyClock
@@ -319,6 +321,14 @@ class CallActivity : ComponentActivity() {
                     identity.tag.takeIf { contactFailed }
                 }
             )
+            Journal.note {
+                "call screen: ${callName(call)} is from ${contactKind(contact)}, picture " + when {
+                    resolvedBackground != null -> "of its own"
+                    background == null -> "none"
+                    resolveFailed -> "kept, reading its own failed"
+                    else -> "the default one"
+                } + if (resolved.tag != null) ", with a tag" else ""
+            }
             cacheIdentity(number, resolved, settingsState)
             identity = resolved
         }

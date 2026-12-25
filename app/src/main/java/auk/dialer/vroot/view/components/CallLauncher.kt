@@ -76,6 +76,8 @@ fun rememberCallLauncher(): CallLauncher {
     ) { permissions ->
         if (permissions[Manifest.permission.CALL_PHONE] == true) {
             performFinalCall(pendingNumber, pendingContact?.id)
+        } else {
+            Journal.note { "placing a call: the permission was refused, nothing is dialed" }
         }
     }
 
@@ -105,9 +107,13 @@ fun rememberCallLauncher(): CallLauncher {
                     }
                 } else if (contact.phoneNumbers.isNotEmpty()) {
                     initiateCall(contact.phoneNumbers.first(), contact)
+                } else {
+                    Journal.note { "placing a call: the contact has no number" }
                 }
             } else if (number.isNotBlank()) {
                 initiateCall(number, contact)
+            } else {
+                Journal.note { "placing a call: no number given" }
             }
         }
     }

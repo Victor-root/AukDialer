@@ -42,7 +42,10 @@ object BlockedNumbersManager {
             context.contentResolver.insert(
                 BlockedNumberContract.BlockedNumbers.CONTENT_URI,
                 values
-            ) != null
+            ).let { added ->
+                Journal.note { "blocked numbers: one ${if (added != null) "added" else "REFUSED by the phone"}" }
+                added != null
+            }
         } catch (e: Exception) {
             Journal.failed(e) { "blocked numbers" }
             false
@@ -53,6 +56,7 @@ object BlockedNumbersManager {
         if (number.isNullOrBlank()) return false
         return try {
             BlockedNumberContract.unblock(context, number)
+            Journal.note { "blocked numbers: one removed" }
             true
         } catch (e: Exception) {
             Journal.failed(e) { "blocked numbers" }

@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.moment
+import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.modal.db.NumberTagDao
 import auk.dialer.vroot.modal.db.NumberTagEntity
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +37,10 @@ class NumberTagStore(private val dao: NumberTagDao) {
     fun load(): List<NumberTagEntity> {
         _tags.value?.let { return it }
         dao.deleteExpired(System.currentTimeMillis())
-        return dao.getAll().also { _tags.value = it }
+        return dao.getAll().also {
+            _tags.value = it
+            Journal.note { "tags: ${it.size} read, ${it.count { tag -> tag.expiresAt != null }} with an end" }
+        }
     }
 
     fun find(number: String?, now: Long = System.currentTimeMillis()): NumberTagEntity? =
@@ -49,6 +54,7 @@ class NumberTagStore(private val dao: NumberTagDao) {
         val expiresAt = if (duration == null) existing?.expiresAt else duration.millis?.let { now + it }
         val tag = NumberTagEntity(number, label.trim(), expiresAt, color)
         dao.upsert(tag)
+        Journal.note { "tags: one ${if (existing != null) "changed" else "added"}, ${expiresAt?.let { "until ${moment(it)}" } ?: "without an end"}" }
         _tags.value = load().filterNot { it.number == existing?.number || it.number == number } + tag
     }
 
@@ -56,6 +62,7 @@ class NumberTagStore(private val dao: NumberTagDao) {
     fun remove(number: String) {
         val existing = load().tagFor(number, System.currentTimeMillis()) ?: return
         dao.delete(existing.number)
+        Journal.note { "tags: one removed" }
         _tags.value = load().filterNot { it.number == existing.number }
     }
 }

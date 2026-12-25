@@ -375,7 +375,13 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
     }
 
     if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
-        Journal.note { "placing a call: Telecom told of it, ${if (preferredHandle != null) "SIM chosen" else "SIM left to the phone"}" }
+        Journal.note {
+            "placing a call: Telecom told of it, SIM " + when {
+                accountHandle != null -> "chosen for this call"
+                preferredHandle != null -> "of the contact, or the default one of the settings"
+                else -> "left to the phone"
+            }
+        }
         telecomManager.placeCall(uri, extras)
     } else {
         Journal.note { "placing a call: not allowed to, handed to the phone app" }

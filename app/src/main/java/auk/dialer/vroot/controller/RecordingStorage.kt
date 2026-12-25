@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.journal.noted
 import android.content.ContentUris
 import android.content.ContentValues
@@ -101,6 +102,9 @@ object RecordingStorage {
     fun list(context: Context, prefs: PreferenceManager, recording: File?): List<StoredRecording> {
         val location = location(prefs)
         val folder = customFolder(context, prefs)
+        if (location == RecordingLocation.Custom && folder == null) {
+            Journal.note { "recordings: the chosen folder is no longer allowed, they stay in the app's own" }
+        }
         if (location != RecordingLocation.Private) {
             workingFiles(context, recording).forEach { file ->
                 val moved = when (location) {

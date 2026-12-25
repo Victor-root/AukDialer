@@ -150,6 +150,7 @@ fun ExpressiveCallScreen(
     val microphonePermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
+        Journal.note { "recording: the microphone is ${if (granted) "allowed" else "refused"}" }
         if (granted) {
             CallRecorder.start(context, recordingLabel)
         } else {
@@ -314,6 +315,7 @@ fun ExpressiveCallScreen(
                 val canSwap = ocIsHeld && callState != Call.STATE_RINGING
                 val swapToOtherCall: () -> Unit = {
                     view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    Journal.note { "call screen: swaps to ${callName(oc)}" }
                     try {
                         CallService.setPreferredCall(oc)
                         if (call.details.state != Call.STATE_HOLDING) {
@@ -618,6 +620,10 @@ fun ExpressiveCallScreen(
                 }
             },
             onToggleHold = {
+                Journal.note {
+                    val can = call.details.can(Call.Details.CAPABILITY_HOLD)
+                    "call screen: asks to ${if (callState == Call.STATE_HOLDING) "resume" else "hold"} ${callName(call)}${if (can) "" else ", which cannot be held"}"
+                }
                 try {
                     if (callState == Call.STATE_HOLDING) call.unhold() else call.hold()
                 } catch (e: Exception) {

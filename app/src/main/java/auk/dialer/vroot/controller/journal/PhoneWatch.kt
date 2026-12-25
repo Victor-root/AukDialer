@@ -11,6 +11,7 @@ import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.hardware.display.DisplayManager
 import android.media.AudioDeviceCallback
@@ -21,10 +22,16 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
 import android.os.SystemClock
+import android.telephony.ServiceState
+import android.telephony.SubscriptionManager
+import android.telephony.TelephonyCallback
+import android.telephony.TelephonyManager
 import android.view.Display
 import auk.dialer.vroot.BuildConfig
+import auk.dialer.vroot.controller.util.PreferenceManager
 import java.io.IOException
 import java.util.Locale
+import org.koin.core.context.GlobalContext
 
 /** Notes what the phone does around the app: its screen, its lock, its sound, and whether it lets the app run. */
 internal object PhoneWatch {
@@ -48,6 +55,8 @@ internal object PhoneWatch {
         app.registerComponentCallbacks(Components)
         watchBroadcasts()
         watchSound()
+        watchNetwork()
+        GlobalContext.get().get<PreferenceManager>().watch(Settings)
         service<DisplayManager>().registerDisplayListener(Displays, handler)
     }
 
@@ -68,6 +77,18 @@ internal object PhoneWatch {
         val process = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
         return "screen $display, $awake, $locked, app importance ${importance(process.importance)}, " +
             "audio mode ${audioMode(service<AudioManager>().mode)}"
+    }
+
+    private var lastAllowed: Map<String, Boolean>? = null
+
+    /** Notes what was allowed or refused since the app was last seen: a dialog or a page of the phone does not say. */
+    private fun noteAllowed() {
+        val now = PhoneReport.allowedAndPermissions(app)
+        lastAllowed?.let { before ->
+            now.filter { (what, yes) -> before[what] != yes }
+                .forEach { (what, yes) -> Journal.note { "phone: $what ${if (yes) "allowed" else "REFUSED"} from now on" } }
+        }
+        lastAllowed = now
     }
 
     // A call is followed step by step: what the phone does then, and whether it lets the app run at all.
@@ -104,6 +125,11 @@ internal object PhoneWatch {
         }
     }
 
+    private object Settings : SharedPreferences.OnSharedPreferenceChangeListener {
+        override fun onSharedPreferenceChanged(prefs: SharedPreferences, key: String?) =
+            Journal.note { if (key == null) "setting: all cleared" else "setting: ${setting(key, prefs.all[key])}" }
+    }
+
     private object Displays : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) = Journal.note { "phone: another display appeared" }
         override fun onDisplayRemoved(displayId: Int) = Journal.note { "phone: another display went away" }
@@ -127,7 +153,11 @@ internal object PhoneWatch {
         }
 
         override fun onActivityStarted(activity: Activity) = note(activity, "started")
-        override fun onActivityResumed(activity: Activity) = note(activity, "resumed")
+        override fun onActivityResumed(activity: Activity) {
+            note(activity, "resumed")
+            handler.post(::noteAllowed)
+        }
+
         override fun onActivityPaused(activity: Activity) = note(activity, "paused")
         override fun onActivityStopped(activity: Activity) = note(activity, "stopped")
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
@@ -206,6 +236,37 @@ internal object PhoneWatch {
         }
     }
 
+    private fun watchNetwork() {
+        val telephony = service<TelephonyManager>()
+        runCatching {
+            telephony.registerTelephonyCallback(handler::post, Network)
+        }.noted { "phone: watching the network" }
+        runCatching {
+            service<SubscriptionManager>().addOnSubscriptionsChangedListener(handler::post, Sims)
+        }.noted { "phone: watching the SIMs" }
+    }
+
+    private object Network : TelephonyCallback(), TelephonyCallback.ServiceStateListener {
+        private var last = -1
+
+        override fun onServiceStateChanged(state: ServiceState) {
+            if (state.state == last) return
+            last = state.state
+            Journal.note { "phone: mobile network ${serviceState(state.state)}" }
+        }
+    }
+
+    private object Sims : SubscriptionManager.OnSubscriptionsChangedListener() {
+        private var last = -1
+
+        override fun onSubscriptionsChanged() {
+            val count = service<SubscriptionManager>().activeSubscriptionInfoCount
+            if (count == last) return
+            last = count
+            Journal.note { "phone: $count SIMs in use" }
+        }
+    }
+
     private object AudioDevices : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(devices: Array<out AudioDeviceInfo>) = note("available", devices)
         override fun onAudioDevicesRemoved(devices: Array<out AudioDeviceInfo>) = note("gone", devices)
@@ -224,7 +285,7 @@ internal object PhoneWatch {
         ends.forEach { end ->
             Journal.note {
                 "earlier: the process ${end.processName.substringAfter(':', "of the app")} ended on ${moment(end.timestamp)}: " +
-                    "${exitReason(end.reason)}, importance ${importance(end.importance)}, ${end.description ?: "nothing more said"}"
+                    "${exitReason(end.reason)}, importance ${importance(end.importance)}, ${end.description?.let(::plainWords) ?: "nothing more said"}"
             }
             if (end.reason == ApplicationExitInfo.REASON_ANR) mainThreadOf(end)?.let { stack -> Journal.note { "earlier: it was stuck at $stack" } }
         }

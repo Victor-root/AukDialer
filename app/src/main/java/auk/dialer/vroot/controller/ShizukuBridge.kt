@@ -59,11 +59,15 @@ object ShizukuBridge {
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             if (binder != null && binder.pingBinder()) {
+                Journal.note { "Shizuku: its service is connected, with ${if (Shizuku.getUid() == 0) "root" else "shell"} rights" }
                 connection?.complete(IPrivilegedService.Stub.asInterface(binder))
+            } else {
+                Journal.note { "Shizuku: its service connected without answering" }
             }
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
+            Journal.note { "Shizuku: its service is gone" }
             connection = null
         }
     }
@@ -136,8 +140,13 @@ object ShizukuBridge {
             refresh()
             if (_status.value != Status.Ready) null else connection ?: bind()
         } ?: return null
-        val remote = withTimeoutOrNull(BIND_TIMEOUT_MS) { pending.await() } ?: return null
+        val remote = withTimeoutOrNull(BIND_TIMEOUT_MS) { pending.await() }
+        if (remote == null) {
+            Journal.note { "Shizuku: its service did not come within $BIND_TIMEOUT_MS ms" }
+            return null
+        }
         if (remote.asBinder().isBinderAlive) return remote
+        Journal.note { "Shizuku: its service was dead" }
         // The service died without Shizuku reporting it: the next recording starts a new one.
         withContext(Dispatchers.Main) { if (connection === pending) connection = null }
         return null
