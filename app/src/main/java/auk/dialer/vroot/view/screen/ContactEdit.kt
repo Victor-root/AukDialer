@@ -50,6 +50,7 @@ import auk.dialer.vroot.controller.ContactsViewModel
 import auk.dialer.vroot.controller.util.ContactTypeLabels
 import auk.dialer.vroot.controller.util.ContactUtils
 import auk.dialer.vroot.controller.util.EventDates
+import auk.dialer.vroot.controller.util.PickPhoto
 import auk.dialer.vroot.controller.util.deduplicateNumbers
 import auk.dialer.vroot.modal.data.AddressEntry
 import auk.dialer.vroot.modal.data.Contact
@@ -179,7 +180,7 @@ fun ContactEditScreen(
     }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
+        contract = PickPhoto(),
         onResult = { uri -> if (uri != null) photoUri = uri.toString() }
     )
 

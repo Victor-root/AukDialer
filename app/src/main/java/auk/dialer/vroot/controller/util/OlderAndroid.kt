@@ -2,11 +2,15 @@ package auk.dialer.vroot.controller.util
 
 import android.app.AlarmManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.os.ext.SdkExtensions
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.telecom.Call
 import android.telephony.TelephonyManager
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 
 // What Android 10 and 11 say or do in another way than the versions after them.
 
@@ -39,3 +43,16 @@ val TelephonyManager.simPlaces: Int
         @Suppress("DEPRECATION")
         phoneCount
     }
+
+/**
+ * Android's photo picker, or its file picker where Android has none: AndroidX would hand over to
+ * Google Play services there, which first want to download their own.
+ */
+class PickPhoto : ActivityResultContracts.PickVisualMedia() {
+    override fun createIntent(context: Context, input: PickVisualMediaRequest): Intent {
+        val hasPhotoPicker = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ||
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && SdkExtensions.getExtensionVersion(Build.VERSION_CODES.R) >= 2
+        return if (hasPhotoPicker) super.createIntent(context, input)
+        else ActivityResultContracts.OpenDocument().createIntent(context, arrayOf("image/*"))
+    }
+}

@@ -70,6 +70,7 @@ val DEFAULT_PRIMARY_COLOR: Int = LauncherIconManager.DEFAULT_COLOR
 // same source, so it means the two disagree on what the wallpaper even is.
 private const val OemHueMismatchDegrees = 60f
 private const val OemColorSaturationFloor = 0.15f
+private const val VividColorBrightnessFloor = 0.2f
 
 /**
  * Some OEM skins (seen on ColorOS/OPPO) populate the system dynamic-colour resources
@@ -84,7 +85,7 @@ private const val OemColorSaturationFloor = 0.15f
 fun aukDynamicColorScheme(context: Context, darkTheme: Boolean): ColorScheme {
     // Android has no scheme of its own to give before 12.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-        return aukColorSchemeFromSeed(wallpaperColor(context) ?: DEFAULT_PRIMARY_COLOR, darkTheme)
+        return aukColorSchemeFromSeed(vividWallpaperColor(context) ?: DEFAULT_PRIMARY_COLOR, darkTheme)
     }
     val platformScheme = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     val platformHsv = FloatArray(3)
@@ -153,6 +154,18 @@ private fun wallpaperColor(context: Context): Int? = runCatching {
         .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
         ?.primaryColor
         ?.toArgb()
+}.getOrNull()
+
+/** The main colour of the wallpaper that is neither a grey nor almost black, as Android 12 picks it too. */
+private fun vividWallpaperColor(context: Context): Int? = runCatching {
+    val colors = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+    listOfNotNull(colors?.primaryColor, colors?.secondaryColor, colors?.tertiaryColor)
+        .map { it.toArgb() }
+        .firstOrNull { color ->
+            val hsv = FloatArray(3)
+            android.graphics.Color.colorToHSV(color, hsv)
+            hsv[1] > OemColorSaturationFloor && hsv[2] > VividColorBrightnessFloor
+        }
 }.getOrNull()
 
 private fun colorOsWallpaperColor(context: Context): Int? = runCatching {
