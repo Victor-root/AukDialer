@@ -670,6 +670,8 @@
     <string name="settings_call_recording_previous">Buscar grabaciones anteriores</string>
     <string name="settings_call_recording_previous_supporting">Las que una instalación anterior de AukDialer dejó en el teléfono</string>
     <string name="settings_call_background_style">Estilo del fondo de llamada</string>
+    <string name="settings_call_background_contact_photo">Foto del contacto de fondo</string>
+    <string name="settings_call_background_contact_photo_supporting">Muestra la foto del contacto detrás de los círculos flotantes</string>
     <string name="settings_call_background_style_animated">Círculos flotantes</string>
     <string name="settings_call_background_style_waves">Ondas</string>
     <string name="settings_call_background_style_rings">Anillos de señal</string>

@@ -756,6 +756,8 @@
     <string name="settings_bottom_nav_drag">Glisser pour déplacer</string>
     <string name="settings_bottom_nav_reset">Réinitialiser</string>
     <string name="settings_call_background_style">Style du fond d’appel</string>
+    <string name="settings_call_background_contact_photo">Photo du contact en fond</string>
+    <string name="settings_call_background_contact_photo_supporting">Affiche la photo du contact derrière les cercles flottants</string>
     <string name="settings_call_background_style_animated">Cercles flottants</string>
     <string name="settings_call_background_style_waves">Vagues</string>
     <string name="settings_call_background_style_rings">Ondes</string>

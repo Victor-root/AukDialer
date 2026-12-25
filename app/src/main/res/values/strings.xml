@@ -757,6 +757,8 @@
     <string name="settings_call_recording_previous">Find earlier recordings</string>
     <string name="settings_call_recording_previous_supporting">Those an earlier install of AukDialer left on the phone</string>
     <string name="settings_call_background_style">Call background style</string>
+    <string name="settings_call_background_contact_photo">Contact photo in the background</string>
+    <string name="settings_call_background_contact_photo_supporting">Show the contact’s photo behind the floating circles</string>
     <string name="settings_call_background_style_animated">Floating circles</string>
     <string name="settings_call_background_style_waves">Waves</string>
     <string name="settings_call_background_style_rings">Signal rings</string>

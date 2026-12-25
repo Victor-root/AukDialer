@@ -730,6 +730,8 @@
     <string name="settings_call_recording_previous">Znajdź wcześniejsze nagrania</string>
     <string name="settings_call_recording_previous_supporting">Te, które wcześniejsza instalacja AukDialer zostawiła na telefonie</string>
     <string name="settings_call_background_style">Styl tła połączenia</string>
+    <string name="settings_call_background_contact_photo">Zdjęcie kontaktu w tle</string>
+    <string name="settings_call_background_contact_photo_supporting">Wyświetla zdjęcie kontaktu za pływającymi kółkami</string>
     <string name="settings_call_background_style_animated">Pływające kółka</string>
     <string name="settings_call_background_style_waves">Fale</string>
     <string name="settings_call_background_style_rings">Pierścienie sygnału</string>

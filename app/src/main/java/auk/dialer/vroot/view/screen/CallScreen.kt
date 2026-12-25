@@ -276,6 +276,9 @@ fun ExpressiveCallScreen(
     val backgroundStyle = remember(settingsState) {
         preferenceManager.getInt(PreferenceManager.KEY_CALL_BACKGROUND_STYLE, PreferenceManager.CALL_BACKGROUND_ANIMATED)
     }
+    val photoBehindAnimation = remember(settingsState) {
+        preferenceManager.getBoolean(PreferenceManager.KEY_CALL_BACKGROUND_CONTACT_PHOTO, true)
+    }
     val callButtonOrder = remember(settingsState) { preferenceManager.getCallButtonOrder() }
     val callButtonsShowAction = remember(settingsState) { preferenceManager.callButtonsShowAction() }
     val recordingEnabled = remember(settingsState) {
@@ -753,7 +756,7 @@ fun ExpressiveCallScreen(
     val glassCall = rememberGlassPage()
     CompositionLocalProvider(LocalGlassBackdrop provides glassCall.backdrop) {
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-            ExpressiveBackground(shownPhoto, privacy.photo(backgroundUri), backgroundStyle, glassCall.contentModifier)
+            ExpressiveBackground(shownPhoto, privacy.photo(backgroundUri), backgroundStyle, glassCall.contentModifier, photoBehindAnimation)
 
             if (isLandscape) {
                 Row(

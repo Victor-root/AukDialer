@@ -714,6 +714,8 @@
     <string name="settings_call_recording_previous">Frühere Aufnahmen suchen</string>
     <string name="settings_call_recording_previous_supporting">Jene, die eine frühere Installation von AukDialer auf dem Telefon hinterlassen hat</string>
     <string name="settings_call_background_style">Stil des Anrufhintergrunds</string>
+    <string name="settings_call_background_contact_photo">Kontaktfoto im Hintergrund</string>
+    <string name="settings_call_background_contact_photo_supporting">Zeigt das Foto des Kontakts hinter den schwebenden Kreisen</string>
     <string name="settings_call_background_style_animated">Schwebende Kreise</string>
     <string name="settings_call_background_style_waves">Wellen</string>
     <string name="settings_call_background_style_rings">Signalringe</string>

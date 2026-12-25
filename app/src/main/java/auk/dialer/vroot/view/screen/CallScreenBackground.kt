@@ -256,7 +256,8 @@ fun ExpressiveBackground(
     photoUri: String?,
     backgroundUri: String? = null,
     style: Int = PreferenceManager.CALL_BACKGROUND_ANIMATED,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    photoBehindAnimation: Boolean = true
 ) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
@@ -274,7 +275,7 @@ fun ExpressiveBackground(
         style
     }
     val photoVisible = hasPhoto && !customVisible &&
-        (style == PreferenceManager.CALL_BACKGROUND_ANIMATED || style == PreferenceManager.CALL_BACKGROUND_PHOTO)
+        (style == PreferenceManager.CALL_BACKGROUND_PHOTO || style == PreferenceManager.CALL_BACKGROUND_ANIMATED && photoBehindAnimation)
 
     val request = remember(backgroundUri, context) {
         if (backgroundUri.isNullOrEmpty()) {

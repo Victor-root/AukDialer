@@ -397,6 +397,9 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         fun simNameKey(simKey: String) = SIM_NAME_PREFIX + simKey
         const val KEY_CALL_BACKGROUND_STYLE = "call_background_style"
 
+        /** Whether [CALL_BACKGROUND_ANIMATED] shows the contact's photo, blurred, behind its circles. */
+        const val KEY_CALL_BACKGROUND_CONTACT_PHOTO = "call_background_contact_photo"
+
         // What the call screen shows behind it when no image is set for the call.
         const val CALL_BACKGROUND_ANIMATED = 0
         const val CALL_BACKGROUND_PLAIN = 1

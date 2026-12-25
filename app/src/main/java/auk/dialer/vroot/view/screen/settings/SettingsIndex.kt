@@ -144,6 +144,7 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_call_redial_delay, R.string.settings_call_redial_delay_supporting, Icons.Outlined.Timer, this, shownBy = R.string.settings_call_auto_redial))
             add(SettingEntry(R.string.settings_call_waiting, R.string.settings_call_waiting_supporting, Icons.AutoMirrored.Outlined.PhoneCallback, this))
             add(SettingEntry(R.string.settings_call_background_style, null, Icons.Outlined.Gradient, this))
+            add(SettingEntry(R.string.settings_call_background_contact_photo, R.string.settings_call_background_contact_photo_supporting, Icons.Outlined.AccountCircle, this, shownBy = R.string.settings_call_background_style))
             add(SettingEntry(R.string.settings_call_default_background, null, Icons.Outlined.Wallpaper, this))
         }
 

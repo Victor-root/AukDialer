@@ -730,6 +730,8 @@
     <string name="settings_call_recording_previous">Найти прежние записи</string>
     <string name="settings_call_recording_previous_supporting">Те, что предыдущая установка AukDialer оставила на телефоне</string>
     <string name="settings_call_background_style">Стиль фона вызова</string>
+    <string name="settings_call_background_contact_photo">Фото контакта на фоне</string>
+    <string name="settings_call_background_contact_photo_supporting">Показывает фото контакта за плавающими кругами</string>
     <string name="settings_call_background_style_animated">Плавающие круги</string>
     <string name="settings_call_background_style_waves">Волны</string>
     <string name="settings_call_background_style_rings">Кольца сигнала</string>

@@ -87,6 +87,7 @@ fun CallAccountsScreen(
     var proximitySensor by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SENSOR, true)) }
     var proximitySpeakerSwitch by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, false)) }
     var proximitySpeakerFirst by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_FIRST, false)) }
+    var callBackgroundPhoto by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_BACKGROUND_CONTACT_PHOTO, true)) }
     var callBackgroundStyle by remember(settingsState) {
         mutableStateOf(prefs.getInt(PreferenceManager.KEY_CALL_BACKGROUND_STYLE, PreferenceManager.CALL_BACKGROUND_ANIMATED))
     }
@@ -391,6 +392,19 @@ fun CallAccountsScreen(
                         leadingIcon = Icons.Outlined.Gradient,
                         onClick = { showCallBackgroundPicker = true }
                     )
+                    // The other styles never show the photo, or show nothing else.
+                    if (callBackgroundStyle == PreferenceManager.CALL_BACKGROUND_ANIMATED) {
+                        AukSwitchListItem(
+                            headline = stringResource(R.string.settings_call_background_contact_photo),
+                            supporting = stringResource(R.string.settings_call_background_contact_photo_supporting),
+                            leadingIcon = Icons.Outlined.AccountCircle,
+                            checked = callBackgroundPhoto,
+                            onCheckedChange = {
+                                callBackgroundPhoto = it
+                                prefs.setBoolean(PreferenceManager.KEY_CALL_BACKGROUND_CONTACT_PHOTO, it)
+                            }
+                        )
+                    }
                     AukListItem(
                         headline = stringResource(R.string.settings_call_default_background),
                         supporting = if (defaultCallBg != null) {
