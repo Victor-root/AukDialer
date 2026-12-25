@@ -3,7 +3,7 @@ package auk.dialer.vroot.controller.vvm
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.journal.Journal
 import android.telecom.PhoneAccountHandle
-import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import android.telephony.VisualVoicemailService
 import android.telephony.VisualVoicemailSms
 
@@ -28,14 +28,13 @@ class AukVisualVoicemailService : VisualVoicemailService() {
         try {
             val prefix = sms.prefix ?: "<no-prefix>"
             val fields = sms.fields
-            val accountId = sms.phoneAccountHandle?.id ?: "<no-account>"
 
             OmtpStatusParser.parseStatus(prefix, fields)?.let {
-                handleParsedStatus(sms.phoneAccountHandle, accountId, it)
+                handleParsedStatus(sms.phoneAccountHandle, it)
                 return
             }
             OmtpSyncParser.parseSync(prefix, fields)?.let {
-                handleParsedSync(accountId, it)
+                handleParsedSync(it)
                 return
             }
 
@@ -47,7 +46,7 @@ class AukVisualVoicemailService : VisualVoicemailService() {
         }
     }
 
-    private fun handleParsedSync(accountId: String, sync: OmtpSyncMessage) {
+    private fun handleParsedSync(sync: OmtpSyncMessage) {
         Journal.note { "voicemail: the carrier says ${sync.eventType.name}, ${if (sync.shouldTriggerSync()) "to read again" else "nothing to do"}" }
         if (!sync.shouldTriggerSync()) return
         // Hand off to WorkManager rather than a bare thread: this process can be
@@ -57,10 +56,9 @@ class AukVisualVoicemailService : VisualVoicemailService() {
 
     private fun handleParsedStatus(
         phoneAccountHandle: PhoneAccountHandle?,
-        accountId: String,
         status: OmtpStatusMessage,
     ) {
-        val subscriptionId = subscriptionIdFor(accountId)
+        val subscriptionId = phoneAccountHandle?.let(::subscriptionIdFor)
 
         if (subscriptionId != null) {
             try {
@@ -68,6 +66,8 @@ class AukVisualVoicemailService : VisualVoicemailService() {
             } catch (e: Exception) {
                 Journal.failed(e) { "voicemail" }
             }
+        } else {
+            Journal.note { "voicemail: the SIM this answer is for is NOT found, its access is lost" }
         }
 
         if (phoneAccountHandle != null) {
@@ -91,25 +91,20 @@ class AukVisualVoicemailService : VisualVoicemailService() {
     }
 
     /**
-     * Resolves the SIM a phone account belongs to.
+     * The SIM a phone account belongs to, as Android itself resolves it.
      *
-     * What [PhoneAccountHandle.getId] holds is up to the device: the
-     * subscription id on some, the SIM's iccId on others. Reading it as a
-     * number alone drops the credentials on every handset of the second kind,
-     * while still writing the status row, which leaves the mailbox looking
-     * configured and permanently empty.
+     * [PhoneAccountHandle.getId] cannot tell: it holds the subscription id on some versions, and on
+     * others the SIM's serial number with a trailing padding that SubscriptionInfo leaves out.
      */
-    private fun subscriptionIdFor(accountId: String): Int? {
-        accountId.toIntOrNull()?.let { return it }
-        return try {
-            getSystemService(SubscriptionManager::class.java)
-                ?.activeSubscriptionInfoList
-                ?.firstOrNull { it.iccId == accountId }
-                ?.subscriptionId
-        } catch (e: Exception) {
-            Journal.failed(e) { "voicemail" }
-            null
-        }
+    private fun subscriptionIdFor(phoneAccountHandle: PhoneAccountHandle): Int? = try {
+        getSystemService(TelephonyManager::class.java)
+            ?.createForPhoneAccountHandle(phoneAccountHandle)
+            // The subscription id, under the only name Android 10 gives it.
+            ?.networkSpecifier
+            ?.toIntOrNull()
+    } catch (e: Exception) {
+        Journal.failed(e) { "voicemail" }
+        null
     }
 
     private fun requestActivation(subscriptionId: Int) {

@@ -173,7 +173,7 @@ object VoicemailDiagnostics {
         val store = VvmCredentialsStore(context)
         val subs = store.listProvisionedSubscriptions()
         if (subs.isEmpty()) {
-            appendLine("none stored: the carrier never answered the STATUS request")
+            appendLine("none stored: no answer to the STATUS request was received and kept")
             return
         }
         for (subId in subs) {
