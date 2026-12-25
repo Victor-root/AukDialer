@@ -72,7 +72,10 @@ class FakeCallConnectionService : ConnectionService() {
             setActive()
         }
 
-        override fun onReject(rejectReason: Int) {
+        override fun onReject(rejectReason: Int) = onReject()
+
+        // Android 10 gives no reason, nor does a refusal that comes from another device.
+        override fun onReject() {
             Journal.note { "fake line: onReject" }
             end(DisconnectCause.REJECTED)
         }

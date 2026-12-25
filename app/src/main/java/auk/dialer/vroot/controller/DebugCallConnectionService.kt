@@ -77,7 +77,9 @@ class DebugCallConnectionService : ConnectionService() {
                 }
             }
 
-            override fun onReject(rejectReason: Int) {
+            override fun onReject(rejectReason: Int) = onReject()
+
+            override fun onReject() {
                 d("connection.onReject")
                 end(DisconnectCause.REJECTED)
             }
