@@ -67,13 +67,14 @@ class ProximityRouteSwitcher(
     }
 
     private fun apply(near: Boolean) {
-        val state = audioState() ?: return
-        val supported = state.supportedRouteMask
+        val state = audioState()
+        if (state == null) {
+            Journal.note { "speaker at the ear: Telecom has not told where the call is heard" }
+            return
+        }
         if (near) {
-            val external = CallAudioState.ROUTE_WIRED_HEADSET or CallAudioState.ROUTE_BLUETOOTH
-            if (state.route == CallAudioState.ROUTE_SPEAKER && supported and external == 0 &&
-                supported and CallAudioState.ROUTE_EARPIECE != 0
-            ) {
+            // A watch or earbuds connected but not in use change nothing: the call is on the speaker.
+            if (state.route == CallAudioState.ROUTE_SPEAKER && state.supportedRouteMask and CallAudioState.ROUTE_EARPIECE != 0) {
                 Journal.note { "speaker at the ear: moves to the earpiece" }
                 switchedToEarpiece = true
                 setRoute(CallAudioState.ROUTE_EARPIECE)
@@ -85,6 +86,8 @@ class ProximityRouteSwitcher(
             if (state.route == CallAudioState.ROUTE_EARPIECE) {
                 Journal.note { "speaker at the ear: moves back to the speaker" }
                 setRoute(CallAudioState.ROUTE_SPEAKER)
+            } else {
+                Journal.note { "speaker at the ear: not moved back, the call left the earpiece meanwhile" }
             }
         }
     }
