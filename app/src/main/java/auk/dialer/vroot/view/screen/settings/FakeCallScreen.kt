@@ -235,7 +235,8 @@ fun FakeCallScreen(
                     if (!gestureReady) {
                         AukListItem(
                             headline = stringResource(R.string.fake_call_turn_on),
-                            supporting = if (gesture == VolumeGesture.BothHeld) {
+                            // Android 10 has no accessibility shortcut for a page of an app.
+                            supporting = if (gesture == VolumeGesture.BothHeld && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                                 stringResource(
                                     R.string.fake_call_turn_on_both,
                                     stringResource(R.string.fake_call_service_label),

@@ -15,6 +15,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.view.Display
+import androidx.annotation.RequiresApi
 import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.journal.displayState
 
@@ -42,21 +43,29 @@ class ScreenOffVolumeButtons(
     private val playback = object : AudioManager.AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) = update()
     }
-    // Before Android 12 nothing tells of the mode alone: a call then shows by its ringing or the screen.
-    private val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) AudioManager.OnModeChangedListener { update() } else null
+    private var stopWatchingMode: (() -> Unit)? = null
 
     fun start() {
         context.registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) })
         audio.registerAudioPlaybackCallback(playback, handler)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && mode != null) audio.addOnModeChangedListener(context.mainExecutor, mode)
+        // Before Android 12 nothing tells of the mode alone: a call then shows by its ringing or the screen.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) stopWatchingMode = watchMode()
         update()
     }
 
     fun stop() {
         context.unregisterReceiver(screen)
         audio.unregisterAudioPlaybackCallback(playback)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && mode != null) audio.removeOnModeChangedListener(mode)
+        stopWatchingMode?.invoke()
         close()
+    }
+
+    // Kept whole: older versions crash on merely meeting the listener's type.
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun watchMode(): () -> Unit {
+        val listener = AudioManager.OnModeChangedListener { update() }
+        audio.addOnModeChangedListener(context.mainExecutor, listener)
+        return { audio.removeOnModeChangedListener(listener) }
     }
 
     private fun update() {
