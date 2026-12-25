@@ -66,7 +66,7 @@ fun CallRecordingSettingsScreen(
             customFolder = RecordingStorage.customFolder(context, prefs)
         }
     }
-    val sharedReadPermission = rememberPermissionState(RecordingStorage.sharedReadPermission)
+    val sharedAccessPermission = rememberPermissionState(RecordingStorage.sharedAccessPermission)
     val shizukuStatus by ShizukuBridge.status.collectAsState()
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { ShizukuBridge.refresh() } }
 
@@ -186,13 +186,13 @@ fun CallRecordingSettingsScreen(
                             }
                         }
                     )
-                    if (!sharedReadPermission.status.isGranted) {
+                    if (!sharedAccessPermission.status.isGranted) {
                         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         AukListItem(
                             headline = stringResource(R.string.settings_call_recording_previous),
                             supporting = stringResource(R.string.settings_call_recording_previous_supporting),
                             leadingIcon = Icons.Outlined.History,
-                            onClick = { sharedReadPermission.launchPermissionRequest() }
+                            onClick = { sharedAccessPermission.launchPermissionRequest() }
                         )
                     }
                 }

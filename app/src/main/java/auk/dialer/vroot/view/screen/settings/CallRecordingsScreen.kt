@@ -1,7 +1,5 @@
 package auk.dialer.vroot.view.screen.settings
 
-import androidx.compose.runtime.LaunchedEffect
-import android.app.Activity
 import auk.dialer.vroot.view.components.MainPageSideMargin
 import auk.dialer.vroot.view.components.mainPagePadding
 import auk.dialer.vroot.view.components.LocalPrivacyMask
@@ -107,19 +105,16 @@ fun CallRecordingsContent(
     val shareTitle = stringResource(R.string.call_recordings_share)
     // A recording an earlier install left in the shared folder is not this app's to delete:
     // Android asks the user first.
-    var refused by remember { mutableStateOf(emptyList<CallRecorder.Recording>()) }
-    var consentGiven by remember { mutableIntStateOf(0) }
-    val deleteConsent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        if (RecordingStorage.deletesOnceAllowed && result.resultCode == Activity.RESULT_OK) consentGiven++ else viewModel.refresh()
+    val deleteConsent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        viewModel.refresh()
     }
     fun delete(selection: List<CallRecorder.Recording>) {
-        refused = selection.filterNot { CallRecorder.delete(context, it) }
+        val refused = selection.filterNot { CallRecorder.delete(context, it) }
         RecordingStorage.deleteRequest(context, refused.map { it.stored })?.let {
             deleteConsent.launch(IntentSenderRequest.Builder(it).build())
         }
         viewModel.refresh()
     }
-    LaunchedEffect(consentGiven) { if (consentGiven > 0) delete(refused) }
     val earlierRecordingsAccess = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         viewModel.refresh()
     }
@@ -222,7 +217,7 @@ fun CallRecordingsContent(
                 list.isEmpty() -> EmptyRecordingsState(
                     // After a reinstall, the recordings kept in the shared folder only show once allowed.
                     onFindEarlier = if (RecordingStorage.canReadSharedRecordings(context)) null else {
-                        { earlierRecordingsAccess.launch(RecordingStorage.sharedReadPermission) }
+                        { earlierRecordingsAccess.launch(RecordingStorage.sharedAccessPermission) }
                     }
                 )
                 else -> {

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.journal
 
+import auk.dialer.vroot.controller.RecordingStorage
 import auk.dialer.vroot.controller.util.currentState
 import auk.dialer.vroot.controller.util.simPlaces
 import auk.dialer.vroot.controller.util.mayBeExact
@@ -39,11 +40,9 @@ internal object PhoneReport {
         Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS, Manifest.permission.READ_CALL_LOG,
         Manifest.permission.WRITE_CALL_LOG, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE,
         Manifest.permission.ANSWER_PHONE_CALLS, Manifest.permission.RECORD_AUDIO, Manifest.permission.SEND_SMS
-    ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) listOf(Manifest.permission.BLUETOOTH_CONNECT) else emptyList()) + if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        listOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.READ_MEDIA_AUDIO)
-    } else {
-        listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-    }
+    ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) listOf(Manifest.permission.BLUETOOTH_CONNECT) else emptyList()) +
+        (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()) +
+        RecordingStorage.sharedAccessPermission
 
     private val ChannelNumber = Regex("_-?[0-9a-f]{4,8}(?=_|$)")
 

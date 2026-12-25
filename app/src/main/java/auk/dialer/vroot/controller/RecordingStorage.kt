@@ -1,6 +1,5 @@
 package auk.dialer.vroot.controller
 
-import android.app.RecoverableSecurityException
 import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.journal.noted
 import android.content.ContentUris
@@ -94,11 +93,14 @@ object RecordingStorage {
      * only shows an app the files it made itself, unless it may read audio files.
      */
     fun canReadSharedRecordings(context: Context): Boolean =
-        ContextCompat.checkSelfPermission(context, sharedReadPermission) == PackageManager.PERMISSION_GRANTED
+        ContextCompat.checkSelfPermission(context, sharedAccessPermission) == PackageManager.PERMISSION_GRANTED
 
-    val sharedReadPermission: String =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) android.Manifest.permission.READ_MEDIA_AUDIO
-        else android.Manifest.permission.READ_EXTERNAL_STORAGE
+    /** Android 10 only deletes a file the app did not make itself when the app may write to all of them. */
+    val sharedAccessPermission: String = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> android.Manifest.permission.READ_MEDIA_AUDIO
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> android.Manifest.permission.READ_EXTERNAL_STORAGE
+        else -> android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+    }
 
     /**
      * Blocking. Moves the finished recordings still in the app's own folder to the chosen place,
@@ -135,22 +137,15 @@ object RecordingStorage {
 
     /**
      * What asks the user to delete [recordings] the app may not delete on its own: in the shared
-     * folder, those an earlier install made. Null when there are none. Android 10 asks for one at a
-     * time, and leaves the deleting to the app once allowed: see [deletesOnceAllowed].
+     * folder, those an earlier install made. Null when there are none, and on Android 10, whose
+     * [sharedAccessPermission] lets the app delete them.
      */
     fun deleteRequest(context: Context, recordings: List<StoredRecording>): IntentSender? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val shared = recordings.filter { it.location == RecordingLocation.Recordings }.map { it.uri }
         if (shared.isEmpty()) return null
-        if (!deletesOnceAllowed) return MediaStore.createDeleteRequest(context.contentResolver, shared).intentSender
-        return try {
-            context.contentResolver.delete(shared.first(), null, null)
-            null
-        } catch (e: RecoverableSecurityException) {
-            e.userAction.actionIntent.intentSender
-        }
+        return MediaStore.createDeleteRequest(context.contentResolver, shared).intentSender
     }
-
-    val deletesOnceAllowed: Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.R
 
     /** A link another app can open: the app's own files go through its file provider. */
     fun shareUri(context: Context, recording: StoredRecording): Uri =
