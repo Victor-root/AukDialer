@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.util.PerfLog
+import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.modal.`interface`.ICallLogRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -64,7 +66,7 @@ class CallLogViewModel(
         try {
             contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, contentObserver)
         } catch (e: SecurityException) {
-            e.printStackTrace()
+            Journal.failed(e) { "call history" }
         }
     }
 
@@ -73,7 +75,7 @@ class CallLogViewModel(
         try {
             contentResolver.unregisterContentObserver(contentObserver)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "call history" }
         }
     }
 
@@ -108,7 +110,7 @@ class CallLogViewModel(
             if (_allCalls.value.isEmpty()) {
                 _isLoading.value = true
             }
-            val calls = callLogRepo.getCalls()
+            val calls = PerfLog.timed({ "call history: ${it.size} calls read" }) { callLogRepo.getCalls() }
             val index = CallLogIndex(calls)
             ensureActive()
             val keptOut = preferenceManager.getInt(PreferenceManager.KEY_HIDDEN_CONTACT_CALLS, 0) ==
@@ -125,6 +127,7 @@ class CallLogViewModel(
 
     fun deleteCallLog(number: String) {
         viewModelScope.launch(Dispatchers.IO) {
+            Journal.note { "call history: deletes the calls of one number" }
             callLogRepo.deleteCallLog(number)
             fetchLogs()
         }
@@ -132,6 +135,7 @@ class CallLogViewModel(
 
     fun deleteCallLogsByIds(ids: List<Long>) {
         viewModelScope.launch(Dispatchers.IO) {
+            Journal.note { "call history: deletes ${ids.size} calls" }
             callLogRepo.deleteCallLogsByIds(ids)
             fetchLogs()
         }
@@ -139,6 +143,7 @@ class CallLogViewModel(
 
     fun clearCallLogs() {
         viewModelScope.launch(Dispatchers.IO) {
+            Journal.note { "call history: clears it" }
             callLogRepo.clearCallLogs()
             fetchLogs()
         }

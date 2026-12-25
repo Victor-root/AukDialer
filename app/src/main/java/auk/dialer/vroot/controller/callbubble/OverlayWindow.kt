@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.callbubble
 
+import auk.dialer.vroot.controller.journal.TouchWatch
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.PixelFormat
@@ -54,7 +55,12 @@ class OverlayWindow(
     }
 
     val view: View = object : FrameLayout(viewContext) {
-        override fun dispatchTouchEvent(event: MotionEvent): Boolean = onTouch(event) || super.dispatchTouchEvent(event)
+        private val gesture = TouchWatch.Gesture()
+
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            gesture.follow(event, this, "bubble")
+            return onTouch(event) || super.dispatchTouchEvent(event)
+        }
     }.apply {
         setViewTreeLifecycleOwner(this@OverlayWindow)
         setViewTreeSavedStateRegistryOwner(this@OverlayWindow)

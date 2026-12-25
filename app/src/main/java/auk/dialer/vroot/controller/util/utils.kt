@@ -1,4 +1,6 @@
 package auk.dialer.vroot.controller.util
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
 import android.Manifest
@@ -266,6 +268,7 @@ fun isAirplaneModeOn(context: Context): Boolean {
     return try {
         android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0) != 0
     } catch (e: Exception) {
+        Journal.failed(e) { "phone" }
         false
     }
 }
@@ -289,6 +292,7 @@ fun isVoicemailNumber(context: Context, number: String?): Boolean {
         @Suppress("DEPRECATION")
         PhoneNumberUtils.isVoiceMailNumber(clean)
     } catch (e: Exception) {
+        Journal.failed(e) { "phone" }
         false
     }
 }
@@ -308,14 +312,20 @@ fun getSystemVoicemailNumber(context: Context): String? {
                 if (!num.isNullOrEmpty()) return num
             }
         } catch (e: SecurityException) {
-        } catch (e: Exception) {}
+            Journal.failed(e) { "phone" }
+        } catch (e: Exception) {
+            Journal.failed(e) { "phone" }
+        }
         
         try {
             val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
             val num = tm.voiceMailNumber
             if (!num.isNullOrEmpty()) return num
         } catch (e: SecurityException) {
-        } catch (e: Exception) {}
+            Journal.failed(e) { "phone" }
+        } catch (e: Exception) {
+            Journal.failed(e) { "phone" }
+        }
     }
     return null
 }
@@ -342,7 +352,7 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
     var preferredHandle = accountHandle
     if (preferredHandle == null) {
         val accounts = if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
-            try { telecomManager.callCapablePhoneAccounts } catch (e: SecurityException) { emptyList() }
+            runCatching { telecomManager.callCapablePhoneAccounts }.noted { "phone: listing the SIMs" }.getOrDefault(emptyList())
         } else emptyList()
 
         val favSim = contactId?.let { prefs.getFavoriteSim(it) }
@@ -365,9 +375,10 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
     }
 
     if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+        Journal.note { "placing a call: Telecom told of it, ${if (preferredHandle != null) "SIM chosen" else "SIM left to the phone"}" }
         telecomManager.placeCall(uri, extras)
     } else {
-        
+        Journal.note { "placing a call: not allowed to, handed to the phone app" }
         val intent = Intent(Intent.ACTION_DIAL, uri)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context.startActivity(intent)
@@ -392,7 +403,7 @@ fun openLink(context: Context, link: String) {
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context.startActivity(intent)
     } catch (e: Exception) {
-        e.printStackTrace()
+        Journal.failed(e) { "phone" }
     }
 }
 
@@ -413,7 +424,7 @@ fun getAppVersion(context: Context): Pair<String, Long> {
 
         Pair(versionName, versionCode)
     } catch (e: PackageManager.NameNotFoundException) {
-        e.printStackTrace()
+        Journal.failed(e) { "phone" }
         Pair(context.getString(R.string.label_unknown), -1L)
     }
 }
@@ -463,7 +474,7 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
             handled = true
         }
     } catch (e: Exception) {
-        e.printStackTrace()
+        Journal.failed(e) { "phone" }
     }
 
     try {
@@ -478,7 +489,7 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
         context.sendBroadcast(intent1)
         handled = true
     } catch (e: Exception) {
-        e.printStackTrace()
+        Journal.failed(e) { "phone" }
     }
 
     try {
@@ -488,7 +499,7 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
         context.sendBroadcast(intent2)
         handled = true
     } catch (e: Exception) {
-        e.printStackTrace()
+        Journal.failed(e) { "phone" }
     }
 
     when (code) {
@@ -504,7 +515,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "07" -> {
@@ -518,7 +531,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "0", "0*" -> {
@@ -533,7 +548,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "0228" -> {
@@ -547,7 +564,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "9900" -> {
@@ -560,7 +579,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "1234" -> {
@@ -573,7 +594,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "0808" -> {
@@ -587,7 +610,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "800", "808", "888", "899", "6776" -> {
@@ -602,7 +627,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "2846579", "0000" -> {
@@ -616,7 +643,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "2486" -> {
@@ -629,7 +658,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "7378423" -> {
@@ -642,7 +673,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "3646633" -> {
@@ -655,7 +688,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "6484", "64663" -> {
@@ -669,7 +704,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "225" -> {
@@ -682,7 +719,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "426" -> {
@@ -696,7 +735,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
         "759" -> {
@@ -710,7 +751,9 @@ fun processSecretCode(context: Context, fullCode: String): Boolean {
                     context.startActivity(target)
                     handled = true
                     break
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "phone" }
+                }
             }
         }
     }

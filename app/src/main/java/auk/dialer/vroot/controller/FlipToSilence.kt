@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -24,6 +25,7 @@ class FlipToSilence(context: Context, private val onFlip: () -> Unit) : SensorEv
         sawFaceUp = false
         faceDownSince = 0L
         listening = sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
+        Journal.note { "turn over to silence: ${if (listening) "watches" else "REFUSED to watch"} the phone's position" }
     }
 
     fun stop() {
@@ -37,6 +39,7 @@ class FlipToSilence(context: Context, private val onFlip: () -> Unit) : SensorEv
             abs(event.values[0]) < MAX_TILT && abs(event.values[1]) < MAX_TILT
         if (!faceDown) {
             // A tilted or upright phone is not "down" yet, but it does count as lifted off the table.
+            if (!sawFaceUp) Journal.note { "turn over to silence: seen face up" }
             sawFaceUp = true
             faceDownSince = 0L
             return

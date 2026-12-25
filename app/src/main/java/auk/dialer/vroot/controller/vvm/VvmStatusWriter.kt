@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.noted
 import android.content.ContentValues
 import android.content.Context
 import android.provider.VoicemailContract
@@ -49,18 +50,18 @@ class VvmStatusWriter(private val context: Context) {
                 context.contentResolver.insert(sourceUri, values)
                     ?: throw IllegalStateException("Status row insert returned null")
             }
-        }
+        }.noted { "voicemail" }
     }
 
     fun clearStatus(phoneAccountId: String): Result<Unit> {
-        return runCatching {
+        return runCatching<Unit> {
             val sourceUri = VoicemailContract.Status.buildSourceUri(context.packageName)
             context.contentResolver.delete(
                 sourceUri,
                 "${VoicemailContract.Status.PHONE_ACCOUNT_ID}=?",
                 arrayOf(phoneAccountId),
             )
-        }
+        }.noted { "voicemail" }
     }
 
     private fun configurationStateFor(status: OmtpStatusMessage): Int {

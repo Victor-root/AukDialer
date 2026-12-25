@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.journal.noted
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -84,12 +86,13 @@ object ShizukuBridge {
                 Shizuku.shouldShowRequestPermissionRationale() -> Status.Denied
                 else -> Status.NeedsPermission
             }
-        }.getOrDefault(Status.Unavailable)
+        }.noted { "Shizuku" }.getOrDefault(Status.Unavailable)
+        Journal.note { "Shizuku: ${_status.value}" }
     }
 
     fun requestPermission() {
         if (_status.value == Status.NeedsPermission) {
-            runCatching { Shizuku.requestPermission(PERMISSION_REQUEST_CODE) }
+            runCatching { Shizuku.requestPermission(PERMISSION_REQUEST_CODE) }.noted { "Shizuku" }
         }
     }
 
@@ -111,7 +114,7 @@ object ShizukuBridge {
                 }
                 Shizuku.addRequestPermissionResultListener(listener)
                 continuation.invokeOnCancellation { Shizuku.removeRequestPermissionResultListener(listener) }
-                if (runCatching { Shizuku.requestPermission(PERMISSION_REQUEST_CODE) }.isFailure) {
+                if (runCatching { Shizuku.requestPermission(PERMISSION_REQUEST_CODE) }.noted { "Shizuku" }.isFailure) {
                     Shizuku.removeRequestPermissionResultListener(listener)
                     continuation.resume(false)
                 }
@@ -124,7 +127,7 @@ object ShizukuBridge {
     fun openShizuku(context: Context) {
         val intent = context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
             ?: Intent(Intent.ACTION_VIEW, Uri.parse(SHIZUKU_DOWNLOAD_URL))
-        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.noted { "Shizuku" }
     }
 
     /** The privileged service, started if needed, or null when Shizuku can't provide it. */
@@ -143,7 +146,7 @@ object ShizukuBridge {
     private fun bind(): CompletableDeferred<IPrivilegedService>? {
         val deferred = CompletableDeferred<IPrivilegedService>()
         connection = deferred
-        if (runCatching { Shizuku.bindUserService(serviceArgs, serviceConnection) }.isFailure) {
+        if (runCatching { Shizuku.bindUserService(serviceArgs, serviceConnection) }.noted { "Shizuku" }.isFailure) {
             connection = null
             return null
         }

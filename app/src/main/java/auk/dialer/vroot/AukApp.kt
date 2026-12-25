@@ -1,8 +1,8 @@
 package auk.dialer.vroot
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.app.Application
 import auk.dialer.vroot.controller.BlockedCallWorker
-import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.controller.fakecall.FakeCalls
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
@@ -15,7 +15,8 @@ class AukApp : Application() {
             androidContext(this@AukApp)
             modules(appModule)
         }
-        if (BuildConfig.DEBUG_TOOLS) DebugCallTrace.watch(this, get<FakeCalls>().askedAt)
+        Journal.start(this)
+        get<FakeCalls>().noteOneMissed()
         BlockedCallWorker.schedule(this, get())
     }
 }

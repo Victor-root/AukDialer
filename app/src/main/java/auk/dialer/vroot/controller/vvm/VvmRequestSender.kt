@@ -1,11 +1,10 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.telephony.TelephonyManager
-import android.util.Log
-import auk.dialer.vroot.BuildConfig
 
 /**
  * Sends the mobile-originated OMTP requests as hidden SMS.
@@ -39,7 +38,6 @@ object VvmRequestSender {
     private const val CLIENT_TYPE_MAX_LENGTH = 28
 
     private const val SEND_SMS_PERMISSION = "android.permission.SEND_SMS"
-    private const val LOG_TAG = "VvmRequestSender"
 
     fun sendStatus(context: Context, config: VvmCarrierConfig): Result =
         send(context, config, request(context, config, STATUS_REQUEST))
@@ -80,10 +78,10 @@ object VvmRequestSender {
                 ?.createForSubscriptionId(config.subscriptionId)
                 ?.sendVisualVoicemailSms(config.destinationNumber, config.portNumber, body, null)
                 ?: return Result.Failed("NoTelephony", "TelephonyManager unavailable")
-            if (BuildConfig.DEBUG_TOOLS) Log.i(LOG_TAG, "Sent ${body.substringBefore(':')} on subId=${config.subscriptionId}")
+            Journal.note { "voicemail: request ${body.substringBefore(':')} sent to the carrier" }
             Result.Sent
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "Request failed on subId=${config.subscriptionId}", e)
+            Journal.failed(e) { "voicemail" }
             Result.Failed(e.javaClass.simpleName, e.message ?: "<no message>")
         }
     }

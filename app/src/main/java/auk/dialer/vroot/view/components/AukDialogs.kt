@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import auk.dialer.vroot.controller.journal.notedTouches
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.semantics.onClick
@@ -876,7 +877,7 @@ fun AukDropdownMenu(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = onDismissRequest,
-            modifier = modifier,
+            modifier = modifier.notedTouches("menu"),
             offset = offset,
             scrollState = rememberScrollState(),
             properties = properties,

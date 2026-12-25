@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
@@ -9,7 +10,6 @@ import android.os.Looper
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
-import android.util.Log
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.PrivacyMask
@@ -21,12 +21,10 @@ import auk.dialer.vroot.controller.vvm.VvmNotifier
  * it never registers a test call line or reaches DebugCallConnectionService outside a debug build.
  */
 object DebugCallSimulator {
-    private const val TAG = "AukCallDebug"
     private const val TEST_NUMBER = "0600000000"
     const val SECOND_CALLER_NUMBER = "0611111111"
 
     fun simulateIncomingCall(context: Context, scenario: DebugCallScenario) {
-        Log.d(TAG, "simulateIncomingCall: called, BuildConfig.DEBUG_TOOLS=${BuildConfig.DEBUG_TOOLS}")
         if (!BuildConfig.DEBUG_TOOLS) return
 
         val callerAddress = scenario.number.ifBlank { TEST_NUMBER }
@@ -41,9 +39,8 @@ object DebugCallSimulator {
                 .setCapabilities(PhoneAccount.CAPABILITY_SELF_MANAGED)
                 .build()
             telecomManager.registerPhoneAccount(account)
-            Log.d(TAG, "simulateIncomingCall: registerPhoneAccount succeeded for $handle")
         } catch (e: Exception) {
-            Log.e(TAG, "simulateIncomingCall: registerPhoneAccount failed", e)
+            Journal.failed(e) { "simulated call" }
             return
         }
 
@@ -54,12 +51,11 @@ object DebugCallSimulator {
         }
         // A delay leaves time to lock the phone or leave the app, to see the call arrive there.
         Handler(Looper.getMainLooper()).postDelayed({
-            if (CallService.allCalls.value.isEmpty()) DebugCallTrace.start(context, PreferenceManager(context), "Simulated call")
             try {
                 telecomManager.addNewIncomingCall(handle, extras)
-                Log.d(TAG, "simulateIncomingCall: addNewIncomingCall called")
+                Journal.note { "simulated call: Telecom told of it" }
             } catch (e: Exception) {
-                Log.e(TAG, "simulateIncomingCall: addNewIncomingCall failed", e)
+                Journal.failed(e) { "simulated call" }
             }
         }, scenario.delaySeconds * 1000L)
     }

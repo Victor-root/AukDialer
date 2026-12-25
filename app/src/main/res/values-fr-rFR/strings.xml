@@ -368,8 +368,9 @@
     <string name="settings_debug_simulate_call_supporting">Teste l’écran d’appel sans passer un vrai appel (versions de test uniquement)</string>
     <string name="settings_debug_notifications">Afficher les notifications</string>
     <string name="settings_debug_notifications_supporting">Un appel manqué, un appel bloqué et un message vocal</string>
-    <string name="settings_debug_call_trace">Copier le journal des derniers faux appels</string>
-    <string name="settings_debug_call_trace_supporting">Ce qui s’est passé depuis chaque demande d’appel, sans nom ni numéro</string>
+    <string name="settings_debug_journal">Copier le journal</string>
+    <string name="settings_debug_journal_supporting">Ce que l’application et le téléphone ont fait, sans nom ni numéro. Il se replie une fois collé sur GitHub</string>
+    <string name="settings_debug_journal_copied">Journal copié</string>
     <!-- Settings > Interface -->
     <string name="settings_interface_title">Interface utilisateur</string>
     <string name="settings_interface_restart_required">Un redémarrage est nécessaire pour appliquer entièrement les changements de thème.</string>

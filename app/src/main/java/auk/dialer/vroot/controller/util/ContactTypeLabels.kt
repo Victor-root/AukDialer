@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Event
@@ -67,6 +68,7 @@ object ContactTypeLabels {
         return try {
             Phone.getTypeLabel(context.resources, type, label).toString()
         } catch (e: Exception) {
+            Journal.failed(e) { "contacts" }
             label ?: ""
         }
     }
@@ -75,6 +77,7 @@ object ContactTypeLabels {
         return try {
             Email.getTypeLabel(context.resources, type, label).toString()
         } catch (e: Exception) {
+            Journal.failed(e) { "contacts" }
             label ?: ""
         }
     }
@@ -83,6 +86,7 @@ object ContactTypeLabels {
         return try {
             StructuredPostal.getTypeLabel(context.resources, type, label).toString()
         } catch (e: Exception) {
+            Journal.failed(e) { "contacts" }
             label ?: ""
         }
     }

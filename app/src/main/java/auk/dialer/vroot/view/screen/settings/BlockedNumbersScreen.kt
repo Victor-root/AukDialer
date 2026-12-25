@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
+import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import kotlinx.coroutines.withContext
@@ -342,7 +343,8 @@ fun BlockedNumbersScreen(
                         try {
                             val intent = telecomManager.createManageBlockedNumbersIntent()
                             context.startActivity(intent)
-                        } catch (_: Exception) {
+                        } catch (e: Exception) {
+                            Journal.failed(e) { "blocked numbers" }
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),

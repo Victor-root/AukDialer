@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.noted
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -77,7 +78,7 @@ object RecordingStorage {
         val previous = prefs.getString(PreferenceManager.KEY_RECORDING_FOLDER, null)?.let(Uri::parse)
         context.contentResolver.takePersistableUriPermission(folder, flags)
         if (previous != null && previous != folder) {
-            runCatching { context.contentResolver.releasePersistableUriPermission(previous, flags) }
+            runCatching { context.contentResolver.releasePersistableUriPermission(previous, flags) }.noted { "recordings" }
         }
         prefs.setString(PreferenceManager.KEY_RECORDING_FOLDER, folder.toString())
     }
@@ -121,7 +122,7 @@ object RecordingStorage {
             RecordingLocation.Recordings -> context.contentResolver.delete(recording.uri, null, null) > 0
             RecordingLocation.Custom -> DocumentsContract.deleteDocument(context.contentResolver, recording.uri)
         }
-    }.getOrDefault(false)
+    }.noted { "recordings" }.getOrDefault(false)
 
     /**
      * What asks the user to delete [recordings] the app may not delete on its own: in the shared
@@ -156,21 +157,21 @@ object RecordingStorage {
             put(MediaStore.Audio.Media.IS_RECORDING, 1)
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
-        val uri = runCatching { resolver.insert(sharedCollection, values) }.getOrNull() ?: return false
+        val uri = runCatching { resolver.insert(sharedCollection, values) }.noted { "recordings" }.getOrNull() ?: return false
         return runCatching {
             requireNotNull(resolver.openOutputStream(uri)).use { output -> file.inputStream().use { it.copyTo(output) } }
             resolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
-        }.onFailure { runCatching { resolver.delete(uri, null, null) } }.isSuccess
+        }.noted { "recordings" }.onFailure { runCatching { resolver.delete(uri, null, null) }.noted { "recordings" } }.isSuccess
     }
 
     private fun copyToFolder(context: Context, folder: Uri, file: File): Boolean {
         val resolver = context.contentResolver
         val parent = DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder))
-        val created = runCatching { DocumentsContract.createDocument(resolver, parent, MIME_TYPE, file.name) }.getOrNull()
+        val created = runCatching { DocumentsContract.createDocument(resolver, parent, MIME_TYPE, file.name) }.noted { "recordings" }.getOrNull()
             ?: return false
         return runCatching {
             requireNotNull(resolver.openOutputStream(created)).use { output -> file.inputStream().use { it.copyTo(output) } }
-        }.onFailure { runCatching { DocumentsContract.deleteDocument(resolver, created) } }.isSuccess
+        }.noted { "recordings" }.onFailure { runCatching { DocumentsContract.deleteDocument(resolver, created) }.noted { "recordings" } }.isSuccess
     }
 
     private fun listShared(context: Context): List<StoredRecording> {
@@ -200,7 +201,7 @@ object RecordingStorage {
                     }
                 }
             }
-        }.getOrNull().orEmpty()
+        }.noted { "recordings" }.getOrNull().orEmpty()
     }
 
     private fun listFolder(context: Context, folder: Uri): List<StoredRecording> {
@@ -232,6 +233,6 @@ object RecordingStorage {
                     }
                 }
             }
-        }.getOrNull().orEmpty()
+        }.noted { "recordings" }.getOrNull().orEmpty()
     }
 }

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.os.Build
 import android.os.PersistableBundle
@@ -72,7 +73,8 @@ data class VvmCarrierConfig(
                 subs.map { sub ->
                     read(context, sub.subscriptionId, sub.carrierName?.toString() ?: "")
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Journal.failed(e) { "voicemail" }
                 emptyList()
             }
         }
@@ -88,7 +90,8 @@ data class VvmCarrierConfig(
                     @Suppress("DEPRECATION")
                     manager.getConfigForSubId(subscriptionId)
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Journal.failed(e) { "voicemail" }
                 null
             }
         }

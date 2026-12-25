@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -86,6 +88,7 @@ object CallBackgroundStore {
         val normalized = try {
             normalizePhoneNumber(raw).filter { it.isDigit() }
         } catch (e: Exception) {
+            Journal.failed(e) { "call picture" }
             ""
         }
         return if (normalized.isNotEmpty()) normalized else raw.filter { it.isDigit() }
@@ -429,7 +432,7 @@ object CallBackgroundStore {
                 val file = File(path)
                 fileState[path] = file.exists() && file.length() > 0L
             } catch (e: Exception) {
-                e.printStackTrace()
+                Journal.failed(e) { "call picture" }
             } finally {
                 pendingChecks.remove(path)
             }
@@ -445,6 +448,7 @@ object CallBackgroundStore {
             val base = context.createDeviceProtectedStorageContext() ?: return null
             File(base.filesDir, DIRECTORY).takeIf { it.exists() || it.mkdirs() }
         } catch (e: Exception) {
+            Journal.failed(e) { "call picture" }
             null
         }
     }
@@ -453,16 +457,17 @@ object CallBackgroundStore {
         return try {
             File(context.filesDir, DIRECTORY).takeIf { it.exists() || it.mkdirs() }
         } catch (e: Exception) {
+            Journal.failed(e) { "call picture" }
             null
         }
     }
 
     private fun openStream(context: Context, source: Uri): InputStream? {
         val resolver = context.contentResolver
-        runCatching { resolver.openInputStream(source) }.getOrNull()?.let { return it }
+        runCatching { resolver.openInputStream(source) }.noted { "call picture" }.getOrNull()?.let { return it }
         return runCatching {
             resolver.openAssetFileDescriptor(source, "r")?.createInputStream()
-        }.getOrNull()
+        }.noted { "call picture" }.getOrNull()
     }
 
     private fun scheduleGarbageCollection(context: Context, manager: PreferenceManager) {
@@ -480,7 +485,7 @@ object CallBackgroundStore {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "call picture" }
         }
     }
 
@@ -507,6 +512,7 @@ object CallBackgroundStore {
                 }
             } ?: return
         } catch (e: Exception) {
+            Journal.failed(e) { "call picture" }
             return
         }
         if (existing.isEmpty()) return
@@ -532,6 +538,7 @@ object CallBackgroundStore {
             context.checkSelfPermission(Manifest.permission.READ_CONTACTS) ==
                     PackageManager.PERMISSION_GRANTED
         } catch (e: Exception) {
+            Journal.failed(e) { "call picture" }
             false
         }
     }
@@ -541,7 +548,7 @@ object CallBackgroundStore {
         val bitmap = try {
             decodeScaled(context, source, targetSize(context))
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "call picture" }
             null
         } ?: return copyRaw(context, dir, source)
         return try {
@@ -559,7 +566,7 @@ object CallBackgroundStore {
                 target
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "call picture" }
             null
         } finally {
             bitmap.recycle()
@@ -584,7 +591,7 @@ object CallBackgroundStore {
                 target
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "call picture" }
             null
         }
     }
@@ -639,6 +646,7 @@ object CallBackgroundStore {
                 )
             } ?: ExifInterface.ORIENTATION_NORMAL
         } catch (e: Exception) {
+            Journal.failed(e) { "call picture" }
             ExifInterface.ORIENTATION_NORMAL
         }
 
@@ -657,6 +665,7 @@ object CallBackgroundStore {
             if (rotated !== bitmap) bitmap.recycle()
             rotated
         } catch (e: Exception) {
+            Journal.failed(e) { "call picture" }
             bitmap
         }
     }
@@ -713,6 +722,7 @@ object CallBackgroundStore {
             }
             NumberQuery(numbers, false)
         } catch (e: Exception) {
+            Journal.failed(e) { "call picture" }
             NumberQuery(emptyList(), true)
         }
     }
@@ -736,6 +746,7 @@ object CallBackgroundStore {
             }
             found
         } catch (e: Exception) {
+            Journal.failed(e) { "call picture" }
             null
         }
     }

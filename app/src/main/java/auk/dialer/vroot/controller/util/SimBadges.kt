@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.telecom.Call
 import android.telephony.SubscriptionManager
@@ -52,7 +53,8 @@ object SimBadges {
             // A phone account carries the SIM's iccId on some devices, its subscription id on others.
             sim to listOfNotNull(sub.iccId?.takeIf { it.isNotBlank() }, sub.subscriptionId.toString())
         }
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        Journal.failed(e) { "SIMs" }
         emptyList()
     }
 

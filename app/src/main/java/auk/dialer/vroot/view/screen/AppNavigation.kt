@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.view.components.screenBackdrop
 import auk.dialer.vroot.view.components.rememberScreenBackdrop
 import auk.dialer.vroot.view.components.rememberGlassEnabled
@@ -60,8 +61,9 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
     val onMain = current != null && current?.id == mainEntry?.id
     val route = current?.destination?.route
     LaunchedEffect(route) {
-        PerfLog.screen = route?.substringBefore('?')?.substringBefore('/') ?: "?"
-        PerfLog.d("screen now ${PerfLog.screen}")
+        // The route of any contact's page, not this one's.
+        PerfLog.screen = route?.substringBefore('?')?.substringBefore('/') ?: return@LaunchedEffect
+        Journal.note { "screen: ${PerfLog.screen}" }
     }
 
     // Kept built, the main screen would also keep the keyboard of its search open over the screen that comes.

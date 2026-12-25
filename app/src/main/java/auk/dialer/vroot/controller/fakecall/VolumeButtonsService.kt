@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.fakecall
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
@@ -47,7 +48,9 @@ class VolumeButtonsService : AccessibilityService() {
         scope.launch {
             prefs.settingsChanged.map { gesture(prefs) }.distinctUntilChanged().collect { gesture ->
                 detector?.reset()
+                Journal.note { "volume buttons: watched for $gesture" }
                 detector = VolumeGestureDetector(gesture, timer, audio::isMusicActive, ::changeVolume) {
+                    Journal.note { "volume buttons: $gesture recognised" }
                     if (gesture == VolumeGesture.BothHeld) bothHeldAt = SystemClock.elapsedRealtime()
                     fakeCalls.start()
                 }
@@ -63,11 +66,16 @@ class VolumeButtonsService : AccessibilityService() {
         }
         // During a call the buttons are for its ringing and its volume alone.
         if (FakeCalls.isInCall()) {
+            Journal.note { "volume buttons: $button ${pressed(event)}, left to the call" }
             detector?.reset()
             return false
         }
-        return detector?.onButton(button, event.action == KeyEvent.ACTION_DOWN) ?: false
+        val kept = detector?.onButton(button, event.action == KeyEvent.ACTION_DOWN) ?: false
+        Journal.note { "volume buttons: $button ${pressed(event)}${if (kept) ", kept from Android" else ""}" }
+        return kept
     }
+
+    private fun pressed(event: KeyEvent) = if (event.action == KeyEvent.ACTION_DOWN) "down" else "up"
 
     /** What a press kept from Android would have done. */
     private fun changeVolume(button: VolumeButton) {
@@ -83,6 +91,7 @@ class VolumeButtonsService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
+        Journal.note { "volume buttons: no longer watched" }
         detector?.reset()
         scope.cancel()
         super.onDestroy()

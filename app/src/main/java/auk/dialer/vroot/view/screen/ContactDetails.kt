@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.util.tagFor
 import auk.dialer.vroot.modal.db.NumberTagEntity
 import auk.dialer.vroot.view.components.NumberTagDialog
@@ -157,7 +159,7 @@ fun ContactDetailsScreen(
             if (byId != null) return byId
             if (phoneNumber != null) contactsViewModel.getFullContactByNumber(phoneNumber) else null
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "contact page" }
             null
         }
     }
@@ -282,7 +284,7 @@ fun ContactDetailsScreen(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
-            }
+            }.noted { "contact page" }
             scope.launch {
                 backgroundSaving = true
                 val saved = CallBackgroundStore.save(
@@ -1091,7 +1093,7 @@ fun ContactDetailsScreen(
                                 val currentRingtone = when (val uriStr = fc.customRingtone) {
                                     null -> defaultRingtoneLabel
                                     "" -> noRingtoneLabel
-                                    else -> runCatching { RingtoneManager.getRingtone(context, Uri.parse(uriStr))?.getTitle(context) }.getOrNull() ?: customRingtoneLabel
+                                    else -> runCatching { RingtoneManager.getRingtone(context, Uri.parse(uriStr))?.getTitle(context) }.noted { "contact page" }.getOrNull() ?: customRingtoneLabel
                                 }
 
                                 AukListItem(

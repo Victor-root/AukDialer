@@ -1,5 +1,11 @@
 package auk.dialer.vroot.view.screen.settings
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import auk.dialer.vroot.controller.journal.Journal
+import android.os.Build
+import android.widget.Toast
 import auk.dialer.vroot.view.components.rememberClipboardCopy
 import auk.dialer.vroot.view.components.LocalSettingsTarget
 import auk.dialer.vroot.view.components.SearchTopAppBar
@@ -29,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.DebugCallSimulator
-import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.getDefaultDialerIntent
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
@@ -54,7 +59,6 @@ fun SettingsScreen(
     val search = rememberHeaderSearchState()
     val target = LocalSettingsTarget.current
     val context = LocalContext.current
-    val copyToClipboard = rememberClipboardCopy()
     val prefs = koinInject<PreferenceManager>()
     var screenshotMode by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, false)) }
     var debugCall by remember { mutableStateOf(DebugCallScenario.load(prefs)) }
@@ -260,16 +264,9 @@ fun SettingsScreen(
                                     leadingIcon = Icons.Outlined.Notifications,
                                     onClick = { DebugCallSimulator.showNotifications(context, prefs) }
                                 )
-                                if (DebugCallTrace.text.isNotEmpty()) {
-                                    AukListItem(
-                                        headline = stringResource(R.string.settings_debug_call_trace),
-                                        supporting = stringResource(R.string.settings_debug_call_trace_supporting),
-                                        leadingIcon = Icons.Outlined.ContentCopy,
-                                        onClick = { copyToClipboard(DebugCallTrace.text) }
-                                    )
-                                }
                             }
                         }
+                        item { JournalCard() }
                     }
 
                     item {
@@ -286,6 +283,31 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+/** Copies the journal of what the app and the phone did, for a tester to send. */
+@Composable
+private fun JournalCard() {
+    val context = LocalContext.current
+    val copyToClipboard = rememberClipboardCopy()
+    val scope = rememberCoroutineScope()
+    val copied = stringResource(R.string.settings_debug_journal_copied)
+    AukExpressiveCard {
+        AukListItem(
+            headline = stringResource(R.string.settings_debug_journal),
+            supporting = stringResource(R.string.settings_debug_journal_supporting),
+            leadingIcon = Icons.Outlined.ContentCopy,
+            onClick = {
+                scope.launch {
+                    copyToClipboard(withContext(Dispatchers.IO) { Journal.forGitHub(context.applicationContext) })
+                    // Android tells of it itself since 13.
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                        Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        )
     }
 }
 

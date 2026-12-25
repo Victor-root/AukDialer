@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -29,8 +30,10 @@ fun decodeSampledBitmap(contentResolver: ContentResolver, uri: Uri, maxSize: Int
         Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt(), (decoded.height * scale).toInt(), true)
             .also { if (it != decoded) decoded.recycle() }
     } catch (e: Exception) {
+        Journal.failed(e) { "pictures" }
         null
     } catch (e: OutOfMemoryError) {
+        Journal.failed(e) { "pictures" }
         null
     }
 }

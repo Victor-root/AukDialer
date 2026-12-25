@@ -1,8 +1,9 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.content.SharedPreferences
-import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
@@ -44,7 +45,7 @@ class VvmCredentialsStore(private val context: Context) {
     fun load(subscriptionId: Int): OmtpStatusMessage? {
         val p = subKey(subscriptionId)
         val rawState = prefs.getString("${p}state", null) ?: return null
-        val state = runCatching { ProvisioningState.valueOf(rawState) }.getOrElse { ProvisioningState.UNKNOWN }
+        val state = runCatching { ProvisioningState.valueOf(rawState) }.noted { "voicemail" }.getOrElse { ProvisioningState.UNKNOWN }
         return OmtpStatusMessage(
             provisioningState = state,
             returnCode = prefs.getString("${p}return_code", null),
@@ -106,15 +107,15 @@ class VvmCredentialsStore(private val context: Context) {
         return try {
             create()
         } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             // A rotated master key (OS restore) or a corrupted file makes the
             // encrypted store permanently unreadable. Wipe and start fresh: the
             // next STATUS reply repopulates it.
-            Log.w(LOG_TAG, "EncryptedSharedPreferences open failed; resetting", e)
             context.applicationContext.deleteSharedPreferences(PREFS_FILE)
             try {
                 create()
             } catch (retry: Exception) {
-                Log.e(LOG_TAG, "Encrypted prefs unavailable; falling back to plain", retry)
+                Journal.failed(retry) { "voicemail" }
                 context.applicationContext.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)
             }
         }
@@ -134,7 +135,6 @@ class VvmCredentialsStore(private val context: Context) {
     }
 
     companion object {
-        private const val LOG_TAG = "VvmCredentialsStore"
         private const val PREFS_FILE = "vvm_credentials_v1"
         private const val KEY_PREFIX = "sub"
     }

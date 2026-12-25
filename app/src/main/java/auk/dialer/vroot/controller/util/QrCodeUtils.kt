@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.graphics.Bitmap
 import android.graphics.Color
 import com.google.zxing.BarcodeFormat
@@ -26,7 +27,7 @@ object QrCodeUtils {
             }
             bitmap
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "QR code" }
             null
         }
     }

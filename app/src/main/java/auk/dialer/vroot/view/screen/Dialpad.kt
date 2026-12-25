@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.view.theme.callButtonColors
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalDensity
@@ -231,7 +232,7 @@ fun DialPadScreen(
     fun showImei() {
         scope.launch {
             val imeis = ShizukuBridge.service()
-                ?.let { service -> runCatching { service.deviceImeis().toList() }.getOrNull() }
+                ?.let { service -> runCatching { service.deviceImeis().toList() }.noted { "dialpad" }.getOrNull() }
                 .orEmpty()
             if (imeis.isNotEmpty()) {
                 shownImeis = imeis
@@ -240,7 +241,7 @@ fun DialPadScreen(
                     context.startActivity(
                         Intent(Settings.ACTION_DEVICE_INFO_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
-                }
+                }.noted { "dialpad" }
             }
         }
     }

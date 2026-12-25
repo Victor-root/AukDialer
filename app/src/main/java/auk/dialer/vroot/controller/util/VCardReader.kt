@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.noted
 import android.provider.ContactsContract.CommonDataKinds.Event
 import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
 import auk.dialer.vroot.modal.data.AddressEntry
@@ -130,7 +131,7 @@ object VCardReader {
         val quotedPrintable = params.any { it == "ENCODING=QUOTED-PRINTABLE" || it == "QUOTED-PRINTABLE" }
         if (!quotedPrintable) return value
         val charsetName = params.firstOrNull { it.startsWith("CHARSET=") }?.substringAfter('=') ?: "UTF-8"
-        val charset = try { Charset.forName(charsetName) } catch (e: Exception) { Charsets.UTF_8 }
+        val charset = runCatching { Charset.forName(charsetName) }.noted { "contact file" }.getOrDefault(Charsets.UTF_8)
         val bytes = ByteArrayOutputStream()
         var i = 0
         while (i < value.length) {

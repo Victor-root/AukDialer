@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.accountKind
+import auk.dialer.vroot.controller.journal.Journal
 import java.util.concurrent.ConcurrentHashMap
 import android.accounts.Account
 import android.content.ContentResolver
@@ -8,8 +10,6 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.ContactsContract
-import android.util.Log
-import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -207,7 +207,7 @@ class ContactsViewModel(
         try {
             contentResolver.registerContentObserver(ContactsContract.Contacts.CONTENT_URI, true, contactsObserver)
         } catch (e: SecurityException) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
     }
 
@@ -221,7 +221,7 @@ class ContactsViewModel(
             if (_allContacts.value.isEmpty()) {
                 _isLoading.value = true
             }
-            val result = PerfLog.timed("contacts read") { contactsRepo.getContacts() }
+            val result = PerfLog.timed({ "contacts: ${it.size} read" }) { contactsRepo.getContacts() }
             _privateContacts.value = result.filter { it.isPrivate }
             _allContacts.value = result.filterNot { it.isHidden }
             _isLoading.value = false
@@ -337,15 +337,7 @@ class ContactsViewModel(
     suspend fun saveContact(contact: Contact): ContactSaveResult {
         return withContext(Dispatchers.IO) {
             val saved = contactsRepo.saveContact(contact)
-            if (BuildConfig.DEBUG_TOOLS) {
-                val found = contactsRepo.getContacts().filter { it.name == contact.name }.map { it.id }
-                Log.d(
-                    "AukContactDebug",
-                    "saveContact private=${contact.isPrivate} saved=$saved found=$found " +
-                        "filters: account=${_selectedAccount.value} visible=${_visibleAccounts.value} " +
-                        "privateOnly=${_showPrivateOnly.value} localOnly=${_showLocalOnly.value}"
-                )
-            }
+            Journal.note { "contacts: saved ${if (contact.isPrivate) "a private one" else "one"}, $saved" }
 
             if (saved == ContactSaveResult.SAVED) {
                 // Back on its page, the contact shows as just saved, before it is read again.
@@ -378,6 +370,7 @@ class ContactsViewModel(
     /** Deletes [contactId] and returns once it is gone, for a screen that has to leave it behind. */
     suspend fun deleteContactNow(contactId: String) {
         withContext(Dispatchers.IO) {
+            Journal.note { "contacts: deletes one" }
             contactsRepo.deleteContact(contactId)
             fullContacts.remove(contactId)
 
@@ -393,6 +386,7 @@ class ContactsViewModel(
 
     fun deleteContacts(contactIds: List<String>) {
         viewModelScope.launch(Dispatchers.IO) {
+            Journal.note { "contacts: deletes ${contactIds.size}" }
             contactsRepo.deleteContacts(contactIds)
             contactIds.forEach(fullContacts::remove)
             
@@ -414,7 +408,9 @@ class ContactsViewModel(
 
     fun moveContacts(contactIds: List<String>, account: Account?) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (!contactsRepo.moveContacts(contactIds, account?.name, account?.type)) _moveFailed.emit(Unit)
+            val moved = contactsRepo.moveContacts(contactIds, account?.name, account?.type)
+            Journal.note { "contacts: ${contactIds.size} moved ${accountKind(account?.type)}, ${if (moved) "done" else "FAILED"}" }
+            if (!moved) _moveFailed.emit(Unit)
             fetchContacts()
         }
     }
@@ -443,6 +439,7 @@ class ContactsViewModel(
 
     fun makeContactPrivate(contactId: String) {
         viewModelScope.launch(Dispatchers.IO) {
+            Journal.note { "contacts: makes one private" }
             contactsRepo.makeContactPrivate(contactId)
             fetchContacts()
         }
@@ -450,6 +447,7 @@ class ContactsViewModel(
 
     fun setContactsHidden(contactIds: List<String>, hidden: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
+            Journal.note { "contacts: ${if (hidden) "hides" else "shows again"} ${contactIds.size}" }
             contactsRepo.setContactsHidden(contactIds, hidden)
             contactIds.forEach { fullContacts.remove(it) }
             fetchContacts()
@@ -458,19 +456,23 @@ class ContactsViewModel(
 
     fun makeContactPublic(contactId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (!contactsRepo.makeContactPublic(contactId)) _moveFailed.emit(Unit)
+            val moved = contactsRepo.makeContactPublic(contactId)
+            Journal.note { "contacts: a private one made public, ${if (moved) "done" else "FAILED"}" }
+            if (!moved) _moveFailed.emit(Unit)
             fetchContacts()
         }
     }
 
     fun exportPrivateContacts(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
+            Journal.note { "contacts: exports the private ones" }
             contactsRepo.exportPrivateContacts(uri)
         }
     }
 
     fun importPrivateContacts(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
+            Journal.note { "contacts: imports private ones" }
             contactsRepo.importPrivateContacts(uri)
             fetchContacts()
         }

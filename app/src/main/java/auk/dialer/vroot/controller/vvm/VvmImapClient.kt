@@ -1,6 +1,6 @@
 package auk.dialer.vroot.controller.vvm
 
-import android.util.Log
+import auk.dialer.vroot.controller.journal.Journal
 import com.sun.mail.imap.IMAPFolder
 import java.io.ByteArrayOutputStream
 import java.util.Properties
@@ -111,6 +111,7 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
             }
             ServerInspection(true, protocolStoreName, null, capabilities, total, unseen, shape)
         } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             ServerInspection(
                 connected = false,
                 protocol = protocolStoreName,
@@ -200,7 +201,8 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
                 for (message in messages) {
                     val uid = try {
                         inbox.getUID(message).toString()
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        Journal.failed(e) { "voicemail" }
                         // Without a UID we cannot dedupe safely, so skip it.
                         continue
                     }
@@ -211,13 +213,13 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
                     val fetched = try {
                         decodeMessage(message, uid)
                     } catch (e: Exception) {
-                        Log.w(LOG_TAG, "Failed to decode message uid=$uid", e)
+                        Journal.failed(e) { "voicemail" }
                         continue
                     }
                     val persisted = try {
                         onNewMessage(fetched)
                     } catch (e: Exception) {
-                        Log.w(LOG_TAG, "Caller persist failed for uid=$uid", e)
+                        Journal.failed(e) { "voicemail" }
                         false
                     }
                     if (persisted) written++
@@ -225,7 +227,7 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
             }
             SyncResult.Success(totalSeen, written, skipped)
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "IMAP sync failed", e)
+            Journal.failed(e) { "voicemail" }
             SyncResult.Failed(e.javaClass.simpleName, e.message ?: "<no message>", written)
         } finally {
             closeSilently(inbox, store)
@@ -245,7 +247,7 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
         val audio = try {
             extractAudioFromPart(message, depth = 0)
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "extractAudio failed for uid=$uid", e)
+            Journal.failed(e) { "voicemail" }
             null
         }
         if (durationSeconds == null && audio != null) {
@@ -280,7 +282,8 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
         if (ctNoParams.startsWith("multipart/", ignoreCase = true)) {
             val content = try {
                 part.content
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Journal.failed(e) { "voicemail" }
                 null
             }
             if (content is Multipart) {
@@ -328,7 +331,8 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
         for (header in DURATION_HEADERS) {
             val values = try {
                 part.getHeader(header)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Journal.failed(e) { "voicemail" }
                 null
             }
             val raw = values?.firstOrNull()?.trim() ?: continue
@@ -420,16 +424,18 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
             action(inbox)
             FlagUpdateResult.Success
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "IMAP write action failed", e)
+            Journal.failed(e) { "voicemail" }
             FlagUpdateResult.Failed(e.javaClass.simpleName, e.message ?: "<no message>")
         } finally {
             try {
                 inbox?.takeIf { it.isOpen }?.close(expungeOnClose)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Journal.failed(e) { "voicemail" }
             }
             try {
                 store?.takeIf { it.isConnected }?.close()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Journal.failed(e) { "voicemail" }
             }
         }
     }
@@ -437,11 +443,13 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
     private fun closeSilently(inbox: Folder?, store: Store?) {
         try {
             inbox?.takeIf { it.isOpen }?.close(false)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
         }
         try {
             store?.takeIf { it.isConnected }?.close()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
         }
     }
 
@@ -454,7 +462,6 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
         fun callerNumber(address: String?): String? =
             address?.substringBefore('@')?.trim()?.takeIf { it.isNotEmpty() }
 
-        private const val LOG_TAG = "VvmImapClient"
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val READ_TIMEOUT_MS = 30_000
         private const val MAX_MIME_DEPTH = 10

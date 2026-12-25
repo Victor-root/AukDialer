@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.callbubble
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.app.KeyguardManager
 import android.content.ComponentCallbacks
 import android.content.Context
@@ -103,6 +104,7 @@ class CallBubble(
             ) { session, left, ringing, _ ->
                 left && session != null && (shows(session.state) || session.call == ringing)
             }.distinctUntilChanged().collectLatest { shown ->
+                if (shown || bubble != null) Journal.note { "bubble: ${if (shown) "comes up" else "goes away"}" }
                 if (shown) {
                     // The call screen stops and starts again within an instant when it is rebuilt.
                     delay(SHOW_DELAY_MS)
@@ -280,6 +282,7 @@ class CallBubble(
         }
 
         private fun openUnasked() {
+            Journal.note { "bubble: its controls open by themselves for a ringing call" }
             panel?.remove()
             panel = Panel(unasked = true)
         }

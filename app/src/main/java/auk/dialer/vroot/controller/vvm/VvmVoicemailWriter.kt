@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -53,6 +54,7 @@ class VvmVoicemailWriter(private val context: Context) {
             }
             WriteResult.Success(rowUri, audioWritten)
         } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             WriteResult.Failed(e.javaClass.simpleName, e.message ?: "<no message>")
         }
     }
@@ -86,7 +88,8 @@ class VvmVoicemailWriter(private val context: Context) {
             context.contentResolver.query(sourceUri, projection, selection, args, null)?.use { c ->
                 if (c.moveToNext()) c.getLong(0) else null
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             null
         }
     }
@@ -98,7 +101,8 @@ class VvmVoicemailWriter(private val context: Context) {
                 ?: throw IOException("openOutputStream returned null")
             stream.use { it.write(bytes) }
             true
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             false
         }
     }
@@ -124,7 +128,8 @@ class VvmVoicemailWriter(private val context: Context) {
                 }
                 out
             } ?: emptySet()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             emptySet()
         }
     }

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.fakecall
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
@@ -21,6 +22,7 @@ class FakeCallTileService : TileService() {
     override fun onStartListening() = showState()
 
     override fun onClick() {
+        Journal.note { "quick settings: fake call tapped" }
         if (fakeCalls.scheduledAt != null) fakeCalls.cancel() else fakeCalls.start()
         showState()
     }

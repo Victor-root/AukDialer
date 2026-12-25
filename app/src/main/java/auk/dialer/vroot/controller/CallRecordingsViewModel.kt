@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.noted
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -49,7 +50,7 @@ class CallRecordingsViewModel(
     init {
         viewModelScope.launch(Dispatchers.IO) {
             for (request in refreshRequests) {
-                _recordings.value = PerfLog.timed("recordings read") {
+                _recordings.value = PerfLog.timed({ "recordings: ${it.size} read" }) {
                     identifyCallers(CallRecorder.loadRecordings(context, prefs))
                 }
             }
@@ -65,7 +66,7 @@ class CallRecordingsViewModel(
     private fun identifyCallers(recordings: List<CallRecorder.Recording>): List<RecordingEntry> {
         val unknownLabel = context.getString(R.string.label_unknown)
         // Only read when a recording carries a number nobody in the contacts has.
-        val calls by lazy { runCatching { callLog.getCalls() }.getOrDefault(emptyList()) }
+        val calls by lazy { runCatching { callLog.getCalls() }.noted { "recordings" }.getOrDefault(emptyList()) }
         return recordings.map { recording ->
             val caller = recording.caller
             // Recorded under the contact's name when it was known, under the number otherwise.
@@ -73,7 +74,7 @@ class CallRecordingsViewModel(
             if (!isNumber) {
                 return@map RecordingEntry(recording, caller.ifEmpty { unknownLabel }, null, caller.isNotEmpty())
             }
-            val contact = runCatching { contacts.getContactByNumber(caller) }.getOrNull()
+            val contact = runCatching { contacts.getContactByNumber(caller) }.noted { "recordings" }.getOrNull()
             val name = contact?.name ?: calls.firstOrNull { call ->
                 call.name != null && call.name != call.number && areNumbersEqual(call.number, caller)
             }?.name

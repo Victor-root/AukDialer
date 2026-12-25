@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.fakecall
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -11,9 +12,6 @@ import android.telecom.ConnectionService
 import android.telecom.DisconnectCause
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
-import android.util.Log
-import auk.dialer.vroot.BuildConfig
-import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.controller.util.PreferenceManager
 import java.io.IOException
 import org.koin.android.ext.android.inject
@@ -38,7 +36,7 @@ class FakeCallConnectionService : ConnectionService() {
 
     override fun onCreateIncomingConnectionFailed(connectionManagerPhoneAccount: PhoneAccountHandle?, request: ConnectionRequest?) {
         super.onCreateIncomingConnectionFailed(connectionManagerPhoneAccount, request)
-        DebugCallTrace.add("line: call refused by Telecom")
+        Journal.note { "fake line: call refused by Telecom" }
     }
 
     /**
@@ -46,7 +44,7 @@ class FakeCallConnectionService : ConnectionService() {
      * the default ends every call. They end with the service instead, once nothing is bound to it.
      */
     override fun onUnbind(intent: Intent?): Boolean {
-        DebugCallTrace.add("line: a binding ended")
+        Journal.note { "fake line: a binding ended" }
         return false
     }
 
@@ -63,29 +61,29 @@ class FakeCallConnectionService : ConnectionService() {
             // The caller gives up, as a real one would. Not a missed call: it would lead to a call
             // log that knows nothing of it.
             handler.postDelayed({
-                DebugCallTrace.add("line: rang too long")
+                Journal.note { "fake line: rang too long" }
                 end(DisconnectCause.CANCELED)
             }, RING_TIMEOUT_MS)
         }
 
         override fun onAnswer(videoState: Int) {
-            DebugCallTrace.add("line: onAnswer")
+            Journal.note { "fake line: onAnswer" }
             handler.removeCallbacksAndMessages(null)
             setActive()
         }
 
         override fun onReject(rejectReason: Int) {
-            DebugCallTrace.add("line: onReject")
+            Journal.note { "fake line: onReject" }
             end(DisconnectCause.REJECTED)
         }
 
         override fun onDisconnect() {
-            DebugCallTrace.add("line: onDisconnect")
+            Journal.note { "fake line: onDisconnect" }
             end(DisconnectCause.LOCAL)
         }
 
         override fun onAbort() {
-            DebugCallTrace.add("line: onAbort")
+            Journal.note { "fake line: onAbort" }
             end(DisconnectCause.CANCELED)
         }
 
@@ -94,7 +92,7 @@ class FakeCallConnectionService : ConnectionService() {
         override fun onUnhold() = setActive()
 
         override fun onStateChanged(state: Int) {
-            DebugCallTrace.add("line: ${stateToString(state)}")
+            Journal.note { "fake line: ${stateToString(state)}" }
             when (state) {
                 STATE_ACTIVE -> speak()
                 STATE_HOLDING -> player?.pause()
@@ -107,7 +105,9 @@ class FakeCallConnectionService : ConnectionService() {
                 it.start()
                 return
             }
-            val file = audio.file ?: return
+            val file = audio.file
+            Journal.note { "fake line: the caller ${if (file == null) "says nothing, no audio is set" else "speaks"}" }
+            if (file == null) return
             val voice = MediaPlayer()
             player = voice
             try {
@@ -120,14 +120,14 @@ class FakeCallConnectionService : ConnectionService() {
                 voice.setDataSource(file.path)
                 voice.isLooping = prefs.getBoolean(PreferenceManager.KEY_FAKE_CALL_REPEAT, true)
                 voice.setOnErrorListener { _, what, extra ->
-                    if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "fake caller's audio failed: $what $extra")
+                    Journal.note { "fake line: the caller's audio failed, $what $extra" }
                     release()
                     true
                 }
                 voice.prepare()
                 voice.start()
             } catch (e: IOException) {
-                if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "fake caller's audio unreadable", e)
+                Journal.failed(e) { "fake call" }
                 release()
             }
         }
@@ -146,7 +146,6 @@ class FakeCallConnectionService : ConnectionService() {
     }
 
     private companion object {
-        const val TAG = "AukCallDebug"
         const val RING_TIMEOUT_MS = 45_000L
     }
 }

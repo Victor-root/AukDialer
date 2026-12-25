@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.util.PrivacyMask
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import android.Manifest
@@ -46,6 +48,7 @@ object BlockedCallNotifier {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setAutoCancel(true)
 
+        Journal.note { "blocked calls: one notified" }
         notificationManager.notify(number.hashCode(), builder.build())
     }
 }
@@ -91,7 +94,7 @@ class BlockedCallWorker(
                         latest = maxOf(latest, cursor.getLong(1))
                     }
                 }
-            }
+            }.noted { "blocked calls" }
             seen.edit().putLong(KEY_SEEN_UNTIL, latest).apply()
         }
         // A content trigger fires once: the next change of the call log needs a new request,

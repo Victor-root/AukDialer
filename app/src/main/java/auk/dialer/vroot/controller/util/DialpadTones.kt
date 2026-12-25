@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.noted
 import android.content.Context
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -18,7 +19,7 @@ object DialpadTones {
 
     /** Null when the audio service has no tone generator to spare: the keys then just stay silent. */
     fun generator(volume: Int): ToneGenerator? =
-        runCatching { ToneGenerator(AudioManager.STREAM_DTMF, volume) }.getOrNull()
+        runCatching { ToneGenerator(AudioManager.STREAM_DTMF, volume) }.noted { "dialpad tones" }.getOrNull()
 
     fun shouldPlay(context: Context, prefs: PreferenceManager): Boolean =
         prefs.getBoolean(PreferenceManager.KEY_DTMF_TONE, true) &&

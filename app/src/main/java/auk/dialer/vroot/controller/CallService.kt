@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.util.PrivacyMask
 import auk.dialer.vroot.controller.util.NumberTagStore
 import android.app.KeyguardManager
@@ -27,13 +28,19 @@ import android.telecom.DisconnectCause
 import android.telecom.InCallService
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
-import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.callbubble.CallBubble
 import auk.dialer.vroot.controller.fakecall.FakeCalls
+import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.journal.audioState
+import auk.dialer.vroot.controller.journal.callKind
+import auk.dialer.vroot.controller.journal.callName
+import auk.dialer.vroot.controller.journal.callState
+import auk.dialer.vroot.controller.journal.contactKind
+import auk.dialer.vroot.controller.journal.ending
+import auk.dialer.vroot.controller.journal.routes
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.callerLabel
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
@@ -99,8 +106,7 @@ class CallService : InCallService() {
         ProximityRouteSwitcher(
             this,
             audioState = { _audioState.value },
-            setRoute = { setAudioRoute(it) },
-            log = { if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, it) }
+            setRoute = { setAudioRoute(it) }
         )
     }
 
@@ -110,7 +116,7 @@ class CallService : InCallService() {
     }
 
     companion object {
-        private const val DEBUG_TAG = "AukCallDebug"
+        private const val FOLLOWED = "calls"
         // Silent: Telecom already rings and vibrates for an incoming call, and a channel's sound is
         // fixed once created, hence a new id for the old one that played the notification sound.
         private const val CHANNEL_ID = "call_channel_silent"
@@ -161,11 +167,13 @@ class CallService : InCallService() {
         private var instance: CallService? = null
 
         fun setPreferredCall(call: Call) {
+            Journal.note { "app: ${callName(call)} brought to the call screen" }
             _preferredCall.value = call
             instance?.updateCallState()
         }
 
         fun mute(muted: Boolean) {
+            Journal.note { "app: asks to ${if (muted) "mute" else "unmute"} the microphone" }
             instance?.setMuted(muted)
         }
 
@@ -215,6 +223,7 @@ class CallService : InCallService() {
          */
         @Suppress("DEPRECATION")
         fun setAudioRoute(route: Int) {
+            Journal.note { "app: asks for ${routes(route)}, picked by the user" }
             instance?.proximityRouteSwitcher?.onUserRouteChange()
             instance?.setAudioRoute(route)
         }
@@ -225,17 +234,17 @@ class CallService : InCallService() {
             val current = state.route
             val nextRoute = nextAudioRoute(state)
 
+            Journal.note { "app: audio button, from ${routes(current)} to ${routes(nextRoute)}" }
             if (nextRoute != current) {
                 instance?.proximityRouteSwitcher?.onUserRouteChange()
                 instance?.setAudioRoute(nextRoute)
             }
         }
 
-        private fun isOwnLine(call: Call): Boolean =
-            call.details.accountHandle?.componentName?.packageName == BuildConfig.APPLICATION_ID
-
         fun answerCall() {
-            _currentCallSession.value?.call?.answer(VideoProfile.STATE_AUDIO_ONLY)
+            val call = _currentCallSession.value?.call
+            Journal.note { "app: answers ${call?.let(::callName) ?: "nothing, no call is there"}" }
+            call?.answer(VideoProfile.STATE_AUDIO_ONLY)
         }
 
         fun answerRingingCall(endActive: Boolean) {
@@ -245,21 +254,24 @@ class CallService : InCallService() {
 
             others.forEach { other ->
                 try {
-                    if (endActive) DebugCallTrace.add("app: ended for another call")
+                    Journal.note { "app: ${if (endActive) "ends" else "puts on hold"} ${callName(other)} to answer another" }
                     if (endActive) other.disconnect() else if (other.details.state == Call.STATE_ACTIVE) other.hold()
                 } catch (e: Exception) {
+                    Journal.failed(e) { "app: making room for another call" }
                 }
             }
 
             try {
+                Journal.note { "app: answers ${callName(ringing)}" }
                 ringing.answer(VideoProfile.STATE_AUDIO_ONLY)
             } catch (e: Exception) {
+                Journal.failed(e) { "app: answering" }
             }
         }
 
         fun declineCall() {
-            DebugCallTrace.add("app: decline or hang up from the notification")
             val call = _currentCallSession.value?.call ?: return
+            Journal.note { "app: declines or hangs up ${callName(call)} from the notification" }
             try {
                 if (call.details.state == Call.STATE_RINGING) {
                     call.reject(Call.REJECT_REASON_DECLINED)
@@ -267,7 +279,8 @@ class CallService : InCallService() {
                     call.disconnect()
                 }
             } catch (e: Exception) {
-                try { call.disconnect() } catch (e: Exception) {}
+                Journal.failed(e) { "app: declining, hangs up instead" }
+                try { call.disconnect() } catch (e: Exception) { Journal.failed(e) { "app: hanging up" } }
             }
         }
     }
@@ -275,9 +288,12 @@ class CallService : InCallService() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        Journal.note { "call service: started" }
+        Journal.follow(FOLLOWED, true)
         callBubble.watch()
         serviceScope.launch {
             isActivityVisible.collect { visible ->
+                Journal.note { "call screen: ${if (visible) "in sight" else "out of sight"}" }
                 if (visible) {
                     callScreenStartJob?.cancel()
                     callScreenStartJob = null
@@ -304,12 +320,14 @@ class CallService : InCallService() {
     private val callCallback = object : Call.Callback() {
         override fun onDetailsChanged(call: Call, details: Call.Details) {
             super.onDetailsChanged(call, details)
+            Journal.note { "${callName(call)}: details now ${callKind(this@CallService, preferenceManager, call)}" }
             updateForwarding(call)
         }
 
         override fun onConnectionEvent(call: Call, event: String?, extras: Bundle?) {
             super.onConnectionEvent(call, event, extras)
-            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "connection event: $event extras=$extras")
+            // The names of what comes along, not what it holds.
+            Journal.note { "${callName(call)}: network event ${event?.substringAfterLast('.')}, with ${extras?.keySet()?.joinToString { it.substringAfterLast('.') }}" }
             if (event == EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION &&
                 extras?.getInt(EXTRA_NOTIFICATION_TYPE, -1) == NOTIFICATION_TYPE_INCOMING_CALL &&
                 extras.getInt(EXTRA_NOTIFICATION_CODE, -1) == NOTIFICATION_CODE_FORWARDED_CALL
@@ -321,7 +339,10 @@ class CallService : InCallService() {
 
         override fun onStateChanged(call: Call, state: Int) {
             super.onStateChanged(call, state)
-            if (isOwnLine(call)) DebugCallTrace.add("call: state $state, ${call.details.disconnectCause}")
+            Journal.note {
+                "${callName(call)}: now ${callState(state)}" +
+                    if (state == Call.STATE_DISCONNECTED) ", ${ending(call.details.disconnectCause)}" else ""
+            }
             updateCallState()
             if (state != Call.STATE_RINGING) {
                 if (call == contactRingerCall) stopContactRinger()
@@ -355,8 +376,8 @@ class CallService : InCallService() {
 
     private fun updateForwarding(call: Call) {
         val numbers = call.details.extras?.getStringArrayList(Connection.EXTRA_LAST_FORWARDED_NUMBER).orEmpty()
-        if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "forwarding: numbers=$numbers flagged=${call in flaggedForwarded} extras=${call.details.extras}")
         val forwarded = numbers.isNotEmpty() || call in flaggedForwarded
+        if (forwarded) Journal.note { "${callName(call)}: forwarded, through ${numbers.size} numbers, flagged by the network ${call in flaggedForwarded}" }
         _forwarding.update { if (forwarded) it + (call to CallForwarding(numbers)) else it - call }
     }
 
@@ -368,17 +389,23 @@ class CallService : InCallService() {
         val number = call.details.handle?.schemeSpecificPart ?: ""
         serviceScope.launch(Dispatchers.IO) {
             val name = if (number.isNotEmpty()) {
-                try { contactsRepository.getContactByNumber(number)?.name } catch (e: Exception) { null } ?: number
+                try {
+                    contactsRepository.getContactByNumber(number)?.name
+                } catch (e: Exception) {
+                    Journal.failed(e) { "recording: finding the contact" }
+                    null
+                } ?: number
             } else {
                 hiddenCallerLabel(this@CallService, call.details) ?: number
             }
+            Journal.note { "recording: starts by itself" }
             CallRecorder.start(this@CallService, name)
         }
     }
 
     /** A number that is no contact, followed by its tag when it has one. */
     private fun withNumberTag(shownNumber: String, number: String, privacy: PrivacyMask): String =
-        runCatching { numberTags.find(number)?.label }.getOrNull()
+        runCatching { numberTags.find(number)?.label }.noted { "call notification" }.getOrNull()
             ?.let { "$shownNumber · ${privacy.text(it)}" }
             ?: shownNumber
 
@@ -400,6 +427,7 @@ class CallService : InCallService() {
             if (redialCount < maxAttempts) {
                 redialCount++
                 redialNumber = number
+                Journal.note { "app: busy, redials in $delayMs ms, attempt $redialCount of $maxAttempts" }
                 val accountHandle = call.details.accountHandle
                 // Placed straight through Telecom, on the same SIM: a service in the background may
                 // not start an activity, which is how this redial used to go.
@@ -409,7 +437,7 @@ class CallService : InCallService() {
                         try {
                             auk.dialer.vroot.controller.util.makeCall(this@CallService, number, accountHandle)
                         } catch (e: Exception) {
-                            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "auto redial failed", e)
+                            Journal.failed(e) { "app: redialing" }
                         }
                     }
                 }
@@ -458,12 +486,19 @@ class CallService : InCallService() {
         if (number.isEmpty()) return
         serviceScope.launch {
             val contact = withContext(Dispatchers.IO) {
-                try { contactsRepository.getContactByNumber(number) } catch (e: Exception) { null }
-            } ?: return@launch
+                try {
+                    contactsRepository.getContactByNumber(number)
+                } catch (e: Exception) {
+                    Journal.failed(e) { "ringing: finding the contact" }
+                    null
+                }
+            }
+            Journal.note { "ringing: ${callName(call)} is from ${contactKind(contact)}" }
+            if (contact == null) return@launch
             val ringtone = contact.customRingtone
             val ringsItself = ringtone == "" || (contact.id.startsWith("p") && !ringtone.isNullOrEmpty())
             if (!ringsItself || call.details.state != Call.STATE_RINGING) return@launch
-            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "ringForContact: app rings, silent=${ringtone.isNullOrEmpty()}")
+            Journal.note { "ringing: by the app in place of the phone, ${if (ringtone.isNullOrEmpty()) "no ringtone" else "the contact's ringtone"}" }
             contactRingerCall = call
             contactRinger.start(ringtone.orEmpty())
         }
@@ -473,7 +508,7 @@ class CallService : InCallService() {
     private fun ringForFakeCall(call: Call, number: String) {
         serviceScope.launch {
             val contact = withContext(Dispatchers.IO) {
-                number.takeIf { it.isNotEmpty() }?.let { runCatching { contactsRepository.getContactByNumber(it) }.getOrNull() }
+                number.takeIf { it.isNotEmpty() }?.let { runCatching { contactsRepository.getContactByNumber(it) }.noted { "call notification" }.getOrNull() }
             }
             if (call.details.state != Call.STATE_RINGING) return@launch
             contactRingerCall = call
@@ -508,11 +543,11 @@ class CallService : InCallService() {
 
     // Same as a volume key press: Telecom stops its ringer, and the app's own ringer follows.
     private fun silenceRinging() {
-        if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "flip to silence")
+        Journal.note { "ringing: silenced by turning the phone over" }
         try {
             (getSystemService(Context.TELECOM_SERVICE) as TelecomManager).silenceRinger()
         } catch (e: SecurityException) {
-            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "silenceRinger refused", e)
+            Journal.failed(e) { "ringing: silencing the phone" }
         }
         if (contactRingerCall != null) stopContactRinger()
     }
@@ -520,7 +555,9 @@ class CallService : InCallService() {
     // Volume or power key while ringing: Telecom asks the in-call app to go quiet too.
     override fun onSilenceRinger() {
         super.onSilenceRinger()
-        if (contactRingerCall != null && !contactRinger.isOwnSilenceEcho()) stopContactRinger()
+        val echo = contactRingerCall != null && contactRinger.isOwnSilenceEcho()
+        Journal.note { "ringing: the phone goes silent, ${if (echo) "as the app itself asked" else "after a volume or power key most likely"}" }
+        if (contactRingerCall != null && !echo) stopContactRinger()
     }
 
     private fun isNumberBlocked(number: String): Boolean {
@@ -528,6 +565,7 @@ class CallService : InCallService() {
         return try {
             BlockedNumberContract.isBlocked(this, number)
         } catch (e: Exception) {
+            Journal.failed(e) { "app: asking whether the number is blocked" }
             false
         }
     }
@@ -552,8 +590,12 @@ class CallService : InCallService() {
         val contact = if (number.isNotEmpty()) {
             try {
                 contactsRepository.getContactByNumber(number)
-            } catch (e: Exception) { null }
+            } catch (e: Exception) {
+                Journal.failed(e) { "missed call: finding the contact" }
+                null
+            }
         } else null
+        Journal.note { "missed call: notified, from ${contactKind(contact)}" }
 
         val privacy = PrivacyMask.of(this, preferenceManager)
         val contactName = contact?.name?.let { privacy.name(it) }
@@ -614,9 +656,7 @@ class CallService : InCallService() {
 
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
-        if (BuildConfig.DEBUG_TOOLS) {
-            Log.d(DEBUG_TAG, "onCallAdded: state=${call.details.state} direction=${call.details.callDirection} account=${call.details.accountHandle}")
-        }
+        Journal.note { "${callName(call)}: added, ${callKind(this, preferenceManager, call)}" }
 
         // INCLUDE_SELF_MANAGED_CALLS (needed for the lines below) also hands us every other app's
         // self-managed calls, e.g. WhatsApp/Signal VoIP. Only our own lines, the fake calls' and the
@@ -625,12 +665,11 @@ class CallService : InCallService() {
         val isOwnDebugAccount = call.details.accountHandle?.componentName == ComponentName(this, DebugCallConnectionService::class.java)
         val isFakeCall = FakeCalls.isFakeCall(this, call.details)
         if (isSelfManaged && !isOwnDebugAccount && !isFakeCall) {
-            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "onCallAdded: ignoring another app's self-managed call (${call.details.accountHandle})")
+            Journal.note { "${callName(call)}: left to the app it belongs to" }
             return
         }
 
         instance = this
-        if (isOwnLine(call)) DebugCallTrace.add("call: added")
         call.registerCallback(callCallback)
         updateForwarding(call)
 
@@ -645,7 +684,7 @@ class CallService : InCallService() {
         val isIncoming = call.details.callDirection == Call.Details.DIRECTION_INCOMING ||
             call.details.state == Call.STATE_RINGING
         if (isIncoming && !isFakeCall && isNumberBlocked(number)) {
-            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "onCallAdded: number $number is blocked, rejecting")
+            Journal.note { "${callName(call)}: from a blocked number, declined" }
             handleBlockedCall(call, number)
             return
         }
@@ -656,8 +695,7 @@ class CallService : InCallService() {
 
         updateCallState()
         if (call.details.state == Call.STATE_RINGING && !isActivityVisible.value && callBubble.takesIncomingCall()) {
-            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "onCallAdded: an app fills the screen, ringing in the bubble")
-            DebugCallTrace.add("app: an app fills the screen, rings in the bubble")
+            Journal.note { "${callName(call)}: an app fills the screen, rings in the bubble" }
             _ringingInBubble.value = call
             _callScreenLeft.value = true
             updateNotification(call)
@@ -677,12 +715,11 @@ class CallService : InCallService() {
         serviceScope.launch {
             delay(SCREEN_WAKE_CHECK_MS)
             if (power.isInteractive || call.details.state != Call.STATE_RINGING) return@launch
-            DebugCallTrace.add("app: the screen is still asleep, waking it")
+            Journal.note { "call screen: the phone is still asleep, waking it" }
             // The flag for an activity to do it, FLAG_TURN_SCREEN_ON, is the very one left unheeded.
             @Suppress("DEPRECATION")
             power.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "AukDialer::IncomingCall")
                 .acquire(SCREEN_WAKE_MS)
-            DebugCallTrace.add("app: screen asked to wake")
         }
     }
 
@@ -695,8 +732,7 @@ class CallService : InCallService() {
                 callScreenStartJob = null
                 if (!isActivityVisible.value) {
                     _callScreenLeft.value = true
-                    if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "openCallScreen: not shown in time, notification alerts")
-                    DebugCallTrace.add("app: call screen not shown in time, the notification alerts")
+                    Journal.note { "call screen: not shown in time, the notification alerts" }
                     _currentCallSession.value?.call?.let { updateNotification(it) }
                 }
             }
@@ -708,11 +744,9 @@ class CallService : InCallService() {
         }
         try {
             startActivity(intent)
-            if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "openCallScreen: startActivity(CallActivity) succeeded")
-            DebugCallTrace.add("app: call screen asked for")
+            Journal.note { "call screen: asked for" }
         } catch (e: Exception) {
-            if (BuildConfig.DEBUG_TOOLS) Log.e(DEBUG_TAG, "openCallScreen: startActivity(CallActivity) failed", e)
-            DebugCallTrace.add("app: call screen refused, $e")
+            Journal.failed(e) { "call screen: opening it" }
             callScreenStartJob?.cancel()
             callScreenStartJob = null
             updateNotification(call)
@@ -737,10 +771,7 @@ class CallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
-        if (isOwnLine(call)) {
-            DebugCallTrace.add("call: removed")
-            if (getCalls().orEmpty().none(::isOwnLine)) DebugCallTrace.end()
-        }
+        Journal.note { "${callName(call)}: removed, ${getCalls()?.size ?: 0} left" }
         call.unregisterCallback(callCallback)
         if (call == contactRingerCall) stopContactRinger()
         _ringingInBubble.compareAndSet(call, null)
@@ -763,12 +794,14 @@ class CallService : InCallService() {
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onCallAudioStateChanged(audioState: CallAudioState?) {
         super.onCallAudioStateChanged(audioState)
+        Journal.note { "audio: ${audioState(audioState)}" }
         _audioState.value = audioState
         _currentCallSession.value?.call?.let { updateNotification(it) }
     }
 
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        intent?.action?.let { Journal.note { "call notification: $it" } }
         when (intent?.action) {
             "ANSWER_CALL" -> {
                 val inBubble = _ringingInBubble.value != null
@@ -808,7 +841,10 @@ class CallService : InCallService() {
         val contact = if (number.isNotEmpty()) {
             try {
                 contactsRepository.getContactByNumber(number)
-            } catch (e: Exception) { null }
+            } catch (e: Exception) {
+                Journal.failed(e) { "call notification: finding the contact" }
+                null
+            }
         } else null
 
         val privacy = PrivacyMask.of(this, preferenceManager)
@@ -879,8 +915,9 @@ class CallService : InCallService() {
         // Over the call screen or the bubble, a heads-up would only repeat it. It alerts while the
         // call is on neither, nor about to be.
         val alerts = isRinging && !isActivityVisible.value && callScreenStartJob == null && _ringingInBubble.value == null
-        if (BuildConfig.DEBUG_TOOLS) {
-            Log.d(DEBUG_TAG, "updateNotification: ringing=$isRinging visible=${isActivityVisible.value} starting=${callScreenStartJob != null} alerts=$alerts")
+        Journal.note {
+            "call notification: for ${callName(call)}, from ${contactKind(contact)}, " +
+                (if (isRinging) "ringing, " else "") + if (alerts) "alerts over the screen" else "quiet"
         }
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -931,7 +968,7 @@ class CallService : InCallService() {
                 startForeground(NOTIFICATION_ID, notification, phoneCall or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
                 return
             } catch (e: SecurityException) {
-                if (BuildConfig.DEBUG_TOOLS) Log.d(DEBUG_TAG, "updateNotification: microphone type refused", e)
+                Journal.failed(e) { "call notification: keeping the microphone in the background" }
             }
         }
         startForeground(NOTIFICATION_ID, notification, phoneCall)
@@ -944,6 +981,8 @@ class CallService : InCallService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        Journal.note { "call service: ended" }
+        Journal.follow(FOLLOWED, false)
         flipToSilence.stop()
         proximityRouteSwitcher.stop()
         CallRecorder.stop()

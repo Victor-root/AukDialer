@@ -382,8 +382,9 @@
     <string name="settings_debug_simulate_call_supporting">Test the call screen without placing a real call (debug builds only)</string>
     <string name="settings_debug_notifications">Show the notifications</string>
     <string name="settings_debug_notifications_supporting">A missed call, a blocked call and a voice message</string>
-    <string name="settings_debug_call_trace">Copy the log of the last fake calls</string>
-    <string name="settings_debug_call_trace_supporting">What happened from the moment each was asked for, without any name or number</string>
+    <string name="settings_debug_journal">Copy the journal</string>
+    <string name="settings_debug_journal_supporting">What the app and the phone did, without names or numbers. It folds by itself once pasted on GitHub</string>
+    <string name="settings_debug_journal_copied">Journal copied</string>
 
     <!-- Settings > Interface -->
     <string name="settings_interface_title">User interface</string>

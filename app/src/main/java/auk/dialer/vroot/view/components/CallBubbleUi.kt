@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import auk.dialer.vroot.controller.journal.noted
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.view.HapticFeedbackConstants
@@ -68,7 +69,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.CallService
-import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.controller.CallSession
 import auk.dialer.vroot.controller.util.NumberTagStore
 import auk.dialer.vroot.controller.util.PreferenceManager
@@ -117,8 +117,8 @@ private fun rememberCaller(call: Call): BubbleCaller {
     val unnamed = remember(call, privacy) { callerLabel(context, call.details) ?: privacy.number(number) }
     val known by produceState<BubbleCaller?>(null, call, unnamed) {
         value = if (number.isEmpty()) null else withContext(Dispatchers.IO) {
-            runCatching { contacts.getContactByNumber(number) }.getOrNull()?.let { BubbleCaller(it.name, it.photoUri, isContact = true) }
-                ?: runCatching { tags.find(number) }.getOrNull()?.let { BubbleCaller(unnamed, null, isContact = false, tag = privacy.text(it.label)) }
+            runCatching { contacts.getContactByNumber(number) }.noted { "bubble" }.getOrNull()?.let { BubbleCaller(it.name, it.photoUri, isContact = true) }
+                ?: runCatching { tags.find(number) }.noted { "bubble" }.getOrNull()?.let { BubbleCaller(unnamed, null, isContact = false, tag = privacy.text(it.label)) }
         }
     }
     return known ?: BubbleCaller(unnamed, null, isContact = false)
@@ -358,9 +358,8 @@ private fun RingingButtons(call: Call, onOpenCall: () -> Unit, onClose: () -> Un
         content = MaterialTheme.callColors.onDecline,
         haptic = HapticFeedbackConstants.REJECT,
         onClick = {
-            DebugCallTrace.add("app: decline from the bubble")
             onClose()
-            runCatching { call.reject(Call.REJECT_REASON_DECLINED) }
+            runCatching { call.reject(Call.REJECT_REASON_DECLINED) }.noted { "bubble" }
         }
     )
     if (hiddenCallerLabel(context, call.details) == null) {
@@ -420,8 +419,7 @@ private fun CallButtons(call: Call, onOpenCall: () -> Unit) {
         content = MaterialTheme.callColors.onDecline,
         haptic = HapticFeedbackConstants.REJECT,
         onClick = {
-            DebugCallTrace.add("app: hang up from the bubble")
-            runCatching { call.disconnect() }
+            runCatching { call.disconnect() }.noted { "bubble" }
         }
     )
 }

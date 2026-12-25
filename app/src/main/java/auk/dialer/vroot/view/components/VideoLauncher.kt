@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -49,6 +50,7 @@ fun rememberVideoLauncher(): VideoLauncher {
         try {
             context.startActivity(intent)
         } catch (e: Exception) {
+            Journal.failed(e) { "placing a call" }
             val chooser = Intent.createChooser(Intent(Intent.ACTION_VIEW, uri), videoCallChooserWith)
             context.startActivity(chooser)
         }

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -22,7 +23,8 @@ fun isUnrestrictedInBackground(context: Context): Boolean =
 fun requestUnrestrictedInBackground(context: Context) {
     try {
         context.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, appUri(context)))
-    } catch (_: ActivityNotFoundException) {
+    } catch (e: ActivityNotFoundException) {
+        Journal.failed(e) { "battery page" }
         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appUri(context)))
     }
 }
@@ -34,7 +36,8 @@ fun requestUnrestrictedInBackground(context: Context) {
 fun hasOplusBatteryPage(context: Context): Boolean = try {
     context.packageManager.getPackageInfo("com.oplus.battery", 0)
     true
-} catch (_: PackageManager.NameNotFoundException) {
+} catch (e: PackageManager.NameNotFoundException) {
+    Journal.failed(e) { "battery page" }
     false
 }
 

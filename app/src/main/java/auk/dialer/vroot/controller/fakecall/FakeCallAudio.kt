@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.fakecall
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -32,9 +33,11 @@ class FakeCallAudio(private val context: Context, private val prefs: PreferenceM
                 ?.use { if (it.moveToFirst()) it.getString(0) else null }
             prefs.setString(PreferenceManager.KEY_FAKE_CALL_AUDIO_NAME, name)
             true
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            Journal.failed(e) { "fake call" }
             false
-        } catch (_: SecurityException) {
+        } catch (e: SecurityException) {
+            Journal.failed(e) { "fake call" }
             false
         } finally {
             incoming.delete()

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.fakecall
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -10,12 +11,9 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.text.format.DateFormat
-import android.util.Log
 import androidx.core.app.NotificationCompat
-import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.MainActivity
 import auk.dialer.vroot.R
-import auk.dialer.vroot.controller.DebugCallTrace
 import java.util.Date
 import org.koin.android.ext.android.inject
 
@@ -36,6 +34,7 @@ class FakeCallWaitService : Service() {
         }
         // Android wants the notification of a service started this way even when it is over by now.
         val at = fakeCalls.scheduledAt
+        Journal.note { "fake call: ${if (at == null) "nothing to wait for any more" else "the app is kept running until it rings"}" }
         startForeground(NOTIFICATION_ID, notification(at), ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL)
         if (at == null) stopSelf() else running = this
         return START_NOT_STICKY
@@ -71,7 +70,6 @@ class FakeCallWaitService : Service() {
     }
 
     companion object {
-        private const val TAG = "AukCallDebug"
         private const val CHANNEL_ID = "fake_call_waiting"
         private const val NOTIFICATION_ID = 102
         private const val ACTION_CANCEL = "CANCEL"
@@ -81,9 +79,8 @@ class FakeCallWaitService : Service() {
             try {
                 context.startForegroundService(Intent(context, FakeCallWaitService::class.java))
             } catch (e: IllegalStateException) {
+                Journal.failed(e) { "fake call: keeping the app running until it rings" }
                 // Android may refuse it out of sight: the alarm alone is then left to wake the app.
-                DebugCallTrace.add("app: not kept running, $e")
-                if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "fake call wait not kept running", e)
             }
         }
 

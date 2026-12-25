@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.screen.settings
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.view.components.AukDialogAction
 import auk.dialer.vroot.view.components.AukDialog
 import auk.dialer.vroot.controller.callbubble.CallBubble
@@ -108,7 +110,7 @@ fun CallAccountsScreen(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
-            }
+            }.noted { "SIMs" }
             scope.launch {
                 savingCallBg = true
                 val ok = CallBackgroundStore.saveDefault(context, uri)
@@ -198,18 +200,22 @@ fun CallAccountsScreen(
                                 }
                                 context.startActivity(intent)
                             } catch (e: Exception) {
+                                Journal.failed(e) { "SIMs" }
                                 try {
                                     val intent = Intent("android.telecom.action.SHOW_CALL_SETTINGS").apply {
                                         flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                     }
                                     context.startActivity(intent)
                                 } catch (e2: Exception) {
+                                    Journal.failed(e2) { "SIMs" }
                                     try {
                                         val intent = Intent(android.provider.Settings.ACTION_SETTINGS).apply {
                                             flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                         }
                                         context.startActivity(intent)
-                                    } catch (e3: Exception) {}
+                                    } catch (e3: Exception) {
+                                        Journal.failed(e3) { "SIMs" }
+                                    }
                                 }
                             }
                         }
@@ -468,7 +474,8 @@ fun CallAccountsScreen(
                 val permissionPage = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", context.packageName, null))
                 try {
                     context.startActivity(permissionPage)
-                } catch (_: ActivityNotFoundException) {
+                } catch (e: ActivityNotFoundException) {
+                    Journal.failed(e) { "SIMs" }
                     context.startActivity(Intent(Settings.ACTION_SETTINGS))
                 }
             }),

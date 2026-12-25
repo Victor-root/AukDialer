@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -9,8 +10,6 @@ import android.telecom.ConnectionService
 import android.telecom.DisconnectCause
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
-import android.util.Log
-import auk.dialer.vroot.BuildConfig
 
 /**
  * Backs the debug-only "Simulate an incoming call" button (see [DebugCallSimulator]): a
@@ -21,10 +20,7 @@ import auk.dialer.vroot.BuildConfig
  */
 class DebugCallConnectionService : ConnectionService() {
 
-    private fun d(message: String) {
-        if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, message)
-        DebugCallTrace.add("line: $message")
-    }
+    private fun d(message: String) = Journal.note { "simulated line: $message" }
 
     override fun onCreateIncomingConnection(
         connectionManagerPhoneAccount: PhoneAccountHandle?,
@@ -39,7 +35,7 @@ class DebugCallConnectionService : ConnectionService() {
         request: ConnectionRequest?
     ) {
         super.onCreateIncomingConnectionFailed(connectionManagerPhoneAccount, request)
-        d("onCreateIncomingConnectionFailed: account=$connectionManagerPhoneAccount")
+        d("onCreateIncomingConnectionFailed")
     }
 
     override fun onCreateOutgoingConnection(
@@ -55,7 +51,7 @@ class DebugCallConnectionService : ConnectionService() {
         request: ConnectionRequest?
     ) {
         super.onCreateOutgoingConnectionFailed(connectionManagerPhoneAccount, request)
-        d("onCreateOutgoingConnectionFailed: account=$connectionManagerPhoneAccount")
+        d("onCreateOutgoingConnectionFailed")
     }
 
     private fun createTestConnection(request: ConnectionRequest): Connection {
@@ -143,7 +139,6 @@ class DebugCallConnectionService : ConnectionService() {
     }
 
     private companion object {
-        private const val TAG = "AukCallDebug"
         private const val FORWARDED_FROM_NUMBER = "0412345678"
         private const val FORWARDING_NOTICE_DELAY_MS = 1000L
     }

@@ -1,5 +1,8 @@
 package auk.dialer.vroot.view.components
 
+import auk.dialer.vroot.controller.journal.contactKind
+import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.journal.noted
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -48,7 +51,7 @@ fun rememberCallLauncher(): CallLauncher {
     val performFinalCall = { number: String, contactId: String? ->
         val hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
         if (hasPermission) {
-            val accounts = try { telecomManager.callCapablePhoneAccounts } catch (e: SecurityException) { emptyList() }
+            val accounts = runCatching { telecomManager.callCapablePhoneAccounts }.noted { "placing a call: listing the SIMs" }.getOrDefault(emptyList())
             
             val favSim = contactId?.let { prefs.getFavoriteSim(it) }
             val favNum = contactId?.let { prefs.getFavoriteNumber(it) }
@@ -57,6 +60,7 @@ fun rememberCallLauncher(): CallLauncher {
             if (preferredHandle != null && areNumbersEqual(number, favNum)) {
                 makeCall(context, number, preferredHandle, contactId = contactId)
             } else if (accounts.size > 1 && prefs.getInt("default_sim", 0) == 0) {
+                Journal.note { "placing a call: asks which of ${accounts.size} SIMs" }
                 pendingNumber = number
                 showSimPicker = true
             } else {
@@ -78,10 +82,12 @@ fun rememberCallLauncher(): CallLauncher {
     val initiateCall = { number: String, contact: Contact? ->
         pendingNumber = number
         pendingContact = contact
-        
+        Journal.note { "placing a call: to ${contactKind(contact)}" }
+
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
             performFinalCall(number, contact?.id)
         } else {
+            Journal.note { "placing a call: asks for the permission first" }
             callPermissionLauncher.launch(arrayOf(Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE))
         }
     }

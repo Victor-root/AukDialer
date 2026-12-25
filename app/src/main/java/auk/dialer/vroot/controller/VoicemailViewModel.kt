@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.BroadcastReceiver
 import android.content.ContentResolver
 import android.content.ContentUris
@@ -11,11 +12,9 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.VoicemailContract
 import android.telephony.CarrierConfigManager
-import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PerfLog
 import auk.dialer.vroot.controller.util.SpeechPlayer
@@ -122,8 +121,8 @@ class VoicemailViewModel(
         onUpdate = { playingId, isPlaying, positionMs, durationMs ->
             _playback.value = PlaybackState(playingId, isPlaying, positionMs, durationMs)
         },
-        onError = { detail ->
-            if (BuildConfig.DEBUG_TOOLS) Log.d("VvmPlayer", "playback failed: $detail")
+        onError = {
+            Journal.note { "voicemail: playback failed" }
             _message.value = context.getString(R.string.voicemail_playback_failed)
         },
         onAudioUnavailable = { _audioUnavailable.value = true },
@@ -158,7 +157,7 @@ class VoicemailViewModel(
                 contentObserver,
             )
         } catch (e: SecurityException) {
-            e.printStackTrace()
+            Journal.failed(e) { "voicemail" }
         }
         try {
             ContextCompat.registerReceiver(
@@ -168,7 +167,7 @@ class VoicemailViewModel(
                 ContextCompat.RECEIVER_NOT_EXPORTED,
             )
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "voicemail" }
         }
     }
 
@@ -178,12 +177,12 @@ class VoicemailViewModel(
         try {
             contentResolver.unregisterContentObserver(contentObserver)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "voicemail" }
         }
         try {
             appContext.unregisterReceiver(carrierConfigReceiver)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "voicemail" }
         }
     }
 
@@ -200,7 +199,7 @@ class VoicemailViewModel(
      */
     private suspend fun load() {
         val (status, rows) = withContext(Dispatchers.IO) {
-            PerfLog.timed("voicemails read") { voicemailRepo.getStatus() to voicemailRepo.getVoicemails() }
+            PerfLog.timed({ (state, messages) -> "voicemail: ${messages.size} messages read, $state" }) { voicemailRepo.getStatus() to voicemailRepo.getVoicemails() }
         }
         _status.value = status
         // A list read while messages are being deleted would bring them back for a moment.
@@ -347,7 +346,7 @@ class VoicemailViewModel(
             val downloaded = withTimeoutOrNull(AUDIO_DOWNLOAD_TIMEOUT_MS) {
                 _voicemails.mapNotNull { rows -> rows.firstOrNull { it.id == voicemail.id && it.hasContent } }.first()
             }
-            if (BuildConfig.DEBUG_TOOLS) Log.d("VvmPlayer", "audio download of ${voicemail.id}: arrived=${downloaded != null}")
+            Journal.note { "voicemail: the audio asked for ${if (downloaded != null) "arrived" else "never came"}" }
             _downloadingId.value = null
             if (downloaded != null) {
                 togglePlayback(downloaded)

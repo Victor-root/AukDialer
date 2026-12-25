@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.telephony.TelephonyManager
 
@@ -65,7 +66,8 @@ object VvmKnownCarriers {
                 ?.createForSubscriptionId(subscriptionId)
                 ?.simOperator
                 ?.takeIf { it.isNotBlank() }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             null
         }
     }

@@ -1,5 +1,7 @@
 package auk.dialer.vroot
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.view.components.runAnimationsOnSteadyClock
 import android.content.Intent
 import androidx.lifecycle.lifecycleScope
@@ -8,7 +10,6 @@ import kotlinx.coroutines.Dispatchers
 import auk.dialer.vroot.controller.ShizukuBridge
 import android.os.Bundle
 import android.provider.ContactsContract
-import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -89,15 +90,6 @@ class MainActivity : ComponentActivity() {
                 androidContext(this@MainActivity)
                 modules(appModule)
             }
-        }
-
-        // TEMPORARY: the previous log confirmed the right (and only) alias is
-        // enabled, so the splash-always-violet bug is not a state problem on
-        // our side. This checks whether the OS actually starts the activity
-        // through that alias, to tell apart a wrong launch from the OS simply
-        // not honouring the alias's own splash theme.
-        if (BuildConfig.DEBUG_TOOLS) {
-            Log.d("AukIconDebug", "launched via component=${intent?.component}")
         }
 
         PerfLog.watchFrames(window)
@@ -187,7 +179,7 @@ class MainActivity : ComponentActivity() {
                     if (cursor.moveToFirst() && !cursor.isNull(0)) return cursor.getLong(0).toString()
                 }
             } catch (e: Exception) {
-                if (BuildConfig.DEBUG_TOOLS) Log.d("AukIntent", "contact link not resolved: $uri", e)
+                Journal.failed(e) { "app: opening a contact from another app" }
             }
         }
         return uri.lastPathSegment
@@ -198,6 +190,9 @@ class MainActivity : ComponentActivity() {
         val data = intent.data
         val action = intent.action
 
+        // What was asked of the app, never for whom.
+        Journal.note { "app: opened for ${action?.substringAfterLast('.') ?: "no action"}${data?.scheme?.let { ", with a $it address" }.orEmpty()}" }
+
         // A missed call notification's button: the notification has done its job.
         if (intent.hasExtra(EXTRA_DISMISS_NOTIFICATION)) {
             NotificationManagerCompat.from(this).cancel(intent.getIntExtra(EXTRA_DISMISS_NOTIFICATION, 0))
@@ -206,7 +201,7 @@ class MainActivity : ComponentActivity() {
         when (action) {
             "auk.dialer.vroot.ACTION_VIEW_RECENTS" -> openTab(navController, PreferenceManager.TAB_RECENTS)
             ACTION_MESSAGE_CALLER -> data?.schemeSpecificPart?.let { number ->
-                runCatching { startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number"))) }
+                runCatching { startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number"))) }.noted { "app: writing to a caller" }
             }
             VvmNotifier.ACTION_VIEW_VOICEMAIL -> openTab(navController, PreferenceManager.TAB_VOICEMAIL)
             Intent.ACTION_DIAL, Intent.ACTION_VIEW, Intent.ACTION_CALL -> {

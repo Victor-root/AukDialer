@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -28,6 +29,7 @@ fun rememberCallCapablePhoneAccounts(): List<PhoneAccountHandle> {
             try {
                 (context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager).callCapablePhoneAccounts
             } catch (e: SecurityException) {
+                Journal.failed(e) { "SIMs" }
                 emptyList()
             }
         } else {

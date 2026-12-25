@@ -1,5 +1,8 @@
 package auk.dialer.vroot.modal.repository
 
+import auk.dialer.vroot.controller.journal.accountKind
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.accounts.Account
 import android.accounts.AccountManager
 import android.content.ContentProviderOperation
@@ -11,10 +14,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
-import android.util.Log
 import auk.dialer.vroot.controller.util.EventDates
 import auk.dialer.vroot.controller.util.VCardWriter
-import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.data.AddressEntry
 import auk.dialer.vroot.modal.data.Contact
@@ -43,7 +44,6 @@ class ContactsRepository(
     private val unknownLabel: String get() = context.getString(R.string.label_unknown)
 
     private companion object {
-        const val DEBUG_TAG = "AukContactDebug"
         const val CONTACT_PHOTO_SIZE = 720
         const val MAX_BATCH_OPERATIONS = 400
         // Known to take contacts without saying so, as in Android's own contacts app.
@@ -109,7 +109,7 @@ class ContactsRepository(
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
         val list = contactsMap.values.toList()
         
@@ -138,7 +138,9 @@ class ContactsRepository(
                     }
                 }
             }
-        } catch (e: Exception) {}
+        } catch (e: Exception) {
+            Journal.failed(e) { "contacts" }
+        }
 
         val accounts = contactAccounts()
         val finalList = list.map { contact ->
@@ -174,6 +176,7 @@ class ContactsRepository(
             }
             resolved
         } catch (e: Exception) {
+            Journal.failed(e) { "contacts" }
             null
         }
     }
@@ -193,6 +196,7 @@ class ContactsRepository(
             company
         }
     } catch (e: Exception) {
+        Journal.failed(e) { "contacts" }
         null
     }
 
@@ -211,7 +215,7 @@ class ContactsRepository(
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
         return numbers
     }
@@ -229,7 +233,7 @@ class ContactsRepository(
                 while (cursor.moveToNext()) cursor.getString(0)?.let(ids::add)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
         return ids.mapNotNull { getContactById(it) }
     }
@@ -369,7 +373,7 @@ class ContactsRepository(
                 }
             }
         } catch (e: SecurityException) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
         return contact
     }
@@ -392,7 +396,7 @@ class ContactsRepository(
         try {
             contentResolver.update(updateUri, contentValue, null, null)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
     }
 
@@ -425,7 +429,7 @@ class ContactsRepository(
                 }
             }
         } catch (e: SecurityException) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
         return ids
     }
@@ -445,6 +449,7 @@ class ContactsRepository(
                 null
             )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
         } catch (e: SecurityException) {
+            Journal.failed(e) { "contacts" }
             null
         }
     }
@@ -493,7 +498,7 @@ class ContactsRepository(
                 }
             }
         } catch (e: SecurityException) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
             return
         }
 
@@ -583,6 +588,7 @@ class ContactsRepository(
             contentResolver.query(ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.Data._ID), selection, selectionArgs, null)
                 ?.use { it.moveToFirst() } == true
         } catch (e: SecurityException) {
+            Journal.failed(e) { "contacts" }
             false
         }
         val hasParts = contact.givenName != null || contact.familyName != null
@@ -633,7 +639,7 @@ class ContactsRepository(
                 }
             }
         } catch (e: SecurityException) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
         return accounts
     }
@@ -656,7 +662,7 @@ class ContactsRepository(
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
         return Pair(null, null)
     }
@@ -703,6 +709,7 @@ class ContactsRepository(
             null
         )?.use { if (it.moveToFirst()) it.getString(0) else null }
     } catch (e: SecurityException) {
+        Journal.failed(e) { "contacts" }
         null
     }
 
@@ -721,6 +728,7 @@ class ContactsRepository(
                     .firstNotNullOfOrNull { (name, type) -> writable.find { it.name == name && it.type == type } }
             }
         } catch (e: SecurityException) {
+            Journal.failed(e) { "contacts" }
             null
         }
     }
@@ -987,16 +995,11 @@ class ContactsRepository(
 
         return try {
             val results = contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
-            if (BuildConfig.DEBUG_TOOLS) {
-                Log.d(DEBUG_TAG, "writeContact id=${contact.id} account=${contact.accountType}|${contact.accountName} ops=${ops.size} first=${results.firstOrNull()?.uri}")
-            }
+            Journal.note { "contacts: ${if (isNew) "a new one" else "one"} written ${accountKind(contact.accountType)}, ${ops.size} operations" }
             if (isNew) results.firstOrNull()?.uri?.let(onCreated)
             ContactSaveResult.SAVED
         } catch (e: Exception) {
-            if (BuildConfig.DEBUG_TOOLS) {
-                Log.d(DEBUG_TAG, "writeContact id=${contact.id} account=${contact.accountType}|${contact.accountName} failed", e)
-            }
-            e.printStackTrace()
+            Journal.failed(e) { "contacts: writing ${if (isNew) "a new one" else "one"} ${accountKind(contact.accountType)}" }
             // Where the default account for new contacts is a cloud one, the provider rejects
             // a new contact in device storage (no account) with this exception.
             val deviceStorageRefused = e is IllegalArgumentException && isNew &&
@@ -1009,6 +1012,7 @@ class ContactsRepository(
         val numbers: List<String> = try {
             getContactById(contactId)?.phoneNumbers ?: emptyList()
         } catch (e: Exception) {
+            Journal.failed(e) { "contacts" }
             emptyList()
         }
         CallBackgroundStore.clearBlocking(context, contactId, numbers)
@@ -1045,7 +1049,7 @@ class ContactsRepository(
             file.writeBytes(bytes)
             Uri.fromFile(file).toString()
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
             photoUri
         }
     }
@@ -1111,7 +1115,7 @@ class ContactsRepository(
             try {
                 contentResolver.applyBatch(ContactsContract.AUTHORITY, ArrayList(chunk))
             } catch (e: Exception) {
-                e.printStackTrace()
+                Journal.failed(e) { "contacts" }
             }
         }
     }
@@ -1123,6 +1127,7 @@ class ContactsRepository(
             val cloud = ContactsContract.RawContacts.DefaultAccount.DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_CLOUD
             if (default.state == cloud) default.account else null
         } catch (e: SecurityException) {
+            Journal.failed(e) { "contacts" }
             null
         }
     }
@@ -1156,10 +1161,11 @@ class ContactsRepository(
                     }
                 }
             } catch (e: Exception) {
+                Journal.failed(e) { "contacts" }
             }
 
             val filtered = allAccounts.filter { account ->
-                val isSyncable = try { ContentResolver.getIsSyncable(account, ContactsContract.AUTHORITY) > 0 } catch (e: Exception) { false }
+                val isSyncable = runCatching { ContentResolver.getIsSyncable(account, ContactsContract.AUTHORITY) > 0 }.noted { "contacts" }.getOrDefault(false)
                 val matchesType = account.type in contactAccountTypes
                 val hasRawContacts = existingAccountKeys.contains("${account.name}|${account.type}")
                 (matchesType && isSyncable) || hasRawContacts
@@ -1167,7 +1173,7 @@ class ContactsRepository(
 
             if (filtered.isNotEmpty()) filtered else allAccounts
         } catch (e: SecurityException) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
             emptyList()
         }
     }
@@ -1257,7 +1263,7 @@ class ContactsRepository(
                 }
             }
         } catch (e: SecurityException) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
         return null
     }
@@ -1350,7 +1356,7 @@ class ContactsRepository(
                 it.write(vcfContent.toByteArray())
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
     }
 
@@ -1372,7 +1378,7 @@ class ContactsRepository(
                 ))
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "contacts" }
         }
     }
 }

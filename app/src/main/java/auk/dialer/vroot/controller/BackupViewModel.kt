@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.util.areNumbersEqual
 import auk.dialer.vroot.controller.util.VCardWriter
 import auk.dialer.vroot.controller.util.VCardReader
@@ -43,8 +44,10 @@ class BackupViewModel(
                         writer.write(vCard)
                     }
                 }
+                Journal.note { "backup: contacts exported" }
                 _status.value = context.getString(R.string.backup_contacts_export_success)
             } catch (e: Exception) {
+                Journal.failed(e) { "backup" }
                 _status.value = context.getString(R.string.backup_export_failed, e.message)
             }
         }
@@ -79,8 +82,10 @@ class BackupViewModel(
                         )
                     }
                 }
+                Journal.note { "backup: contacts imported" }
                 _status.value = context.getString(R.string.backup_contacts_import_success)
             } catch (e: Exception) {
+                Journal.failed(e) { "backup" }
                 _status.value = context.getString(R.string.backup_import_failed, e.message)
             }
         }
@@ -96,8 +101,10 @@ class BackupViewModel(
                         writer.write(jsonString)
                     }
                 }
+                Journal.note { "backup: call history exported" }
                 _status.value = context.getString(R.string.backup_call_logs_export_success)
             } catch (e: Exception) {
+                Journal.failed(e) { "backup" }
                 _status.value = context.getString(R.string.backup_export_failed, e.message)
             }
         }
@@ -118,8 +125,10 @@ class BackupViewModel(
                         return@launch
                     }
                 }
+                Journal.note { "backup: call history imported" }
                 _status.value = context.getString(R.string.backup_call_logs_import_success)
             } catch (e: Exception) {
+                Journal.failed(e) { "backup" }
                 _status.value = context.getString(R.string.backup_import_failed, e.message)
             }
         }

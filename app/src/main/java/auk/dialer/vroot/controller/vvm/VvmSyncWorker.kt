@@ -1,7 +1,7 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
-import android.util.Log
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.Data
@@ -14,7 +14,6 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import auk.dialer.vroot.BuildConfig
 import java.util.concurrent.TimeUnit
 
 /**
@@ -39,10 +38,10 @@ class VvmSyncWorker(
                 try {
                     VvmNotifier(applicationContext).notifyNewVoicemails(newCount)
                 } catch (e: Exception) {
-                    Log.w(LOG_TAG, "Notification post failed", e)
+                    Journal.failed(e) { "voicemail" }
                 }
             }
-            if (BuildConfig.DEBUG_TOOLS) Log.i(LOG_TAG, "Sync finished trigger=$trigger new=$newCount")
+            Journal.note { "voicemail: read again after $trigger, $newCount new" }
 
             // No provisioned subscription is a success: retrying changes nothing.
             if (outcomes.isEmpty() || anySuccess) {
@@ -53,13 +52,12 @@ class VvmSyncWorker(
                 Result.failure()
             }
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "Worker uncaught error trigger=$trigger", e)
+            Journal.failed(e) { "voicemail" }
             if (runAttemptCount < MAX_RETRY_ATTEMPTS) Result.retry() else Result.failure()
         }
     }
 
     companion object {
-        private const val LOG_TAG = "VvmSyncWorker"
 
         const val KEY_NOTIFY_ON_NEW = "notify_on_new"
         const val KEY_TRIGGER_LABEL = "trigger_label"

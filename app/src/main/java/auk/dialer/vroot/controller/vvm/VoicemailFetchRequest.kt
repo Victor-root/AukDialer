@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.noted
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
@@ -18,7 +19,7 @@ object VoicemailFetchRequest {
             .buildUpon()
             .appendQueryParameter(VoicemailContract.PARAM_KEY_SOURCE_PACKAGE, sourcePackage)
             .build()
-        val type = runCatching { context.contentResolver.getType(uri) }.getOrNull()
+        val type = runCatching { context.contentResolver.getType(uri) }.noted { "voicemail" }.getOrNull()
         return Intent(VoicemailContract.ACTION_FETCH_VOICEMAIL)
             .setDataAndType(uri, type)
             .setPackage(sourcePackage)
@@ -28,11 +29,11 @@ object VoicemailFetchRequest {
     fun isOffered(context: Context, sourcePackage: String): Boolean =
         runCatching {
             context.packageManager.queryBroadcastReceivers(intent(context, 0, sourcePackage), 0).isNotEmpty()
-        }.getOrDefault(false)
+        }.noted { "voicemail" }.getOrDefault(false)
 
     /** Sends the request; false when [sourcePackage] does not take any. */
     fun send(context: Context, id: Long, sourcePackage: String): Boolean {
         if (!isOffered(context, sourcePackage)) return false
-        return runCatching { context.sendBroadcast(intent(context, id, sourcePackage)) }.isSuccess
+        return runCatching { context.sendBroadcast(intent(context, id, sourcePackage)) }.noted { "voicemail" }.isSuccess
     }
 }

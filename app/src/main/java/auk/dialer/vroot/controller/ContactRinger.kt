@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.ringer
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
@@ -12,8 +14,6 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.VibratorManager
 import android.telecom.TelecomManager
-import android.util.Log
-import auk.dialer.vroot.BuildConfig
 
 /**
  * Rings for a fake call, and for an incoming one in the two cases Telecom cannot handle from the contacts database:
@@ -35,12 +35,13 @@ class ContactRinger(private val context: Context) {
             ownSilenceAt = SystemClock.elapsedRealtime()
             (context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager).silenceRinger()
         } catch (e: SecurityException) {
-            if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "silenceRinger refused", e)
+            Journal.failed(e) { "ringing" }
             return
         }
 
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val ringerMode = audioManager.ringerMode
+        Journal.note { "ringing: by the app, ringer ${ringer(ringerMode)}, volume ${audioManager.getStreamVolume(AudioManager.STREAM_RING)}, ${if (ringtoneUri.isEmpty()) "no ringtone" else "with a ringtone"}" }
 
         if (ringtoneUri.isNotEmpty() && ringerMode == AudioManager.RINGER_MODE_NORMAL &&
             audioManager.getStreamVolume(AudioManager.STREAM_RING) > 0
@@ -52,7 +53,7 @@ class ContactRinger(private val context: Context) {
                     play()
                 }
             } catch (e: Exception) {
-                if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "ringtone failed", e)
+                Journal.failed(e) { "ringing" }
                 null
             }
         }
@@ -94,7 +95,6 @@ class ContactRinger(private val context: Context) {
     }
 
     private companion object {
-        const val TAG = "AukCallDebug"
         const val OWN_SILENCE_ECHO_MS = 2000L
         val RingtoneAudio: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)

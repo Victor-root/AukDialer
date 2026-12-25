@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
@@ -56,6 +58,7 @@ class SpeechPlayer<K : Any>(
             release()
             startNew(id, uri)
         } catch (e: Exception) {
+            Journal.failed(e) { "player" }
             release()
             onError(e.message ?: e.javaClass.simpleName)
         }
@@ -66,7 +69,8 @@ class SpeechPlayer<K : Any>(
         try {
             player?.seekTo(positionMs)
             notifyUpdate()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
         }
     }
 
@@ -88,11 +92,13 @@ class SpeechPlayer<K : Any>(
             player?.let {
                 try {
                     if (!preparing && it.isPlaying) it.stop()
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    Journal.failed(e) { "player" }
                 }
                 it.release()
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
         }
         player = null
         currentItemId = null
@@ -129,6 +135,7 @@ class SpeechPlayer<K : Any>(
                 notifyUpdate()
             }
         } catch (e: Exception) {
+            Journal.failed(e) { "player" }
             release()
             onError(e.message ?: e.javaClass.simpleName)
         }
@@ -168,6 +175,7 @@ class SpeechPlayer<K : Any>(
                 }
                 notifyUpdate()
             } catch (e: Exception) {
+                Journal.failed(e) { "player" }
                 release()
                 onError(e.message ?: e.javaClass.simpleName)
             }
@@ -176,7 +184,8 @@ class SpeechPlayer<K : Any>(
             stopProgressTimer()
             try {
                 it.seekTo(0)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Journal.failed(e) { "player" }
             }
             releaseProximityLock()
             releaseAudioSession()
@@ -192,14 +201,16 @@ class SpeechPlayer<K : Any>(
             mp.setDataSource(context, uri)
             mp.prepareAsync()
         } catch (e: java.io.IOException) {
+            Journal.failed(e) { "player" }
             // Backstop for a file that disappears between the check and here.
             preparing = false
-            runCatching { mp.release() }
+            runCatching { mp.release() }.noted { "player" }
             onAudioUnavailable()
             return
         } catch (e: Exception) {
+            Journal.failed(e) { "player" }
             preparing = false
-            runCatching { mp.release() }
+            runCatching { mp.release() }.noted { "player" }
             onError(e.message ?: e.javaClass.simpleName)
             return
         }
@@ -215,7 +226,8 @@ class SpeechPlayer<K : Any>(
     private fun isAudioReadable(uri: Uri): Boolean {
         return try {
             context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { true } ?: false
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
             false
         }
     }
@@ -237,17 +249,20 @@ class SpeechPlayer<K : Any>(
         }
         val isPlaying = try {
             mp.isPlaying
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
             false
         }
         val position = try {
             mp.currentPosition
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
             0
         }
         val duration = try {
             mp.duration.coerceAtLeast(0)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
             0
         }
         onUpdate(currentItemId, isPlaying, position, duration)
@@ -258,7 +273,7 @@ class SpeechPlayer<K : Any>(
             AudioManager.AUDIOFOCUS_LOSS,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                runCatching { player?.pause() }
+                runCatching { player?.pause() }.noted { "player" }
                 stopProgressTimer()
                 releaseProximityLock()
                 releaseAudioSession()
@@ -281,7 +296,8 @@ class SpeechPlayer<K : Any>(
                 .build()
             audioFocusRequest = request
             audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
             true
         }
     }
@@ -291,7 +307,8 @@ class SpeechPlayer<K : Any>(
             val audioManager = context.getSystemService(AudioManager::class.java) ?: return
             audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
             audioFocusRequest = null
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
         }
     }
 
@@ -301,7 +318,8 @@ class SpeechPlayer<K : Any>(
             val audioManager = context.getSystemService(AudioManager::class.java) ?: return
             audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
             inCommunicationMode = true
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
         }
     }
 
@@ -314,13 +332,14 @@ class SpeechPlayer<K : Any>(
         inCommunicationMode = false
         try {
             val audioManager = context.getSystemService(AudioManager::class.java) ?: return
-            PerfLog.timed("audio mode restored") {
+            PerfLog.timed({ "player: audio mode restored" }) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     audioManager.clearCommunicationDevice()
                 }
                 audioManager.mode = AudioManager.MODE_NORMAL
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
         }
     }
 
@@ -340,13 +359,15 @@ class SpeechPlayer<K : Any>(
                 @Suppress("DEPRECATION")
                 audioManager.isSpeakerphoneOn = speakerOn
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
         }
     }
 
     private fun isPlaying(): Boolean = try {
         player?.isPlaying == true
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        Journal.failed(e) { "player" }
         false
     }
 
@@ -371,14 +392,16 @@ class SpeechPlayer<K : Any>(
                 lock.acquire(PROXIMITY_LOCK_TIMEOUT_MS)
                 proximityLockArmedAt = now
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
         }
     }
 
     private fun releaseProximityLock() {
         try {
             proximityWakeLock?.let { if (it.isHeld) it.release() }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "player" }
         }
     }
 

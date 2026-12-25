@@ -1,5 +1,7 @@
 package auk.dialer.vroot.modal.repository
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -7,8 +9,6 @@ import android.provider.VoicemailContract
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.telephony.VisualVoicemailSmsFilterSettings
-import android.util.Log
-import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.vvm.ProvisioningState
 import auk.dialer.vroot.controller.vvm.VoicemailFetchRequest
@@ -43,7 +43,8 @@ class VoicemailRepository(
     override fun isDefaultDialer(): Boolean {
         return try {
             isAlreadyDefaultDialer(context)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             false
         }
     }
@@ -159,7 +160,7 @@ class VoicemailRepository(
                 items
             }
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "Voicemail query failed (selection=$selection)", e)
+            Journal.failed(e) { "voicemail" }
             null
         }
     }
@@ -172,7 +173,8 @@ class VoicemailRepository(
             val contact = cache.getOrPut(number) {
                 try {
                     contactsRepo.getContactByNumber(number)
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    Journal.failed(e) { "voicemail" }
                     null
                 }
             }
@@ -190,13 +192,13 @@ class VoicemailRepository(
                 throw IllegalStateException("No row updated for id=$id")
             }
             pushSeenFlagToServer(id, isRead)
-        }
+        }.noted { "voicemail" }
     }
 
     override fun requestContent(voicemail: Voicemail): Boolean {
         val source = voicemail.sourcePackage ?: return false
         val sent = VoicemailFetchRequest.send(context, voicemail.id, source)
-        if (BuildConfig.DEBUG_TOOLS) Log.d(LOG_TAG, "audio download asked of $source for ${voicemail.id}: sent=$sent")
+        Journal.note { "voicemail: audio asked for, the request ${if (sent) "went" else "did not go"}" }
         return sent
     }
 
@@ -209,7 +211,7 @@ class VoicemailRepository(
             if (context.contentResolver.delete(uri, null, null) <= 0) {
                 throw IllegalStateException("No row deleted for id=$id")
             }
-        }
+        }.noted { "voicemail" }
     }
 
     /**
@@ -237,7 +239,7 @@ class VoicemailRepository(
                         .setVisualVoicemailSmsFilterSettings(buildSmsFilterSettings(config.clientPrefix))
                     registered++
                 } catch (e: Exception) {
-                    Log.w(LOG_TAG, "Filter registration failed subId=${config.subscriptionId}", e)
+                    Journal.failed(e) { "voicemail" }
                 }
             }
             if (registered == 0) throw IllegalStateException("No subscription accepted the filter")
@@ -245,7 +247,7 @@ class VoicemailRepository(
             VvmSyncWorker.ensurePeriodicSync(context)
             if (provisionMissing) autoProvisionMissingSubs(supported)
             registered
-        }
+        }.noted { "voicemail" }
     }
 
     override fun requestProvisioning(): List<VoicemailProbeResult> = sendToEachSim(VvmRequestSender::sendStatus)
@@ -374,7 +376,8 @@ class VoicemailRepository(
                 val serverUid = c.getString(1)?.toLongOrNull() ?: return@use null
                 OwnedRowMeta(serverUid, c.getString(2))
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             null
         }
     }
@@ -397,13 +400,13 @@ class VoicemailRepository(
                 ?.activeSubscriptionInfoList
                 ?.firstOrNull { it.iccId == iccId }
                 ?.subscriptionId
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             null
         }
     }
 
     companion object {
-        private const val LOG_TAG = "VoicemailRepository"
         private const val MAX_ITEMS = 200
         private const val AUTO_PROVISION_COOLDOWN_MS = 60_000L
 

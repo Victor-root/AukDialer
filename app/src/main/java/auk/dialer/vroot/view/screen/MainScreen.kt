@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.controller.journal.tabName
+import auk.dialer.vroot.controller.journal.Journal
 import androidx.compose.material3.MaterialTheme
 import androidx.activity.compose.BackHandler
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -168,8 +170,11 @@ fun MainScreenContent(
     // Only real page changes update it: the page restored on coming back may now hold another tab.
     LaunchedEffect(visibleTabs) {
         snapshotFlow { pagerState.currentPage }.drop(1).collect { page ->
-            PerfLog.d("current page now $page")
-            visibleTabs.getOrNull(page)?.let { shownTab = it }
+            visibleTabs.getOrNull(page)?.let { tab ->
+                shownTab = tab
+                PerfLog.screen = "tab ${tabName(tab)}"
+                Journal.note { "screen: ${PerfLog.screen}" }
+            }
         }
     }
 
@@ -201,7 +206,6 @@ fun MainScreenContent(
     val headerTitle = navigationTabLabel(currentTab ?: defaultTab)
 
     val selectPage: (Int) -> Unit = { page ->
-        PerfLog.d("tab tapped: page $page")
         val heading = if (tabSwitch?.isActive == true) tabSwitchTarget else pagerState.currentPage
         if (page != heading) {
             tabSwitch?.cancel()

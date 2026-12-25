@@ -1,12 +1,12 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.TelephonyNetworkSpecifier
-import android.util.Log
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -20,7 +20,6 @@ import java.util.concurrent.TimeUnit
  */
 object VvmNetwork {
 
-    private const val LOG_TAG = "VvmNetwork"
     private const val REQUEST_TIMEOUT_MS = 20_000
     private const val AWAIT_TIMEOUT_SECONDS = 25L
 
@@ -71,7 +70,7 @@ object VvmNetwork {
             )
             val network = holder.await()
             if (network == null) {
-                Log.w(LOG_TAG, "No cellular network for subId=$subscriptionId, using default route")
+                Journal.note { "voicemail: no mobile network, goes through the phone's own route" }
                 onRoute(Route.FELL_BACK)
                 return block()
             }
@@ -84,13 +83,14 @@ object VvmNetwork {
                 connectivityManager.bindProcessToNetwork(previous)
             }
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "Cellular binding failed for subId=$subscriptionId", e)
+            Journal.failed(e) { "voicemail" }
             onRoute(Route.FELL_BACK)
             block()
         } finally {
             try {
                 connectivityManager.unregisterNetworkCallback(callback)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Journal.failed(e) { "voicemail" }
             }
         }
     }

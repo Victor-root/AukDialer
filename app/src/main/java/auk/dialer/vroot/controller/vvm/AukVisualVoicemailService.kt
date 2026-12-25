@@ -1,11 +1,11 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.telecom.PhoneAccountHandle
 import android.telephony.SubscriptionManager
 import android.telephony.VisualVoicemailService
 import android.telephony.VisualVoicemailSms
-import android.util.Log
-import auk.dialer.vroot.BuildConfig
 
 /**
  * Bound by the telephony framework when this app is the default dialer and a
@@ -18,7 +18,7 @@ class AukVisualVoicemailService : VisualVoicemailService() {
 
     override fun onCellServiceConnected(task: VisualVoicemailTask, phoneAccountHandle: PhoneAccountHandle) {
         try {
-            if (BuildConfig.DEBUG_TOOLS) Log.i(LOG_TAG, "onCellServiceConnected account=${phoneAccountHandle.id}")
+            Journal.note { "voicemail: a SIM is on its network" }
         } finally {
             safeFinish(task)
         }
@@ -41,18 +41,14 @@ class AukVisualVoicemailService : VisualVoicemailService() {
 
             // Vendor-specific or malformed frame: record its shape only. Field
             // values are never logged, they can hold the mailbox password.
-            if (BuildConfig.DEBUG_TOOLS) Log.i(
-                LOG_TAG,
-                "onSmsReceived unhandled prefix=$prefix account=$accountId " +
-                    OmtpStatusParser.describeFieldsRedacted(fields),
-            )
+            Journal.note { "voicemail: a carrier message of a kind unknown, with ${fields?.size() ?: 0} fields" }
         } finally {
             safeFinish(task)
         }
     }
 
     private fun handleParsedSync(accountId: String, sync: OmtpSyncMessage) {
-        if (BuildConfig.DEBUG_TOOLS) Log.i(LOG_TAG, "SYNC account=$accountId ev=${sync.eventType.name} trigger=${sync.shouldTriggerSync()}")
+        Journal.note { "voicemail: the carrier says ${sync.eventType.name}, ${if (sync.shouldTriggerSync()) "to read again" else "nothing to do"}" }
         if (!sync.shouldTriggerSync()) return
         // Hand off to WorkManager rather than a bare thread: this process can be
         // killed right after the task finishes, and the request survives that.
@@ -70,21 +66,20 @@ class AukVisualVoicemailService : VisualVoicemailService() {
             try {
                 VvmCredentialsStore(this).store(subscriptionId, status)
             } catch (e: Exception) {
-                Log.w(LOG_TAG, "Credentials store failed subId=$subscriptionId", e)
+                Journal.failed(e) { "voicemail" }
             }
         }
 
         if (phoneAccountHandle != null) {
             VvmStatusWriter(this)
                 .writeStatus(phoneAccountHandle.id, phoneAccountHandle.componentName?.flattenToString(), status)
-                .onFailure { Log.w(LOG_TAG, "Status row write failed account=$accountId", it) }
+                .noted { "voicemail: writing its state" }
         }
 
-        if (BuildConfig.DEBUG_TOOLS) Log.i(
-            LOG_TAG,
-            "STATUS account=$accountId state=${status.provisioningState.name} " +
-                "imapReady=${status.hasUsableImapCredentials()} rc=${status.returnCode ?: "<none>"}",
-        )
+        Journal.note {
+            "voicemail: the carrier answers ${status.provisioningState.name}, " +
+                "access ${if (status.hasUsableImapCredentials()) "given" else "not given"}, code ${status.returnCode ?: "none"}"
+        }
 
         // A carrier that recognises the line but has not switched the mailbox on
         // answers NEW_USER and ships no credentials. Only an activation request
@@ -112,7 +107,7 @@ class AukVisualVoicemailService : VisualVoicemailService() {
                 ?.firstOrNull { it.iccId == accountId }
                 ?.subscriptionId
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "Subscription lookup failed for account=$accountId", e)
+            Journal.failed(e) { "voicemail" }
             null
         }
     }
@@ -124,17 +119,17 @@ class AukVisualVoicemailService : VisualVoicemailService() {
         val config = VvmCarrierConfig.read(this, subscriptionId)
         when (val result = VvmRequestSender.sendActivate(this, config)) {
             is VvmRequestSender.Result.Sent ->
-                if (BuildConfig.DEBUG_TOOLS) Log.i(LOG_TAG, "Activation requested for subId=$subscriptionId")
+                Journal.note { "voicemail: activation asked of the carrier" }
             is VvmRequestSender.Result.Skipped ->
-                if (BuildConfig.DEBUG_TOOLS) Log.i(LOG_TAG, "Activation skipped for subId=$subscriptionId: ${result.reason}")
+                Journal.note { "voicemail: activation not asked, ${result.reason}" }
             is VvmRequestSender.Result.Failed ->
-                Log.w(LOG_TAG, "Activation failed for subId=$subscriptionId: ${result.errorMessage}")
+                Journal.note { "voicemail: activation FAILED, ${result.errorType}" }
         }
     }
 
     override fun onSimRemoved(task: VisualVoicemailTask, phoneAccountHandle: PhoneAccountHandle) {
         try {
-            if (BuildConfig.DEBUG_TOOLS) Log.i(LOG_TAG, "onSimRemoved account=${phoneAccountHandle.id}")
+            Journal.note { "voicemail: a SIM was taken out" }
         } finally {
             safeFinish(task)
         }
@@ -142,7 +137,7 @@ class AukVisualVoicemailService : VisualVoicemailService() {
 
     override fun onStopped(task: VisualVoicemailTask) {
         try {
-            if (BuildConfig.DEBUG_TOOLS) Log.i(LOG_TAG, "onStopped")
+            Journal.note { "voicemail: the phone stops the service" }
         } finally {
             safeFinish(task)
         }
@@ -151,12 +146,12 @@ class AukVisualVoicemailService : VisualVoicemailService() {
     private fun safeFinish(task: VisualVoicemailTask) {
         try {
             task.finish()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
         }
     }
 
     companion object {
-        private const val LOG_TAG = "VvmService"
 
         /** Keeps a carrier that keeps answering NEW_USER from being spammed. */
         private const val ACTIVATION_COOLDOWN_MS = 5 * 60 * 1000L

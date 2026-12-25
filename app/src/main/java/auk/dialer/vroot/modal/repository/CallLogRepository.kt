@@ -1,5 +1,7 @@
 package auk.dialer.vroot.modal.repository
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.ContentResolver
 import android.database.Cursor
 import android.net.Uri
@@ -39,7 +41,7 @@ class CallLogRepository(
     override fun getCalls(): List<CallLogEntry> {
         val callLogs = mutableListOf<CallLogEntry>()
 
-        val allContacts = try { contactsRepo.getContacts() } catch (e: Exception) { emptyList() }
+        val allContacts = runCatching { contactsRepo.getContacts() }.noted { "call history: reading the contacts" }.getOrDefault(emptyList())
         val contactMap = mutableMapOf<String, Contact>()
         allContacts.forEach { contact ->
             contact.phoneNumbers.forEach { number ->
@@ -80,6 +82,7 @@ class CallLogRepository(
 
             cursor?.use { parseCursor(it, callLogs, contactMap) }
         } catch (e: Exception) {
+            Journal.failed(e) { "call history" }
             try {
                 val safeProjection = arrayOf(
                     CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME,
@@ -97,7 +100,7 @@ class CallLogRepository(
                 )
                 cursor?.use { parseCursor(it, callLogs, contactMap) }
             } catch (e2: Exception) {
-                e2.printStackTrace()
+                Journal.failed(e2) { "call history" }
             }
         }
 
@@ -146,7 +149,7 @@ class CallLogRepository(
                     call.accountComponent?.let { put(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME, it) }
                     call.accountId?.let { put(CallLog.Calls.PHONE_ACCOUNT_ID, it) }
                 }
-                runCatching { contentResolver.insert(CallLog.Calls.CONTENT_URI, values) }.getOrNull() != null
+                runCatching { contentResolver.insert(CallLog.Calls.CONTENT_URI, values) }.noted { "call history" }.getOrNull() != null
             }
             hiddenCallDao.delete(restored.map { it.id })
         }
@@ -178,7 +181,7 @@ class CallLogRepository(
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "call history" }
             return
         }
         if (moving.isEmpty()) return
@@ -220,6 +223,7 @@ class CallLogRepository(
             }
             contentResolver.insert(CallLog.Calls.CONTENT_URI, values) != null
         } catch (e: Exception) {
+            Journal.failed(e) { "call history" }
             false
         }
     }
@@ -229,6 +233,7 @@ class CallLogRepository(
             val segments = Uri.parse(lookupUri).pathSegments
             segments.lastOrNull { it.toLongOrNull() != null } ?: segments.lastOrNull()
         } catch (e: Exception) {
+            Journal.failed(e) { "call history" }
             null
         }
     }
@@ -318,7 +323,7 @@ class CallLogRepository(
                 arrayOf(number)
             )
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "call history" }
         }
     }
 
@@ -335,7 +340,7 @@ class CallLogRepository(
             val selection = "${CallLog.Calls._ID} IN (${ids.joinToString(",")})"
             contentResolver.delete(CallLog.Calls.CONTENT_URI, selection, null)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "call history" }
         }
     }
 
@@ -344,7 +349,7 @@ class CallLogRepository(
         try {
             contentResolver.delete(CallLog.Calls.CONTENT_URI, null, null)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Journal.failed(e) { "call history" }
         }
     }
 }

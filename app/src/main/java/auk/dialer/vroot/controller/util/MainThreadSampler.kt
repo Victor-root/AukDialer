@@ -4,6 +4,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Printer
 import auk.dialer.vroot.BuildConfig
+import auk.dialer.vroot.controller.journal.Journal
 
 /**
  * Debug builds only: names what the main thread was doing during any message it took more than
@@ -15,6 +16,7 @@ import auk.dialer.vroot.BuildConfig
  */
 object MainThreadSampler {
     private const val SLOW_MS = 12L
+    private const val STUCK_MS = 150L
     private const val SAMPLE_AFTER_MS = 6L
     private const val INTERVAL_MS = 4L
     private const val TOP = 6
@@ -62,6 +64,7 @@ object MainThreadSampler {
             startedAt = 0L
         }
         if (took < SLOW_MS) return
+        if (took >= STUCK_MS) Journal.note { "smoothness: the app was stuck for $took ms, ${summary(taken).trim().replace("\n  ", ", ")}" }
         PerfLog.d("slow message $took ms, ${taken.size} samples: ${what.take(160)}\n${summary(taken)}")
     }
 

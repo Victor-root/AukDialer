@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.view.components.runAnimationsOnSteadyClock
 import android.app.KeyguardManager
 import android.content.Context
@@ -81,6 +83,7 @@ class CallActivity : ComponentActivity() {
         if (CallService.allCalls.value.none { it.details.state != Call.STATE_DISCONNECTED } &&
             CallService.currentCallSession.value == null
         ) {
+            Journal.note { "call screen: opened with no call left, closes" }
             // A late tap on a notification: leave as a finished call does, without lighting the screen.
             dismissCallScreen()
             return
@@ -281,7 +284,7 @@ class CallActivity : ComponentActivity() {
                 null
             } else {
                 withContext(Dispatchers.IO) {
-                    runCatching { contactsRepo.getContactByNumber(number) }
+                    runCatching { contactsRepo.getContactByNumber(number) }.noted { "call screen" }
                 }
             }
             val contact = lookup?.getOrNull()
@@ -382,6 +385,7 @@ class CallActivity : ComponentActivity() {
             return
         }
 
+        Journal.note { "call screen: closes, no call left" }
         setShowWhenLocked(false)
         setTurnScreenOn(false)
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -406,11 +410,19 @@ class CallActivity : ComponentActivity() {
 
     private fun acquireProximityLock() {
         if (preferenceManager.getBoolean(PreferenceManager.KEY_PROXIMITY_SENSOR, true)) {
-            proximityWakeLock?.let { if (!it.isHeld) it.acquire() }
+            proximityWakeLock?.let {
+                if (it.isHeld) return
+                it.acquire()
+                Journal.note { "call screen: the phone may turn the screen off at the ear" }
+            }
         }
     }
 
     private fun releaseProximityLock() {
-        proximityWakeLock?.let { if (it.isHeld) it.release() }
+        proximityWakeLock?.let {
+            if (!it.isHeld) return
+            it.release()
+            Journal.note { "call screen: the screen stays on at the ear" }
+        }
     }
 }

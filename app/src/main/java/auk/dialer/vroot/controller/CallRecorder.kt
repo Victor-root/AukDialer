@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -7,9 +9,7 @@ import android.content.pm.PackageManager
 import android.media.MediaMetadataRetriever
 import android.media.MediaRecorder
 import android.os.ParcelFileDescriptor
-import android.util.Log
 import androidx.core.content.ContextCompat
-import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.controller.util.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +25,6 @@ import java.util.Locale
 
 object CallRecorder {
 
-    private const val TAG = "AukCallRecorder"
 
     private val _isRecording = MutableStateFlow(false)
     val isRecording = _isRecording.asStateFlow()
@@ -107,21 +106,31 @@ object CallRecorder {
             instance.prepare()
             instance.start()
         } catch (e: Exception) {
-            try { instance.reset() } catch (ignored: Exception) {}
-            try { instance.release() } catch (ignored: Exception) {}
+            Journal.failed(e) { "recording" }
+            try { instance.reset() } catch (ignored: Exception) {
+                Journal.failed(ignored) { "recording" }
+            }
+            try { instance.release() } catch (ignored: Exception) {
+                Journal.failed(ignored) { "recording" }
+            }
             throw e
         }
         return object : Capture {
-            override fun maxAmplitude() = runCatching { instance.maxAmplitude }.getOrDefault(0)
+            override fun maxAmplitude() = runCatching { instance.maxAmplitude }.noted { "recording" }.getOrDefault(0)
 
             override fun stop(): Boolean = try {
                 instance.stop()
                 true
             } catch (e: Exception) {
+                Journal.failed(e) { "recording" }
                 false
             } finally {
-                try { instance.reset() } catch (ignored: Exception) {}
-                try { instance.release() } catch (ignored: Exception) {}
+                try { instance.reset() } catch (ignored: Exception) {
+                    Journal.failed(ignored) { "recording" }
+                }
+                try { instance.release() } catch (ignored: Exception) {
+                    Journal.failed(ignored) { "recording" }
+                }
             }
         }
     }
@@ -135,9 +144,9 @@ object CallRecorder {
         val started = output.use { remote.start(it, source) }
         if (!started) error("Shizuku service refused ${sourceName(source)}")
         return object : Capture {
-            override fun maxAmplitude() = runCatching { remote.maxAmplitude() }.getOrDefault(0)
+            override fun maxAmplitude() = runCatching { remote.maxAmplitude() }.noted { "recording" }.getOrDefault(0)
 
-            override fun stop() = runCatching { remote.stop() }.getOrDefault(false)
+            override fun stop() = runCatching { remote.stop() }.noted { "recording" }.getOrDefault(false)
         }
     }
 
@@ -148,7 +157,6 @@ object CallRecorder {
             delay(SILENCE_CHECK_POLL_MS)
             val level = capture.maxAmplitude()
             if (level > peak) peak = level
-            if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "amplitude sample=$level")
         }
         return peak
     }
@@ -168,7 +176,10 @@ object CallRecorder {
 
     fun start(context: Context, label: String) {
         if (_isRecording.value || _isStarting.value) return
-        if (!canStart(context)) return
+        if (!canStart(context)) {
+            Journal.note { "recording: cannot start, neither the microphone nor Shizuku is allowed" }
+            return
+        }
         _isStarting.value = true
 
         val safeLabel = label
@@ -184,9 +195,7 @@ object CallRecorder {
             // The call itself, captured through Shizuku when it is set up, ahead of what the app
             // can capture on its own.
             val privileged = ShizukuBridge.service()
-            if (BuildConfig.DEBUG_TOOLS) {
-                Log.d(TAG, "Shizuku status=${ShizukuBridge.status.value} service=${privileged != null}")
-            }
+            Journal.note { "recording: Shizuku ${ShizukuBridge.status.value}, its service ${if (privileged != null) "answers" else "is not there"}" }
             val attempts = buildList {
                 // A muted capture reads exact zeros, while a live call line always carries some
                 // noise, even when nobody is talking during the check.
@@ -210,7 +219,7 @@ object CallRecorder {
                     val threshold = attempt.silenceThreshold
                     if (threshold != null) {
                         val peak = peakAmplitude(opened)
-                        if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "source=${attempt.name} peak=$peak threshold=$threshold")
+                        Journal.note { "recording: ${attempt.name} peaks at $peak, taken as muted up to $threshold" }
                         if (peak <= threshold) error("no signal from ${attempt.name}")
                     }
                     if (attemptId != thisAttempt) error("superseded")
@@ -219,10 +228,11 @@ object CallRecorder {
                     currentFile = file
                     // Recording before no longer starting, so the microphone is never seen as released.
                     _isRecording.value = true
+                    Journal.note { "recording: under way with ${attempt.name}" }
                     _isStarting.value = false
                     return@launch
                 } catch (e: Exception) {
-                    if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "source=${attempt.name} rejected: ${e.message}")
+                    Journal.failed(e) { "recording" }
                     opened?.stop()
                     if (file.exists()) file.delete()
                 }
@@ -230,7 +240,7 @@ object CallRecorder {
             if (attemptId == thisAttempt) {
                 _isStarting.value = false
                 writingFile = null
-                if (BuildConfig.DEBUG_TOOLS) Log.d(TAG, "no source produced a signal")
+                Journal.note { "recording: given up, no source gave any sound" }
             }
         }
     }
@@ -252,6 +262,7 @@ object CallRecorder {
             capture = null
             currentFile = null
             _isRecording.value = false
+            Journal.note { "recording: ended, ${saved?.length() ?: 0} bytes" }
             if (saved != null && (!saved.exists() || saved.length() == 0L)) {
                 saved.delete()
                 return null
@@ -287,7 +298,7 @@ object CallRecorder {
             val baseName = item.name.substringBeforeLast('.')
             val parts = FILE_NAME.find(baseName)
             val startedAt = parts?.groupValues?.get(2)
-                ?.let { runCatching { SimpleDateFormat(FILE_STAMP_PATTERN, Locale.US).parse(it)?.time }.getOrNull() }
+                ?.let { runCatching { SimpleDateFormat(FILE_STAMP_PATTERN, Locale.US).parse(it)?.time }.noted { "recording" }.getOrNull() }
                 ?: item.modified
             Recording(
                 stored = item,
@@ -311,7 +322,7 @@ object CallRecorder {
             retriever.setDataSource(context, recording.uri)
             retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
         }
-    }.getOrNull() ?: 0L
+    }.noted { "recording" }.getOrNull() ?: 0L
 
     fun delete(context: Context, recording: Recording): Boolean = RecordingStorage.delete(context, recording.stored)
 
@@ -326,6 +337,7 @@ object CallRecorder {
                 Intent.createChooser(intent, chooserTitle).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         } catch (e: Exception) {
+            Journal.failed(e) { "recording" }
         }
     }
 }

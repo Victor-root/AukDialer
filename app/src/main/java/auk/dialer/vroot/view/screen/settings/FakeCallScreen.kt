@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.screen.settings
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -173,7 +175,8 @@ fun FakeCallScreen(
                         onClick = {
                             try {
                                 audioPicker.launch(arrayOf("audio/*"))
-                            } catch (_: ActivityNotFoundException) {
+                            } catch (e: ActivityNotFoundException) {
+                                Journal.failed(e) { "fake call" }
                                 Toast.makeText(context, R.string.fake_call_audio_no_picker, Toast.LENGTH_LONG).show()
                             }
                         },
@@ -429,14 +432,15 @@ private fun isReady(context: Context, gesture: VolumeGesture): Boolean = when (g
     VolumeGesture.None -> true
     VolumeGesture.BothHeld -> runCatching {
         Settings.Secure.getString(context.contentResolver, "accessibility_shortcut_target_service")
-    }.getOrNull().orEmpty().contains(FakeCallTriggerActivity::class.java.name) || VolumeButtonsService.isOn(context)
+    }.noted { "fake call" }.getOrNull().orEmpty().contains(FakeCallTriggerActivity::class.java.name) || VolumeButtonsService.isOn(context)
     else -> VolumeButtonsService.isOn(context)
 }
 
 private fun openAccessibilitySettings(context: Context) {
     try {
         context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-    } catch (_: ActivityNotFoundException) {
+    } catch (e: ActivityNotFoundException) {
+        Journal.failed(e) { "fake call" }
         context.startActivity(Intent(Settings.ACTION_SETTINGS))
     }
 }

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.modal.db
 
+import auk.dialer.vroot.controller.journal.noted
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -14,7 +15,7 @@ import kotlinx.serialization.json.Json
 
 /** Entries with their type and label; contacts saved before those were kept hold bare values. */
 private inline fun <reified T> decodeEntries(json: String, fromBare: (String) -> T): List<T> =
-    runCatching { Json.decodeFromString<List<T>>(json) }
+    runCatching { Json.decodeFromString<List<T>>(json) }.noted { "private contacts" }
         .recoverCatching { Json.decodeFromString<List<String>>(json).map(fromBare) }
         .getOrDefault(emptyList())
 
@@ -53,7 +54,7 @@ data class PrivateContactEntity(
             emailEntries = emails,
             addresses = addresses.map { it.address },
             addressEntries = addresses,
-            events = runCatching { Json.decodeFromString<List<ContactEvent>>(eventsJson) }.getOrDefault(emptyList()),
+            events = runCatching { Json.decodeFromString<List<ContactEvent>>(eventsJson) }.noted { "private contacts" }.getOrDefault(emptyList()),
             photoUri = photoUri,
             isFavorite = isFavorite,
             customRingtone = customRingtone,

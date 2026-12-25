@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.ContentValues
 import android.content.Context
 import android.provider.BlockedNumberContract
@@ -16,6 +17,7 @@ object BlockedNumbersManager {
         return try {
             BlockedNumberContract.canCurrentUserBlockNumbers(context)
         } catch (e: Exception) {
+            Journal.failed(e) { "blocked numbers" }
             false
         }
     }
@@ -25,6 +27,7 @@ object BlockedNumbersManager {
         return try {
             BlockedNumberContract.isBlocked(context, number)
         } catch (e: Exception) {
+            Journal.failed(e) { "blocked numbers" }
             false
         }
     }
@@ -41,6 +44,7 @@ object BlockedNumbersManager {
                 values
             ) != null
         } catch (e: Exception) {
+            Journal.failed(e) { "blocked numbers" }
             false
         }
     }
@@ -51,6 +55,7 @@ object BlockedNumbersManager {
             BlockedNumberContract.unblock(context, number)
             true
         } catch (e: Exception) {
+            Journal.failed(e) { "blocked numbers" }
             false
         }
     }
@@ -63,6 +68,7 @@ object BlockedNumbersManager {
             )
             context.contentResolver.delete(uri, null, null) > 0
         } catch (e: Exception) {
+            Journal.failed(e) { "blocked numbers" }
             false
         }
     }
@@ -96,6 +102,7 @@ object BlockedNumbersManager {
                 }
             }
         } catch (e: Exception) {
+            Journal.failed(e) { "blocked numbers" }
         }
         return results
     }

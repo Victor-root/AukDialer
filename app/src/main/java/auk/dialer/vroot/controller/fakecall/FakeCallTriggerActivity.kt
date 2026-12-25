@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.fakecall
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.app.Activity
 import android.os.Bundle
 import org.koin.android.ext.android.get
@@ -12,6 +13,7 @@ class FakeCallTriggerActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Android's shortcut comes without an action, and after the service when that saw the buttons too.
+        Journal.note { "fake call: asked for by ${if (intent.action != null) "the icon's shortcut" else "Android's accessibility shortcut or a button of the phone"}" }
         if (intent.action != null || !VolumeButtonsService.hasJustSeenBothHeld()) get<FakeCalls>().start()
         finish()
     }

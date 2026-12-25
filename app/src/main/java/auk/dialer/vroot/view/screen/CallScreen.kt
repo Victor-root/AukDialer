@@ -1,5 +1,8 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.journal.callName
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -10,7 +13,6 @@ import android.media.ToneGenerator
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.VideoProfile
-import android.util.Log
 import android.view.HapticFeedbackConstants
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -63,9 +65,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -82,7 +82,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.callerLabel
@@ -102,7 +101,6 @@ import auk.dialer.vroot.view.components.LocalPrivacyMask
 import coil.compose.AsyncImage
 import auk.dialer.vroot.controller.CallRecorder
 import auk.dialer.vroot.controller.CallService
-import auk.dialer.vroot.controller.DebugCallTrace
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.view.components.AukSelectionDialog
 import auk.dialer.vroot.view.components.ContactCompany
@@ -137,19 +135,6 @@ fun ExpressiveCallScreen(
     // A withheld, unknown or payphone caller has no number to text back.
     val canMessageCaller = remember(call) { hiddenCallerLabel(context, call.details) == null }
     fun openMessageToCaller() = writeMessage(context, phoneNumber)
-
-    if (BuildConfig.DEBUG_TOOLS) {
-        val insetsDensity = LocalDensity.current
-        val statusBarTopPx = WindowInsets.statusBars.getTop(insetsDensity)
-        val cutoutTopPx = WindowInsets.displayCutout.getTop(insetsDensity)
-        val systemBarsTopPx = WindowInsets.systemBars.getTop(insetsDensity)
-        LaunchedEffect(statusBarTopPx, cutoutTopPx, systemBarsTopPx) {
-            Log.d(
-                "AukCallDebug",
-                "insets: statusBarTop=${statusBarTopPx}px cutoutTop=${cutoutTopPx}px systemBarsTop=${systemBarsTopPx}px density=${insetsDensity.density}"
-            )
-        }
-    }
 
     val preferenceManager = koinInject<PreferenceManager>()
     val contactsRepo = koinInject<IContactsRepository>()
@@ -187,7 +172,7 @@ fun ExpressiveCallScreen(
     var forwardedFrom by remember(forwardedNumber, privacy) { mutableStateOf(forwardedNumber?.let { privacy.number(it) }) }
     LaunchedEffect(forwardedNumber, privacy) {
         if (forwardedNumber != null) {
-            val contact = try { contactsRepo.getContactByNumber(forwardedNumber) } catch (_: Exception) { null }
+            val contact = runCatching { contactsRepo.getContactByNumber(forwardedNumber) }.noted { "call screen" }.getOrNull()
             if (contact != null) forwardedFrom = privacy.name(contact.name)
         }
     }
@@ -253,6 +238,7 @@ fun ExpressiveCallScreen(
                     val deviceName = try {
                         audioState?.activeBluetoothDevice?.name
                     } catch (e: SecurityException) {
+                        Journal.failed(e) { "call screen" }
                         null
                     }
                     add((deviceName ?: bluetoothLabel) to CallAudioState.ROUTE_BLUETOOTH)
@@ -316,7 +302,7 @@ fun ExpressiveCallScreen(
                 LaunchedEffect(oc) {
                     val number = oc.details.handle?.schemeSpecificPart ?: ""
                     if (number.isNotEmpty()) {
-                        val contact = try { contactsRepo.getContactByNumber(number) } catch (_: Exception) { null }
+                        val contact = runCatching { contactsRepo.getContactByNumber(number) }.noted { "call screen" }.getOrNull()
                         if (contact != null) ocName = privacy.name(contact.name)
                     }
                 }
@@ -335,7 +321,10 @@ fun ExpressiveCallScreen(
                         }
                         oc.unhold()
                     } catch (e: Exception) {
-                        try { oc.unhold() } catch (e2: Exception) {}
+                        Journal.failed(e) { "call screen" }
+                        try { oc.unhold() } catch (e2: Exception) {
+                            Journal.failed(e2) { "call screen" }
+                        }
                     }
                 }
                 val ocStatus = when (ocState) {
@@ -492,12 +481,7 @@ fun ExpressiveCallScreen(
                     style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center),
                     minFontSize = MaterialTheme.typography.labelLarge.fontSize,
                     maxLines = 2,
-                    preferredLines = 1,
-                    modifier = if (BuildConfig.DEBUG_TOOLS) {
-                        Modifier.onGloballyPositioned {
-                            Log.d("AukCallDebug", "compactNameText: y=${it.positionInRoot().y} height=${it.size.height}")
-                        }
-                    } else Modifier
+                    preferredLines = 1
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 statusPill(false)
@@ -600,9 +584,11 @@ fun ExpressiveCallScreen(
             compact = compact,
             onDigitDown = { digit ->
                 typedDigits += digit
-                try { call.playDtmfTone(digit) } catch (e: Exception) {}
+                try { call.playDtmfTone(digit) } catch (e: Exception) {
+                    Journal.failed(e) { "call screen" }
+                }
             },
-            onDigitUp = { try { call.stopDtmfTone() } catch (e: Exception) {} },
+            onDigitUp = { runCatching { call.stopDtmfTone() }.noted { "call screen: tone" } },
             onBackspace = { typedDigits = typedDigits.dropLast(1) }
         )
     }
@@ -627,12 +613,16 @@ fun ExpressiveCallScreen(
             onAddCall = {
                 try {
                     context.startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "call screen" }
+                }
             },
             onToggleHold = {
                 try {
                     if (callState == Call.STATE_HOLDING) call.unhold() else call.hold()
-                } catch (e: Exception) {}
+                } catch (e: Exception) {
+                    Journal.failed(e) { "call screen" }
+                }
             },
             canMessage = canMessageCaller,
             onMessage = { openMessageToCaller() },
@@ -644,8 +634,10 @@ fun ExpressiveCallScreen(
                 }
             },
             onEndCall = {
-                DebugCallTrace.add("app: hang up button")
-                try { call.disconnect() } catch (e: Exception) {}
+                Journal.note { "call screen: hangs up ${callName(call)}" }
+                try { call.disconnect() } catch (e: Exception) {
+                    Journal.failed(e) { "call screen" }
+                }
             },
             order = callButtonOrder,
             showAction = callButtonsShowAction,
@@ -655,8 +647,12 @@ fun ExpressiveCallScreen(
 
     val incomingControls: @Composable (Boolean) -> Unit = { compact ->
         val useCustomUI = preferenceManager.getInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, 0)
+        val onAnswerCallAction: () -> Unit = {
+            Journal.note { "call screen: answers ${callName(call)}" }
+            runCatching { call.answer(VideoProfile.STATE_AUDIO_ONLY) }.noted { "call screen: answering" }
+        }
         val onDeclineCallAction = {
-            DebugCallTrace.add("app: decline button")
+            Journal.note { "call screen: declines ${callName(call)}" }
             try {
                 if (call.details.state == Call.STATE_RINGING) {
                     call.reject(Call.REJECT_REASON_DECLINED)
@@ -664,7 +660,10 @@ fun ExpressiveCallScreen(
                     call.disconnect()
                 }
             } catch (e: Exception) {
-                try { call.disconnect() } catch (e: Exception) {}
+                Journal.failed(e) { "call screen" }
+                try { call.disconnect() } catch (e: Exception) {
+                    Journal.failed(e) { "call screen" }
+                }
             }
         }
 
@@ -712,11 +711,11 @@ fun ExpressiveCallScreen(
 
                 when (useCustomUI) {
                     1 -> IncomingCallButtons(
-                        onAnswer = { try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (e: Exception) {} },
+                        onAnswer = onAnswerCallAction,
                         onDecline = onDeclineCallAction
                     )
                     2 -> IPhoneSwipeToAnswer(
-                        onAnswer = { try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (e: Exception) {} },
+                        onAnswer = onAnswerCallAction,
                         onDecline = onDeclineCallAction,
                         onMessage = if (canMessageCaller) {
                             {
@@ -729,11 +728,11 @@ fun ExpressiveCallScreen(
                         }
                     )
                     3 -> VerticalSwipeToAnswer(
-                        onAnswer = { try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (e: Exception) {} },
+                        onAnswer = onAnswerCallAction,
                         onDecline = onDeclineCallAction
                     )
                     else -> HorizontalSwipeToAnswer(
-                        onAnswer = { try { call.answer(VideoProfile.STATE_AUDIO_ONLY) } catch (e: Exception) {} },
+                        onAnswer = onAnswerCallAction,
                         onDecline = onDeclineCallAction
                     )
                 }
@@ -796,14 +795,7 @@ fun ExpressiveCallScreen(
                         .fillMaxSize()
                         .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
                         .navigationBarsPadding()
-                        .padding(horizontal = 24.dp, vertical = 16.dp)
-                        .then(
-                            if (BuildConfig.DEBUG_TOOLS) {
-                                Modifier.onGloballyPositioned {
-                                    Log.d("AukCallDebug", "outerColumn: y=${it.positionInRoot().y} height=${it.size.height} width=${it.size.width}")
-                                }
-                            } else Modifier
-                        ),
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -818,13 +810,6 @@ fun ExpressiveCallScreen(
                         // With the keypad open, the header takes only its own height, and the keypad
                         // the rest, its keys sized to it.
                         modifier = (if (showKeypad) Modifier else Modifier.weight(1f))
-                            .then(
-                                if (BuildConfig.DEBUG_TOOLS) {
-                                    Modifier.onGloballyPositioned {
-                                        Log.d("AukCallDebug", "heroBox: y=${it.positionInRoot().y} height=${it.size.height} showKeypad=$showKeypad")
-                                    }
-                                } else Modifier
-                            )
                     ) {
                         heroSection()
                     }
@@ -1007,7 +992,7 @@ fun writeMessage(context: Context, number: String) {
         context.startActivity(
             Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-    }
+    }.noted { "call screen" }
 }
 
 @Composable

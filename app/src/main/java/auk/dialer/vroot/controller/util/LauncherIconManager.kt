@@ -1,12 +1,13 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.controller.journal.noted
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
-import android.util.Log
 import androidx.annotation.DrawableRes
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.fakecall.FakeCallLauncherShortcut
@@ -63,9 +64,8 @@ class LauncherIconManager(
 
     fun apply(color: Int, onApplied: (Boolean) -> Unit) {
         scope.launch {
-            val applied = runCatching { switchIcon(color) }
-                .onFailure { Log.w("LauncherIconManager", "Could not change launcher icon", it) }
-                .isSuccess
+            val applied = runCatching { switchIcon(color) }.noted { "app icon" }.isSuccess
+            Journal.note { "app icon: ${if (applied) "changed" else "NOT changed"}" }
             // Let the launcher refresh before the caller closes the task rooted at the old alias.
             if (applied) delay(SETTLE_MS)
             withContext(Dispatchers.Main) { onApplied(applied) }
@@ -103,6 +103,7 @@ class LauncherIconManager(
                         aliasComponent(target.suffix), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, flags
                     )
                 } catch (error: RuntimeException) {
+                    Journal.failed(error) { "app icon" }
                     if (target !in active) {
                         val previous = active.firstOrNull() ?: ICONS.first()
                         pm.setComponentEnabledSetting(

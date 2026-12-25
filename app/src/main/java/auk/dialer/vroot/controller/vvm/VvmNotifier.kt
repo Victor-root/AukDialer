@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -56,7 +57,8 @@ class VvmNotifier(private val context: Context) {
         if (!manager.areNotificationsEnabled()) return
         try {
             manager.notify(NOTIFICATION_ID, notification)
-        } catch (_: SecurityException) {
+        } catch (e: SecurityException) {
+            Journal.failed(e) { "voicemail" }
         }
     }
 

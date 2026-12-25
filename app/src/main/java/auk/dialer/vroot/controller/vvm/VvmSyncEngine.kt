@@ -1,9 +1,8 @@
 package auk.dialer.vroot.controller.vvm
 
+import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.telephony.SubscriptionManager
-import android.util.Log
-import auk.dialer.vroot.BuildConfig
 
 /**
  * Orchestrates a sync run: reads credentials, talks IMAP, persists each fetched
@@ -28,7 +27,7 @@ class VvmSyncEngine(private val context: Context) {
         val credentialsStore = VvmCredentialsStore(context)
         val provisioned = credentialsStore.listProvisionedSubscriptions()
         if (provisioned.isEmpty()) {
-            if (BuildConfig.DEBUG_TOOLS) Log.i(LOG_TAG, "Sync skipped: no provisioned subscription")
+            Journal.note { "voicemail: no SIM with a mailbox to read" }
             return emptyList()
         }
         val writer = VvmVoicemailWriter(context)
@@ -43,7 +42,7 @@ class VvmSyncEngine(private val context: Context) {
         val phoneAccountId = lookupPhoneAccountIdForSub(subscriptionId)
         val credentials = credentialsStore.load(subscriptionId)
         if (credentials == null || !credentials.hasUsableImapCredentials()) {
-            if (BuildConfig.DEBUG_TOOLS) Log.i(LOG_TAG, "Sync skipped for subId=$subscriptionId: credentials incomplete")
+            Journal.note { "voicemail: the mailbox cannot be read, its access is incomplete" }
             return SubscriptionSyncOutcome(
                 subscriptionId = subscriptionId,
                 phoneAccountId = phoneAccountId,
@@ -57,24 +56,25 @@ class VvmSyncEngine(private val context: Context) {
         }
 
         val knownUids = writer.knownServerUids(phoneAccountId)
-        if (BuildConfig.DEBUG_TOOLS) {
-            Log.d(LOG_TAG, "Sync subId=$subscriptionId account=$phoneAccountId knownUids=${knownUids.size}")
-        }
+        Journal.note { "voicemail: reads the mailbox, ${knownUids.size} messages known" }
         val config = VvmCarrierConfig.read(context, subscriptionId)
         val result = VvmNetwork.forCarrier(context, config) {
             VvmImapClient(credentials, config.sslEnabled).syncNewMessages(
                 isAlreadyKnown = { uid -> uid in knownUids },
                 onNewMessage = { fetched ->
                     val written = writer.writeFetchedMessage(phoneAccountId, fetched)
-                    if (BuildConfig.DEBUG_TOOLS) {
-                        Log.d(LOG_TAG, "uid=${fetched.serverUid} audio=${fetched.audioBytes?.size ?: 0}B write=$written")
-                    }
+                    Journal.note { "voicemail: a new message, ${fetched.audioBytes?.size ?: 0} bytes of audio, ${written.javaClass.simpleName}" }
                     written is VvmVoicemailWriter.WriteResult.Success
                 },
             )
         }
 
-        if (BuildConfig.DEBUG_TOOLS) Log.d(LOG_TAG, "Sync subId=$subscriptionId result=$result")
+        Journal.note {
+            "voicemail: mailbox " + when (result) {
+                is VvmImapClient.SyncResult.Success -> "read, ${result.total} messages, ${result.written} new, ${result.skipped} known"
+                is VvmImapClient.SyncResult.Failed -> "NOT read, ${result.errorType}"
+            }
+        }
         return when (result) {
             is VvmImapClient.SyncResult.Success -> SubscriptionSyncOutcome(
                 subscriptionId = subscriptionId,
@@ -113,12 +113,10 @@ class VvmSyncEngine(private val context: Context) {
                 ?.firstOrNull { it.subscriptionId == subscriptionId }
                 ?: return subscriptionId.toString()
             sub.iccId?.takeIf { it.isNotBlank() } ?: subscriptionId.toString()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Journal.failed(e) { "voicemail" }
             subscriptionId.toString()
         }
     }
 
-    companion object {
-        private const val LOG_TAG = "VvmSyncEngine"
-    }
 }

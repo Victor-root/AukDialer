@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.controller.journal.Journal
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.OffsetMapping
@@ -994,6 +995,7 @@ private fun openDefaultContactsAccountSettings(context: Context) {
     try {
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
+        Journal.failed(e) { "contact editor" }
         context.startActivity(Intent(Settings.ACTION_SETTINGS))
     }
 }
