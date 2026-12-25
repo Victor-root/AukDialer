@@ -509,6 +509,10 @@
     <string name="settings_manage_private_contacts_supporting">Zarządzaj kontaktami zapisanymi tylko w tej aplikacji</string>
     <string name="settings_manage_visibility">Widoczność</string>
     <string name="settings_manage_visibility_supporting">Wybierz konta do wyświetlenia na liście</string>
+    <string name="settings_new_contact_storage">Nowe kontakty</string>
+    <string name="settings_new_contact_storage_choose">Miejsce zapisu nowych kontaktów</string>
+    <string name="settings_new_contact_storage_last_used">Ostatnio używane miejsce</string>
+    <string name="settings_new_contact_storage_last_used_supporting">Tam, gdzie zapisano poprzedni kontakt</string>
     <string name="settings_manage_standardize_numbers">Standaryzuj numery telefonów</string>
     <string name="settings_manage_standardize_numbers_supporting">Usuń spacje i znaki specjalne ze wszystkich numerów</string>
     <!-- Settings > Contact visibility -->

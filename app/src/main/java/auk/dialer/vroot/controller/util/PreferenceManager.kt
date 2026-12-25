@@ -411,6 +411,9 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_ONBOARDING_SHOWN = "onboarding_shown"
         const val KEY_LAST_USED_ACCOUNT_NAME = "last_used_account_name"
         const val KEY_LAST_USED_ACCOUNT_TYPE = "last_used_account_type"
+
+        /** Where new contacts go, one of [ContactStorage]: unset, where the last one was saved. */
+        const val KEY_NEW_CONTACT_STORAGE = "new_contact_storage"
         const val KEY_FAVORITES_ORDER = "favorites_order"
         const val KEY_VISIBLE_ACCOUNTS = "visible_accounts"
         const val KEY_CONTACT_SORT_ORDER = "contact_sort_order"

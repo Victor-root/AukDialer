@@ -568,6 +568,10 @@
     <string name="settings_manage_private_contacts_supporting">Manage contacts stored only in this app</string>
     <string name="settings_manage_visibility">Contact visibility</string>
     <string name="settings_manage_visibility_supporting">Choose which accounts to show in your list</string>
+    <string name="settings_new_contact_storage">New contacts</string>
+    <string name="settings_new_contact_storage_choose">New contacts saved in</string>
+    <string name="settings_new_contact_storage_last_used">Last place used</string>
+    <string name="settings_new_contact_storage_last_used_supporting">Where the previous contact was saved</string>
     <string name="settings_manage_standardize_numbers">Standardize phone numbers</string>
     <string name="settings_manage_standardize_numbers_supporting">Remove spaces and special characters from all numbers</string>
 

@@ -210,6 +210,7 @@ fun SettingsScreen(
                                     onClick = { navigator.navigate(ContactVisibilityScreenDestination) }
                                 )
                             }
+                            NewContactStorageSetting()
                         }
                     }
 

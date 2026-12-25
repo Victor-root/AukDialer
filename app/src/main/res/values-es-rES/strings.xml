@@ -855,6 +855,10 @@
     <string name="settings_manage_private_contacts_supporting">Contactos guardados solo en esta aplicación</string>
     <string name="settings_manage_visibility">Visibilidad de contactos</string>
     <string name="settings_manage_visibility_supporting">Elegir qué cuentas se muestran en la lista</string>
+    <string name="settings_new_contact_storage">Contactos nuevos</string>
+    <string name="settings_new_contact_storage_choose">Guardar los contactos nuevos en</string>
+    <string name="settings_new_contact_storage_last_used">Última ubicación utilizada</string>
+    <string name="settings_new_contact_storage_last_used_supporting">Donde se guardó el contacto anterior</string>
     <string name="settings_manage_standardize_numbers">Estandarizar números de teléfono</string>
     <string name="action_select_all">Seleccionar todo</string>
     <string name="action_hide">Ocultar</string>

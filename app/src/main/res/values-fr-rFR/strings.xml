@@ -533,6 +533,10 @@
     <string name="settings_manage_private_contacts_supporting">Gérer les contacts stockés uniquement dans cette application</string>
     <string name="settings_manage_visibility">Visibilité</string>
     <string name="settings_manage_visibility_supporting">Choisissez les comptes à afficher dans votre liste</string>
+    <string name="settings_new_contact_storage">Nouveaux contacts</string>
+    <string name="settings_new_contact_storage_choose">Enregistrer les nouveaux contacts dans</string>
+    <string name="settings_new_contact_storage_last_used">Dernier emplacement utilisé</string>
+    <string name="settings_new_contact_storage_last_used_supporting">Là où le contact précédent a été enregistré</string>
     <string name="settings_manage_standardize_numbers">Normaliser les numéros de téléphone</string>
     <string name="settings_manage_standardize_numbers_supporting">Supprime les espaces et caractères spéciaux de tous les numéros</string>
     <!-- Settings > Contact visibility -->

@@ -501,6 +501,10 @@
     <string name="settings_manage_private_contacts_supporting">Kontakte verwalten, die nur in dieser App gespeichert sind</string>
     <string name="settings_manage_visibility">Kontakt-Sichtbarkeit</string>
     <string name="settings_manage_visibility_supporting">Auswählen, welche Konten in Ihrer Liste angezeigt werden</string>
+    <string name="settings_new_contact_storage">Neue Kontakte</string>
+    <string name="settings_new_contact_storage_choose">Neue Kontakte speichern in</string>
+    <string name="settings_new_contact_storage_last_used">Zuletzt verwendeter Speicherort</string>
+    <string name="settings_new_contact_storage_last_used_supporting">Dort, wo der vorherige Kontakt gespeichert wurde</string>
     <string name="settings_manage_standardize_numbers">Telefonnummern standardisieren</string>
     <string name="settings_manage_standardize_numbers_supporting">Leerzeichen und Sonderzeichen aus allen Nummern entfernen</string>
     <!-- Settings > Contact visibility -->

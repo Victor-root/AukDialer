@@ -13,6 +13,7 @@ import android.provider.ContactsContract
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import auk.dialer.vroot.controller.util.ContactStorage
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.SearchableContact
 import auk.dialer.vroot.modal.data.Contact
@@ -355,7 +356,22 @@ class ContactsViewModel(
         }
     }
     
-    fun getLastUsedAccount(): Account? {
+    /** Whether the settings send new contacts to the app's private storage. */
+    val savesNewContactsPrivately: Boolean
+        get() = preferenceManager.getString(PreferenceManager.KEY_NEW_CONTACT_STORAGE, null) == ContactStorage.PRIVATE
+
+    /**
+     * The one of [accounts] a new contact goes to, null for the phone's own storage: the one chosen in
+     * the settings, else the last one used, else the [cloudDefaultAccount] the system wants.
+     */
+    fun accountForNewContact(accounts: List<Account>, cloudDefaultAccount: Account?): Account? {
+        val storage = preferenceManager.getString(PreferenceManager.KEY_NEW_CONTACT_STORAGE, null)
+        if (storage == ContactStorage.LOCAL && cloudDefaultAccount == null) return null
+        return accounts.find { ContactStorage.of(it) == storage }
+            ?: listOfNotNull(getLastUsedAccount(), cloudDefaultAccount).firstOrNull { it in accounts }
+    }
+
+    private fun getLastUsedAccount(): Account? {
         val name = preferenceManager.getString(PreferenceManager.KEY_LAST_USED_ACCOUNT_NAME, null)
         val type = preferenceManager.getString(PreferenceManager.KEY_LAST_USED_ACCOUNT_TYPE, null)
         return if (name != null && type != null) {

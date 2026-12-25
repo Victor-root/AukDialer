@@ -47,8 +47,8 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.controller.ContactsViewModel
+import auk.dialer.vroot.controller.util.ContactStorage
 import auk.dialer.vroot.controller.util.ContactTypeLabels
-import auk.dialer.vroot.controller.util.ContactUtils
 import auk.dialer.vroot.controller.util.EventDates
 import auk.dialer.vroot.controller.util.PickPhoto
 import auk.dialer.vroot.controller.util.deduplicateNumbers
@@ -68,6 +68,7 @@ import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukSectionHeader
 import auk.dialer.vroot.view.components.AukSelectionDialog
 import auk.dialer.vroot.view.components.AukSelectionRow
+import auk.dialer.vroot.view.components.rememberContactStorageOptions
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -104,7 +105,8 @@ fun ContactEditScreen(
     var notes by remember { mutableStateOf(cached?.notes ?: "") }
     var photoUri by remember { mutableStateOf(cached?.photoUri) }
     var selectedAccount by remember { mutableStateOf(cached?.takeIf { !it.isPrivate }?.account()) }
-    var isPrivate by remember { mutableStateOf(cached?.isPrivate ?: false) }
+    val isNew = contactId == null || contactId == "0" || contactId == "null"
+    var isPrivate by remember { mutableStateOf(cached?.isPrivate ?: (isNew && contactsVM.savesNewContactsPrivately)) }
     // What this screen does not edit is carried over from it, or saving would wipe it.
     var loadedContact by remember { mutableStateOf(cached) }
     // Set when the system only takes new contacts into this cloud account, not into device storage.
@@ -138,7 +140,7 @@ fun ContactEditScreen(
 
     LaunchedEffect(contactId, writableAccounts) {
         cloudDefaultAccount = contactsVM.getCloudDefaultAccount()
-        if (contactId != null && contactId != "0" && contactId != "null") {
+        if (!isNew) {
             val existing = contactsVM.getFullContactById(contactId)
             // Rewritten only if it changed since the form was filled.
             if (existing != null && existing != loadedContact) {
@@ -164,11 +166,8 @@ fun ContactEditScreen(
                 addresses.addAll(editableAddresses(existing))
             }
         } else {
-            if (selectedAccount == null) {
-                selectedAccount = listOfNotNull(contactsVM.getLastUsedAccount(), cloudDefaultAccount)
-                    .firstNotNullOfOrNull { preferred ->
-                        writableAccounts.find { it.name == preferred.name && it.type == preferred.type }
-                    }
+            if (selectedAccount == null && !isPrivate) {
+                selectedAccount = contactsVM.accountForNewContact(writableAccounts, cloudDefaultAccount)
             }
 
             if (!initialPhone.isNullOrBlank() && phones.all { it.number.isBlank() }) {
@@ -363,47 +362,20 @@ fun ContactEditScreen(
                 AukSectionHeader(title = stringResource(R.string.contact_edit_account_header))
                 var showPicker by remember { mutableStateOf(false) }
 
-                val privateTitle = stringResource(R.string.contact_edit_private_storage)
-                val privateDesc = stringResource(R.string.contact_edit_private_storage_description)
-                val localTitle = stringResource(R.string.label_local_memory)
-                val localDesc = if (cloudDefaultAccount != null) {
-                    stringResource(R.string.contact_edit_local_memory_unavailable)
-                } else {
-                    ""
-                }
-
                 // The contact's own account stays offered even when it is not one new contacts can use
                 // (a phone maker's own account): editing must not quietly move the contact out of it.
                 val pickerAccounts = remember(writableAccounts, loadedContact) {
                     (writableAccounts + listOfNotNull(loadedContact?.account())).distinct()
                 }
-                val privacy = LocalPrivacyMask.current
-                val accountOptions = remember(pickerAccounts, privateTitle, localTitle, localDesc, privacy) {
-                    listOf(
-                        "private" to Triple(privateTitle, privateDesc, Icons.Default.Lock),
-                        "local" to Triple(localTitle, localDesc, Icons.Default.CloudOff)
-                    ) + pickerAccounts.map { acc ->
-                        accountKey(acc) to Triple(
-                            ContactUtils.getAccountTitle(context, acc, privacy),
-                            ContactUtils.getAccountSubtitle(context, acc, privacy).orEmpty(),
-                            ContactUtils.getAccountIcon(acc)
-                        )
-                    }
-                }
-                val isCurrent: (Pair<String, Triple<String, String, ImageVector>>) -> Boolean = { option ->
-                    when (option.first) {
-                        "private" -> isPrivate
-                        "local" -> !isPrivate && selectedAccount == null
-                        else -> !isPrivate && selectedAccount?.let(::accountKey) == option.first
-                    }
-                }
+                val storageOptions = rememberContactStorageOptions(pickerAccounts, cloudDefaultAccount)
+                val currentStorage = if (isPrivate) ContactStorage.PRIVATE else selectedAccount?.let(ContactStorage::of) ?: ContactStorage.LOCAL
 
                 // Drawn like the chosen row of the picker it opens, so both read the same.
-                accountOptions.firstOrNull(isCurrent)?.let { current ->
+                storageOptions.firstOrNull { it.key == currentStorage }?.let { current ->
                     AukSelectionRow(
-                        label = current.second.first,
-                        supporting = current.second.second.takeIf { it.isNotBlank() },
-                        icon = current.second.third,
+                        label = current.label,
+                        supporting = current.supporting.takeIf { it.isNotBlank() },
+                        icon = current.icon,
                         selected = true,
                         trailingIcon = Icons.Default.ArrowDropDown,
                         onClick = { showPicker = true }
@@ -415,27 +387,15 @@ fun ContactEditScreen(
                         onDismissRequest = { showPicker = false },
                         title = stringResource(R.string.contact_edit_select_account_title),
                         icon = Icons.Default.AccountBalance,
-                        items = accountOptions,
-                        itemLabel = { option -> option.second.first },
-                        itemSupporting = { option -> option.second.second },
-                        itemIcon = { option -> option.second.third },
-                        isEnabled = { option -> option.first != "local" || cloudDefaultAccount == null },
-                        isSelected = isCurrent,
+                        items = storageOptions,
+                        itemLabel = { it.label },
+                        itemSupporting = { it.supporting },
+                        itemIcon = { it.icon },
+                        isEnabled = { it.enabled },
+                        isSelected = { it.key == currentStorage },
                         onItemSelected = { selectedOption ->
-                            when (selectedOption.first) {
-                                "private" -> {
-                                    selectedAccount = null
-                                    isPrivate = true
-                                }
-                                "local" -> {
-                                    selectedAccount = null
-                                    isPrivate = false
-                                }
-                                else -> {
-                                    selectedAccount = pickerAccounts.find { accountKey(it) == selectedOption.first }
-                                    isPrivate = false
-                                }
-                            }
+                            isPrivate = selectedOption.key == ContactStorage.PRIVATE
+                            selectedAccount = pickerAccounts.find { ContactStorage.of(it) == selectedOption.key }
                             showPicker = false
                         }
                     )
@@ -951,9 +911,6 @@ private fun ContactTextField(
         )
     )
 }
-
-/** An account told apart by type as well as name: one address can hold several kinds of account. */
-private fun accountKey(account: Account): String = "${account.type}|${account.name}"
 
 private fun Contact.account(): Account? {
     val name = accountName ?: return null
