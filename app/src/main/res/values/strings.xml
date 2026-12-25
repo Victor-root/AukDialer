@@ -977,6 +977,7 @@
     <string name="fake_call_gesture_down_twice">Press volume down twice</string>
     <string name="fake_call_gesture_up_thrice">Press volume up three times</string>
     <string name="fake_call_gesture_down_thrice">Press volume down three times</string>
+    <string name="fake_call_gesture_up_down_twice">Press volume up, down, up, down</string>
     <string name="fake_call_gesture_presses_hint">Screen on, with nothing playing. The volume changes too</string>
     <string name="fake_call_turn_on">Turn on in Android\'s settings</string>
     <string name="fake_call_turn_on_both">In the accessibility settings, turn on “%1$s”, or open “%2$s” and turn on its shortcut with the volume buttons</string>

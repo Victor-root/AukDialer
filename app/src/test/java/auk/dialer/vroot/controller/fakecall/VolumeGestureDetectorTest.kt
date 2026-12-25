@@ -101,6 +101,43 @@ class VolumeGestureDetectorTest {
     }
 
     @Test
+    fun upDownTwiceWantsThoseFourInThatOrder() {
+        for ((presses, expected) in listOf(
+            listOf(Up, Down, Up, Down) to 1,
+            listOf(Up, Down) to 0,
+            listOf(Down, Up, Down, Up) to 0,
+            listOf(Up, Up, Down, Down) to 0,
+            listOf(Up, Down, Up, Down, Up) to 0
+        )) {
+            asked = 0
+            val detector = detector(VolumeGesture.UpDownTwice)
+            presses.forEach { detector.press(it, thenMs = 450) }
+            elapse(1000)
+            assertEquals("$presses", expected, asked)
+        }
+    }
+
+    @Test
+    fun upDownTwiceMayOverlapButNotBeHeld() {
+        val detector = detector(VolumeGesture.UpDownTwice)
+        fun overlapping(lastHeldMs: Long) {
+            repeat(2) { round ->
+                detector.onButton(Up, true); elapse(60)
+                detector.onButton(Down, true); elapse(40)
+                detector.onButton(Up, false); elapse(if (round == 1) lastHeldMs else 60)
+                detector.onButton(Down, false); elapse(100)
+            }
+            elapse(1000)
+        }
+        overlapping(lastHeldMs = 60)
+        assertEquals(1, asked)
+        overlapping(lastHeldMs = 600)
+        assertEquals(1, asked)
+        overlapping(lastHeldMs = 60)
+        assertEquals(2, asked)
+    }
+
+    @Test
     fun noGestureKeepsNothing() {
         assertFalse(detector(VolumeGesture.None).onButton(Up, true))
     }

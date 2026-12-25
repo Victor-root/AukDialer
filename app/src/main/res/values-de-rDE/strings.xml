@@ -903,6 +903,7 @@
     <string name="fake_call_gesture_down_twice">Leiser-Taste zweimal drücken</string>
     <string name="fake_call_gesture_up_thrice">Lauter-Taste dreimal drücken</string>
     <string name="fake_call_gesture_down_thrice">Leiser-Taste dreimal drücken</string>
+    <string name="fake_call_gesture_up_down_twice">Lauter, leiser, lauter, leiser drücken</string>
     <string name="fake_call_gesture_presses_hint">Bei eingeschaltetem Display und ohne laufende Wiedergabe. Die Lautstärke ändert sich ebenfalls</string>
     <string name="fake_call_turn_on">In den Android-Einstellungen aktivieren</string>
     <string name="fake_call_turn_on_both">In den Bedienungshilfen „%1$s“ aktivieren oder „%2$s“ öffnen und die Verknüpfung mit den Lautstärketasten aktivieren</string>

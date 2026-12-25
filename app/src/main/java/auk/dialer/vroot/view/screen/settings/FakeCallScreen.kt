@@ -417,13 +417,14 @@ private val VolumeGesture.label: Int
         VolumeGesture.DownTwice -> R.string.fake_call_gesture_down_twice
         VolumeGesture.UpThrice -> R.string.fake_call_gesture_up_thrice
         VolumeGesture.DownThrice -> R.string.fake_call_gesture_down_thrice
+        VolumeGesture.UpDownTwice -> R.string.fake_call_gesture_up_down_twice
     }
 
 private val VolumeGesture.hint: Int
     get() = when {
         this == VolumeGesture.None -> R.string.fake_call_gesture_none_hint
         this == VolumeGesture.BothHeld -> R.string.fake_call_gesture_both_hint
-        presses == 0 -> R.string.fake_call_gesture_held_hint
+        held != null -> R.string.fake_call_gesture_held_hint
         else -> R.string.fake_call_gesture_presses_hint
     }
 

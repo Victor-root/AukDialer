@@ -931,6 +931,7 @@
     <string name="fake_call_gesture_down_twice">Dwukrotne naciśnięcie zmniejszania głośności</string>
     <string name="fake_call_gesture_up_thrice">Trzykrotne naciśnięcie zwiększania głośności</string>
     <string name="fake_call_gesture_down_thrice">Trzykrotne naciśnięcie zmniejszania głośności</string>
+    <string name="fake_call_gesture_up_down_twice">Głośniej, ciszej, głośniej, ciszej</string>
     <string name="fake_call_gesture_presses_hint">Przy włączonym ekranie i bez odtwarzania dźwięku. Zmienia się także głośność</string>
     <string name="fake_call_turn_on">Do włączenia w ustawieniach Androida</string>
     <string name="fake_call_turn_on_both">W ustawieniach ułatwień dostępu włączyć „%1$s” albo otworzyć „%2$s” i włączyć skrót z przyciskami głośności</string>

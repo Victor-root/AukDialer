@@ -919,6 +919,7 @@
     <string name="fake_call_gesture_down_twice">Pulsar dos veces bajar volumen</string>
     <string name="fake_call_gesture_up_thrice">Pulsar tres veces subir volumen</string>
     <string name="fake_call_gesture_down_thrice">Pulsar tres veces bajar volumen</string>
+    <string name="fake_call_gesture_up_down_twice">Pulsar subir, bajar, subir, bajar volumen</string>
     <string name="fake_call_gesture_presses_hint">Con la pantalla encendida y sin nada en reproducción. El volumen también cambia</string>
     <string name="fake_call_turn_on">Activar en los ajustes de Android</string>
     <string name="fake_call_turn_on_both">En los ajustes de accesibilidad, activar «%1$s», o abrir «%2$s» y activar su atajo con los botones de volumen</string>

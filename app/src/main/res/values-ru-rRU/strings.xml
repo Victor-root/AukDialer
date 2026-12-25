@@ -931,6 +931,7 @@
     <string name="fake_call_gesture_down_twice">Двойное нажатие уменьшения громкости</string>
     <string name="fake_call_gesture_up_thrice">Тройное нажатие увеличения громкости</string>
     <string name="fake_call_gesture_down_thrice">Тройное нажатие уменьшения громкости</string>
+    <string name="fake_call_gesture_up_down_twice">Громче, тише, громче, тише</string>
     <string name="fake_call_gesture_presses_hint">При включённом экране и без воспроизведения звука. Громкость тоже меняется</string>
     <string name="fake_call_turn_on">Включить в настройках Android</string>
     <string name="fake_call_turn_on_both">В настройках специальных возможностей включить «%1$s» или открыть «%2$s» и включить быструю команду с кнопками громкости</string>

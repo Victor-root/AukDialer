@@ -948,6 +948,7 @@
     <string name="fake_call_gesture_down_twice">Double appui sur volume bas</string>
     <string name="fake_call_gesture_up_thrice">Triple appui sur volume haut</string>
     <string name="fake_call_gesture_down_thrice">Triple appui sur volume bas</string>
+    <string name="fake_call_gesture_up_down_twice">Volume haut, bas, haut, bas</string>
     <string name="fake_call_gesture_presses_hint">Écran allumé, sans son en lecture. Le volume change aussi</string>
     <string name="fake_call_turn_on">À activer dans les réglages d’Android</string>
     <string name="fake_call_turn_on_both">Dans les réglages d’accessibilité, activer «\u00A0%1$s\u00A0», ou ouvrir «\u00A0%2$s\u00A0» et activer son raccourci avec les boutons de volume</string>
