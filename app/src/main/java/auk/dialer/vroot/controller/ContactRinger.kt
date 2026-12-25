@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.util.vibrator
 import auk.dialer.vroot.controller.journal.ringer
 import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
@@ -12,7 +13,6 @@ import android.os.Build
 import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
-import android.os.VibratorManager
 import android.telecom.TelecomManager
 
 /**
@@ -61,7 +61,7 @@ class ContactRinger(private val context: Context) {
         // A ringtone-usage vibration follows the phone's ring vibration setting on its own: the
         // system mutes it when that setting is off, as it does for Telecom's.
         if (ringerMode != AudioManager.RINGER_MODE_SILENT) {
-            val vibrator = (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+            val vibrator = context.vibrator
             if (vibrator.hasVibrator()) {
                 val waveform = VibrationEffect.createWaveform(longArrayOf(0, 1000, 1000), 0)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -89,7 +89,7 @@ class ContactRinger(private val context: Context) {
         ringtone?.stop()
         ringtone = null
         if (vibrating) {
-            (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator.cancel()
+            context.vibrator.cancel()
             vibrating = false
         }
     }

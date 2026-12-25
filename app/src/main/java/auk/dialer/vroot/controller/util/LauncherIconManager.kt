@@ -92,7 +92,7 @@ class LauncherIconManager(
                 )
                 pm.setComponentEnabledSettings(settings)
             } else {
-                // Android 12 has no batch API. Disable the old alias first to avoid duplicates.
+                // No batch API before Android 13. Disable the old alias first to avoid duplicates.
                 try {
                     others.forEach {
                         pm.setComponentEnabledSetting(

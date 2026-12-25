@@ -65,6 +65,7 @@ internal fun SettingsSearchResults(
                 SettingRequirement.NotDefaultDialer -> !isDefaultDialer
                 SettingRequirement.SimCards -> hasSimCards
                 SettingRequirement.SeveralSimCards -> simAccounts.size > 1
+                SettingRequirement.Glass -> PreferenceManager.isGlassPossible
             }
         }.map { entry ->
             // A page is found under the one that leads to it, a row under its own.

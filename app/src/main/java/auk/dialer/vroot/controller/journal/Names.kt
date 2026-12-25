@@ -141,7 +141,7 @@ fun display(configuration: Configuration) = buildString {
     append(if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) "landscape" else "portrait")
     append(", density ").append(configuration.densityDpi)
     append(", text x").append(configuration.fontScale)
-    append(if (configuration.isNightModeActive) ", dark" else ", light")
+    append(if (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) ", dark" else ", light")
     append(", language ").append(configuration.locales[0].toLanguageTag())
 }
 

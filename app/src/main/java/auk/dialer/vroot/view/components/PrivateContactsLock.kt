@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import android.os.Build
 import auk.dialer.vroot.controller.journal.Journal
 import android.app.KeyguardManager
 import android.content.Context
@@ -37,7 +38,14 @@ object PrivateContactsLock {
         }
         BiometricPrompt.Builder(context)
             .setTitle(context.getString(R.string.private_lock_prompt_title))
-            .setAllowedAuthenticators(Authenticators.BIOMETRIC_WEAK or Authenticators.DEVICE_CREDENTIAL)
+            .apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    setAllowedAuthenticators(Authenticators.BIOMETRIC_WEAK or Authenticators.DEVICE_CREDENTIAL)
+                } else {
+                    @Suppress("DEPRECATION")
+                    setDeviceCredentialAllowed(true)
+                }
+            }
             .build()
             .authenticate(CancellationSignal(), context.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {

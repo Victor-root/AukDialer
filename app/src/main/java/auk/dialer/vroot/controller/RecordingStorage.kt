@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import android.app.RecoverableSecurityException
 import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.journal.noted
 import android.content.ContentUris
@@ -20,7 +21,7 @@ import java.io.File
 
 /** Where finished call recordings are kept, stored in the preferences as its [value]. */
 enum class RecordingLocation(val value: Int) {
-    /** Recordings/AukDialer: kept when the app is uninstalled, seen by the phone's file manager. */
+    /** [RecordingStorage.sharedFolder]: kept when the app is uninstalled, seen by the phone's file manager. */
     Recordings(0),
 
     /** The app's own folder: no other app reads it, and uninstalling the app deletes it. */
@@ -52,7 +53,11 @@ data class StoredRecording(
 object RecordingStorage {
 
     private const val MIME_TYPE = "audio/mp4"
-    private val sharedRelativePath = "${Environment.DIRECTORY_RECORDINGS}/AukDialer/"
+
+    /** The folder every app sees, as the settings name it. Android has one for recordings from 12 on. */
+    val sharedFolder: String =
+        (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Environment.DIRECTORY_RECORDINGS else Environment.DIRECTORY_MUSIC) + "/AukDialer"
+    private val sharedRelativePath = "$sharedFolder/"
     private val sharedCollection: Uri = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
     /** The folder a call is recorded into, inside the app's own storage. */
@@ -85,7 +90,7 @@ object RecordingStorage {
     }
 
     /**
-     * Whether the recordings a previous install left in Recordings/AukDialer can be listed: Android
+     * Whether the recordings a previous install left in [sharedFolder] can be listed: Android
      * only shows an app the files it made itself, unless it may read audio files.
      */
     fun canReadSharedRecordings(context: Context): Boolean =
@@ -130,13 +135,22 @@ object RecordingStorage {
 
     /**
      * What asks the user to delete [recordings] the app may not delete on its own: in the shared
-     * folder, those an earlier install made. Null when there are none.
+     * folder, those an earlier install made. Null when there are none. Android 10 asks for one at a
+     * time, and leaves the deleting to the app once allowed: see [deletesOnceAllowed].
      */
     fun deleteRequest(context: Context, recordings: List<StoredRecording>): IntentSender? {
         val shared = recordings.filter { it.location == RecordingLocation.Recordings }.map { it.uri }
         if (shared.isEmpty()) return null
-        return MediaStore.createDeleteRequest(context.contentResolver, shared).intentSender
+        if (!deletesOnceAllowed) return MediaStore.createDeleteRequest(context.contentResolver, shared).intentSender
+        return try {
+            context.contentResolver.delete(shared.first(), null, null)
+            null
+        } catch (e: RecoverableSecurityException) {
+            e.userAction.actionIntent.intentSender
+        }
     }
+
+    val deletesOnceAllowed: Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.R
 
     /** A link another app can open: the app's own files go through its file provider. */
     fun shareUri(context: Context, recording: StoredRecording): Uri =
@@ -158,7 +172,7 @@ object RecordingStorage {
             put(MediaStore.Audio.Media.DISPLAY_NAME, file.name)
             put(MediaStore.Audio.Media.MIME_TYPE, MIME_TYPE)
             put(MediaStore.Audio.Media.RELATIVE_PATH, sharedRelativePath)
-            put(MediaStore.Audio.Media.IS_RECORDING, 1)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) put(MediaStore.Audio.Media.IS_RECORDING, 1)
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
         val uri = runCatching { resolver.insert(sharedCollection, values) }.noted { "recordings" }.getOrNull() ?: return false

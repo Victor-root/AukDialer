@@ -92,7 +92,7 @@ fun InterfaceScreen(
     var barAccent by remember { mutableIntStateOf(prefs.barAccent()) }
     var defaultBottomBar by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)) }
     var mergeFavorites by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MERGE_FAVORITES_RECENTS, true)) }
-    var glassEffect by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_GLASS_EFFECT, false)) }
+    var glassEffect by remember { mutableStateOf(prefs.hasGlassEffect()) }
     var sideMenu by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false)) }
     var sideMenuSwipe by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false)) }
     var transitionStyle by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_TRANSITION_STYLE, 0)) }
@@ -527,18 +527,20 @@ fun InterfaceScreen(
                             onClick = { navigator.navigate(BottomNavScreenDestination) }
                         )
                         AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukSwitchListItem(
-                            headline = stringResource(R.string.settings_interface_glass_effect),
-                            supporting = stringResource(R.string.settings_interface_glass_effect_supporting),
-                            leadingIcon = Icons.Outlined.BlurOn,
-                            checked = glassEffect,
-                            onCheckedChange = {
-                                glassEffect = it
-                                prefs.setGlassEffect(it)
-                                barAccent = prefs.barAccent()
-                            }
-                        )
-                        AukDivider(Modifier.padding(horizontal = 16.dp))
+                        if (PreferenceManager.isGlassPossible) {
+                            AukSwitchListItem(
+                                headline = stringResource(R.string.settings_interface_glass_effect),
+                                supporting = stringResource(R.string.settings_interface_glass_effect_supporting),
+                                leadingIcon = Icons.Outlined.BlurOn,
+                                checked = glassEffect,
+                                onCheckedChange = {
+                                    glassEffect = it
+                                    prefs.setGlassEffect(it)
+                                    barAccent = prefs.barAccent()
+                                }
+                            )
+                            AukDivider(Modifier.padding(horizontal = 16.dp))
+                        }
                         AukSwitchListItem(
                             headline = stringResource(R.string.settings_interface_merge_favorites),
                             supporting = stringResource(R.string.settings_interface_merge_favorites_supporting),

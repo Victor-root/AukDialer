@@ -1,5 +1,8 @@
 package auk.dialer.vroot.controller
 
+import android.os.Build
+import androidx.annotation.RequiresApi
+import auk.dialer.vroot.controller.util.simPlaces
 import android.annotation.SuppressLint
 import android.content.AttributionSource
 import android.content.Context
@@ -71,7 +74,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
         return runCatching {
             val telephony = callerContext.createPackageContext(callerPackage, 0)
                 .getSystemService(TelephonyManager::class.java)
-            (0 until telephony.activeModemCount).mapNotNull { slot ->
+            (0 until telephony.simPlaces).mapNotNull { slot ->
                 runCatching { telephony.getImei(slot) }.getOrNull()?.takeIf { it.isNotBlank() }
             }.toTypedArray()
         }.onFailure {
@@ -91,6 +94,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
 
         override fun getOpPackageName(): String = callerPackage ?: super.getOpPackageName()
 
+        @RequiresApi(Build.VERSION_CODES.S)
         override fun getAttributionSource(): AttributionSource =
             AttributionSource.Builder(uid).setPackageName(callerPackage).build()
     }
@@ -233,7 +237,7 @@ class PrivilegedService(context: Context) : IPrivilegedService.Stub() {
                     SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
                 )
                 return AudioRecord.Builder()
-                    .setContext(context)
+                    .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setContext(context) }
                     .setAudioSource(audioSource)
                     .setAudioFormat(
                         AudioFormat.Builder()

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.vvm
 
+import android.os.Build
 import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.net.ConnectivityManager
@@ -103,11 +104,14 @@ object VvmNetwork {
         return NetworkRequest.Builder()
             .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
             .addCapability(capability)
-            .setNetworkSpecifier(
-                TelephonyNetworkSpecifier.Builder()
-                    .setSubscriptionId(subscriptionId)
-                    .build()
-            )
+            .apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    setNetworkSpecifier(TelephonyNetworkSpecifier.Builder().setSubscriptionId(subscriptionId).build())
+                } else {
+                    @Suppress("DEPRECATION")
+                    setNetworkSpecifier(subscriptionId.toString())
+                }
+            }
             .build()
     }
 

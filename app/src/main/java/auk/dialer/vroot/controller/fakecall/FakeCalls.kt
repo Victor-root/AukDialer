@@ -1,5 +1,8 @@
 package auk.dialer.vroot.controller.fakecall
 
+import auk.dialer.vroot.controller.util.mayBeExact
+import auk.dialer.vroot.controller.util.vibrator
+import auk.dialer.vroot.controller.util.currentState
 import auk.dialer.vroot.controller.journal.seconds
 import auk.dialer.vroot.controller.journal.moment
 import auk.dialer.vroot.controller.journal.Journal
@@ -13,7 +16,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
-import android.os.VibratorManager
 import android.telecom.Call
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
@@ -65,7 +67,7 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
         }
         val at = System.currentTimeMillis() + delaySeconds * 1000L
         val alarms = context.getSystemService(AlarmManager::class.java)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && !alarms.canScheduleExactAlarms()) {
+        if (!alarms.mayBeExact()) {
             Journal.note { "fake call: exact alarms are not allowed, it may be late" }
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarmIntent())
         } else {
@@ -137,7 +139,7 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
 
     /** A short pulse: the call may have been asked for with the phone in a pocket, and nothing shows. */
     private fun acknowledge() {
-        val vibrator = context.getSystemService(VibratorManager::class.java).defaultVibrator
+        val vibrator = context.vibrator
         val pulse = VibrationEffect.createOneShot(ACKNOWLEDGE_MS, VibrationEffect.DEFAULT_AMPLITUDE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             vibrator.vibrate(pulse, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_HARDWARE_FEEDBACK))
@@ -157,6 +159,6 @@ class FakeCalls(private val context: Context, private val prefs: PreferenceManag
         fun isFakeCall(context: Context, details: Call.Details): Boolean =
             details.accountHandle?.componentName == lineComponent(context)
 
-        fun isInCall(): Boolean = CallService.allCalls.value.any { it.details.state != Call.STATE_DISCONNECTED }
+        fun isInCall(): Boolean = CallService.allCalls.value.any { it.currentState != Call.STATE_DISCONNECTED }
     }
 }

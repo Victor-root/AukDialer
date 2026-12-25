@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import android.os.Build
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.journal.Journal
 import android.Manifest
@@ -95,7 +96,10 @@ object CallRecorder {
     }
 
     private fun localCapture(context: Context, source: Int, file: File): Capture {
-        val instance = MediaRecorder(context)
+        val instance = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context) else {
+            @Suppress("DEPRECATION")
+            MediaRecorder()
+        }
         try {
             instance.setAudioSource(source)
             instance.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)

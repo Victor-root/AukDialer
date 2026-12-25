@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.theme
 
+import android.os.Build
 import android.app.WallpaperManager
 import android.content.Context
 import android.database.ContentObserver
@@ -81,6 +82,10 @@ private const val OemColorSaturationFloor = 0.15f
  * the same seed-based generator as the manual picker.
  */
 fun aukDynamicColorScheme(context: Context, darkTheme: Boolean): ColorScheme {
+    // Android has no scheme of its own to give before 12.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+        return aukColorSchemeFromSeed(wallpaperColor(context) ?: DEFAULT_PRIMARY_COLOR, darkTheme)
+    }
     val platformScheme = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     val platformHsv = FloatArray(3)
     android.graphics.Color.colorToHSV(platformScheme.primary.toArgb(), platformHsv)
@@ -254,7 +259,7 @@ fun AukTheme(
     val barColor = colorScheme.accentBarColor(darkTheme)
     val onBarColor = contentColorOnAccent(barColor)
     val barAccent = remember(settingsVersion) { prefs.barAccent() / PreferenceManager.BAR_ACCENT_MAX.toFloat() }
-    val glass = remember(settingsVersion) { prefs.getBoolean(PreferenceManager.KEY_GLASS_EFFECT, false) }
+    val glass = remember(settingsVersion) { prefs.hasGlassEffect() }
     val headerColor = lerp(colorScheme.background, barColor, barAccent)
     val onHeaderColor = when (barAccent) {
         0f -> colorScheme.onBackground

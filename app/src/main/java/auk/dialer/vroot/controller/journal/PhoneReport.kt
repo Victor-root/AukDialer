@@ -1,5 +1,8 @@
 package auk.dialer.vroot.controller.journal
 
+import auk.dialer.vroot.controller.util.currentState
+import auk.dialer.vroot.controller.util.simPlaces
+import auk.dialer.vroot.controller.util.mayBeExact
 import android.Manifest
 import android.app.ActivityManager
 import android.app.AlarmManager
@@ -35,9 +38,8 @@ internal object PhoneReport {
     private val Permissions = listOf(
         Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS, Manifest.permission.READ_CALL_LOG,
         Manifest.permission.WRITE_CALL_LOG, Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE,
-        Manifest.permission.ANSWER_PHONE_CALLS, Manifest.permission.RECORD_AUDIO, Manifest.permission.BLUETOOTH_CONNECT,
-        Manifest.permission.SEND_SMS
-    ) + if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Manifest.permission.ANSWER_PHONE_CALLS, Manifest.permission.RECORD_AUDIO, Manifest.permission.SEND_SMS
+    ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) listOf(Manifest.permission.BLUETOOTH_CONNECT) else emptyList()) + if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         listOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.READ_MEDIA_AUDIO)
     } else {
         listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
@@ -90,7 +92,7 @@ internal object PhoneReport {
             "full screen calls" to
                 (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()),
             "notifications" to notifications.areNotificationsEnabled(),
-            "exact alarms" to context.service<AlarmManager>().canScheduleExactAlarms(),
+            "exact alarms" to context.service<AlarmManager>().mayBeExact(),
             "volume buttons service" to VolumeButtonsService.isOn(context),
             "unrestricted in the background" to isUnrestrictedInBackground(context),
             "lock code" to context.service<KeyguardManager>().isDeviceSecure,
@@ -128,7 +130,9 @@ internal object PhoneReport {
         val volumes = listOf(AudioManager.STREAM_RING, AudioManager.STREAM_VOICE_CALL, AudioManager.STREAM_MUSIC)
             .joinToString { "${stream(it)} ${audio.getStreamVolume(it)}/${audio.getStreamMaxVolume(it)}" }
         val outputs = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map(::audioDevice).distinct().joinToString()
-        val voice = audio.availableCommunicationDevices.map(::audioDevice).distinct().joinToString()
+        val voice = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            audio.availableCommunicationDevices.map(::audioDevice).distinct().joinToString()
+        } else "not told"
         return "ringer ${ringer(audio.ringerMode)}, " +
             "Do Not Disturb ${doNotDisturb(context.service<NotificationManager>().currentInterruptionFilter)}, " +
             "volumes: $volumes, mode ${audioMode(audio.mode)}, outputs: $outputs, for calls: $voice"
@@ -154,11 +158,11 @@ internal object PhoneReport {
             val service = serviceState(line.serviceState?.state)
             "SIM ${sim.simSlotIndex + 1} ${if (sim.isEmbedded) "eSIM" else "card"}, $service, calls over network type ${line.voiceNetworkType}"
         }.ifEmpty { "none" }
-        return "$sims; ${telephony.activeModemCount} places, airplane mode ${onOff(isAirplaneModeOn(context))}"
+        return "$sims; ${telephony.simPlaces} places, airplane mode ${onOff(isAirplaneModeOn(context))}"
     }
 
     private fun calls(): String =
-        CallService.allCalls.value.joinToString { call: Call -> "${callName(call)} ${callState(call.details.state)}" }.ifEmpty { "none" }
+        CallService.allCalls.value.joinToString { call: Call -> "${callName(call)} ${callState(call.currentState)}" }.ifEmpty { "none" }
 
     private fun yes(yes: Boolean) = if (yes) "yes" else "no"
 }

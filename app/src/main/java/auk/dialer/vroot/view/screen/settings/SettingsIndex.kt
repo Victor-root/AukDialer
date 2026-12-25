@@ -57,7 +57,7 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
 }
 
 /** What has to be there for a setting to be shown at all. */
-enum class SettingRequirement { NotDefaultDialer, SimCards, SeveralSimCards }
+enum class SettingRequirement { NotDefaultDialer, SimCards, SeveralSimCards, Glass }
 
 /**
  * A setting as the search finds it: the row titled [title] on [page], or the [page] itself with
@@ -105,7 +105,7 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_interface_default_bottom_bar, R.string.settings_interface_default_bottom_bar_supporting, Icons.Outlined.SpaceDashboard, this))
             page(SettingsPage.NavigationBar, R.string.settings_bottom_nav_supporting, Icons.Outlined.SwapHoriz)
             add(SettingEntry(R.string.settings_interface_icon_only_bar, R.string.settings_interface_icon_only_bar_supporting, Icons.Outlined.ViewStream, SettingsPage.NavigationBar))
-            add(SettingEntry(R.string.settings_interface_glass_effect, R.string.settings_interface_glass_effect_supporting, Icons.Outlined.BlurOn, this))
+            add(SettingEntry(R.string.settings_interface_glass_effect, R.string.settings_interface_glass_effect_supporting, Icons.Outlined.BlurOn, this, requires = SettingRequirement.Glass))
             add(SettingEntry(R.string.settings_interface_merge_favorites, R.string.settings_interface_merge_favorites_supporting, Icons.Outlined.Star, this))
         }
 

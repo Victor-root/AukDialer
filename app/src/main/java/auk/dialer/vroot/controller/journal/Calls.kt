@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.journal
 
+import auk.dialer.vroot.controller.util.currentState
 import android.content.Context
 import android.telecom.Call
 import android.telecom.CallAudioState
@@ -26,7 +27,7 @@ fun callKind(context: Context, prefs: PreferenceManager, call: Call): String {
         details.hasProperty(Call.Details.PROPERTY_SELF_MANAGED) -> "call of another app"
         else -> SimBadges.forCall(context, prefs, details)?.let { "on SIM ${it.number}" } ?: "on the only SIM"
     }
-    return "${direction(details.callDirection)}, ${callState(details.state)}, $line, " +
+    return "${direction(details.callDirection)}, ${callState(call.currentState)}, $line, " +
         "number ${presentation(details.handlePresentation)}${if (details.handle == null) " but missing" else ""}, " +
         named(Call.Details.capabilitiesToString(details.callCapabilities)) + ", " +
         named(Call.Details.propertiesToString(details.callProperties))

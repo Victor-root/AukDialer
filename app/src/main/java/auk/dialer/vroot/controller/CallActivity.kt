@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.util.currentState
 import auk.dialer.vroot.controller.journal.contactKind
 import auk.dialer.vroot.controller.journal.callName
 import auk.dialer.vroot.controller.journal.Journal
@@ -82,7 +83,7 @@ class CallActivity : ComponentActivity() {
 
         CallBackgroundStore.attach(preferenceManager)
 
-        if (CallService.allCalls.value.none { it.details.state != Call.STATE_DISCONNECTED } &&
+        if (CallService.allCalls.value.none { it.currentState != Call.STATE_DISCONNECTED } &&
             CallService.currentCallSession.value == null
         ) {
             Journal.note { "call screen: opened with no call left, closes" }
@@ -193,7 +194,7 @@ class CallActivity : ComponentActivity() {
 
                     if (session == null) {
                         delay(1200)
-                        if (CallService.allCalls.value.none { it.details.state != Call.STATE_DISCONNECTED }) {
+                        if (CallService.allCalls.value.none { it.currentState != Call.STATE_DISCONNECTED }) {
                             dismissCallScreen()
                         }
                     }
@@ -225,9 +226,9 @@ class CallActivity : ComponentActivity() {
                                     rememberCallIdentity(targetCall, settingsState)
                                 }
                             val targetState = if (isDisplayed) {
-                                session?.state ?: targetCall.details.state
+                                session?.state ?: targetCall.currentState
                             } else {
-                                targetCall.details.state
+                                targetCall.currentState
                             }
                             val connectTime = if (isDisplayed) {
                                 displaySession.connectTimeMillis
@@ -381,7 +382,7 @@ class CallActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (!isFinishingCall && CallService.allCalls.value.any { it.details.state != Call.STATE_DISCONNECTED }) {
+        if (!isFinishingCall && CallService.allCalls.value.any { it.currentState != Call.STATE_DISCONNECTED }) {
             turnScreenOnAndShowWhileLocked()
         }
     }
@@ -390,7 +391,7 @@ class CallActivity : ComponentActivity() {
         if (isFinishingCall) return
         isFinishingCall = true
 
-        if (CallService.allCalls.value.any { it.details.state != Call.STATE_DISCONNECTED }) {
+        if (CallService.allCalls.value.any { it.currentState != Call.STATE_DISCONNECTED }) {
             isFinishingCall = false
             return
         }

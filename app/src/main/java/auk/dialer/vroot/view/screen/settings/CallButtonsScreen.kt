@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.screen.settings
 
+import androidx.core.view.HapticFeedbackConstantsCompat
+import androidx.core.view.ViewCompat
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.view.HapticFeedbackConstants
@@ -237,7 +239,7 @@ private fun CallButtonsPreview(
         }
         dragOffset -= target.value.topLeft - from.topLeft
         cells[button] = target.value
-        view.performHapticFeedback(HapticFeedbackConstants.SEGMENT_FREQUENT_TICK)
+        ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.SEGMENT_FREQUENT_TICK)
         currentOnOrderChange(reordered)
     }
 

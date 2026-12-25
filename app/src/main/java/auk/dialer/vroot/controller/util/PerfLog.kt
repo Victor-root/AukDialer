@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
@@ -35,11 +36,13 @@ object PerfLog {
         if (!BuildConfig.DEBUG_TOOLS) return
         val handler = Handler(HandlerThread("AukPerfFrames").apply { start() }.looper)
         val stutters = Stutters(handler)
+        @Suppress("DEPRECATION")
+        val frameMs = 1000.0 / window.windowManager.defaultDisplay.refreshRate
         window.addOnFrameMetricsAvailableListener({ _, metrics, _ ->
             fun ms(id: Int) = metrics.getMetric(id) / 1_000_000.0
             val total = ms(FrameMetrics.TOTAL_DURATION)
             // The deadline the system gave the frame, which follows the screen's refresh rate.
-            val deadline = ms(FrameMetrics.DEADLINE)
+            val deadline = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ms(FrameMetrics.DEADLINE) else frameMs
             if (total > deadline + 1) {
                 stutters.add(screen, total.toInt())
                 d(
@@ -52,7 +55,7 @@ object PerfLog {
                         ms(FrameMetrics.LAYOUT_MEASURE_DURATION),
                         ms(FrameMetrics.DRAW_DURATION),
                         ms(FrameMetrics.SYNC_DURATION),
-                        ms(FrameMetrics.GPU_DURATION),
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ms(FrameMetrics.GPU_DURATION) else 0.0,
                         ms(FrameMetrics.UNKNOWN_DELAY_DURATION)
                     )
                 )

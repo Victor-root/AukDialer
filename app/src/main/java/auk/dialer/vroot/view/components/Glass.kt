@@ -112,7 +112,7 @@ private val MaxRefractionAmount = 24.dp
 fun rememberGlassEnabled(): Boolean {
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
-    return remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_GLASS_EFFECT, false) }
+    return remember(settingsState) { prefs.hasGlassEffect() }
 }
 
 /**

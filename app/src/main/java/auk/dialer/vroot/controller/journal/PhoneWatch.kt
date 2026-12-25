@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller.journal
 
+import androidx.annotation.RequiresApi
+import android.os.Build
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
@@ -48,7 +50,7 @@ internal object PhoneWatch {
         app = application
         Journal.note { "=== app process started, ${BuildConfig.VERSION_NAME} ===" }
         handler.post {
-            noteEarlierEnds()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) noteEarlierEnds()
             noteState()
         }
         app.registerActivityLifecycleCallbacks(Activities)
@@ -230,6 +232,7 @@ internal object PhoneWatch {
     private fun watchSound() {
         val audio = service<AudioManager>()
         audio.registerAudioDeviceCallback(AudioDevices, handler)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         audio.addOnModeChangedListener(handler::post) { mode -> Journal.note { "audio: mode now ${audioMode(mode)}" } }
         audio.addOnCommunicationDeviceChangedListener(handler::post) { device ->
             Journal.note { "audio: voice now through ${device?.let(::audioDevice) ?: "nothing"}" }
@@ -237,15 +240,19 @@ internal object PhoneWatch {
     }
 
     private fun watchNetwork() {
-        val telephony = service<TelephonyManager>()
         runCatching {
-            telephony.registerTelephonyCallback(handler::post, Network)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) service<TelephonyManager>().registerTelephonyCallback(handler::post, Network)
         }.noted { "phone: watching the network" }
-        runCatching {
-            service<SubscriptionManager>().addOnSubscriptionsChangedListener(handler::post, Sims)
-        }.noted { "phone: watching the SIMs" }
+        // The listener is called on the thread it is made on.
+        handler.post {
+            runCatching {
+                @Suppress("DEPRECATION")
+                service<SubscriptionManager>().addOnSubscriptionsChangedListener(Sims)
+            }.noted { "phone: watching the SIMs" }
+        }
     }
 
+    @RequiresApi(Build.VERSION_CODES.S)
     private object Network : TelephonyCallback(), TelephonyCallback.ServiceStateListener {
         private var last = -1
 
@@ -277,6 +284,7 @@ internal object PhoneWatch {
     }
 
     /** Why the app's process last ended, which the phone tells only the next one. */
+    @RequiresApi(Build.VERSION_CODES.R)
     private fun noteEarlierEnds() {
         val seen = app.createDeviceProtectedStorageContext().getSharedPreferences("journal", Context.MODE_PRIVATE)
         val seenUntil = seen.getLong(SEEN_UNTIL, 0L)
@@ -293,6 +301,7 @@ internal object PhoneWatch {
     }
 
     /** Where the main thread stood when the phone found the app stuck. */
+    @RequiresApi(Build.VERSION_CODES.R)
     private fun mainThreadOf(end: ApplicationExitInfo): String? = try {
         end.traceInputStream?.bufferedReader()?.useLines { lines ->
             lines.dropWhile { !it.startsWith("\"main\"") }.takeWhile(String::isNotBlank)

@@ -6,20 +6,16 @@ import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.graphics.Insets
 import android.graphics.Rect
-import android.hardware.display.DisplayManager
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.telecom.Call
-import android.view.Display
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.ViewConfiguration
-import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
@@ -73,30 +69,17 @@ class CallBubble(
     }
 
     /** Whether a call coming in now is to ring in the bubble: the call screen would break into an app that fills the screen. */
-    fun takesIncomingCall(): Boolean {
+    suspend fun takesIncomingCall(): Boolean {
         val reason = when {
             !isOn() -> "it is off, or not allowed over other apps"
             !context.getSystemService(PowerManager::class.java).isInteractive -> "the phone sleeps"
             context.getSystemService(KeyguardManager::class.java).isKeyguardLocked -> "the phone is locked"
-            !anAppFillsTheScreen() -> "no app fills the screen"
+            !OverlayScreen(context).isFilled() -> "no app fills the screen"
             else -> return true
         }
         Journal.note { "bubble: does not take the ringing call, $reason" }
         return false
     }
-
-    private fun anAppFillsTheScreen(): Boolean {
-        val insets = overlayContext().getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets
-        // Android brings the status bar back over a full screen app while a call is under way, but
-        // not the navigation bar, which some phones do not have at all.
-        val navigationBar = WindowInsets.Type.navigationBars()
-        return !insets.isVisible(WindowInsets.Type.statusBars()) ||
-            (!insets.isVisible(navigationBar) && insets.getInsetsIgnoringVisibility(navigationBar) != Insets.NONE)
-    }
-
-    private fun overlayContext(): Context = context
-        .createDisplayContext(context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY))
-        .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
 
     /** Follows the calls from now on. Called as each series of calls begins, and harmless again. */
     fun watch() {
@@ -126,8 +109,8 @@ class CallBubble(
     /** The bubble on screen, from its first appearance until it has shrunk away. */
     private inner class Bubble : ComponentCallbacks {
         val visible = MutableTransitionState(false)
-        private val windowContext = overlayContext()
-        private val windowManager = windowContext.getSystemService(WindowManager::class.java)
+        private val screen = OverlayScreen(context)
+        private val windowContext = screen.windowContext
         private var session by mutableStateOf(CallService.currentCallSession.value)
         private val position = Animatable(Offset.Zero, Offset.VectorConverter)
         private var moving: Job? = null
@@ -178,15 +161,13 @@ class CallBubble(
 
         /** Where the bubble's top left corner may be, clear of the system bars and the camera. */
         private fun area(): Rect {
-            val metrics = windowManager.currentWindowMetrics
-            val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
-                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
-            )
+            val bounds = screen.bounds
+            val insets = screen.insets
             return Rect(
                 insets.left,
                 insets.top,
-                metrics.bounds.width() - insets.right - window.params.width,
-                metrics.bounds.height() - insets.bottom - window.params.height
+                bounds.width() - insets.right - window.params.width,
+                bounds.height() - insets.bottom - window.params.height
             )
         }
 
@@ -301,7 +282,7 @@ class CallBubble(
         private inner class Panel(unasked: Boolean = false) {
             private val touchableAt = if (unasked) SystemClock.uptimeMillis() + UNASKED_TOUCH_DELAY_MS else 0L
             val visible = MutableTransitionState(false).apply { targetState = true }
-            private val bounds = windowManager.currentWindowMetrics.bounds
+            private val bounds = screen.bounds
             private val anchor = this@Bubble.window.params
             private val onRight = anchor.x + anchor.width / 2 > bounds.width() / 2
             private val window: OverlayWindow = OverlayWindow(windowContext, ::onTouch) {

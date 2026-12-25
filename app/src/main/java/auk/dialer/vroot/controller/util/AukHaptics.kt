@@ -5,7 +5,6 @@ import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.os.VibratorManager
 
 /**
  * The vibrations the app's own settings turn on. They go to the vibrator directly: the feedback
@@ -42,8 +41,7 @@ object AukHaptics {
     /** Plays [vibration] at [intensity], in percent of its full strength. */
     fun play(context: Context, vibration: Vibration, intensity: Int) {
         val effect = vibration.effect
-        val vibrator = (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)
-            ?.defaultVibrator ?: return
+        val vibrator = context.vibrator
         if (!vibrator.hasVibrator()) return
         val vibration = vibrationFor(vibrator, effect, intensity.coerceIn(1, FULL_INTENSITY) / 100f)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -60,7 +58,7 @@ object AukHaptics {
      */
     private fun vibrationFor(vibrator: Vibrator, effect: Effect, scale: Float): VibrationEffect = when {
         scale >= 1f -> VibrationEffect.createPredefined(effect.predefined)
-        vibrator.areAllPrimitivesSupported(effect.primitive) ->
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && vibrator.areAllPrimitivesSupported(effect.primitive) ->
             VibrationEffect.startComposition().apply {
                 repeat(effect.repeats) { index ->
                     addPrimitive(effect.primitive, scale, if (index == 0) 0 else DOUBLE_GAP_MS)

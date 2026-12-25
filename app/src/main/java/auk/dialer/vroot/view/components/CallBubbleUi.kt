@@ -1,5 +1,8 @@
 package auk.dialer.vroot.view.components
 
+import androidx.core.view.HapticFeedbackConstantsCompat
+import androidx.core.view.ViewCompat
+import auk.dialer.vroot.controller.util.decline
 import auk.dialer.vroot.controller.journal.noted
 import android.telecom.Call
 import android.telecom.CallAudioState
@@ -356,10 +359,10 @@ private fun RingingButtons(call: Call, onOpenCall: () -> Unit, onClose: () -> Un
         label = stringResource(R.string.action_decline),
         container = MaterialTheme.callColors.decline,
         content = MaterialTheme.callColors.onDecline,
-        haptic = HapticFeedbackConstants.REJECT,
+        haptic = HapticFeedbackConstantsCompat.REJECT,
         onClick = {
             onClose()
-            runCatching { call.reject(Call.REJECT_REASON_DECLINED) }.noted { "bubble" }
+            runCatching { call.decline() }.noted { "bubble" }
         }
     )
     if (hiddenCallerLabel(context, call.details) == null) {
@@ -379,7 +382,7 @@ private fun RingingButtons(call: Call, onOpenCall: () -> Unit, onClose: () -> Un
         label = stringResource(R.string.action_answer),
         container = MaterialTheme.callColors.answer,
         content = MaterialTheme.callColors.onAnswer,
-        haptic = HapticFeedbackConstants.CONFIRM,
+        haptic = HapticFeedbackConstantsCompat.CONFIRM,
         onClick = {
             onClose()
             CallService.answerRingingCall(endActive = false)
@@ -417,7 +420,7 @@ private fun CallButtons(call: Call, onOpenCall: () -> Unit) {
         label = stringResource(R.string.action_end_call),
         container = MaterialTheme.callColors.decline,
         content = MaterialTheme.callColors.onDecline,
-        haptic = HapticFeedbackConstants.REJECT,
+        haptic = HapticFeedbackConstantsCompat.REJECT,
         onClick = {
             runCatching { call.disconnect() }.noted { "bubble" }
         }
@@ -451,7 +454,7 @@ private fun PanelButton(
 
     Surface(
         onClick = {
-            view.performHapticFeedback(haptic)
+            ViewCompat.performHapticFeedback(view, haptic)
             onClick()
         },
         modifier = Modifier

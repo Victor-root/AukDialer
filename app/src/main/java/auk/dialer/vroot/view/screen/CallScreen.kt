@@ -1,5 +1,9 @@
 package auk.dialer.vroot.view.screen
 
+import androidx.core.view.HapticFeedbackConstantsCompat
+import androidx.core.view.ViewCompat
+import auk.dialer.vroot.controller.util.decline
+import auk.dialer.vroot.controller.util.currentState
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.journal.callName
@@ -310,7 +314,7 @@ fun ExpressiveCallScreen(
 
                 // The other call is not always the one on hold: while a second call rings, the first
                 // is still under way. Only a held call can be swapped back in.
-                val ocState = oc.details.state
+                val ocState = oc.currentState
                 val ocIsHeld = ocState == Call.STATE_HOLDING
                 val canSwap = ocIsHeld && callState != Call.STATE_RINGING
                 val swapToOtherCall: () -> Unit = {
@@ -318,7 +322,7 @@ fun ExpressiveCallScreen(
                     Journal.note { "call screen: swaps to ${callName(oc)}" }
                     try {
                         CallService.setPreferredCall(oc)
-                        if (call.details.state != Call.STATE_HOLDING) {
+                        if (call.currentState != Call.STATE_HOLDING) {
                             call.hold()
                         }
                         oc.unhold()
@@ -660,8 +664,8 @@ fun ExpressiveCallScreen(
         val onDeclineCallAction = {
             Journal.note { "call screen: declines ${callName(call)}" }
             try {
-                if (call.details.state == Call.STATE_RINGING) {
-                    call.reject(Call.REJECT_REASON_DECLINED)
+                if (call.currentState == Call.STATE_RINGING) {
+                    call.decline()
                 } else {
                     call.disconnect()
                 }
@@ -689,7 +693,7 @@ fun ExpressiveCallScreen(
                         CallService.answerRingingCall(endActive = true)
                     },
                     onDecline = {
-                        view.performHapticFeedback(HapticFeedbackConstants.REJECT)
+                        ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.REJECT)
                         onDeclineCallAction()
                     }
                 )
@@ -1180,11 +1184,11 @@ fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                             coroutineScope.launch {
                                 when {
                                     offsetX.value > triggerThreshold -> {
-                                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                        ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.CONFIRM)
                                         onAnswer()
                                     }
                                     offsetX.value < -triggerThreshold -> {
-                                        view.performHapticFeedback(HapticFeedbackConstants.REJECT)
+                                        ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.REJECT)
                                         onDecline()
                                     }
                                     else -> offsetX.animateTo(0f, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium))
@@ -1348,11 +1352,11 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                                 coroutineScope.launch {
                                     when {
                                         offsetY.value < -triggerThreshold -> {
-                                            view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                            ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.CONFIRM)
                                             onAnswer()
                                         }
                                         offsetY.value > triggerThreshold -> {
-                                            view.performHapticFeedback(HapticFeedbackConstants.REJECT)
+                                            ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.REJECT)
                                             onDecline()
                                         }
                                         else -> offsetY.animateTo(0f, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium))
@@ -1529,7 +1533,7 @@ fun IPhoneSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit, onMessage: 
                             onDragEnd = {
                                 coroutineScope.launch {
                                     if (offsetX.value > maxDrag * 0.85f) {
-                                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                        ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.CONFIRM)
                                         onAnswer()
                                     } else {
                                         offsetX.animateTo(0f, spring(dampingRatio = 0.8f))

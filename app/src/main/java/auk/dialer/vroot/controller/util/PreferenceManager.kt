@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import android.os.Build
 import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -76,11 +77,13 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
     fun barAccent(): Int {
         val default = when {
             getBoolean(KEY_PLAIN_BARS, false) -> 0
-            getBoolean(KEY_GLASS_EFFECT, false) -> 0
+            hasGlassEffect() -> 0
             else -> BAR_ACCENT_MAX
         }
         return getInt(KEY_BAR_ACCENT, default).coerceIn(0, BAR_ACCENT_MAX)
     }
+
+    fun hasGlassEffect(): Boolean = isGlassPossible && getBoolean(KEY_GLASS_EFFECT, false)
 
     /**
      * Turns the glass effect on with neutral bars, which the colour can then be raised from, and off
@@ -312,6 +315,9 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_SHOW_PICTURE = "show_picture"
         const val KEY_ICON_ONLY_NAV = "icon_only_nav"
         const val KEY_GLASS_EFFECT = "glass_effect"
+
+        /** Android blurs what is behind an element from 12 on only. */
+        val isGlassPossible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         const val KEY_FLIP_BOTTOM_NAV = "flip_bottom_nav"
         const val KEY_DEFAULT_BOTTOM_NAV = "default_bottom_nav"
         const val KEY_DTMF_TONE = "dtmf_tone"

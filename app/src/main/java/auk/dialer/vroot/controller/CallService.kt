@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.controller.util.decline
+import auk.dialer.vroot.controller.util.currentState
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.util.PrivacyMask
 import auk.dialer.vroot.controller.util.NumberTagStore
@@ -254,17 +256,17 @@ class CallService : InCallService() {
 
         fun answerRingingCall(endActive: Boolean) {
             val calls = instance?.getCalls() ?: return
-            val ringing = calls.find { it.details.state == Call.STATE_RINGING }
+            val ringing = calls.find { it.currentState == Call.STATE_RINGING }
             if (ringing == null) {
                 Journal.note { "app: nothing to answer, no call rings" }
                 return
             }
-            val others = calls.filter { it != ringing && it.details.state != Call.STATE_DISCONNECTED }
+            val others = calls.filter { it != ringing && it.currentState != Call.STATE_DISCONNECTED }
 
             others.forEach { other ->
                 try {
                     Journal.note { "app: ${if (endActive) "ends" else "puts on hold"} ${callName(other)} to answer another" }
-                    if (endActive) other.disconnect() else if (other.details.state == Call.STATE_ACTIVE) other.hold()
+                    if (endActive) other.disconnect() else if (other.currentState == Call.STATE_ACTIVE) other.hold()
                 } catch (e: Exception) {
                     Journal.failed(e) { "app: making room for another call" }
                 }
@@ -286,8 +288,8 @@ class CallService : InCallService() {
             }
             Journal.note { "app: declines or hangs up ${callName(call)} from the notification" }
             try {
-                if (call.details.state == Call.STATE_RINGING) {
-                    call.reject(Call.REJECT_REASON_DECLINED)
+                if (call.currentState == Call.STATE_RINGING) {
+                    call.decline()
                 } else {
                     call.disconnect()
                 }
@@ -372,7 +374,7 @@ class CallService : InCallService() {
                 val cause = call.details.disconnectCause
                 handleDisconnect(call, cause)
 
-                val remaining = getCalls()?.filter { it.details.state != Call.STATE_DISCONNECTED } ?: emptyList()
+                val remaining = getCalls()?.filter { it.currentState != Call.STATE_DISCONNECTED } ?: emptyList()
                 if (remaining.isEmpty()) {
                     removeForeground()
                     cancelNotification()
@@ -430,7 +432,7 @@ class CallService : InCallService() {
         if (call.details.connectTimeMillis != 0L) _connectedCallEnded.tryEmit(Unit)
 
         // Also cancels a recording still starting: it would otherwise carry on after the call.
-        if (getCalls()?.none { it != call && it.details.state == Call.STATE_ACTIVE } != false) {
+        if (getCalls()?.none { it != call && it.currentState == Call.STATE_ACTIVE } != false) {
             CallRecorder.stop()
         }
 
@@ -520,7 +522,7 @@ class CallService : InCallService() {
             if (contact == null) return@launch
             val ringtone = contact.customRingtone
             val ringsItself = ringtone == "" || (contact.id.startsWith("p") && !ringtone.isNullOrEmpty())
-            if (!ringsItself || call.details.state != Call.STATE_RINGING) {
+            if (!ringsItself || call.currentState != Call.STATE_RINGING) {
                 Journal.note { "ringing: left to the phone" }
                 return@launch
             }
@@ -536,7 +538,7 @@ class CallService : InCallService() {
             val contact = withContext(Dispatchers.IO) {
                 number.takeIf { it.isNotEmpty() }?.let { runCatching { contactsRepository.getContactByNumber(it) }.noted { "call notification" }.getOrNull() }
             }
-            if (call.details.state != Call.STATE_RINGING) return@launch
+            if (call.currentState != Call.STATE_RINGING) return@launch
             contactRingerCall = call
             contactRinger.start(contact?.customRingtone ?: Settings.System.DEFAULT_RINGTONE_URI.toString())
         }
@@ -549,7 +551,7 @@ class CallService : InCallService() {
 
     // Listens for the flip only while a call rings and the option is on.
     private fun updateFlipToSilence(calls: List<Call>) {
-        val ringing = calls.any { it.details.state == Call.STATE_RINGING }
+        val ringing = calls.any { it.currentState == Call.STATE_RINGING }
         if (ringing && preferenceManager.getBoolean(PreferenceManager.KEY_FLIP_TO_SILENCE, false)) {
             flipToSilence.start()
         } else {
@@ -559,7 +561,7 @@ class CallService : InCallService() {
 
     // Listens to the proximity sensor only while a call is live and the option is on.
     private fun updateProximityRouteSwitcher(calls: List<Call>) {
-        val live = calls.any { it.details.state == Call.STATE_ACTIVE || it.details.state == Call.STATE_DIALING }
+        val live = calls.any { it.currentState == Call.STATE_ACTIVE || it.currentState == Call.STATE_DIALING }
         if (live && preferenceManager.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, false)) {
             proximityRouteSwitcher.start()
         } else {
@@ -599,7 +601,7 @@ class CallService : InCallService() {
     // Android's block list stops a blocked call before it gets here; one that still arrives is
     // turned down the same way, and told about like those.
     private fun handleBlockedCall(call: Call, number: String) {
-        call.reject(Call.REJECT_REASON_DECLINED)
+        call.decline()
         if (preferenceManager.getBoolean(PreferenceManager.KEY_BLOCK_NOTIFICATION, true)) {
             BlockedCallNotifier.notify(this, number, call.details.handlePresentation, PrivacyMask.of(this, preferenceManager))
         }
@@ -643,7 +645,7 @@ class CallService : InCallService() {
         updateProximityRouteSwitcher(calls)
 
         calls.forEach { c ->
-            if (c.details.state == Call.STATE_ACTIVE) {
+            if (c.currentState == Call.STATE_ACTIVE) {
                 val detailsTime = c.details.connectTimeMillis
                 if (detailsTime > 0) {
                     callStartTimes[c] = detailsTime
@@ -655,26 +657,26 @@ class CallService : InCallService() {
         callStartTimes.keys.retainAll(calls.toSet())
 
         val preferred = _preferredCall.value
-        if (preferred != null && (preferred !in calls || preferred.details.state == Call.STATE_DISCONNECTED)) {
+        if (preferred != null && (preferred !in calls || preferred.currentState == Call.STATE_DISCONNECTED)) {
             _preferredCall.value = null
         }
 
-        val activePreferred = if (preferred != null && preferred.details.state != Call.STATE_DISCONNECTED && preferred.details.state != Call.STATE_HOLDING) preferred else null
+        val activePreferred = if (preferred != null && preferred.currentState != Call.STATE_DISCONNECTED && preferred.currentState != Call.STATE_HOLDING) preferred else null
 
-        val priorityCall = calls.find { it.details.state == Call.STATE_RINGING }
+        val priorityCall = calls.find { it.currentState == Call.STATE_RINGING }
             ?: activePreferred
-            ?: calls.find { it.details.state == Call.STATE_DIALING || it.details.state == Call.STATE_CONNECTING }
-            ?: calls.find { it.details.state == Call.STATE_ACTIVE }
+            ?: calls.find { it.currentState == Call.STATE_DIALING || it.currentState == Call.STATE_CONNECTING }
+            ?: calls.find { it.currentState == Call.STATE_ACTIVE }
             ?: calls.find { it == preferred }
-            ?: calls.find { it.details.state == Call.STATE_HOLDING }
-            ?: calls.firstOrNull { it.details.state != Call.STATE_DISCONNECTED }
+            ?: calls.find { it.currentState == Call.STATE_HOLDING }
+            ?: calls.firstOrNull { it.currentState != Call.STATE_DISCONNECTED }
 
         if (priorityCall != null && priorityCall != _currentCallSession.value?.call) {
             Journal.note { "call screen: about ${callName(priorityCall)}, of ${calls.size}" }
         }
         if (priorityCall != null) {
             val connectTime = callStartTimes[priorityCall] ?: 0L
-            _currentCallSession.value = CallSession(priorityCall, priorityCall.details.state, connectTimeMillis = connectTime)
+            _currentCallSession.value = CallSession(priorityCall, priorityCall.currentState, connectTimeMillis = connectTime)
         } else {
             _currentCallSession.value = null
         }
@@ -712,28 +714,38 @@ class CallService : InCallService() {
         // A ringing call is incoming even when Telecom hands it over with no direction, as it does for
         // a call it learns of without the usual notice (seen right after airplane mode was left).
         val isIncoming = call.details.callDirection == Call.Details.DIRECTION_INCOMING ||
-            call.details.state == Call.STATE_RINGING
+            call.currentState == Call.STATE_RINGING
         if (isIncoming && !isFakeCall && isNumberBlocked(number)) {
             Journal.note { "${callName(call)}: from a blocked number, declined" }
             handleBlockedCall(call, number)
             return
         }
 
-        if (isIncoming && call.details.state == Call.STATE_RINGING && (getCalls()?.size ?: 1) == 1) {
+        if (isIncoming && call.currentState == Call.STATE_RINGING && (getCalls()?.size ?: 1) == 1) {
             if (isFakeCall) ringForFakeCall(call, number) else ringForContact(call, number)
-        } else if (call.details.state == Call.STATE_RINGING) {
+        } else if (call.currentState == Call.STATE_RINGING) {
             Journal.note { "ringing: left to the phone, another call is there" }
         }
 
         updateCallState()
-        if (call.details.state == Call.STATE_RINGING && !isActivityVisible.value && callBubble.takesIncomingCall()) {
-            Journal.note { "${callName(call)}: an app fills the screen, rings in the bubble" }
-            _ringingInBubble.value = call
-            _callScreenLeft.value = true
-            updateNotification(call)
-        } else {
+        if (call.currentState != Call.STATE_RINGING || isActivityVisible.value) {
             openCallScreen(call)
-            if (call.details.state == Call.STATE_RINGING) wakeScreenIfAsleep(call)
+            if (call.currentState == Call.STATE_RINGING) wakeScreenIfAsleep(call)
+            return
+        }
+        // At once, but on Android 10, which takes a moment to tell whether an app fills the screen.
+        serviceScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val inBubble = callBubble.takesIncomingCall()
+            if (call.currentState == Call.STATE_DISCONNECTED) return@launch
+            if (inBubble) {
+                Journal.note { "${callName(call)}: an app fills the screen, rings in the bubble" }
+                _ringingInBubble.value = call
+                _callScreenLeft.value = true
+                updateNotification(call)
+            } else {
+                openCallScreen(call)
+                wakeScreenIfAsleep(call)
+            }
         }
     }
 
@@ -746,7 +758,7 @@ class CallService : InCallService() {
         if (power.isInteractive) return
         serviceScope.launch {
             delay(SCREEN_WAKE_CHECK_MS)
-            if (power.isInteractive || call.details.state != Call.STATE_RINGING) return@launch
+            if (power.isInteractive || call.currentState != Call.STATE_RINGING) return@launch
             Journal.note { "call screen: the phone is still asleep, waking it" }
             // The flag for an activity to do it, FLAG_TURN_SCREEN_ON, is the very one left unheeded.
             @Suppress("DEPRECATION")
@@ -889,7 +901,7 @@ class CallService : InCallService() {
 
         val simLabel = simLabelFor(call)
         
-        val isRinging = call.details.state == Call.STATE_RINGING
+        val isRinging = call.currentState == Call.STATE_RINGING
         val fullScreenIntent = Intent().setComponent(callScreenComponent).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }

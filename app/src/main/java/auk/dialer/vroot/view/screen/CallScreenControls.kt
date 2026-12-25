@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.screen
 
+import androidx.core.view.HapticFeedbackConstantsCompat
+import androidx.core.view.ViewCompat
 import androidx.compose.ui.zIndex
 import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.RowScope
@@ -204,7 +206,7 @@ private fun EndCallButton(compact: Boolean, onEndCall: () -> Unit) {
 
     Surface(
         onClick = {
-            view.performHapticFeedback(HapticFeedbackConstants.REJECT)
+            ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.REJECT)
             onEndCall()
         },
         modifier = Modifier

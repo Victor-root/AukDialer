@@ -162,7 +162,7 @@ fun CallRecordingSettingsScreen(
                     AukSelectListItem(
                         headline = stringResource(R.string.settings_call_recording_location),
                         supporting = when (location) {
-                            RecordingLocation.Recordings -> stringResource(R.string.settings_call_recording_location_recordings_supporting)
+                            RecordingLocation.Recordings -> stringResource(R.string.settings_call_recording_location_recordings_supporting, RecordingStorage.sharedFolder)
                             RecordingLocation.Private -> stringResource(R.string.settings_call_recording_location_private_supporting)
                             RecordingLocation.Custom -> customFolder?.let {
                                 stringResource(R.string.settings_call_recording_location_custom_supporting, folderName(it))
@@ -170,7 +170,7 @@ fun CallRecordingSettingsScreen(
                         },
                         leadingIcon = Icons.Outlined.Folder,
                         options = listOf(
-                            stringResource(R.string.settings_call_recording_location_recordings) to RecordingLocation.Recordings.value,
+                            stringResource(R.string.settings_call_recording_location_recordings, RecordingStorage.sharedFolder) to RecordingLocation.Recordings.value,
                             stringResource(R.string.settings_call_recording_location_private) to RecordingLocation.Private.value,
                             stringResource(R.string.settings_call_recording_location_custom) to RecordingLocation.Custom.value
                         ),

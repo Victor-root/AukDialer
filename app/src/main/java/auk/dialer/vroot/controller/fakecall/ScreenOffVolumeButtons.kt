@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.fakecall
 
+import android.os.Build
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -41,19 +42,20 @@ class ScreenOffVolumeButtons(
     private val playback = object : AudioManager.AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) = update()
     }
-    private val mode = AudioManager.OnModeChangedListener { update() }
+    // Before Android 12 nothing tells of the mode alone: a call then shows by its ringing or the screen.
+    private val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) AudioManager.OnModeChangedListener { update() } else null
 
     fun start() {
         context.registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) })
         audio.registerAudioPlaybackCallback(playback, handler)
-        audio.addOnModeChangedListener(context.mainExecutor, mode)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && mode != null) audio.addOnModeChangedListener(context.mainExecutor, mode)
         update()
     }
 
     fun stop() {
         context.unregisterReceiver(screen)
         audio.unregisterAudioPlaybackCallback(playback)
-        audio.removeOnModeChangedListener(mode)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && mode != null) audio.removeOnModeChangedListener(mode)
         close()
     }
 
