@@ -15,6 +15,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.view.Display
 import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.journal.displayState
 
 /**
  * Hears the volume buttons while the screen is off, as in a pocket: Android then hides them from
@@ -85,6 +86,7 @@ class ScreenOffVolumeButtons(
 
     /** [direction] is that of the button going down, and 0 for one let go. */
     private fun heard(direction: Int) {
+        Journal.note { "volume buttons: Android offers one, direction $direction, screen ${displayState(display.state)}" }
         // On an always-on display the service sees them too.
         if (display.state != Display.STATE_OFF) return
         // The phone would go back to sleep before the end of the gesture.
