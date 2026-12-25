@@ -326,6 +326,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_T9_DIALING = "t9_dialing"
         const val KEY_PROXIMITY_SENSOR = "proximity_sensor"
         const val KEY_PROXIMITY_SPEAKER_SWITCH = "proximity_speaker_switch"
+        const val KEY_PROXIMITY_SPEAKER_FIRST = "proximity_speaker_first"
         const val KEY_INCOMING_CALL_POPUP = "incoming_call_popup"
         const val KEY_AUTO_REDIAL_BUSY = "auto_redial_busy"
         const val KEY_REDIAL_ATTEMPTS = "redial_attempts"

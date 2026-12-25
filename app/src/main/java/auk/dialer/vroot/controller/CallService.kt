@@ -108,7 +108,11 @@ class CallService : InCallService() {
     private val proximityRouteSwitcher by lazy {
         ProximityRouteSwitcher(
             this,
-            audioState = { _audioState.value },
+            // Not the shared state, which holds the previous call's until Telecom tells about this one.
+            audioState = {
+                @Suppress("DEPRECATION")
+                callAudioState
+            },
             setRoute = { setAudioRoute(it) }
         )
     }
@@ -563,10 +567,11 @@ class CallService : InCallService() {
     private fun updateProximityRouteSwitcher(calls: List<Call>) {
         val live = calls.any { it.currentState == Call.STATE_ACTIVE || it.currentState == Call.STATE_DIALING }
         if (live && preferenceManager.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, false)) {
-            proximityRouteSwitcher.start()
+            proximityRouteSwitcher.start(speakerFirst = preferenceManager.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_FIRST, false))
         } else {
             proximityRouteSwitcher.stop()
         }
+        if (calls.isEmpty()) proximityRouteSwitcher.onCallsEnded()
     }
 
     // Same as a volume key press: Telecom stops its ringer, and the app's own ringer follows.
@@ -840,6 +845,7 @@ class CallService : InCallService() {
         super.onCallAudioStateChanged(audioState)
         Journal.note { "audio: ${audioState(audioState)}" }
         _audioState.value = audioState
+        proximityRouteSwitcher.onAudioStateChange()
         _currentCallSession.value?.call?.let { updateNotification(it) }
     }
 

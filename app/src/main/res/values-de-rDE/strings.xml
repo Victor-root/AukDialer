@@ -451,6 +451,8 @@
     <string name="settings_call_proximity_sensor_supporting">Bildschirm bei Anrufen ausschalten, wenn das Telefon am Ohr ist</string>
     <string name="settings_call_proximity_speaker_switch">Am Ohr auf Hörmuschel umschalten</string>
     <string name="settings_call_proximity_speaker_switch_supporting">Bei Lautsprecherbetrieb wird der Anruf beim Anlegen des Telefons ans Ohr auf die Hörmuschel umgeschaltet, und beim Entfernen wieder auf den Lautsprecher</string>
+    <string name="settings_call_proximity_speaker_first">Anrufe mit Lautsprecher beginnen</string>
+    <string name="settings_call_proximity_speaker_first_supporting">Außer wenn das Telefon bereits am Ohr ist: Der Lautsprecher muss nicht erst eingeschaltet werden</string>
     <string name="settings_call_incoming_ui">Bildschirm bei eingehendem Anruf</string>
     <string name="settings_call_incoming_ui_supporting">Auswahl der Annahmeform bei Anrufen</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Horizontales Wischen</string>

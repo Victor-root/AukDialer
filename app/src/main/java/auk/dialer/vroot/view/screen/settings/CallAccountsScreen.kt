@@ -54,6 +54,7 @@ import auk.dialer.vroot.controller.util.CallBackgroundStore
 import android.content.Intent
 import android.telecom.TelecomManager
 import androidx.compose.material.icons.automirrored.outlined.PhoneCallback
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 
 import auk.dialer.vroot.controller.util.makeCall
 import com.ramcosta.composedestinations.generated.destinations.SpeedDialScreenDestination
@@ -85,6 +86,7 @@ fun CallAccountsScreen(
     var t9Dialing by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_T9_DIALING, true)) }
     var proximitySensor by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SENSOR, true)) }
     var proximitySpeakerSwitch by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, false)) }
+    var proximitySpeakerFirst by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_FIRST, false)) }
     var callBackgroundStyle by remember(settingsState) {
         mutableStateOf(prefs.getInt(PreferenceManager.KEY_CALL_BACKGROUND_STYLE, PreferenceManager.CALL_BACKGROUND_ANIMATED))
     }
@@ -263,6 +265,19 @@ fun CallAccountsScreen(
                             prefs.setBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, it)
                         }
                     )
+                    if (proximitySpeakerSwitch) {
+                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        AukSwitchListItem(
+                            headline = stringResource(R.string.settings_call_proximity_speaker_first),
+                            supporting = stringResource(R.string.settings_call_proximity_speaker_first_supporting),
+                            leadingIcon = Icons.AutoMirrored.Outlined.VolumeUp,
+                            checked = proximitySpeakerFirst,
+                            onCheckedChange = {
+                                proximitySpeakerFirst = it
+                                prefs.setBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_FIRST, it)
+                            }
+                        )
+                    }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     AukSelectListItem(
                         headline = stringResource(R.string.settings_call_incoming_ui),

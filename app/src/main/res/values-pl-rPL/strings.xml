@@ -459,6 +459,8 @@
     <string name="settings_call_proximity_sensor_supporting">Wyłączaj ekran podczas rozmowy, gdy telefon znajduje się przy uchu</string>
     <string name="settings_call_proximity_speaker_switch">Przełączanie na słuchawkę przy uchu</string>
     <string name="settings_call_proximity_speaker_switch_supporting">Przy włączonym głośniku przyłożenie telefonu do ucha przełącza rozmowę na słuchawkę, a oddalenie go przywraca głośnik</string>
+    <string name="settings_call_proximity_speaker_first">Rozpoczynanie rozmów na głośniku</string>
+    <string name="settings_call_proximity_speaker_first_supporting">Chyba że telefon jest już przy uchu: nie trzeba najpierw włączać głośnika</string>
     <string name="settings_call_incoming_ui">Interfejs połączenia przychodzącego</string>
     <string name="settings_call_incoming_ui_supporting">Wybierz sposób odbierania połączeń przychodzących</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Przesunięcie poziome</string>

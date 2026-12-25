@@ -134,6 +134,7 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_call_t9_dialing, R.string.settings_call_t9_dialing_supporting, Icons.Outlined.Dialpad, this))
             add(SettingEntry(R.string.settings_call_proximity_sensor, R.string.settings_call_proximity_sensor_supporting, Icons.Outlined.Sensors, this))
             add(SettingEntry(R.string.settings_call_proximity_speaker_switch, R.string.settings_call_proximity_speaker_switch_supporting, Icons.Outlined.Hearing, this))
+            add(SettingEntry(R.string.settings_call_proximity_speaker_first, R.string.settings_call_proximity_speaker_first_supporting, Icons.AutoMirrored.Outlined.VolumeUp, this, shownBy = R.string.settings_call_proximity_speaker_switch))
             add(SettingEntry(R.string.settings_call_incoming_ui, R.string.settings_call_incoming_ui_supporting, Icons.Outlined.PhoneInTalk, this, keywords = listOf(R.string.settings_call_incoming_ui_horizontal_swipe, R.string.settings_call_incoming_ui_buttons, R.string.settings_call_incoming_ui_slide_ios, R.string.settings_call_incoming_ui_vertical_swipe)))
             page(SettingsPage.CallButtons, R.string.settings_call_buttons_supporting, Icons.Outlined.GridView)
             add(SettingEntry(R.string.settings_call_buttons_show_action, R.string.settings_call_buttons_show_action_supporting, Icons.Outlined.TouchApp, SettingsPage.CallButtons))
