@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -51,6 +50,8 @@ import org.koin.compose.koinInject
 val LocalInGlassHeader = staticCompositionLocalOf { false }
 
 private val GlassHeaderShape = RoundedCornerShape(32.dp)
+// The lens effect needs a corner-based shape even for a flush rectangle.
+private val FlushGlassHeaderShape = RoundedCornerShape(0.dp)
 private const val StatusBarScrimAlpha = 0.9f
 
 /**
@@ -71,7 +72,7 @@ fun GlassHeader(
     flush: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val shape = if (flush) RectangleShape else GlassHeaderShape
+    val shape = if (flush) FlushGlassHeaderShape else GlassHeaderShape
     val colors = MaterialTheme.colorScheme
     Box(Modifier.fillMaxWidth()) {
         Box(
