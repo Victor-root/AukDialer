@@ -60,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -226,11 +227,11 @@ internal fun BottomBarContent(
     }
 
     // The glass bar is narrower than the screen, and its rounded ends keep the outer labels further in.
-    val labelWidth = if (glassBackdrop == null) {
-        Modifier
+    val maxLabelWidth = if (glassBackdrop == null) {
+        null
     } else {
         val barWidth = maxWidth - (MainPageSideMargin + GlassBarInnerMargin) * 2
-        Modifier.widthIn(max = barWidth / tabs.size.coerceAtLeast(1) - GlassLabelSideMargin * 2)
+        barWidth / tabs.size.coerceAtLeast(1) - GlassLabelSideMargin * 2
     }
 
     val surface = MaterialTheme.colorScheme.surfaceContainer
@@ -251,7 +252,7 @@ internal fun BottomBarContent(
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         tabs.forEach { tab ->
-            NavigationItem(tab, tab == selected, select, iconOnly, itemColors, labelWidth, labelFontSize)
+            NavigationItem(tab, tab == selected, select, iconOnly, itemColors, labelFontSize, maxLabelWidth)
         }
     }
     }
@@ -264,8 +265,8 @@ private fun NavigationItem(
     select: ((NavigationTab) -> Unit)?,
     iconOnly: Boolean,
     itemColors: NavigationItemColors,
-    labelWidth: Modifier,
-    labelFontSize: TextUnit
+    labelFontSize: TextUnit,
+    maxLabelWidth: Dp? = null
 ) {
     ShortNavigationBarItem(
         selected = isSelected,
@@ -281,7 +282,7 @@ private fun NavigationItem(
             // text: it then ends in an ellipsis rather than being cut off mid letter.
             Text(
                 text = tab.label,
-                modifier = labelWidth,
+                modifier = if (maxLabelWidth == null) Modifier else Modifier.widthIn(max = maxLabelWidth),
                 fontSize = labelFontSize,
                 maxLines = 1,
                 softWrap = false,
@@ -405,7 +406,7 @@ private fun FloatingBottomBar(
                     ) {
                         for (index in 0 until direct) {
                             val tab = tabs[index]
-                            NavigationItem(tab, tab == selected, select, iconOnly, colors, Modifier, style.fontSize)
+                            NavigationItem(tab, tab == selected, select, iconOnly, colors, style.fontSize)
                         }
                     }
                 }
