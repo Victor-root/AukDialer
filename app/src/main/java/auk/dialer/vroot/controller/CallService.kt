@@ -102,6 +102,9 @@ class CallService : InCallService() {
     // passes. The ringing notification stays quiet meanwhile rather than peeking over a screen
     // about to cover it, and still alerts should that screen never open.
     private var callScreenStartJob: Job? = null
+
+    // Quiet for the same reason while Android 10 takes a moment to tell whether the bubble takes the call.
+    private var choosingWhereToRing = false
     private val contactRinger by lazy { ContactRinger(this) }
     private var contactRingerCall: Call? = null
     private val flipToSilence by lazy { FlipToSilence(this, ::silenceRinging) }
@@ -740,7 +743,8 @@ class CallService : InCallService() {
         }
         // At once, but on Android 10, which takes a moment to tell whether an app fills the screen.
         serviceScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val inBubble = callBubble.takesIncomingCall()
+            choosingWhereToRing = true
+            val inBubble = try { callBubble.takesIncomingCall() } finally { choosingWhereToRing = false }
             if (call.currentState == Call.STATE_DISCONNECTED) return@launch
             if (inBubble) {
                 Journal.note { "${callName(call)}: an app fills the screen, rings in the bubble" }
@@ -964,7 +968,8 @@ class CallService : InCallService() {
 
         // Over the call screen or the bubble, a heads-up would only repeat it. It alerts while the
         // call is on neither, nor about to be.
-        val alerts = isRinging && !isActivityVisible.value && callScreenStartJob == null && _ringingInBubble.value == null
+        val alerts = isRinging && !isActivityVisible.value && callScreenStartJob == null && !choosingWhereToRing &&
+            _ringingInBubble.value == null
         Journal.note {
             "call notification: for ${callName(call)}, from ${contactKind(contact)}, " +
                 (if (isRinging) "ringing, " else "") + if (alerts) "alerts over the screen" else "quiet"
