@@ -1,10 +1,14 @@
 package auk.dialer.vroot.controller.util
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
+import auk.dialer.vroot.BuildConfig
+import auk.dialer.vroot.controller.journal.Journal
 
 /**
  * The vibrations the app's own settings turn on. They go to the vibrator directly: the feedback
@@ -43,11 +47,27 @@ object AukHaptics {
         val effect = vibration.effect
         val vibrator = context.vibrator
         if (!vibrator.hasVibrator()) return
-        val vibration = vibrationFor(vibrator, effect, intensity.coerceIn(1, FULL_INTENSITY) / 100f)
+        val scale = intensity.coerceIn(1, FULL_INTENSITY) / 100f
+        val means = meansFor(vibrator, effect, scale)
+        if (BuildConfig.DEBUG_TOOLS) noteOnce(vibration, intensity, means)
+        val vibration = vibrationFor(means, effect, scale)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             vibrator.vibrate(vibration, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
         } else {
             vibrator.vibrate(vibration)
+        }
+    }
+
+    private enum class Means { Predefined, Primitive, Pulse, Unscaled }
+
+    private val lastPlayed = mutableMapOf<Vibration, Pair<Int, Long>>()
+
+    /** A scrolled list plays dozens of them: only the first of a run at one strength is noted. */
+    private fun noteOnce(vibration: Vibration, intensity: Int, means: Means) {
+        val now = SystemClock.elapsedRealtime()
+        val last = lastPlayed.put(vibration, intensity to now)
+        if (last == null || last.first != intensity || now - last.second > RUN_GAP_MS) {
+            Journal.note { "vibration: $vibration at $intensity %, played as $means" }
         }
     }
 
@@ -56,15 +76,23 @@ object AukHaptics {
      * scale: a composed primitive, else a short pulse of lower amplitude, else the predefined effect
      * as is, for a vibrator that offers no way to vary its strength.
      */
-    private fun vibrationFor(vibrator: Vibrator, effect: Effect, scale: Float): VibrationEffect = when {
-        scale >= 1f -> VibrationEffect.createPredefined(effect.predefined)
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && vibrator.areAllPrimitivesSupported(effect.primitive) ->
-            VibrationEffect.startComposition().apply {
-                repeat(effect.repeats) { index ->
-                    addPrimitive(effect.primitive, scale, if (index == 0) 0 else DOUBLE_GAP_MS)
-                }
-            }.compose()
-        vibrator.hasAmplitudeControl() -> {
+    private fun meansFor(vibrator: Vibrator, effect: Effect, scale: Float): Means = when {
+        scale >= 1f -> Means.Predefined
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && vibrator.areAllPrimitivesSupported(effect.primitive) -> Means.Primitive
+        vibrator.hasAmplitudeControl() -> Means.Pulse
+        else -> Means.Unscaled
+    }
+
+    // The primitive is only ever picked from Android 11 on.
+    @SuppressLint("NewApi")
+    private fun vibrationFor(means: Means, effect: Effect, scale: Float): VibrationEffect = when (means) {
+        Means.Predefined, Means.Unscaled -> VibrationEffect.createPredefined(effect.predefined)
+        Means.Primitive -> VibrationEffect.startComposition().apply {
+            repeat(effect.repeats) { index ->
+                addPrimitive(effect.primitive, scale, if (index == 0) 0 else DOUBLE_GAP_MS)
+            }
+        }.compose()
+        Means.Pulse -> {
             val amplitude = (scale * 255).toInt().coerceIn(1, 255)
             if (effect.repeats == 1) {
                 VibrationEffect.createOneShot(effect.oneShotMs, amplitude)
@@ -76,8 +104,8 @@ object AukHaptics {
                 )
             }
         }
-        else -> VibrationEffect.createPredefined(effect.predefined)
     }
 
     private const val DOUBLE_GAP_MS = 100
+    private const val RUN_GAP_MS = 3_000L
 }

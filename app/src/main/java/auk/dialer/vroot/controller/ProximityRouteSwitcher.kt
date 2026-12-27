@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.telecom.CallAudioState
 import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.journal.MotionWatch
 import auk.dialer.vroot.controller.journal.audioState
 
 /**
@@ -21,7 +22,7 @@ import auk.dialer.vroot.controller.journal.audioState
  */
 @Suppress("DEPRECATION")
 class ProximityRouteSwitcher(
-    context: Context,
+    private val context: Context,
     private val audioState: () -> CallAudioState?,
     private val setRoute: (Int) -> Unit
 ) : SensorEventListener {
@@ -48,11 +49,13 @@ class ProximityRouteSwitcher(
         maxRange = sensor.maximumRange
         listening = sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
         Journal.note { "speaker at the ear: ${if (listening) "listens" else "REFUSED to listen"} to ${sensor.name}, up to $maxRange, wakes the phone ${sensor.isWakeUpSensor}" }
+        if (listening) MotionWatch.start(context)
     }
 
     fun stop() {
         if (!listening) return
         sensorManager.unregisterListener(this)
+        MotionWatch.stop(context)
         handler.removeCallbacks(applyPending)
         listening = false
         near = null
@@ -77,7 +80,7 @@ class ProximityRouteSwitcher(
 
     override fun onSensorChanged(event: SensorEvent) {
         val near = event.values[0] < maxRange
-        Journal.note { "speaker at the ear: sensor at ${event.values[0]}, ${if (near) "near" else "far"}" }
+        Journal.note { "speaker at the ear: sensor at ${event.values[0]}, ${if (near) "near" else "far"}, ${MotionWatch.lately()}" }
         this.near = near
         applyOnceStable()
     }
