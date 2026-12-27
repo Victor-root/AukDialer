@@ -87,8 +87,8 @@ abstract class FakeTableProvider(private val columns: Map<String, List<String>>)
 class FakeCallLogProvider : FakeTableProvider(
     mapOf(
         "calls" to listOf(
-            "number", "name", "photo_uri", "lookup_uri", "type", "date", "duration", "presentation",
-            "subscription_component_name", "subscription_id", "new", "block_reason", "is_read"
+            "number", "name", "photo_uri", "lookup_uri", "type INTEGER", "date INTEGER", "duration INTEGER", "presentation INTEGER DEFAULT 1",
+            "subscription_component_name", "subscription_id", "new INTEGER", "block_reason", "is_read INTEGER"
         )
     )
 ) {
@@ -102,8 +102,8 @@ class FakeCallLogProvider : FakeTableProvider(
 class FakeLabelledCallLogProvider : FakeTableProvider(
     mapOf(
         "calls" to listOf(
-            "number", "name", "photo_uri", "lookup_uri", "type", "date", "duration", "presentation",
-            "subscription_component_name", "subscription_id", "new", "phone_account_label"
+            "number", "name", "photo_uri", "lookup_uri", "type INTEGER", "date INTEGER", "duration INTEGER", "presentation INTEGER DEFAULT 1",
+            "subscription_component_name", "subscription_id", "new INTEGER", "phone_account_label"
         )
     )
 ) {
@@ -116,12 +116,12 @@ class FakeLabelledCallLogProvider : FakeTableProvider(
 class FakeVoicemailProvider : FakeTableProvider(
     mapOf(
         "voicemail" to listOf(
-            "number", "date", "duration", "is_read", "has_content", "source_package", "source_data", "mime_type",
-            "subscription_component_name", "subscription_id", "transcription", "dirty", "deleted", "new"
+            "number", "date INTEGER", "duration INTEGER", "is_read INTEGER", "has_content INTEGER", "source_package", "source_data", "mime_type",
+            "subscription_component_name", "subscription_id", "transcription", "dirty INTEGER DEFAULT 0", "deleted INTEGER DEFAULT 0", "new INTEGER"
         ),
         "status" to listOf(
-            "source_package", "settings_uri", "voicemail_access_uri", "configuration_state", "data_channel_state",
-            "notification_channel_state", "quota_occupied", "quota_total", "phone_account_component_name",
+            "source_package", "settings_uri", "voicemail_access_uri", "configuration_state INTEGER", "data_channel_state INTEGER",
+            "notification_channel_state INTEGER", "quota_occupied INTEGER", "quota_total INTEGER", "phone_account_component_name",
             "phone_account_id", "source_type"
         )
     )

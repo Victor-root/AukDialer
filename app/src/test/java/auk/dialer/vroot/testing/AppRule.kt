@@ -10,6 +10,7 @@ import org.koin.core.component.get
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowContentResolver
 
 /** The app as it is wired once started, with its own database, on the phone's fake contacts and call log. */
 class AppRule : ExternalResource(), KoinComponent {
@@ -24,6 +25,8 @@ class AppRule : ExternalResource(), KoinComponent {
         contacts = FakeContactsProvider.install()
         calls = FakeCallLogProvider.install()
         voicemails = FakeVoicemailProvider.install()
+        // Android gives an empty list where Robolectric gives none at all.
+        ShadowContentResolver.setSyncAdapterTypes(emptyArray())
         startKoin {
             androidContext(app)
             modules(appModule)

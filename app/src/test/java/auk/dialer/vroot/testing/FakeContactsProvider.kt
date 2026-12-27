@@ -1,5 +1,6 @@
 package auk.dialer.vroot.testing
 
+import android.accounts.Account
 import android.content.ContentProvider
 import android.content.ContentProviderOperation
 import android.content.ContentProviderResult
@@ -11,11 +12,13 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Photo
 import android.provider.ContactsContract.CommonDataKinds.StructuredName
 import android.telephony.PhoneNumberUtils
+import androidx.core.os.bundleOf
 import org.robolectric.Robolectric
 import java.io.File
 
@@ -33,6 +36,9 @@ class FakeContactsProvider : ContentProvider() {
 
     /** As on a phone whose new contacts all go to a cloud account: none is taken in device storage. */
     var refusesDeviceStorage = false
+
+    /** The account new contacts go to when the system imposes one, from Android 16 on. */
+    var cloudDefaultAccount: Account? = null
 
     /** The size of every batch received. */
     val batches = mutableListOf<Int>()
@@ -166,12 +172,12 @@ class FakeContactsProvider : ContentProvider() {
             generateSequence { if (c.moveToNext()) c.getLong(0) to c.getString(1) else null }.toList()
         }
 
-    override fun applyBatch(authority: String, operations: ArrayList<ContentProviderOperation>): Array<ContentProviderResult> {
+    override fun applyBatch(operations: ArrayList<ContentProviderOperation>): Array<ContentProviderResult> {
         batches += operations.size
         if (operations.size > MAX_BATCH) throw OperationApplicationException("Too many content provider operations between yield points")
         db.beginTransaction()
         return try {
-            super.applyBatch(authority, operations).also { db.setTransactionSuccessful() }
+            super.applyBatch(operations).also { db.setTransactionSuccessful() }
         } finally {
             db.endTransaction()
         }
@@ -183,6 +189,16 @@ class FakeContactsProvider : ContentProvider() {
             .use { if (it.moveToFirst()) it.getBlob(0) else throw java.io.FileNotFoundException("$uri") }
         val file = File.createTempFile("photo", null, context!!.cacheDir).apply { writeBytes(photo) }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    }
+
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
+        checkAccess()
+        check(method == "queryDefaultAccountForNewContacts") { "Unknown call $method" }
+        return bundleOf(
+            "key_default_account_state" to if (cloudDefaultAccount == null) 1 else 3,
+            "account_name" to cloudDefaultAccount?.name,
+            "account_type" to cloudDefaultAccount?.type
+        )
     }
 
     override fun getType(uri: Uri): String? = null
