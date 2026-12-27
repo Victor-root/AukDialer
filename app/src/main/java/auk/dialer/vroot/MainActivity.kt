@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        PerfLog.watchFrames(window)
+        PerfLog.watchFrames(this)
         MainThreadSampler.start()
         // Shizuku's first use asks its server over binder: done here, off the main thread, not when the
         // call recording settings first ask for it.
