@@ -267,7 +267,12 @@ internal object PhoneWatch {
         private var last = -1
 
         override fun onSubscriptionsChanged() {
-            val count = service<SubscriptionManager>().activeSubscriptionInfoCount
+            // The first callback can arrive before the user grants phone access.
+            val count = try {
+                service<SubscriptionManager>().activeSubscriptionInfoCount
+            } catch (_: SecurityException) {
+                return
+            }
             if (count == last) return
             last = count
             Journal.note { "phone: $count SIMs in use" }

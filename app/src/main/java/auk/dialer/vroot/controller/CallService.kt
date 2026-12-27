@@ -21,6 +21,7 @@ import auk.dialer.vroot.controller.util.decodeSampledBitmap
 import android.net.Uri
 import android.provider.BlockedNumberContract
 import android.provider.Settings
+import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.telecom.Call
@@ -102,6 +103,9 @@ class CallService : InCallService() {
     // passes. The ringing notification stays quiet meanwhile rather than peeking over a screen
     // about to cover it, and still alerts should that screen never open.
     private var callScreenStartJob: Job? = null
+
+    // No ringing notification yet while Android 10 takes a moment to tell whether the bubble takes the call.
+    private var choosingWhereToRing = false
     private val contactRinger by lazy { ContactRinger(this) }
     private var contactRingerCall: Call? = null
     private val flipToSilence by lazy { FlipToSilence(this, ::silenceRinging) }
@@ -130,6 +134,12 @@ class CallService : InCallService() {
         private const val LEGACY_CHANNEL_ID = "call_channel"
         private const val NOTIFICATION_PHOTO_SIZE = 256
         private const val NOTIFICATION_ID = 101
+        private const val RINGING_NOTIFICATION_ID = 102
+
+        // Before Android 12, a screen an app opens in the 5 seconds after the Home button is held
+        // back until they are over. The system itself is not: a quiet notification's full screen
+        // intent is opened at once, provided the notification is new, hence an id for ringing calls.
+        private val systemOpensCallScreen = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
         private const val CALL_SCREEN_START_TIMEOUT_MS = 1500L
         private const val SCREEN_WAKE_CHECK_MS = 400L
         private const val SCREEN_WAKE_MS = 3000L
@@ -740,7 +750,8 @@ class CallService : InCallService() {
         }
         // At once, but on Android 10, which takes a moment to tell whether an app fills the screen.
         serviceScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val inBubble = callBubble.takesIncomingCall()
+            choosingWhereToRing = true
+            val inBubble = try { callBubble.takesIncomingCall() } finally { choosingWhereToRing = false }
             if (call.currentState == Call.STATE_DISCONNECTED) return@launch
             if (inBubble) {
                 Journal.note { "${callName(call)}: an app fills the screen, rings in the bubble" }
@@ -871,6 +882,8 @@ class CallService : InCallService() {
     }
 
     private fun updateNotification(call: Call) {
+        val isRinging = call.currentState == Call.STATE_RINGING
+        if (isRinging && choosingWhereToRing) return
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         
         val channel = NotificationChannel(
@@ -907,7 +920,6 @@ class CallService : InCallService() {
 
         val simLabel = simLabelFor(call)
         
-        val isRinging = call.currentState == Call.STATE_RINGING
         val fullScreenIntent = Intent().setComponent(callScreenComponent).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
@@ -964,7 +976,9 @@ class CallService : InCallService() {
 
         // Over the call screen or the bubble, a heads-up would only repeat it. It alerts while the
         // call is on neither, nor about to be.
-        val alerts = isRinging && !isActivityVisible.value && callScreenStartJob == null && _ringingInBubble.value == null
+        val alerts = isRinging && !isActivityVisible.value && callScreenStartJob == null &&
+            _ringingInBubble.value == null
+        val opensCallScreen = systemOpensCallScreen && callScreenStartJob != null
         Journal.note {
             "call notification: for ${callName(call)}, from ${contactKind(contact)}, " +
                 (if (isRinging) "ringing, " else "") + if (alerts) "alerts over the screen" else "quiet"
@@ -994,7 +1008,7 @@ class CallService : InCallService() {
 
         if (isRinging) {
             builder.setColor(getColor(R.color.notification_incoming_call))
-            if (alerts) builder.setFullScreenIntent(fullScreenPendingIntent, true)
+            if (alerts || opensCallScreen) builder.setFullScreenIntent(fullScreenPendingIntent, true)
         } else {
             // The call's running time rather than when the notification was last posted.
             callStartTimes[call]?.let { startedAt ->
@@ -1010,23 +1024,25 @@ class CallService : InCallService() {
         }
 
         val notification = builder.build()
+        val id = if (isRinging && systemOpensCallScreen) RINGING_NOTIFICATION_ID else NOTIFICATION_ID
         val phoneCall = ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
         if (CallRecorder.usesMicrophone() && CallRecorder.hasPermission(this)) {
             // Android grants the microphone type only while the app is in sight, as when the user
             // taps record on the call screen; a recording started out of sight goes on without it.
             try {
-                startForeground(NOTIFICATION_ID, notification, phoneCall or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+                startForeground(id, notification, phoneCall or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
                 return
             } catch (e: SecurityException) {
                 Journal.failed(e) { "call notification: keeping the microphone in the background" }
             }
         }
-        startForeground(NOTIFICATION_ID, notification, phoneCall)
+        startForeground(id, notification, phoneCall)
     }
 
     private fun cancelNotification() {
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.cancel(NOTIFICATION_ID)
+        notificationManager.cancel(RINGING_NOTIFICATION_ID)
     }
 
     override fun onDestroy() {
