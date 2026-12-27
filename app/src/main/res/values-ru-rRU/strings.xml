@@ -62,6 +62,7 @@
     <string name="date_yesterday">Вчера</string>
     <string name="nav_contacts">Контакты</string>
     <string name="nav_more">Ещё</string>
+    <string name="nav_show_all_tabs">Показать все вкладки</string>
     <string name="nav_recents">Недавние</string>
     <string name="nav_voicemail">Голосовая почта</string>
     <string name="nav_recordings">Записи</string>

@@ -60,6 +60,7 @@
     <string name="date_yesterday">Gestern</string>
     <string name="nav_contacts">Kontakte</string>
     <string name="nav_more">Mehr</string>
+    <string name="nav_show_all_tabs">Alle Tabs anzeigen</string>
     <string name="nav_recents">Zuletzt</string>
     <string name="nav_voicemail">Voicemail</string>
     <string name="nav_recordings">Aufnahmen</string>

@@ -18,9 +18,16 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.focused
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.requestFocus
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -416,14 +423,29 @@ private fun FloatingBottomBar(
                     val slot = if (direct == 0) Modifier.fillMaxWidth() else {
                         Modifier.width(with(density) { fit.slot.toDp() })
                     }
+                    val showTabs = stringResource(R.string.nav_show_all_tabs)
+                    val openChooser = { if (select != null) choosing = true }
+                    val focus = remember { FocusRequester() }
+                    var hasFocus by remember { mutableStateOf(false) }
                     ShortNavigationBarItem(
-                        modifier = slot.heightIn(min = 64.dp).semantics {
-                            role = Role.Button
-                            if (current != null) stateDescription = current.label
-                        },
+                        modifier = slot.heightIn(min = 64.dp)
+                            .focusRequester(focus)
+                            .onFocusChanged { hasFocus = it.isFocused }
+                            // Keep the indicator, but expose a dialog button instead of a checkable tab.
+                            .clearAndSetSemantics {
+                                role = Role.Button
+                                contentDescription = more
+                                if (current != null) stateDescription = current.label
+                                focused = hasFocus
+                                requestFocus { focus.requestFocus() }
+                                onClick(label = showTabs) {
+                                    openChooser()
+                                    true
+                                }
+                            },
                         selected = current != null,
-                        onClick = { if (select != null) choosing = true },
-                        icon = { Icon(Icons.Default.MoreHoriz, if (iconOnly) more else null) },
+                        onClick = openChooser,
+                        icon = { Icon(Icons.Default.MoreHoriz, contentDescription = null) },
                         label = if (iconOnly) null else ({ Text(more, style = style) }),
                         colors = colors
                     )
