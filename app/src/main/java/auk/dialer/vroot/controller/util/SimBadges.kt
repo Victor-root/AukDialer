@@ -1,16 +1,12 @@
 package auk.dialer.vroot.controller.util
 
 import auk.dialer.vroot.controller.journal.Journal
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.telecom.Call
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
-import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
-import androidx.core.content.ContextCompat
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.data.CallLine
@@ -46,12 +42,8 @@ object SimBadges {
     )
 
     /** The phone's SIMs, each with its account ids: none with a single SIM. */
-    private fun phoneSims(context: Context, prefs: PreferenceManager): List<Pair<SimBadge, List<String>>> = try {
-        val subs = context.getSystemService(SubscriptionManager::class.java)
-            ?.activeSubscriptionInfoList
-            ?.takeIf { it.size > 1 }
-            .orEmpty()
-        subs.mapIndexed { index, sub ->
+    private fun phoneSims(context: Context, prefs: PreferenceManager): List<Pair<SimBadge, List<String>>> =
+        activeSims(context).takeIf { it.size > 1 }.orEmpty().mapIndexed { index, sub ->
             val sim = badge(
                 prefs = prefs,
                 key = sub.subscriptionId.toString(),
@@ -63,10 +55,6 @@ object SimBadges {
             // A phone account carries the SIM's iccId on some devices, its subscription id on others.
             sim to listOfNotNull(sub.iccId?.takeIf { it.isNotBlank() }, sub.subscriptionId.toString())
         }
-    } catch (e: Exception) {
-        Journal.failed(e) { "SIMs" }
-        emptyList()
-    }
 
     /**
      * The SIMs whose name can be changed in the settings. A debug build on a phone with a single
@@ -90,9 +78,7 @@ object SimBadges {
      * internet calling account, is numbered by its place instead, and so are the others with it.
      */
     fun callLines(context: Context, prefs: PreferenceManager): List<CallLine> {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
-            return emptyList()
-        }
+        if (!checkPhonePermission(context)) return emptyList()
         return try {
             val telecom = context.getSystemService(TelecomManager::class.java)
             val accounts = telecom.callCapablePhoneAccounts

@@ -1,9 +1,7 @@
 package auk.dialer.vroot.view.components
 
 import auk.dialer.vroot.controller.journal.Journal
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import androidx.compose.material.icons.Icons
@@ -13,19 +11,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.checkPhonePermission
 
 /** The SIMs a call can go out on, in slot order. Empty without the phone permission. */
 @Composable
 fun rememberCallCapablePhoneAccounts(): List<PhoneAccountHandle> {
     val context = LocalContext.current
     return remember(context) {
-        if (ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.READ_PHONE_STATE
-            ) == PackageManager.PERMISSION_GRANTED
-        ) {
+        if (checkPhonePermission(context)) {
             try {
                 (context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager).callCapablePhoneAccounts
             } catch (e: SecurityException) {

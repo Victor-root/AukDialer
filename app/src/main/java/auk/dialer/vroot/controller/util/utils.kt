@@ -299,7 +299,7 @@ fun isVoicemailNumber(context: Context, number: String?): Boolean {
 
 fun getSystemVoicemailNumber(context: Context): String? {
     val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-    if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+    if (checkPhonePermission(context)) {
         try {
             val accounts = telecomManager.callCapablePhoneAccounts
             val defaultHandle = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -351,7 +351,7 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
 
     var preferredHandle = accountHandle
     if (preferredHandle == null) {
-        val accounts = if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+        val accounts = if (checkPhonePermission(context)) {
             runCatching { telecomManager.callCapablePhoneAccounts }.noted { "phone: listing the SIMs" }.getOrDefault(emptyList())
         } else emptyList()
 

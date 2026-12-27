@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.*
+import auk.dialer.vroot.controller.util.checkPhonePermission
 import auk.dialer.vroot.modal.data.Contact
 import org.koin.compose.koinInject
 import auk.dialer.vroot.controller.util.favoriteNumberOf
@@ -52,10 +53,9 @@ fun rememberCallLauncher(): CallLauncher {
     var pendingAccount by remember { mutableStateOf<PhoneAccountHandle?>(null) }
 
     val performFinalCall = { number: String, contactId: String?, account: PhoneAccountHandle? ->
-        val hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
         if (account != null) {
             makeCall(context, number, account, contactId = contactId)
-        } else if (hasPermission) {
+        } else if (checkPhonePermission(context)) {
             val accounts = runCatching { telecomManager.callCapablePhoneAccounts }.noted { "placing a call: listing the SIMs" }.getOrDefault(emptyList())
             
             val contactSim = contactSim(prefs, accounts, number, contactId)

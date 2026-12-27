@@ -1,7 +1,6 @@
 package auk.dialer.vroot.debug
 
 import android.content.Context
-import android.telephony.SubscriptionManager
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -19,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import auk.dialer.vroot.controller.util.activeSims
 import auk.dialer.vroot.controller.vvm.VvmConfigOverride
 
 /**
@@ -100,16 +100,7 @@ fun VvmOverrideDialog(
     )
 }
 
-private fun activeSubscriptionIds(context: Context): List<Int> {
-    return try {
-        context.getSystemService(SubscriptionManager::class.java)
-            ?.activeSubscriptionInfoList
-            ?.map { it.subscriptionId }
-            .orEmpty()
-    } catch (_: Exception) {
-        emptyList()
-    }
-}
+private fun activeSubscriptionIds(context: Context): List<Int> = activeSims(context).map { it.subscriptionId }
 
 private fun firstStoredOverride(context: Context): VvmConfigOverride.Settings? =
     activeSubscriptionIds(context).firstNotNullOfOrNull { VvmConfigOverride.load(context, it) }
