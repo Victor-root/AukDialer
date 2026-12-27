@@ -252,6 +252,7 @@
     <string name="dialpad_start_dialing">Начать вызов</string>
     <string name="dialpad_start_hint">Введите имя или номер</string>
     <string name="content_desc_call_named">Позвонить: %1$s</string>
+    <string name="content_desc_call_with_sim">Позвонить с %1$s</string>
     <string name="content_desc_backspace">Стереть</string>
     <string name="dialpad_connect_via_social">Связаться через соц. сети</string>
     <!-- Search -->

@@ -6,6 +6,7 @@ import auk.dialer.vroot.controller.journal.noted
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,10 +30,11 @@ import org.koin.compose.koinInject
 import auk.dialer.vroot.controller.util.favoriteNumberOf
 
 class CallLauncher(
-    private val onInitiate: (String, Contact?) -> Unit
+    private val onInitiate: (String, Contact?, PhoneAccountHandle?) -> Unit
 ) {
-    fun dial(number: String, contact: Contact? = null) {
-        onInitiate(number, contact)
+    /** Calls on [account] when one is given, whatever SIM the contact or the settings ask for. */
+    fun dial(number: String, contact: Contact? = null, account: PhoneAccountHandle? = null) {
+        onInitiate(number, contact, account)
     }
 }
 
@@ -47,10 +49,13 @@ fun rememberCallLauncher(): CallLauncher {
     var showNumberPicker by remember { mutableStateOf(false) }
     var pendingNumber by remember { mutableStateOf("") }
     var pendingContact by remember { mutableStateOf<Contact?>(null) }
+    var pendingAccount by remember { mutableStateOf<PhoneAccountHandle?>(null) }
 
-    val performFinalCall = { number: String, contactId: String? ->
+    val performFinalCall = { number: String, contactId: String?, account: PhoneAccountHandle? ->
         val hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
-        if (hasPermission) {
+        if (account != null) {
+            makeCall(context, number, account, contactId = contactId)
+        } else if (hasPermission) {
             val accounts = runCatching { telecomManager.callCapablePhoneAccounts }.noted { "placing a call: listing the SIMs" }.getOrDefault(emptyList())
             
             val contactSim = contactSim(prefs, accounts, number, contactId)
@@ -72,19 +77,20 @@ fun rememberCallLauncher(): CallLauncher {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         if (permissions[Manifest.permission.CALL_PHONE] == true) {
-            performFinalCall(pendingNumber, pendingContact?.id)
+            performFinalCall(pendingNumber, pendingContact?.id, pendingAccount)
         } else {
             Journal.note { "placing a call: the permission was refused, nothing is dialed" }
         }
     }
 
-    val initiateCall = { number: String, contact: Contact? ->
+    val initiateCall = { number: String, contact: Contact?, account: PhoneAccountHandle? ->
         pendingNumber = number
         pendingContact = contact
+        pendingAccount = account
         Journal.note { "placing a call: to ${contactKind(contact)}" }
 
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
-            performFinalCall(number, contact?.id)
+            performFinalCall(number, contact?.id, account)
         } else {
             Journal.note { "placing a call: asks for the permission first" }
             callPermissionLauncher.launch(arrayOf(Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE))
@@ -92,23 +98,24 @@ fun rememberCallLauncher(): CallLauncher {
     }
 
     val callLauncher = remember {
-        CallLauncher { number, contact ->
+        CallLauncher { number, contact, account ->
             if (number.isBlank() && contact != null) {
                 if (contact.phoneNumbers.size > 1) {
                     val favNum = prefs.favoriteNumberOf(contact)
                     if (favNum != null) {
-                        initiateCall(favNum, contact)
+                        initiateCall(favNum, contact, account)
                     } else {
                         pendingContact = contact
+                        pendingAccount = account
                         showNumberPicker = true
                     }
                 } else if (contact.phoneNumbers.isNotEmpty()) {
-                    initiateCall(contact.phoneNumbers.first(), contact)
+                    initiateCall(contact.phoneNumbers.first(), contact, account)
                 } else {
                     Journal.note { "placing a call: the contact has no number" }
                 }
             } else if (number.isNotBlank()) {
-                initiateCall(number, contact)
+                initiateCall(number, contact, account)
             } else {
                 Journal.note { "placing a call: no number given" }
             }
@@ -126,7 +133,7 @@ fun rememberCallLauncher(): CallLauncher {
             items = contact.phoneNumbers,
             itemLabel = { privacy.number(it) },
             onItemSelected = { selectedNumber ->
-                initiateCall(selectedNumber, contact)
+                initiateCall(selectedNumber, contact, pendingAccount)
             },
             itemSupporting = { mobileLabel },
             icon = Icons.Default.Phone,

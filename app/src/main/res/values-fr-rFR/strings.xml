@@ -258,6 +258,7 @@
     <string name="dialpad_start_dialing">Composer un numéro</string>
     <string name="dialpad_start_hint">Saisissez un nom ou un numéro pour commencer</string>
     <string name="content_desc_call_named">Appeler %1$s</string>
+    <string name="content_desc_call_with_sim">Appeler avec %1$s</string>
     <string name="content_desc_backspace">Effacer</string>
     <string name="dialpad_connect_via_social">Contacter via les réseaux sociaux</string>
     <!-- Search -->

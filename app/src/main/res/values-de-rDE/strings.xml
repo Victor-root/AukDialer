@@ -246,6 +246,7 @@
     <string name="dialpad_start_dialing">Wahlvorgang beginnen</string>
     <string name="dialpad_start_hint">Zum Beginnen Name oder Nummer eingeben</string>
     <string name="content_desc_call_named">%1$s anrufen</string>
+    <string name="content_desc_call_with_sim">Mit %1$s anrufen</string>
     <string name="content_desc_backspace">Rücktaste</string>
     <string name="dialpad_connect_via_social">Über Social verbinden</string>
     <!-- Search -->

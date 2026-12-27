@@ -2,8 +2,8 @@ package auk.dialer.vroot.controller.vvm
 
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.util.subscriptionIdOf
 import android.telecom.PhoneAccountHandle
-import android.telephony.TelephonyManager
 import android.telephony.VisualVoicemailService
 import android.telephony.VisualVoicemailSms
 
@@ -58,7 +58,7 @@ class AukVisualVoicemailService : VisualVoicemailService() {
         phoneAccountHandle: PhoneAccountHandle?,
         status: OmtpStatusMessage,
     ) {
-        val subscriptionId = phoneAccountHandle?.let(::subscriptionIdFor)
+        val subscriptionId = phoneAccountHandle?.let { subscriptionIdOf(this, it) }
 
         if (subscriptionId != null) {
             try {
@@ -88,23 +88,6 @@ class AukVisualVoicemailService : VisualVoicemailService() {
         if (subscriptionId != null && status.provisioningState == ProvisioningState.NEW_USER) {
             requestActivation(subscriptionId)
         }
-    }
-
-    /**
-     * The SIM a phone account belongs to, as Android itself resolves it.
-     *
-     * [PhoneAccountHandle.getId] cannot tell: it holds the subscription id on some versions, and on
-     * others the SIM's serial number with a trailing padding that SubscriptionInfo leaves out.
-     */
-    private fun subscriptionIdFor(phoneAccountHandle: PhoneAccountHandle): Int? = try {
-        getSystemService(TelephonyManager::class.java)
-            ?.createForPhoneAccountHandle(phoneAccountHandle)
-            // The subscription id, under the only name Android 10 gives it.
-            ?.networkSpecifier
-            ?.toIntOrNull()
-    } catch (e: Exception) {
-        Journal.failed(e) { "voicemail" }
-        null
     }
 
     private fun requestActivation(subscriptionId: Int) {

@@ -267,6 +267,7 @@
     <string name="dialpad_start_dialing">Start dialing</string>
     <string name="dialpad_start_hint">Enter a name or number to start</string>
     <string name="content_desc_call_named">Call %1$s</string>
+    <string name="content_desc_call_with_sim">Call with %1$s</string>
     <string name="content_desc_backspace">Backspace</string>
     <string name="dialpad_connect_via_social">Connect via social</string>
 

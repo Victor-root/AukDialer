@@ -252,6 +252,7 @@
     <string name="dialpad_start_dialing">Zacznij wpisywać</string>
     <string name="dialpad_start_hint">Wpisz nazwę lub numer, aby rozpocząć</string>
     <string name="content_desc_call_named">Zadzwoń do: %1$s</string>
+    <string name="content_desc_call_with_sim">Zadzwoń z: %1$s</string>
     <string name="content_desc_backspace">Usuń znak</string>
     <string name="dialpad_connect_via_social">Połącz przez aplikacje społecznościowe</string>
     <!-- Search -->

@@ -1,5 +1,7 @@
 package auk.dialer.vroot.modal.data
 
+import android.telecom.PhoneAccountHandle
+
 data class Voicemail(
     val id: Long,
     val number: String?,
@@ -28,6 +30,9 @@ data class SimBadge(
     val systemName: String?,
     val name: String?
 )
+
+/** A line a call can go out on, with the SIM it belongs to. */
+data class CallLine(val account: PhoneAccountHandle, val sim: SimBadge)
 
 /**
  * Why voicemail is or is not working, so the screen can say something more

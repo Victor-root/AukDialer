@@ -247,6 +247,7 @@
     <string name="dialpad_start_dialing">Empezar a marcar</string>
     <string name="dialpad_start_hint">Introduzca un nombre o número para empezar</string>
     <string name="content_desc_call_named">Llamar a %1$s</string>
+    <string name="content_desc_call_with_sim">Llamar con %1$s</string>
     <string name="content_desc_backspace">Borrar</string>
     <string name="dialpad_connect_via_social">Conectar por redes sociales</string>
     <!-- Search -->
