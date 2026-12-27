@@ -1,0 +1,48 @@
+package auk.dialer.vroot.testing
+
+import android.os.Looper
+import auk.dialer.vroot.appModule
+import auk.dialer.vroot.modal.db.AukDatabase
+import org.junit.rules.ExternalResource
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.robolectric.Shadows.shadowOf
+
+/** The app as it is wired once started, with its own database, on the phone's fake contacts and call log. */
+class AppRule : ExternalResource(), KoinComponent {
+    lateinit var contacts: FakeContactsProvider
+        private set
+    lateinit var calls: FakeCallLogProvider
+        private set
+    lateinit var voicemails: FakeVoicemailProvider
+        private set
+
+    override fun before() {
+        contacts = FakeContactsProvider.install()
+        calls = FakeCallLogProvider.install()
+        voicemails = FakeVoicemailProvider.install()
+        startKoin {
+            androidContext(app)
+            modules(appModule)
+        }
+    }
+
+    override fun after() {
+        shadowOf(Looper.getMainLooper()).idle()
+        get<AukDatabase>().close()
+        stopKoin()
+    }
+
+    /** Lets what the app does in the background reach the screen, until [done]. */
+    fun waitUntil(what: String, done: () -> Boolean) {
+        val deadline = System.nanoTime() + 10_000_000_000
+        while (!done()) {
+            check(System.nanoTime() < deadline) { "still waiting for: $what" }
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(2)
+        }
+    }
+}

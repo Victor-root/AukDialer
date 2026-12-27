@@ -1,0 +1,133 @@
+package auk.dialer.vroot.testing
+
+import android.content.ContentProvider
+import android.content.ContentUris
+import android.content.ContentValues
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import android.provider.CallLog
+import android.provider.VoicemailContract
+import org.robolectric.Robolectric
+import java.io.File
+
+/**
+ * Stands in for one of the phone's plain tables (call log, voicemail): each first path segment of its
+ * addresses is a table, a second one the id of a row. A column unknown to the table is refused, as
+ * the phone does.
+ */
+abstract class FakeTableProvider(private val columns: Map<String, List<String>>) : ContentProvider() {
+    private lateinit var db: SQLiteDatabase
+
+    /** As when the user has not given access. */
+    var refused = false
+
+    /** As when the phone's database takes no more rows. */
+    var refusesInserts = false
+
+    override fun onCreate(): Boolean {
+        db = SQLiteDatabase.create(null)
+        columns.forEach { (table, names) -> db.execSQL("CREATE TABLE $table (_id INTEGER PRIMARY KEY AUTOINCREMENT, ${names.joinToString()})") }
+        return true
+    }
+
+    private fun checkAccess() {
+        if (refused) throw SecurityException("no access")
+    }
+
+    private fun table(uri: Uri) = uri.pathSegments.first()
+
+    private fun where(uri: Uri, selection: String?): String? {
+        val id = uri.pathSegments.getOrNull(1)?.let { "_id = ${it.toLong()}" }
+        return listOfNotNull(id, selection).joinToString(" AND ") { "($it)" }.ifEmpty { null }
+    }
+
+    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? {
+        checkAccess()
+        return db.query(table(uri), projection, where(uri, selection), selectionArgs, null, null, sortOrder)
+    }
+
+    override fun insert(uri: Uri, values: ContentValues?): Uri? {
+        checkAccess()
+        if (refusesInserts) return null
+        val id = db.insertOrThrow(table(uri), null, values)
+        changed(uri)
+        return ContentUris.withAppendedId(uri.buildUpon().query(null).build(), id)
+    }
+
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int {
+        checkAccess()
+        return db.update(table(uri), values, where(uri, selection), selectionArgs).also { if (it > 0) changed(uri) }
+    }
+
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int {
+        checkAccess()
+        return db.delete(table(uri), where(uri, selection), selectionArgs).also { if (it > 0) changed(uri) }
+    }
+
+    /** Where the bytes of a row are kept, for a message's audio. */
+    fun file(id: Long) = File(context!!.cacheDir, "${javaClass.simpleName}-$id")
+
+    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+        checkAccess()
+        return ParcelFileDescriptor.open(file(ContentUris.parseId(uri)), ParcelFileDescriptor.parseMode(mode))
+    }
+
+    override fun getType(uri: Uri): String? = null
+
+    private fun changed(uri: Uri) = context!!.contentResolver.notifyChange(uri, null)
+
+    fun rows(sql: String): List<List<String?>> = db.rawQuery(sql, null).use { c ->
+        generateSequence { if (c.moveToNext()) List(c.columnCount, c::getString) else null }.toList()
+    }
+}
+
+/** The call log of a phone that does not keep the label of the SIM with each call. */
+class FakeCallLogProvider : FakeTableProvider(
+    mapOf(
+        "calls" to listOf(
+            "number", "name", "photo_uri", "lookup_uri", "type", "date", "duration", "presentation",
+            "subscription_component_name", "subscription_id", "new", "block_reason", "is_read"
+        )
+    )
+) {
+    companion object {
+        fun install(): FakeCallLogProvider =
+            Robolectric.buildContentProvider(FakeCallLogProvider::class.java).create(CallLog.AUTHORITY).get()
+    }
+}
+
+/** A call log that also keeps the label of the SIM, as Samsung's does. */
+class FakeLabelledCallLogProvider : FakeTableProvider(
+    mapOf(
+        "calls" to listOf(
+            "number", "name", "photo_uri", "lookup_uri", "type", "date", "duration", "presentation",
+            "subscription_component_name", "subscription_id", "new", "phone_account_label"
+        )
+    )
+) {
+    companion object {
+        fun install(): FakeLabelledCallLogProvider =
+            Robolectric.buildContentProvider(FakeLabelledCallLogProvider::class.java).create(CallLog.AUTHORITY).get()
+    }
+}
+
+class FakeVoicemailProvider : FakeTableProvider(
+    mapOf(
+        "voicemail" to listOf(
+            "number", "date", "duration", "is_read", "has_content", "source_package", "source_data", "mime_type",
+            "subscription_component_name", "subscription_id", "transcription", "dirty", "deleted", "new"
+        ),
+        "status" to listOf(
+            "source_package", "settings_uri", "voicemail_access_uri", "configuration_state", "data_channel_state",
+            "notification_channel_state", "quota_occupied", "quota_total", "phone_account_component_name",
+            "phone_account_id", "source_type"
+        )
+    )
+) {
+    companion object {
+        fun install(): FakeVoicemailProvider =
+            Robolectric.buildContentProvider(FakeVoicemailProvider::class.java).create(VoicemailContract.AUTHORITY).get()
+    }
+}
