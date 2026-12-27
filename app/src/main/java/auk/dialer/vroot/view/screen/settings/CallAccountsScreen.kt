@@ -85,8 +85,7 @@ fun CallAccountsScreen(
     var speedDial by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SPEED_DIAL, true)) }
     var t9Dialing by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_T9_DIALING, true)) }
     var proximitySensor by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SENSOR, true)) }
-    var proximitySpeakerSwitch by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, false)) }
-    var proximitySpeakerFirst by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_FIRST, false)) }
+    var autoSpeaker by remember(settingsState) { mutableStateOf(prefs.autoSpeaker) }
     var callBackgroundPhoto by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_BACKGROUND_CONTACT_PHOTO, true)) }
     var callBackgroundStyle by remember(settingsState) {
         mutableStateOf(prefs.getInt(PreferenceManager.KEY_CALL_BACKGROUND_STYLE, PreferenceManager.CALL_BACKGROUND_ANIMATED))
@@ -256,29 +255,28 @@ fun CallAccountsScreen(
                         }
                     )
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    AukSwitchListItem(
-                        headline = stringResource(R.string.settings_call_proximity_speaker_switch),
-                        supporting = stringResource(R.string.settings_call_proximity_speaker_switch_supporting),
-                        leadingIcon = Icons.Outlined.Hearing,
-                        checked = proximitySpeakerSwitch,
-                        onCheckedChange = {
-                            proximitySpeakerSwitch = it
-                            prefs.setBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, it)
-                        }
+                    val autoSpeakerOptions = listOf(
+                        stringResource(R.string.settings_call_disabled) to PreferenceManager.AUTO_SPEAKER_OFF,
+                        stringResource(R.string.settings_call_auto_speaker_once_on) to PreferenceManager.AUTO_SPEAKER_ONCE_ON,
+                        stringResource(R.string.settings_call_auto_speaker_from_start) to PreferenceManager.AUTO_SPEAKER_FROM_START
                     )
-                    if (proximitySpeakerSwitch) {
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        AukSwitchListItem(
-                            headline = stringResource(R.string.settings_call_proximity_speaker_first),
-                            supporting = stringResource(R.string.settings_call_proximity_speaker_first_supporting),
-                            leadingIcon = Icons.AutoMirrored.Outlined.VolumeUp,
-                            checked = proximitySpeakerFirst,
-                            onCheckedChange = {
-                                proximitySpeakerFirst = it
-                                prefs.setBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_FIRST, it)
-                            }
-                        )
-                    }
+                    val autoSpeakerDescriptions = listOf(
+                        stringResource(R.string.settings_call_auto_speaker_off_supporting),
+                        stringResource(R.string.settings_call_auto_speaker_once_on_supporting),
+                        stringResource(R.string.settings_call_auto_speaker_from_start_supporting)
+                    )
+                    AukSelectListItem(
+                        headline = stringResource(R.string.settings_call_auto_speaker),
+                        supporting = autoSpeakerOptions.first { it.second == autoSpeaker }.first,
+                        leadingIcon = Icons.AutoMirrored.Outlined.VolumeUp,
+                        options = autoSpeakerOptions,
+                        selectedValue = autoSpeaker,
+                        onValueChange = {
+                            autoSpeaker = it
+                            prefs.autoSpeaker = it
+                        },
+                        optionSupporting = { autoSpeakerDescriptions[it] }
+                    )
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     AukSelectListItem(
                         headline = stringResource(R.string.settings_call_incoming_ui),

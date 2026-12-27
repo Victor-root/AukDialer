@@ -458,10 +458,12 @@
     <string name="settings_call_t9_dialing_supporting">Предиктивный ввод с цифровой клавиатуры</string>
     <string name="settings_call_proximity_sensor">Датчик приближения</string>
     <string name="settings_call_proximity_sensor_supporting">Выключать экран во время вызова, когда телефон у уха</string>
-    <string name="settings_call_proximity_speaker_switch">Переключение на динамик разговора у уха</string>
-    <string name="settings_call_proximity_speaker_switch_supporting">При включённой громкой связи поднесение телефона к уху переключает вызов на разговорный динамик, а при удалении возвращает громкую связь</string>
-    <string name="settings_call_proximity_speaker_first">Начинать вызовы с громкой связи</string>
-    <string name="settings_call_proximity_speaker_first_supporting">Кроме случаев, когда телефон уже у уха: включать громкую связь заранее не нужно</string>
+    <string name="settings_call_auto_speaker">Автоматическая громкая связь</string>
+    <string name="settings_call_auto_speaker_off_supporting">Громкая связь включается и выключается только кнопкой</string>
+    <string name="settings_call_auto_speaker_once_on">После включения громкой связи</string>
+    <string name="settings_call_auto_speaker_once_on_supporting">У уха звук переходит на разговорный динамик, а при удалении возвращается на громкую связь</string>
+    <string name="settings_call_auto_speaker_from_start">С начала вызова</string>
+    <string name="settings_call_auto_speaker_from_start_supporting">Вызов начинается на громкой связи, а у уха переходит на разговорный динамик</string>
     <string name="settings_call_incoming_ui">Интерфейс входящего вызова</string>
     <string name="settings_call_incoming_ui_supporting">Выберите способ ответа на входящие вызовы</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Горизонтальный свайп</string>

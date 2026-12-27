@@ -452,10 +452,12 @@
     <string name="settings_call_t9_dialing_supporting">Predice palabras de las entradas del teclado numérico</string>
     <string name="settings_call_proximity_sensor">Sensor de proximidad</string>
     <string name="settings_call_proximity_sensor_supporting">Apagar la pantalla durante las llamadas cerca de la oreja</string>
-    <string name="settings_call_proximity_speaker_switch">Cambiar al auricular junto al oído</string>
-    <string name="settings_call_proximity_speaker_switch_supporting">Con el altavoz activo, al acercar el teléfono al oído la llamada pasa al auricular, y vuelve al altavoz al alejarlo</string>
-    <string name="settings_call_proximity_speaker_first">Empezar las llamadas con el altavoz</string>
-    <string name="settings_call_proximity_speaker_first_supporting">Salvo si el teléfono ya está junto al oído: no hace falta activar antes el altavoz</string>
+    <string name="settings_call_auto_speaker">Altavoz automático</string>
+    <string name="settings_call_auto_speaker_off_supporting">El altavoz solo se activa y se desactiva con su botón</string>
+    <string name="settings_call_auto_speaker_once_on">Una vez activado el altavoz</string>
+    <string name="settings_call_auto_speaker_once_on_supporting">Pasa al auricular junto al oído y vuelve al altavoz al alejar el teléfono</string>
+    <string name="settings_call_auto_speaker_from_start">Desde el inicio de la llamada</string>
+    <string name="settings_call_auto_speaker_from_start_supporting">La llamada empieza con el altavoz y pasa al auricular junto al oído</string>
     <string name="settings_call_incoming_ui">Pantalla de llamada entrante</string>
     <string name="settings_call_incoming_ui_supporting">Elija cómo responder a las llamadas entrantes</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Deslizamiento horizontal</string>

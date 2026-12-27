@@ -576,8 +576,9 @@ class CallService : InCallService() {
     // Listens to the proximity sensor only while a call is live and the option is on.
     private fun updateProximityRouteSwitcher(calls: List<Call>) {
         val live = calls.any { it.currentState == Call.STATE_ACTIVE || it.currentState == Call.STATE_DIALING }
-        if (live && preferenceManager.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, false)) {
-            proximityRouteSwitcher.start(speakerFirst = preferenceManager.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_FIRST, false))
+        val autoSpeaker = preferenceManager.autoSpeaker
+        if (live && autoSpeaker != PreferenceManager.AUTO_SPEAKER_OFF) {
+            proximityRouteSwitcher.start(speakerFirst = autoSpeaker == PreferenceManager.AUTO_SPEAKER_FROM_START)
         } else {
             proximityRouteSwitcher.stop()
         }
