@@ -53,29 +53,36 @@ fun rememberSimLabels(accounts: List<PhoneAccountHandle>): List<String> {
     }
 }
 
+/** What tells each of [accounts] apart beside its label: its number, else its description or its slot. */
+@Composable
+fun rememberSimDetails(accounts: List<PhoneAccountHandle>): List<String> {
+    val context = LocalContext.current
+    val slotPattern = stringResource(R.string.sim_slot_supporting)
+    return remember(accounts, slotPattern) {
+        val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
+        accounts.mapIndexed { index, handle ->
+            val account = telecomManager.getPhoneAccount(handle)
+            account?.address?.schemeSpecificPart?.takeIf { it.isNotBlank() }
+                ?: account?.shortDescription?.toString()?.takeIf { it.isNotBlank() }
+                ?: String.format(slotPattern, index + 1)
+        }
+    }
+}
+
 @Composable
 fun SimPickerDialog(
     onDismissRequest: () -> Unit,
     onSimSelected: (PhoneAccountHandle) -> Unit,
     selectedAccount: PhoneAccountHandle? = null
 ) {
-    val context = LocalContext.current
-    val telecomManager = remember(context) {
-        context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-    }
-
     val phoneAccounts = rememberCallCapablePhoneAccounts()
     val simLabels = rememberSimLabels(phoneAccounts)
+    val simDetails = rememberSimDetails(phoneAccounts)
 
     if (phoneAccounts.isEmpty()) {
         LaunchedEffect(Unit) { onDismissRequest() }
         return
     }
-
-    // Read here rather than inside the plain (T) -> String lambda below: stringResource is a
-    // composable function, and that lambda is called outside composition. The pattern still
-    // carries its %1$d placeholder; each per-item index is substituted with String.format.
-    val slotSupportingPattern = stringResource(R.string.sim_slot_supporting)
 
     AukSelectionDialog(
         onDismissRequest = onDismissRequest,
@@ -83,18 +90,7 @@ fun SimPickerDialog(
         items = phoneAccounts,
         itemLabel = { handle -> simLabels[phoneAccounts.indexOf(handle)] },
         onItemSelected = onSimSelected,
-        itemSupporting = { handle ->
-            val account = telecomManager.getPhoneAccount(handle)
-            val address = account?.address?.schemeSpecificPart
-            val desc = account?.shortDescription?.toString()
-            if (!address.isNullOrBlank()) {
-                address
-            } else if (!desc.isNullOrBlank()) {
-                desc
-            } else {
-                String.format(slotSupportingPattern, phoneAccounts.indexOf(handle) + 1)
-            }
-        },
+        itemSupporting = { handle -> simDetails[phoneAccounts.indexOf(handle)] },
         icon = Icons.Outlined.SimCard,
         itemIcon = { Icons.Outlined.SimCard },
         isSelected = { handle -> selectedAccount != null && handle == selectedAccount }

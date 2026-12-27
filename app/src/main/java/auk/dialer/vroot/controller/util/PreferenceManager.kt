@@ -140,13 +140,16 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         return prefs.getString("favorite_number_$contactId", null)
     }
 
-    fun setFavoriteSim(contactId: String, simHandle: String?) {
-        prefs.edit().putString("favorite_sim_$contactId", simHandle).apply()
+    /** The SIM, by its phone account's id, a contact is always called with. Null for the default one. */
+    fun setContactSim(contactId: String, accountId: String?) {
+        prefs.edit().putString(CONTACT_SIM_PREFIX + contactId, accountId).apply()
     }
 
-    fun getFavoriteSim(contactId: String): String? {
-        return prefs.getString("favorite_sim_$contactId", null)
+    fun getContactSim(contactId: String): String? {
+        return prefs.getString(CONTACT_SIM_PREFIX + contactId, null)
     }
+
+    fun hasContactSims(): Boolean = prefs.all.keys.any { it.startsWith(CONTACT_SIM_PREFIX) }
 
     fun setFavoriteEmail(contactId: String, email: String?) {
         prefs.edit().putString("favorite_email_$contactId", email).apply()
@@ -413,6 +416,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_SHOW_CALL_SCREEN_AVATAR = "show_call_screen_avatar"
         const val KEY_CARD_ROUNDNESS = "card_roundness"
         const val KEY_ONBOARDING_SHOWN = "onboarding_shown"
+        const val CONTACT_SIM_PREFIX = "favorite_sim_"
         const val KEY_LAST_USED_ACCOUNT_NAME = "last_used_account_name"
         const val KEY_LAST_USED_ACCOUNT_TYPE = "last_used_account_type"
 

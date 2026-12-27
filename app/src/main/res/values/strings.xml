@@ -210,6 +210,7 @@
     <string name="contact_show_full_history">Show full history</string>
     <string name="contact_settings_title">Contact settings</string>
     <string name="contact_custom_ringtone">Custom ringtone</string>
+    <string name="contact_call_sim">SIM for calls</string>
     <string name="contact_select_ringtone">Select ringtone</string>
     <string name="contact_share">Share contact</string>
     <string name="contact_share_description">Send contact details to others</string>

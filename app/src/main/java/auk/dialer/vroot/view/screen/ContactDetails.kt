@@ -753,7 +753,6 @@ fun ContactDetailsScreen(
                                                     fullContact?.id?.let { cid ->
                                                         if (isFav) {
                                                             prefs.setFavoriteNumber(cid, null)
-                                                            prefs.setFavoriteSim(cid, null)
                                                             favoriteNumber = null
                                                         } else {
                                                             prefs.setFavoriteNumber(cid, number)
@@ -1124,6 +1123,7 @@ fun ContactDetailsScreen(
                                     saving = backgroundSaving,
                                     onClick = onBackgroundClick
                                 )
+                                ContactSimSetting(fc.id)
                                 AukDivider(Modifier.padding(horizontal = 16.dp))
                                 val contactNumbers = fc.phoneNumbers
                                 val contactBlocked = contactNumbers.isNotEmpty() && contactNumbers.all { isNumberBlocked(it) }

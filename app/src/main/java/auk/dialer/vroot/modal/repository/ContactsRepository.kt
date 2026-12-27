@@ -704,6 +704,10 @@ class ContactsRepository(
         }
         deleteContactInternal(oldId, false)
         CallBackgroundStore.carryBlocking(context, oldId, newId, contact.phoneNumbers)
+        preferenceManager.getContactSim(oldId)?.let {
+            preferenceManager.setContactSim(newId, it)
+            preferenceManager.setContactSim(oldId, null)
+        }
         return ContactSaveResult.SAVED
     }
 

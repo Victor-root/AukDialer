@@ -203,6 +203,7 @@
     <string name="contact_show_full_history">Afficher l’historique complet</string>
     <string name="contact_settings_title">Paramètres du contact</string>
     <string name="contact_custom_ringtone">Sonnerie personnalisée</string>
+    <string name="contact_call_sim">SIM pour les appels</string>
     <string name="contact_select_ringtone">Choisir une sonnerie</string>
     <string name="contact_share">Partager le contact</string>
     <string name="contact_share_description">Envoyer les coordonnées à d’autres personnes</string>

@@ -355,12 +355,7 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
             runCatching { telecomManager.callCapablePhoneAccounts }.noted { "phone: listing the SIMs" }.getOrDefault(emptyList())
         } else emptyList()
 
-        val favSim = contactId?.let { prefs.getFavoriteSim(it) }
-        val favNum = contactId?.let { prefs.getFavoriteNumber(it) }
-        
-        preferredHandle = if (favSim != null && areNumbersEqual(number, favNum)) {
-            accounts.find { it.id == favSim }
-        } else null
+        preferredHandle = contactSim(prefs, accounts, number, contactId)
 
         if (preferredHandle == null) {
             val defaultSim = prefs.getInt("default_sim", 0)

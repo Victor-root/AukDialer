@@ -291,7 +291,7 @@ fun PrivateContactsScreen(
                                 isSelecting = isSelecting,
                                 onClick = { if (isSelecting) toggleSelection() else contactPage.open(contact.id) },
                                 onLongClick = toggleSelection,
-                                onCall = { contact.phoneNumbers.firstOrNull()?.let { num -> makeCall(context, num) } },
+                                onCall = { contact.phoneNumbers.firstOrNull()?.let { num -> makeCall(context, num, contactId = contact.id) } },
                                 onToggleHidden = { viewModel.setContactsHidden(listOf(contact.id), !contact.isHidden) },
                                 onMove = { askWhereToMove(listOf(contact)) },
                                 onEdit = { navigator.navigate(ContactEditScreenDestination(contactId = contact.id)) },

@@ -53,12 +53,9 @@ fun rememberCallLauncher(): CallLauncher {
         if (hasPermission) {
             val accounts = runCatching { telecomManager.callCapablePhoneAccounts }.noted { "placing a call: listing the SIMs" }.getOrDefault(emptyList())
             
-            val favSim = contactId?.let { prefs.getFavoriteSim(it) }
-            val favNum = contactId?.let { prefs.getFavoriteNumber(it) }
-            val preferredHandle = accounts.find { it.id == favSim }
-
-            if (preferredHandle != null && areNumbersEqual(number, favNum)) {
-                makeCall(context, number, preferredHandle, contactId = contactId)
+            val contactSim = contactSim(prefs, accounts, number, contactId)
+            if (contactSim != null) {
+                makeCall(context, number, contactSim, contactId = contactId)
             } else if (accounts.size > 1 && prefs.getInt("default_sim", 0) == 0) {
                 Journal.note { "placing a call: asks which of ${accounts.size} SIMs" }
                 pendingNumber = number
@@ -142,16 +139,7 @@ fun rememberCallLauncher(): CallLauncher {
         SimPickerDialog(
             onDismissRequest = { showSimPicker = false },
             onSimSelected = { handle ->
-                val contactId = pendingContact?.id ?: (pendingNumber.let { num ->
-                   null
-                })
-                
-                val favNum = contactId?.let { prefs.getFavoriteNumber(it) }
-                if (contactId != null && areNumbersEqual(pendingNumber, favNum)) {
-                    prefs.setFavoriteSim(contactId, handle.id)
-                }
-                
-                makeCall(context, pendingNumber, handle, contactId = contactId)
+                makeCall(context, pendingNumber, handle, contactId = pendingContact?.id)
                 showSimPicker = false
             }
         )

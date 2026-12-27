@@ -207,6 +207,7 @@
     <string name="contact_show_full_history">Показать всю историю</string>
     <string name="contact_settings_title">Настройки контакта</string>
     <string name="contact_custom_ringtone">Пользовательский рингтон</string>
+    <string name="contact_call_sim">SIM-карта для вызовов</string>
     <string name="contact_select_ringtone">Выбрать рингтон</string>
     <string name="contact_share">Поделиться контактом</string>
     <string name="contact_share_description">Передать контакт</string>
