@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seen only in debug and test versions: in English and French, no other translation is needed. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="trial_badge">TEST</string>
+    <string name="settings_debug_simulate_call_number_label">Caller number or text</string>
+    <string name="settings_debug_simulate_call_number_placeholder">0600000000</string>
+    <string name="debug_only_badge">DEBUG</string>
+    <string name="settings_debug_section">Only in debug and test versions</string>
+    <string name="settings_debug_call_seconds">%d s</string>
+    <string name="settings_debug_call_presentation">How the number shows</string>
+    <string name="settings_debug_call_presentation_shown">Shown</string>
+    <string name="settings_debug_call_presentation_hidden">Hidden</string>
+    <string name="settings_debug_call_presentation_unknown">Unknown</string>
+    <string name="settings_debug_call_presentation_payphone">Payphone</string>
+    <string name="settings_debug_call_sim">SIM</string>
+    <string name="settings_debug_call_sim_line">Test line, no SIM</string>
+    <string name="settings_debug_call_sim_name_1">Personal</string>
+    <string name="settings_debug_call_sim_name_2">Work</string>
+    <string name="settings_debug_call_forwarding">Forwarded call</string>
+    <string name="settings_debug_call_forwarding_none">No</string>
+    <string name="settings_debug_call_forwarding_notice">Said so, without the number</string>
+    <string name="settings_debug_call_forwarding_number">From a number</string>
+    <string name="settings_debug_call_forwarded_from">Forwarded from</string>
+    <string name="settings_debug_call_delay">Rings after</string>
+    <string name="settings_debug_call_delay_none">At once</string>
+    <string name="settings_debug_call_hang_up">Caller hangs up</string>
+    <string name="settings_debug_call_hang_up_never">Never</string>
+    <string name="settings_debug_call_second">Second call after answering</string>
+    <string name="settings_debug_call_second_never">None</string>
+    <string name="settings_debug_call_second_number">Second caller number</string>
+    <string name="settings_debug_simulate_call_headline">Simulate an incoming call</string>
+    <string name="settings_debug_simulate_call_supporting">Test the call screen without placing a real call (debug builds only)</string>
+    <string name="settings_debug_notifications">Show the notifications</string>
+    <string name="settings_debug_notifications_supporting">A missed call, a blocked call and a voice message</string>
+    <string name="settings_debug_journal">Copy the journal</string>
+    <string name="settings_debug_journal_supporting">What the app and the phone did, without names or numbers. It folds by itself once pasted on GitHub</string>
+    <string name="settings_debug_journal_copied">Journal copied</string>
+</resources>
