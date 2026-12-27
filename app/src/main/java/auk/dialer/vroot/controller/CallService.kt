@@ -29,7 +29,6 @@ import android.telecom.CallAudioState
 import android.telecom.Connection
 import android.telecom.DisconnectCause
 import android.telecom.InCallService
-import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -588,11 +587,7 @@ class CallService : InCallService() {
     // Same as a volume key press: Telecom stops its ringer, and the app's own ringer follows.
     private fun silenceRinging() {
         Journal.note { "ringing: silenced by turning the phone over" }
-        try {
-            (getSystemService(Context.TELECOM_SERVICE) as TelecomManager).silenceRinger()
-        } catch (e: SecurityException) {
-            Journal.failed(e) { "ringing: silencing the phone" }
-        }
+        silenceTelecomRinger(this)
         if (contactRingerCall != null) stopContactRinger()
     }
 

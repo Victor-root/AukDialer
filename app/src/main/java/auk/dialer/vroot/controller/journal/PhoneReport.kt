@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.journal
 
+import android.annotation.SuppressLint
 import auk.dialer.vroot.controller.RecordingStorage
 import auk.dialer.vroot.controller.util.currentState
 import auk.dialer.vroot.controller.util.simPlaces
@@ -169,6 +170,8 @@ internal object PhoneReport {
     }
 
     /** The SIMs by their place in the phone alone: neither their names, their numbers nor their networks. */
+    // Refused phone access is told by build(). Without the location, Android only leaves the cell out of the service state.
+    @SuppressLint("MissingPermission")
     private fun sims(context: Context): String {
         val telephony = context.service<TelephonyManager>()
         val sims = context.service<SubscriptionManager>().activeSubscriptionInfoList.orEmpty().joinToString { sim ->

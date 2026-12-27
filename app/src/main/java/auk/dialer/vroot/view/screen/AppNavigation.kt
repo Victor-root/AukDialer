@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import android.annotation.SuppressLint
 import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.view.components.screenBackdrop
 import auk.dialer.vroot.view.components.rememberScreenBackdrop
@@ -52,6 +53,7 @@ import org.koin.compose.viewmodel.koinActivityViewModel
  * screen in front (the tabs' refresh, the playback, the back handlers, the missed-call
  * notifications cleared when Recents is seen) follows the entry as before.
  */
+@SuppressLint("RestrictedApi") // Nothing public tells whether the main screen is still under the others.
 @Composable
 fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
     val navigator = navController.rememberDestinationsNavigator()

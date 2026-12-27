@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import android.annotation.SuppressLint
 import auk.dialer.vroot.controller.util.vibrator
 import auk.dialer.vroot.controller.journal.ringer
 import auk.dialer.vroot.controller.journal.Journal
@@ -31,13 +32,8 @@ class ContactRinger(private val context: Context) {
     /** [ringtoneUri] empty means silent. */
     fun start(ringtoneUri: String) {
         stop()
-        try {
-            ownSilenceAt = SystemClock.elapsedRealtime()
-            (context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager).silenceRinger()
-        } catch (e: SecurityException) {
-            Journal.failed(e) { "ringing" }
-            return
-        }
+        ownSilenceAt = SystemClock.elapsedRealtime()
+        if (!silenceTelecomRinger(context)) return
 
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val ringerMode = audioManager.ringerMode
@@ -101,4 +97,14 @@ class ContactRinger(private val context: Context) {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
     }
+}
+
+/** Stops Telecom's own ringer. False when it refuses. */
+@SuppressLint("MissingPermission") // Telecom lets the default phone app do it without the permission.
+fun silenceTelecomRinger(context: Context): Boolean = try {
+    (context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager).silenceRinger()
+    true
+} catch (e: SecurityException) {
+    Journal.failed(e) { "ringing: silencing the phone" }
+    false
 }

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
+import androidx.compose.ui.platform.LocalLocale
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.journal.Journal
 import android.content.ActivityNotFoundException
@@ -31,7 +32,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -318,7 +318,7 @@ private fun callerSummary(name: String, number: String): String {
 
 @Composable
 private fun delayLabel(seconds: Int): String {
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = LocalLocale.current.platformLocale
     return when {
         seconds == 0 -> stringResource(R.string.fake_call_now)
         seconds < 60 -> duration(locale, seconds, MeasureUnit.SECOND)
@@ -331,7 +331,7 @@ private fun delayLabel(seconds: Int): String {
 @Composable
 private fun startsInLabel(seconds: Int): String {
     if (seconds == 0) return stringResource(R.string.fake_call_now)
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = LocalLocale.current.platformLocale
     val (amount, unit) = when {
         seconds < 60 -> seconds to RelativeDateTimeFormatter.RelativeUnit.SECONDS
         seconds < 3600 -> seconds / 60 to RelativeDateTimeFormatter.RelativeUnit.MINUTES

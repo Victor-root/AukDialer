@@ -158,7 +158,7 @@ fun RecentScreenContent(
             onCopy = if (singleSelected != null && singleSelected.number.isNotEmpty()) {
                 {
                     copyToClipboard(singleSelected.number)
-                    Toast.makeText(context, context.getString(R.string.number_copied_toast), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.number_copied_toast, Toast.LENGTH_SHORT).show()
                     selectedEntries = emptySet()
                 }
             } else null
