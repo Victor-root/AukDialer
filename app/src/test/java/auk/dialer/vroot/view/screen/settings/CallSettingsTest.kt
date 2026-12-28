@@ -1,7 +1,9 @@
 package auk.dialer.vroot.view.screen.settings
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.net.Uri
 import android.provider.Settings
@@ -19,6 +21,7 @@ import auk.dialer.vroot.testing.placedCalls
 import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setSubscriptions
 import auk.dialer.vroot.testing.setUpPhone
+import auk.dialer.vroot.testing.shadowApp
 import auk.dialer.vroot.testing.subscription
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,6 +34,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSettings
 
@@ -221,5 +225,28 @@ class CallSettingsTest {
         screen.sent()
         screen.tap(R.string.settings_call_calling_accounts)
         assertEquals(TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS, screen.sent().single().action)
+    }
+
+    /** A phone where only [action], among what the app may ask for, has a page. */
+    private fun onlyHas(action: String) {
+        val page = ComponentName("com.android.settings", "Page")
+        shadowOf(app.packageManager).run {
+            addActivityIfNotPresent(page)
+            addIntentFilterForActivity(page, IntentFilter(action).apply { addCategory(Intent.CATEGORY_DEFAULT) })
+        }
+        shadowApp.checkActivities(true)
+    }
+
+    @Test
+    fun aPhoneWithoutAPageOfItsOwnForCallsOpensItsSettings() {
+        for (action in listOf("android.telecom.action.SHOW_CALL_SETTINGS", Settings.ACTION_SETTINGS)) {
+            screen.openSettings(SettingsPage.Calls)
+            onlyHas(action)
+            screen.sent()
+            screen.tap(R.string.settings_call_calling_accounts)
+            assertEquals(action, screen.sent().last().action)
+            shadowApp.checkActivities(false)
+            shadowOf(app.packageManager).removeActivity(ComponentName("com.android.settings", "Page"))
+        }
     }
 }

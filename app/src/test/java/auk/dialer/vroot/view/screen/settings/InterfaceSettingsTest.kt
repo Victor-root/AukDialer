@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen.settings
 
+import android.provider.Settings
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.AukHaptics
 import auk.dialer.vroot.controller.util.DialpadTones
@@ -121,6 +122,57 @@ class InterfaceSettingsTest {
         screen.tap(R.string.settings_interface_call_button_color)
         screen.tapUnnamed()
         assertEquals(0, prefs.getInt(PreferenceManager.KEY_CALL_BUTTON_COLOR, -1))
+    }
+
+    @Test
+    fun theIconTakesTheSystemsColourWithTheApp() {
+        prefs.setBoolean(PreferenceManager.KEY_APPLY_COLOR_TO_ICON, true)
+        prefs.setBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, false)
+        prefs.setInt(KEY_CUSTOM_PRIMARY_COLOR, colors[0])
+        screen.openSettings(SettingsPage.Interface)
+        screen.tap(R.string.settings_interface_primary_color)
+        screen.tapUnnamed()
+        val shown = screen.activity
+        screen.tap(R.string.app_icon_change_confirm)
+        assertTrue(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, false))
+        screen.waitUntil("the app closes") { shown.isFinishing }
+    }
+
+    @Test
+    fun glassTakesTheColourOffTheBarsAndGivesItBack() {
+        prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, true)
+        screen.openSettings(SettingsPage.Interface)
+        val none = R.string.settings_interface_bar_accent_none
+        screen.scrollTo(R.string.settings_interface_bar_accent)
+        screen.slideTo(6f)
+        assertEquals(6, prefs.barAccent())
+        screen.tap(R.string.settings_interface_glass_effect)
+        assertTrue(prefs.hasGlassEffect() && prefs.barAccent() == 0)
+        screen.scrollTo(R.string.settings_interface_bar_accent)
+        assertTrue(screen.sees(none))
+        screen.tap(R.string.settings_interface_glass_effect)
+        assertFalse(prefs.hasGlassEffect())
+        assertEquals(6, prefs.barAccent())
+        screen.scrollTo(R.string.settings_interface_bar_accent)
+        assertFalse(screen.sees(none))
+    }
+
+    @Test
+    fun aNewAnimationOffersToStartAgain() {
+        screen.openSettings(SettingsPage.Interface)
+        screen.tap(R.string.settings_interface_transition_animation)
+        screen.tap(R.string.settings_interface_transition_fade)
+        val shown = screen.activity
+        screen.tap(R.string.settings_interface_restart_action)
+        assertTrue(shown.isChangingConfigurations || shown.isDestroyed)
+    }
+
+    @Test
+    fun thePhonesSoundsAreASettingAway() {
+        screen.openSettings(SettingsPage.Sound)
+        screen.sent()
+        screen.tap(R.string.settings_sound_ringtone_settings)
+        assertEquals(Settings.ACTION_SOUND_SETTINGS, screen.sent().single().action)
     }
 
     // Sliders

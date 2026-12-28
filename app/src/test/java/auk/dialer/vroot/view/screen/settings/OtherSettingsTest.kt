@@ -196,6 +196,46 @@ class OtherSettingsTest {
         assertEquals(RecordingLocation.Custom, RecordingStorage.location(prefs))
     }
 
+    @Test
+    fun recordingLeadsToShizukuAndToTheRecordings() {
+        prefs.setBoolean(PreferenceManager.KEY_CALL_RECORDING, true)
+        screen.openSettings(SettingsPage.Recording)
+        assertTrue(screen.sees(R.string.settings_call_recording_shizuku_unavailable))
+        screen.sent()
+        screen.tap(R.string.settings_call_recording_shizuku)
+        assertEquals("where to get it", "shizuku.rikka.app", screen.sent().single().data!!.host)
+        screen.tap(R.string.call_recordings_title)
+        screen.waitUntil("the recordings") { screen.sees(R.string.call_recordings_empty) }
+        screen.back()
+        assertTrue(screen.sees(R.string.settings_call_recording_shizuku))
+    }
+
+    @Test
+    fun recordingOfItsOwnAsksForTheMicrophone() {
+        prefs.setBoolean(PreferenceManager.KEY_CALL_RECORDING, true)
+        shadowApp.denyPermissions(Manifest.permission.RECORD_AUDIO)
+        screen.openSettings(SettingsPage.Recording)
+        screen.tap(R.string.settings_call_recording_auto)
+        assertTrue(Manifest.permission.RECORD_AUDIO in shadowOf(screen.activity).lastRequestedPermission.requestedPermissions)
+    }
+
+    @Test
+    fun theRecordingsOfAnEarlierInstallNeedLeave() {
+        screen.openSettings(SettingsPage.Recording)
+        screen.tap(R.string.settings_call_recording_previous)
+        assertEquals(listOf(RecordingStorage.sharedAccessPermission), shadowOf(screen.activity).lastRequestedPermission.requestedPermissions.toList())
+        shadowApp.grantPermissions(RecordingStorage.sharedAccessPermission)
+        screen.answerPermissions(granted = true)
+        assertFalse(screen.sees(R.string.settings_call_recording_previous))
+    }
+
+    @Test
+    fun aFolderNoLongerThereIsSaid() {
+        prefs.setInt(PreferenceManager.KEY_RECORDING_LOCATION, RecordingLocation.Custom.value)
+        screen.openSettings(SettingsPage.Recording)
+        assertTrue(screen.sees(R.string.settings_call_recording_location_custom_missing))
+    }
+
     // About
 
     @Test
