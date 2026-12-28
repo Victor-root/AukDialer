@@ -42,7 +42,9 @@ abstract class FakeTableProvider(private val columns: Map<String, List<String>>)
 
     private fun where(uri: Uri, selection: String?): String? {
         val id = idIn(uri)?.let { "_id = $it" }
-        return listOfNotNull(id, selection).joinToString(" AND ") { "($it)" }.ifEmpty { null }
+        // An app keeping to its own rows says so in the address.
+        val source = uri.getQueryParameter("source_package")?.let { "source_package = '$it'" }
+        return listOfNotNull(id, source, selection).joinToString(" AND ") { "($it)" }.ifEmpty { null }
     }
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? {
