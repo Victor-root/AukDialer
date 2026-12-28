@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
 import android.hardware.Sensor
-import android.hardware.SensorManager
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.PowerManager
@@ -22,10 +21,13 @@ import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.FakeBlockedNumberProvider
+import auk.dialer.vroot.testing.addSensor
 import auk.dialer.vroot.testing.addSim
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.grant
 import auk.dialer.vroot.testing.setSubscriptions
+import auk.dialer.vroot.testing.reads
+import auk.dialer.vroot.testing.sensors
 import auk.dialer.vroot.testing.shadowApp
 import auk.dialer.vroot.testing.subscription
 import auk.dialer.vroot.testing.telecom
@@ -47,9 +49,7 @@ import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.SensorEventBuilder
 import org.robolectric.shadows.ShadowPowerManager
-import org.robolectric.shadows.ShadowSensor
 import org.robolectric.shadows.ShadowToast
 import java.time.Duration
 
@@ -486,8 +486,7 @@ class CallServiceTest {
         addSilenceableCall()
         for (number in listOf(alice, "222", "333")) {
             val call = phone.rings(number)
-            Thread.sleep(100)
-            phone.idle()
+            auk.rest()
             assertTrue(shadowOf(telecom).isRinging)
             phone.end(call)
         }
@@ -501,20 +500,10 @@ class CallServiceTest {
         auk.waitUntil("the phone is silenced") { !shadowOf(telecom).isRinging }
     }
 
-    private fun sensor(type: Int): Sensor = ShadowSensor.newInstance(type).also {
-        shadowOf(it).setMaximumRange(5f)
-        shadowOf(app.getSystemService(SensorManager::class.java)).addSensor(it)
-    }
-
-    private fun Sensor.reads(vararg values: Float, atMs: Long = 0) {
-        val event = SensorEventBuilder.newBuilder(this, values).setTimestamp(atMs * 1_000_000).build()
-        shadowOf(app.getSystemService(SensorManager::class.java)).sendSensorEventToListeners(event, this)
-    }
-
     @Test
     fun turningThePhoneOverSilencesTheRinging() {
         prefs.setBoolean(PreferenceManager.KEY_FLIP_TO_SILENCE, true)
-        val position = sensor(Sensor.TYPE_ACCELEROMETER)
+        val position = addSensor(Sensor.TYPE_ACCELEROMETER)
         addSilenceableCall()
         val call = phone.rings(alice)
         position.reads(0f, 0f, 9.8f, atMs = 1)
@@ -524,20 +513,20 @@ class CallServiceTest {
         position.reads(0f, 0f, -9.8f, atMs = 700)
         assertFalse(shadowOf(telecom).isRinging)
         phone.move(call, Call.STATE_ACTIVE)
-        assertTrue(shadowOf(app.getSystemService(SensorManager::class.java)).listeners.isEmpty())
+        assertTrue(sensors.listeners.isEmpty())
     }
 
     @Test
     fun withoutTheSettingTurningItOverDoesNothing() {
-        sensor(Sensor.TYPE_ACCELEROMETER)
+        addSensor(Sensor.TYPE_ACCELEROMETER)
         phone.rings(alice)
-        assertTrue(shadowOf(app.getSystemService(SensorManager::class.java)).listeners.isEmpty())
+        assertTrue(sensors.listeners.isEmpty())
     }
 
     @Test
     fun theSpeakerGivesWayToTheEarWhenThePhoneIsBroughtToIt() {
         prefs.autoSpeaker = PreferenceManager.AUTO_SPEAKER_ONCE_ON
-        val distance = sensor(Sensor.TYPE_PROXIMITY)
+        val distance = addSensor(Sensor.TYPE_PROXIMITY)
         val call = phone.talksTo(alice)
         phone.hear(CallAudioState.ROUTE_SPEAKER)
         distance.reads(0f)
@@ -548,7 +537,27 @@ class CallServiceTest {
         pass(400)
         assertEquals("setAudioRoute ${CallAudioState.ROUTE_SPEAKER} null", phone.asked.last())
         phone.end(call)
-        assertTrue(shadowOf(app.getSystemService(SensorManager::class.java)).listeners.isEmpty())
+        assertTrue(sensors.listeners.isEmpty())
+    }
+
+    @Test
+    fun whereTheUserHasTheCallHeardIsLeftToThem() {
+        prefs.autoSpeaker = PreferenceManager.AUTO_SPEAKER_ONCE_ON
+        val distance = addSensor(Sensor.TYPE_PROXIMITY)
+        phone.talksTo(alice)
+        val picks = listOf({ CallService.setAudioRoute(CallAudioState.ROUTE_EARPIECE) }, { CallService.cycleAudioRoute(); CallService.cycleAudioRoute() })
+        for (pick in picks) {
+            phone.hear(CallAudioState.ROUTE_SPEAKER)
+            distance.reads(0f)
+            pass(400)
+            phone.hear(CallAudioState.ROUTE_EARPIECE)
+            pick()
+            phone.hear(CallAudioState.ROUTE_EARPIECE)
+            phone.asked.clear()
+            distance.reads(5f)
+            pass(400)
+            assertEquals("picked at the ear, it stays there", emptyList<String>(), phone.asked)
+        }
     }
 
     // Calls that fail
