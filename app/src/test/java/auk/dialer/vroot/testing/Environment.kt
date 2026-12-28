@@ -56,3 +56,7 @@ fun subscription(id: Int, slot: Int, name: String?, color: Int, iccId: String = 
 
 fun setSubscriptions(vararg sims: SubscriptionInfo) =
     shadowOf(app.getSystemService(SubscriptionManager::class.java)).setActiveSubscriptionInfos(*sims)
+
+/** The numbers the app has had called, as handed to Telecom, each with the SIM it asked for. */
+val placedCalls: List<Pair<String, String?>>
+    get() = shadowOf(telecom).allOutgoingCalls.map { it.address.toString() to it.extras.getParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, PhoneAccountHandle::class.java)?.id }

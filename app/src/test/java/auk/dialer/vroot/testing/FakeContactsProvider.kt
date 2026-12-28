@@ -80,6 +80,7 @@ class FakeContactsProvider : ContentProvider() {
             RAW_CONTACTS -> read("raw_contacts")
             RAW_CONTACT -> read("raw_contacts", "_id = ${ContentUris.parseId(uri)}")
             DATA -> read("view_data")
+            DATA_ROW -> read("view_data", "_id = ${ContentUris.parseId(uri)}")
             PHONES -> read("view_data", "mimetype = '${ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE}'")
             PHONE_LOOKUP -> lookUp(uri.lastPathSegment.orEmpty(), projection!!)
             else -> throw IllegalArgumentException("Unknown address $uri")
@@ -224,6 +225,7 @@ class FakeContactsProvider : ContentProvider() {
         private const val RAW_CONTACTS = 4
         private const val RAW_CONTACT = 5
         private const val DATA = 6
+        private const val DATA_ROW = 9
         private const val PHONES = 7
         private const val PHONE_LOOKUP = 8
 
@@ -234,6 +236,7 @@ class FakeContactsProvider : ContentProvider() {
             addURI(ContactsContract.AUTHORITY, "raw_contacts", RAW_CONTACTS)
             addURI(ContactsContract.AUTHORITY, "raw_contacts/#", RAW_CONTACT)
             addURI(ContactsContract.AUTHORITY, "data", DATA)
+            addURI(ContactsContract.AUTHORITY, "data/#", DATA_ROW)
             addURI(ContactsContract.AUTHORITY, "data/phones", PHONES)
             addURI(ContactsContract.AUTHORITY, "phone_lookup/*", PHONE_LOOKUP)
         }

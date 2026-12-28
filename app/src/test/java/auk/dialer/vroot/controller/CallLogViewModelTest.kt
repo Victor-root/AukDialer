@@ -1,6 +1,5 @@
 package auk.dialer.vroot.controller
 
-import android.content.ContentValues
 import android.os.Looper
 import android.provider.CallLog.Calls
 import androidx.lifecycle.ViewModelStore
@@ -12,6 +11,7 @@ import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.modal.repository.CallLogRepository
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.app
+import auk.dialer.vroot.testing.logCall
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,12 +38,6 @@ class CallLogViewModelTest {
         model = auk.get()
     }
 
-    private fun log(number: String, date: Long) {
-        app.contentResolver.insert(Calls.CONTENT_URI, ContentValues().apply {
-            put(Calls.NUMBER, number); put(Calls.DATE, date); put(Calls.TYPE, Calls.INCOMING_TYPE); put(Calls.DURATION, 0)
-        })
-    }
-
     private fun waitForCalls(vararg dates: Long) =
         auk.waitUntil("the calls of ${dates.toList()}") {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
@@ -53,8 +47,8 @@ class CallLogViewModelTest {
     @Test
     fun theCallsAreLoadedWithTheirIndex() {
         assertTrue(model.isLoading.value)
-        log("0612345678", 100)
-        log("0700000000", 200)
+        logCall("0612345678", 100)
+        logCall("0700000000", 200)
         model.fetchLogs()
         waitForCalls(200, 100)
         assertEquals(listOf(100L), model.callIndex.value.callsOf(null, listOf("+33612345678")).map { it.date })
@@ -64,13 +58,13 @@ class CallLogViewModelTest {
     fun aNewCallShowsByItself() {
         model.fetchLogs()
         waitForCalls()
-        log("0612345678", 100)
+        logCall("0612345678", 100)
         waitForCalls(100)
     }
 
     @Test
     fun callsAreDeletedByNumberByIdOrAllTogether() {
-        for (date in 1L..5) log(if (date < 3) "0612345678" else "0700000000", date)
+        for (date in 1L..5) logCall(if (date < 3) "0612345678" else "0700000000", date)
         model.fetchLogs()
         waitForCalls(5, 4, 3, 2, 1)
         model.deleteCallLog("0612345678")
@@ -97,8 +91,8 @@ class CallLogViewModelTest {
     fun theCallsOfHiddenContactsKeptOutOnlyShowOnTheirPage() {
         val contacts = auk.get<IContactsRepository>()
         contacts.saveContact(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678"), isPrivate = true))
-        log("0612345678", 100)
-        log("0700000000", 200)
+        logCall("0612345678", 100)
+        logCall("0700000000", 200)
         contacts.setContactsHidden(contacts.getContacts().map { it.id }, true)
         model.setHiddenNumbers(emptySet())
         model.fetchLogs()
@@ -118,7 +112,7 @@ class CallLogViewModelTest {
         prefs.setInt(PreferenceManager.KEY_HIDDEN_CONTACT_CALLS, CallLogRepository.HIDDEN_CALLS_KEPT_OUT)
         val kept = { model.callIndex.value.callsOf(null, listOf("0612345678")) }
         for (delete in listOf({ model.deleteCallLog("0612345678") }, { model.deleteCallLogsByIds(kept().map { it.id }) }, { model.clearCallLogs() })) {
-            log("0612345678", 100)
+            logCall("0612345678", 100)
             model.fetchLogs()
             auk.waitUntil("the call") { kept().size == 1 && auk.calls.rows("SELECT * FROM calls").isEmpty() }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))

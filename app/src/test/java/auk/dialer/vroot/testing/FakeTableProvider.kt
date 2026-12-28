@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.CallLog
+import android.provider.CallLog.Calls
 import android.provider.VoicemailContract
 import org.robolectric.Robolectric
 import java.io.File
@@ -87,6 +88,21 @@ abstract class FakeTableProvider(private val columns: Map<String, List<String>>)
     fun rows(sql: String): List<List<String?>> = db.rawQuery(sql, null).use { c ->
         generateSequence { if (c.moveToNext()) List(c.columnCount, c::getString) else null }.toList()
     }
+}
+
+/** Puts a call in the phone's log, as Android does. */
+fun logCall(
+    number: String?, date: Long, type: Int = Calls.INCOMING_TYPE, duration: Long = 60, presentation: Int? = Calls.PRESENTATION_ALLOWED,
+    fill: ContentValues.() -> Unit = {}
+) {
+    app.contentResolver.insert(Calls.CONTENT_URI, ContentValues().apply {
+        put(Calls.NUMBER, number)
+        put(Calls.DATE, date)
+        put(Calls.TYPE, type)
+        put(Calls.DURATION, duration)
+        put(Calls.NUMBER_PRESENTATION, presentation)
+        fill()
+    })
 }
 
 /** The call log of a phone that does not keep the label of the SIM with each call. */

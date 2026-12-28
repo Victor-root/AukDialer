@@ -1,6 +1,5 @@
 package auk.dialer.vroot.modal.repository
 
-import android.content.ContentValues
 import android.graphics.Color
 import android.provider.CallLog.Calls
 import auk.dialer.vroot.controller.util.PreferenceManager
@@ -13,6 +12,7 @@ import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.FakeLabelledCallLogProvider
 import auk.dialer.vroot.testing.addSim
 import auk.dialer.vroot.testing.app
+import auk.dialer.vroot.testing.logCall
 import auk.dialer.vroot.testing.picture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,18 +45,6 @@ class CallLogRepositoryTest {
         prefs = PreferenceManager(app)
     }
 
-    /** A call as the phone logs it. */
-    private fun log(number: String?, date: Long, type: Int = Calls.INCOMING_TYPE, presentation: Int? = Calls.PRESENTATION_ALLOWED, fill: ContentValues.() -> Unit = {}) {
-        app.contentResolver.insert(Calls.CONTENT_URI, ContentValues().apply {
-            put(Calls.NUMBER, number)
-            put(Calls.DATE, date)
-            put(Calls.TYPE, type)
-            put(Calls.DURATION, 60)
-            put(Calls.NUMBER_PRESENTATION, presentation)
-            fill()
-        })
-    }
-
     private fun addContact(name: String, number: String, private: Boolean = false, hidden: Boolean = false): String {
         contacts.saveContact(Contact(id = "", name = name, phoneNumbers = listOf(number), isPrivate = private))
         val id = contacts.getContacts().single { it.name == name }.id
@@ -69,9 +57,9 @@ class CallLogRepositoryTest {
 
     @Test
     fun callsComeNewestFirstWithAllTheyCarry() {
-        log("0612345678", 100, Calls.MISSED_TYPE)
-        log("0476000001", 300, Calls.OUTGOING_TYPE)
-        log("0700000000", 200)
+        logCall("0612345678", 100, Calls.MISSED_TYPE)
+        logCall("0476000001", 300, Calls.OUTGOING_TYPE)
+        logCall("0700000000", 200)
         val calls = repository.getCalls()
         assertEquals(listOf(300L, 200L, 100L), calls.map { it.date })
         assertEquals(
@@ -86,21 +74,21 @@ class CallLogRepositoryTest {
     @Test
     fun aCallIsGivenTheContactOfItsNumberInAnyForm() {
         val id = addContact("Alice", "+33 6 12 34 56 78")
-        log("0612345678", 1) { put(Calls.CACHED_NAME, "Old name") }
+        logCall("0612345678", 1) { put(Calls.CACHED_NAME, "Old name") }
         repository.getCalls().single().let { assertEquals("Alice" to id, it.name to it.contactId) }
     }
 
     @Test
     fun theContactsOwnPhotoWinsOverTheOneThePhoneRemembers() {
         contacts.saveContact(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678"), photoUri = picture(Color.RED).toString()))
-        log("0612345678", 1) { put(Calls.CACHED_PHOTO_URI, "content://old") }
+        logCall("0612345678", 1) { put(Calls.CACHED_PHOTO_URI, "content://old") }
         assertEquals(contacts.getContacts().single().photoUri, repository.getCalls().single().photoUri)
     }
 
     @Test
     fun aPrivateContactIsNamedInTheCallsToo() {
         val id = addContact("Alice", "0612345678", private = true)
-        log("+33612345678", 1)
+        logCall("+33612345678", 1)
         repository.getCalls().single().let {
             assertEquals("Alice" to id, it.name to it.contactId)
             assertFalse(it.isHiddenContact)
@@ -109,12 +97,12 @@ class CallLogRepositoryTest {
 
     @Test
     fun withoutAContactThePhonesOwnNamePhotoAndLinkServe() {
-        log("0612345678", 2) {
+        logCall("0612345678", 2) {
             put(Calls.CACHED_NAME, "Pizzeria")
             put(Calls.CACHED_PHOTO_URI, "content://photo")
             put(Calls.CACHED_LOOKUP_URI, "content://com.android.contacts/contacts/lookup/0r1-abc/42")
         }
-        log("0700000000", 1) {
+        logCall("0700000000", 1) {
             put(Calls.CACHED_NAME, " ")
             put(Calls.CACHED_LOOKUP_URI, "content://com.android.contacts/contacts/lookup/0r1-abc")
         }
@@ -126,10 +114,10 @@ class CallLogRepositoryTest {
     @Test
     fun aWithheldNumberIsNamedForWhatItIsAndTiedToNoOne() {
         addContact("Alice", "0612345678")
-        log("0612345678", 4, presentation = Calls.PRESENTATION_RESTRICTED) { put(Calls.CACHED_NAME, "Alice"); put(Calls.CACHED_PHOTO_URI, "x"); put(Calls.CACHED_LOOKUP_URI, "a/1") }
-        log("-2", 3)
-        log(null, 2, presentation = Calls.PRESENTATION_UNKNOWN)
-        log("", 1, presentation = Calls.PRESENTATION_PAYPHONE)
+        logCall("0612345678", 4, presentation = Calls.PRESENTATION_RESTRICTED) { put(Calls.CACHED_NAME, "Alice"); put(Calls.CACHED_PHOTO_URI, "x"); put(Calls.CACHED_LOOKUP_URI, "a/1") }
+        logCall("-2", 3)
+        logCall(null, 2, presentation = Calls.PRESENTATION_UNKNOWN)
+        logCall("", 1, presentation = Calls.PRESENTATION_PAYPHONE)
         val calls = repository.getCalls()
         assertEquals(listOf("Numéro masqué", "Numéro masqué", "Numéro inconnu", "Cabine téléphonique"), calls.map { it.name })
         assertTrue(calls.all { it.number.isEmpty() && it.contactId == null && it.photoUri == null })
@@ -137,32 +125,32 @@ class CallLogRepositoryTest {
 
     @Test
     fun aBlockedCallIsMarked() {
-        log("0612345678", 2, Calls.BLOCKED_TYPE)
-        log("0612345678", 1, Calls.REJECTED_TYPE)
+        logCall("0612345678", 2, Calls.BLOCKED_TYPE)
+        logCall("0612345678", 1, Calls.REJECTED_TYPE)
         assertEquals(listOf(true, false), repository.getCalls().map { it.isBlocked })
     }
 
     @Test
     fun aCallNamesTheSimItWentThrough() {
         val sim = addSim("two", "Orange")
-        log("1", 4) { put(Calls.PHONE_ACCOUNT_COMPONENT_NAME, sim.componentName.flattenToString()); put(Calls.PHONE_ACCOUNT_ID, "two") }
-        log("1", 3) { put(Calls.PHONE_ACCOUNT_COMPONENT_NAME, sim.componentName.flattenToString()); put(Calls.PHONE_ACCOUNT_ID, "gone") }
-        log("1", 2) { put(Calls.PHONE_ACCOUNT_COMPONENT_NAME, "not a component"); put(Calls.PHONE_ACCOUNT_ID, "two") }
-        log("1", 1) { put(Calls.PHONE_ACCOUNT_ID, "two") }
+        logCall("1", 4) { put(Calls.PHONE_ACCOUNT_COMPONENT_NAME, sim.componentName.flattenToString()); put(Calls.PHONE_ACCOUNT_ID, "two") }
+        logCall("1", 3) { put(Calls.PHONE_ACCOUNT_COMPONENT_NAME, sim.componentName.flattenToString()); put(Calls.PHONE_ACCOUNT_ID, "gone") }
+        logCall("1", 2) { put(Calls.PHONE_ACCOUNT_COMPONENT_NAME, "not a component"); put(Calls.PHONE_ACCOUNT_ID, "two") }
+        logCall("1", 1) { put(Calls.PHONE_ACCOUNT_ID, "two") }
         assertEquals(listOf("Orange", null, null, null), repository.getCalls().map { it.simLabel })
     }
 
     @Test
     fun aPhoneThatLogsTheSimsLabelIsBelieved() {
         FakeLabelledCallLogProvider.install()
-        log("1", 2) { put("phone_account_label", "Travail") }
-        log("1", 1) { put("phone_account_label", "") }
+        logCall("1", 2) { put("phone_account_label", "Travail") }
+        logCall("1", 1) { put("phone_account_label", "") }
         assertEquals(listOf("Travail", null), repository.getCalls().map { it.simLabel })
     }
 
     @Test
     fun withoutAccessTheListIsEmptyAndNothingCrashes() {
-        log("0612345678", 1)
+        logCall("0612345678", 1)
         auk.calls.refused = true
         assertTrue(repository.getCalls().isEmpty())
         repository.deleteCallLog("0612345678")
@@ -180,7 +168,7 @@ class CallLogRepositoryTest {
     @Test
     fun aHiddenContactsCallShowsItsNumberAlone() {
         addContact("Alice", "0612345678", private = true, hidden = true)
-        log("0612345678", 1) { put(Calls.CACHED_NAME, "Alice"); put(Calls.CACHED_PHOTO_URI, "x"); put(Calls.CACHED_LOOKUP_URI, "a/1") }
+        logCall("0612345678", 1) { put(Calls.CACHED_NAME, "Alice"); put(Calls.CACHED_PHOTO_URI, "x"); put(Calls.CACHED_LOOKUP_URI, "a/1") }
         repository.getCalls().single().let {
             assertTrue(it.isHiddenContact)
             assertEquals("0612345678", it.name)
@@ -195,10 +183,10 @@ class CallLogRepositoryTest {
     fun keptOutAHiddenContactsCallsLeaveThePhonesLog() {
         val sim = addSim("two", "Orange")
         addContact("Alice", "0612345678", private = true, hidden = true)
-        log("+33612345678", 100, Calls.MISSED_TYPE) { put(Calls.PHONE_ACCOUNT_COMPONENT_NAME, sim.componentName.flattenToString()); put(Calls.PHONE_ACCOUNT_ID, "two") }
-        log("0700000000", 200)
-        log(null, 50, presentation = Calls.PRESENTATION_UNKNOWN)
-        log("", 60, presentation = Calls.PRESENTATION_UNKNOWN)
+        logCall("+33612345678", 100, Calls.MISSED_TYPE) { put(Calls.PHONE_ACCOUNT_COMPONENT_NAME, sim.componentName.flattenToString()); put(Calls.PHONE_ACCOUNT_ID, "two") }
+        logCall("0700000000", 200)
+        logCall(null, 50, presentation = Calls.PRESENTATION_UNKNOWN)
+        logCall("", 60, presentation = Calls.PRESENTATION_UNKNOWN)
         keepHiddenCallsOut(true)
 
         val calls = repository.getCalls()
@@ -221,8 +209,8 @@ class CallLogRepositoryTest {
     @Test
     fun shownAgainTheCallsGoBackAsTheyWere() {
         val id = addContact("Alice", "0612345678", private = true, hidden = true)
-        log("0612345678", 100, Calls.MISSED_TYPE) { put(Calls.PHONE_ACCOUNT_COMPONENT_NAME, "a/b"); put(Calls.PHONE_ACCOUNT_ID, "two") }
-        log("0612345678", 200, Calls.OUTGOING_TYPE)
+        logCall("0612345678", 100, Calls.MISSED_TYPE) { put(Calls.PHONE_ACCOUNT_COMPONENT_NAME, "a/b"); put(Calls.PHONE_ACCOUNT_ID, "two") }
+        logCall("0612345678", 200, Calls.OUTGOING_TYPE)
         val before = phonesCalls
         keepHiddenCallsOut(true)
         repository.getCalls()
@@ -238,7 +226,7 @@ class CallLogRepositoryTest {
     @Test
     fun theOptionTurnedOffPutsTheCallsBack() {
         addContact("Alice", "0612345678", private = true, hidden = true)
-        log("0612345678", 100)
+        logCall("0612345678", 100)
         keepHiddenCallsOut(true)
         repository.getCalls()
         keepHiddenCallsOut(false)
@@ -249,7 +237,7 @@ class CallLogRepositoryTest {
     @Test
     fun aCallThePhoneTakesNotBackIsNotLost() {
         val id = addContact("Alice", "0612345678", private = true, hidden = true)
-        log("0612345678", 100)
+        logCall("0612345678", 100)
         keepHiddenCallsOut(true)
         repository.getCalls()
         contacts.setContactsHidden(listOf(id), false)
@@ -284,8 +272,8 @@ class CallLogRepositoryTest {
     @Test
     fun deletingANumbersCallsReachesThoseKeptOutToo() {
         addContact("Alice", "0612345678", private = true, hidden = true)
-        log("0612345678", 100)
-        log("0700000000", 200)
+        logCall("0612345678", 100)
+        logCall("0700000000", 200)
         keepHiddenCallsOut(true)
         repository.getCalls()
         repository.deleteCallLog("+33612345678")
@@ -297,10 +285,10 @@ class CallLogRepositoryTest {
     @Test
     fun callsAreDeletedOneByOneWhereverTheyAre() {
         addContact("Alice", "0612345678", private = true, hidden = true)
-        log("0612345678", 100)
-        log("0612345678", 150)
-        log("0700000000", 200)
-        log("0700000000", 250)
+        logCall("0612345678", 100)
+        logCall("0612345678", 150)
+        logCall("0700000000", 200)
+        logCall("0700000000", 250)
         keepHiddenCallsOut(true)
         val calls = repository.getCalls()
         repository.deleteCallLogsByIds(listOf(calls[0].id, calls[3].id))
@@ -314,8 +302,8 @@ class CallLogRepositoryTest {
     @Test
     fun clearingTheHistoryLeavesNoCallAnywhere() {
         addContact("Alice", "0612345678", private = true, hidden = true)
-        log("0612345678", 100)
-        log("0700000000", 200)
+        logCall("0612345678", 100)
+        logCall("0700000000", 200)
         keepHiddenCallsOut(true)
         repository.getCalls()
         repository.clearCallLogs()
@@ -324,7 +312,7 @@ class CallLogRepositoryTest {
 
     @Test
     fun aLongSelectionIsDeletedWhole() {
-        repeat(1200) { log("0700000000", it.toLong()) }
+        repeat(1200) { logCall("0700000000", it.toLong()) }
         repository.deleteCallLogsByIds(repository.getCalls().map { it.id })
         assertTrue(phonesCalls.isEmpty())
     }

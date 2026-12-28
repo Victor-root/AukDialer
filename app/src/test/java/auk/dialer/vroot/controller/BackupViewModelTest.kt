@@ -1,6 +1,5 @@
 package auk.dialer.vroot.controller
 
-import android.content.ContentValues
 import android.net.Uri
 import android.provider.CallLog.Calls
 import auk.dialer.vroot.R
@@ -9,6 +8,7 @@ import auk.dialer.vroot.modal.`interface`.ICallLogRepository
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.app
+import auk.dialer.vroot.testing.logCall
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -49,12 +49,6 @@ class BackupViewModelTest {
         action()
         auk.waitUntil("the end of the backup") { backup.status.value != null }
         return backup.status.value!!
-    }
-
-    private fun log(number: String, date: Long, type: Int = Calls.INCOMING_TYPE) {
-        app.contentResolver.insert(Calls.CONTENT_URI, ContentValues().apply {
-            put(Calls.NUMBER, number); put(Calls.DATE, date); put(Calls.TYPE, type); put(Calls.DURATION, 30)
-        })
     }
 
     @Test
@@ -100,8 +94,8 @@ class BackupViewModelTest {
 
     @Test
     fun theCallHistoryGoesToAFileAndComesBackOnce() {
-        log("0612345678", 100, Calls.MISSED_TYPE)
-        log("0700000000", 200, Calls.OUTGOING_TYPE)
+        logCall("0612345678", 100, Calls.MISSED_TYPE)
+        logCall("0700000000", 200, Calls.OUTGOING_TYPE)
         val before = calls.getCalls().map { it.copy(id = 0, ids = emptyList()) }
         assertEquals(app.getString(R.string.backup_call_logs_export_success), told { backup.exportCallLogs(app, address) })
         assertEquals(app.getString(R.string.backup_call_logs_import_success), told { backup.importCallLogs(app, address) })
@@ -123,7 +117,7 @@ class BackupViewModelTest {
     fun aFailureIsSaidWithItsReason() {
         val nowhere = Uri.parse("file:///nowhere/backup")
         val export = told { backup.exportContacts(app, nowhere) }
-        assertTrue(export, export != told { log("1", 1); backup.exportCallLogs(app, address) })
+        assertTrue(export, export != told { logCall("1", 1); backup.exportCallLogs(app, address) })
         assertEquals(export, told { backup.exportCallLogs(app, nowhere) })
         val restore = told { backup.importContacts(app, nowhere) }
         assertEquals(restore, told { backup.importCallLogs(app, nowhere) })
@@ -133,8 +127,8 @@ class BackupViewModelTest {
 
     @Test
     fun callsThePhoneRefusesAreCounted() {
-        log("0612345678", 100)
-        log("0700000000", 200)
+        logCall("0612345678", 100)
+        logCall("0700000000", 200)
         told { backup.exportCallLogs(app, address) }
         calls.clearCallLogs()
         auk.calls.refusesInserts = true

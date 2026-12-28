@@ -3,7 +3,6 @@ package auk.dialer.vroot.controller
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
-import android.content.ContentValues
 import android.os.UserManager
 import android.provider.CallLog.Calls
 import androidx.work.Configuration
@@ -18,6 +17,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.FakeBlockedNumberProvider
 import auk.dialer.vroot.testing.app
+import auk.dialer.vroot.testing.logCall
 import auk.dialer.vroot.testing.grant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -103,11 +103,8 @@ class BlockedNumbersTest {
 
     // The notification of a blocked call
 
-    private fun log(number: String, date: Long, type: Int = Calls.BLOCKED_TYPE, presentation: Int = Calls.PRESENTATION_ALLOWED, reason: Int = Calls.BLOCK_REASON_BLOCKED_NUMBER) {
-        app.contentResolver.insert(Calls.CONTENT_URI, ContentValues().apply {
-            put(Calls.NUMBER, number); put(Calls.DATE, date); put(Calls.TYPE, type); put(Calls.NUMBER_PRESENTATION, presentation); put(Calls.BLOCK_REASON, reason)
-        })
-    }
+    private fun blocked(number: String, date: Long, type: Int = Calls.BLOCKED_TYPE, presentation: Int = Calls.PRESENTATION_ALLOWED, reason: Int = Calls.BLOCK_REASON_BLOCKED_NUMBER) =
+        logCall(number, date, type, presentation = presentation) { put(Calls.BLOCK_REASON, reason) }
 
     private fun look() = assertEquals(Result.success(), TestWorkerBuilder.from(app, BlockedCallWorker::class.java).build().doWork())
     private fun texts() = notifications.map { it.extras.getString(Notification.EXTRA_TEXT) }
@@ -115,13 +112,13 @@ class BlockedNumbersTest {
 
     @Test
     fun aCallBlockedSinceTheWatchStartedIsToldOnce() {
-        log("0700000000", now - 60_000)
+        blocked("0700000000", now - 60_000)
         BlockedCallWorker.schedule(app, prefs)
         assertEquals(WorkInfo.State.ENQUEUED, watches.single().state)
         look()
         assertTrue("old news", notifications.isEmpty())
 
-        log("0612345678", now + 1000)
+        blocked("0612345678", now + 1000)
         look()
         val channel = app.getSystemService(NotificationManager::class.java).getNotificationChannel(notifications.single().channelId)
         assertEquals("shown without a sound", NotificationManager.IMPORTANCE_LOW, channel.importance)
@@ -135,7 +132,7 @@ class BlockedNumbersTest {
     fun aCallBlockedBeforeTheFirstLookIsToldToo() {
         BlockedCallWorker.schedule(app, prefs)
         Thread.sleep(2)
-        log("0612345678", now)
+        blocked("0612345678", now)
         Thread.sleep(2)
         look()
         assertEquals(1, notifications.size)
@@ -144,9 +141,9 @@ class BlockedNumbersTest {
     @Test
     fun onlyBlockedCallsAreToldAndNotThoseOfAnotherAppsFilter() {
         BlockedCallWorker.schedule(app, prefs)
-        log("0611111111", now + 1000, type = Calls.MISSED_TYPE)
-        log("0622222222", now + 1000, reason = Calls.BLOCK_REASON_CALL_SCREENING_SERVICE)
-        log("", now + 1000, presentation = Calls.PRESENTATION_RESTRICTED, reason = Calls.BLOCK_REASON_RESTRICTED_NUMBER)
+        blocked("0611111111", now + 1000, type = Calls.MISSED_TYPE)
+        blocked("0622222222", now + 1000, reason = Calls.BLOCK_REASON_CALL_SCREENING_SERVICE)
+        blocked("", now + 1000, presentation = Calls.PRESENTATION_RESTRICTED, reason = Calls.BLOCK_REASON_RESTRICTED_NUMBER)
         look()
         assertEquals(1, notifications.size)
         assertTrue("Numéro masqué" in texts().single()!!)
@@ -155,8 +152,8 @@ class BlockedNumbersTest {
     @Test
     fun severalBlockedCallersEachHaveTheirNotification() {
         BlockedCallWorker.schedule(app, prefs)
-        log("0611111111", now + 1000)
-        log("0622222222", now + 2000)
+        blocked("0611111111", now + 1000)
+        blocked("0622222222", now + 2000)
         look()
         assertEquals(2, notifications.size)
     }
@@ -165,7 +162,7 @@ class BlockedNumbersTest {
     fun screenshotModeMasksTheNumberTold() {
         prefs.setBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, true)
         BlockedCallWorker.schedule(app, prefs)
-        log("0612345678", now + 1000)
+        blocked("0612345678", now + 1000)
         look()
         assertTrue("•• •• •• •• 78" in texts().single()!!)
     }
@@ -176,14 +173,14 @@ class BlockedNumbersTest {
         prefs.setBoolean(PreferenceManager.KEY_BLOCK_NOTIFICATION, false)
         BlockedCallWorker.schedule(app, prefs)
         assertTrue(watches.isEmpty())
-        log("0612345678", now + 1000)
+        blocked("0612345678", now + 1000)
         look()
         assertTrue(notifications.isEmpty())
         assertTrue(watches.isEmpty())
 
         app.contentResolver.delete(Calls.CONTENT_URI, null, null)
         Thread.sleep(2)
-        log("0633333333", now)
+        blocked("0633333333", now)
         Thread.sleep(2)
         prefs.setBoolean(PreferenceManager.KEY_BLOCK_NOTIFICATION, true)
         BlockedCallWorker.schedule(app, prefs)
@@ -205,7 +202,7 @@ class BlockedNumbersTest {
     fun withoutTheRightToReadTheCallsNothingIsLost() {
         BlockedCallWorker.schedule(app, prefs)
         shadowOf(app).denyPermissions(Manifest.permission.READ_CALL_LOG)
-        log("0612345678", now + 1000)
+        blocked("0612345678", now + 1000)
         look()
         assertTrue(notifications.isEmpty())
         grant(Manifest.permission.READ_CALL_LOG)
