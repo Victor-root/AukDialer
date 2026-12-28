@@ -38,6 +38,8 @@ class CallBackgroundsTest {
     private fun show(style: Int, photo: String? = null, picture: String? = null, photoBehind: Boolean = true) =
         screen.show { ExpressiveBackground(photo, picture, style, photoBehindAnimation = photoBehind) }
 
+    private fun stopAnimations() = Settings.Global.putFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+
     private fun pixels(): List<Int> = screen.picture().run { IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) } }.toList()
 
     @Test
@@ -60,7 +62,7 @@ class CallBackgroundsTest {
 
     @Test
     fun nothingMovesOnAPhoneWithoutAnimations() {
-        Settings.Global.putFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        stopAnimations()
         for (style in moving) {
             show(style)
             val before = pixels()
@@ -89,7 +91,9 @@ class CallBackgroundsTest {
     }
 
     @Test
-    fun thePhotoStyleShowsTheContactsPhotoOrElseMoves() {
+    fun thePhotoStyleShowsTheContactsPhotoOrElseTheMovingOne() {
+        // The two are not drawn at the very same moment: moving, they would differ by a shade.
+        stopAnimations()
         val red = picture(Color.Red.toArgb()).toString()
         show(PreferenceManager.CALL_BACKGROUND_PHOTO, photo = red)
         auk.waitUntil("their photo") { middle().run { this.red > 0.95f && green < 0.05f } }
