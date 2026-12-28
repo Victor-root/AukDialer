@@ -1,7 +1,9 @@
 package auk.dialer.vroot.testing
 
+import android.app.PendingIntent
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Intent
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
@@ -28,7 +30,22 @@ class FakeMediaProvider : FakeTableProvider(
         change("UPDATE external_primary SET _size = ${file(id!!.toLong()).length()} WHERE _id = $id")
     }
 
+    /** Whether the files belong to another app, or to an earlier install: only the user may have them deleted. */
+    var areForeign = false
+
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int {
+        if (areForeign) throw SecurityException("not this app's")
+        return super.delete(uri, selection, selectionArgs)
+    }
+
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? = when (method) {
+        "create_delete_request" -> bundleOf("result" to PendingIntent.getActivity(context, 0, Intent(DELETE_REQUEST), PendingIntent.FLAG_IMMUTABLE))
+        else -> super.call(method, arg, extras)
+    }
+
     companion object {
+        const val DELETE_REQUEST = "org.example.media.DELETE"
+
         fun install(): FakeMediaProvider = Robolectric.buildContentProvider(FakeMediaProvider::class.java).create(MediaStore.AUTHORITY).get()
     }
 }

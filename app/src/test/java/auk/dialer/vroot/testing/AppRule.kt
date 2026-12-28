@@ -2,6 +2,7 @@ package auk.dialer.vroot.testing
 
 import android.os.Handler
 import android.os.Looper
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import auk.dialer.vroot.appModule
@@ -42,6 +43,8 @@ class AppRule : ExternalResource(), KoinComponent {
         // Android gives an empty list where Robolectric gives none at all.
         ShadowContentResolver.setSyncAdapterTypes(emptyArray())
         forgetCallBackgrounds()
+        // It would still look for the files it shares in the folders of the test before.
+        ReflectionHelpers.getStaticField<MutableMap<*, *>>(FileProvider::class.java, "sCache").clear()
         ReflectionHelpers.setStaticField(Class.forName("auk.dialer.vroot.view.components.SimCallButtonKt"), "lastCallLines", emptyList<CallLine>())
         // The journal watches the phone during a call, on a thread of its own.
         ReflectionHelpers.setField(PhoneWatch, "app", app)
