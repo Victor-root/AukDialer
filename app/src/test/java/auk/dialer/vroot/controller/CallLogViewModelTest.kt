@@ -35,7 +35,7 @@ class CallLogViewModelTest {
     @Before
     fun setUp() {
         prefs = auk.get()
-        model = auk.get()
+        model = auk.model()
     }
 
     private fun waitForCalls(vararg dates: Long) =
@@ -82,7 +82,7 @@ class CallLogViewModelTest {
         model.setFilter(CallLogFilter.Missed)
         assertEquals(CallLogFilter.Missed, model.selectedFilter.value)
         assertEquals(CallLogSort.MostCalled, model.sortOrder.value)
-        val fresh = auk.get<CallLogViewModel>()
+        val fresh = auk.model<CallLogViewModel>()
         assertEquals(CallLogSort.MostCalled, fresh.sortOrder.value)
         assertEquals(CallLogFilter.All, fresh.selectedFilter.value)
     }

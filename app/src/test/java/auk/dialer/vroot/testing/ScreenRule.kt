@@ -4,12 +4,18 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.os.Handler
 import android.os.Looper
+import android.view.Choreographer
 import android.view.KeyEvent
 import android.view.ViewConfiguration
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.platform.AndroidUiDispatcher
+import androidx.compose.ui.platform.InfiniteAnimationPolicy
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.semantics.SemanticsNode
@@ -18,11 +24,9 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -30,16 +34,19 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.toSize
 import auk.dialer.vroot.MainActivity
 import auk.dialer.vroot.controller.util.PreferenceManager
+import java.io.File
+import java.time.Duration
+import kotlin.coroutines.cancellation.CancellationException
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
-import java.io.File
-import java.time.Duration
+import org.robolectric.shadows.ShadowChoreographer
 
 /**
  * The app's own screens, opened, read and touched as its user does: by what is written on them, or
@@ -52,6 +59,8 @@ class ScreenRule : TestRule {
 
     override fun apply(base: Statement, description: Description): Statement = compose.apply(object : Statement() {
         override fun evaluate() = try {
+            ScreenThread.renew()
+            ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
             base.evaluate()
         } finally {
             close()
@@ -97,18 +106,22 @@ class ScreenRule : TestRule {
     private fun says(label: String) = SemanticsMatcher("says \"$label\"") { label in it.words() }
 
     // Every text apart, as a screen reader goes through them, and none a screen has put out of its reach.
-    private fun nodes(matcher: SemanticsMatcher) = compose.onAllNodes(
-        SemanticsMatcher("within reach") { node -> node.above().none { it.clears() } } and matcher, useUnmergedTree = true
-    ).let { all -> all.fetchSemanticsNodes(atLeastOneRootRequired = false).indices.map { all[it] } }
+    private fun nodes(matcher: SemanticsMatcher): List<SemanticsNode> = compose.onAllNodes(matcher, useUnmergedTree = true)
+        .fetchSemanticsNodes(atLeastOneRootRequired = false).filter { node -> node.above().none { it.clears() } }
 
-    private fun shown(matcher: SemanticsMatcher) = nodes(matcher).filter { it.isDisplayed() }
+    private fun shown(matcher: SemanticsMatcher) = nodes(matcher).filter { it.isShown() }
 
     private fun SemanticsNode.above(): Sequence<SemanticsNode> = generateSequence(parent) { it.parent }
     private fun SemanticsNode.clears(): Boolean = clearing.invoke(config) as Boolean
+    private fun SemanticsNode.isShown(): Boolean {
+        if (!layoutInfo.isPlaced) return false
+        val screen = layoutInfo.coordinates.findRootCoordinates().size.toSize().toRect()
+        return !boundsInRoot.isEmpty && boundsInRoot.overlaps(screen)
+    }
+    private fun at(node: SemanticsNode) = compose.onNode(SemanticsMatcher("what says ${node.words()}") { it.id == node.id }, useUnmergedTree = true)
 
     /** All that can be read on the screen, from top to bottom. */
     fun texts(): List<String> = shown(SemanticsMatcher("says something") { it.words().any(String::isNotBlank) })
-        .map { it.fetchSemanticsNode() }
         .sortedWith(compareBy({ it.boundsInRoot.top }, { it.boundsInRoot.left })).flatMap { it.words() }.filter(String::isNotBlank)
 
     fun sees(label: String): Boolean = shown(says(label)).isNotEmpty()
@@ -118,21 +131,21 @@ class ScreenRule : TestRule {
     fun tells(part: String): Boolean = texts().any { part in it }
 
     /** What says [label] once it is there, read in the background or further down as it may be. */
-    private fun find(label: String, nth: Int = 0): SemanticsNodeInteraction {
+    private fun find(label: String, nth: Int = 0): SemanticsNode {
         waitUntil("\"$label\"") { shown(says(label)).size > nth || nth == 0 && reveal(label) }
         // What can be tapped, rather than a title that says the same.
-        return shown(says(label)).partition { found ->
-            found.fetchSemanticsNode().let { sequenceOf(it) + it.above() }.any { SemanticsActions.OnClick in it.config }
-        }.toList().flatten()[nth]
+        return shown(says(label)).partition { node -> (sequenceOf(node) + node.above()).any { it.isButton() } }.toList().flatten()[nth]
     }
+
+    private fun SemanticsNode.isButton() = SemanticsActions.OnClick in config
 
     /** Scrolls what is on the screen until [label] is, but for the pages of the tabs. */
     private fun reveal(label: String): Boolean {
         for (list in shown(hasScrollAction())) {
-            if (SemanticsActions.PageRight in list.fetchSemanticsNode().config) continue
-            if (runCatching { list.performScrollToNode(says(label)) }.isSuccess && sees(label)) return true
-            val lost = nodes(says(label)).firstOrNull { node -> node.fetchSemanticsNode().above().any { it.id == list.fetchSemanticsNode().id } } ?: continue
-            if (runCatching { lost.performScrollTo() }.isSuccess && sees(label)) return true
+            if (SemanticsActions.PageRight in list.config) continue
+            if (runCatching { at(list).performScrollToNode(says(label)) }.isSuccess && sees(label)) return true
+            val lost = nodes(says(label)).firstOrNull { node -> node.above().any { it.id == list.id } } ?: continue
+            if (runCatching { at(lost).performScrollTo() }.isSuccess && sees(label)) return true
         }
         return false
     }
@@ -140,7 +153,7 @@ class ScreenRule : TestRule {
     /** The nearest of what holds [label] that tells its [state]: the switch may be beside the text. */
     private fun <T> state(label: String, state: SemanticsPropertyKey<T>): T? {
         fun SemanticsNode.told(): T? = config.getOrNull(state) ?: children.firstNotNullOfOrNull { it.told() }
-        return find(label).fetchSemanticsNode().let { sequenceOf(it) + it.above() }.firstNotNullOfOrNull { it.told() }
+        return find(label).let { sequenceOf(it) + it.above() }.firstNotNullOfOrNull { it.told() }
     }
 
     /** Whether the switch or the choice [label] is on. */
@@ -152,28 +165,25 @@ class ScreenRule : TestRule {
     fun isOn(@StringRes label: Int): Boolean = isOn(app.getString(label))
 
     fun isEnabled(label: String): Boolean =
-        find(label).fetchSemanticsNode().let { sequenceOf(it) + it.above() }.none { SemanticsProperties.Disabled in it.config }
+        find(label).let { sequenceOf(it) + it.above() }.none { SemanticsProperties.Disabled in it.config }
 
-    /** What to touch for [found]: the button beside it when that is only the word under a round one. */
-    private fun button(found: SemanticsNodeInteraction): SemanticsNodeInteraction {
-        fun SemanticsNode.isButton() = SemanticsActions.OnClick in config
-        val word = found.fetchSemanticsNode()
+    /** What to touch for [word]: the button beside it when that is only the word under a round one. */
+    private fun button(word: SemanticsNode): SemanticsNode {
         val around = word.parent
-        if (word.isButton() || around == null || around.isButton()) return found
-        val beside = around.children.singleOrNull { it.isButton() } ?: return found
-        return nodes(SemanticsMatcher("the button beside") { it.id == beside.id }).first()
+        if (word.isButton() || around == null || around.isButton()) return word
+        return around.children.singleOrNull { it.isButton() } ?: word
     }
 
     /** Taps [label], the [nth] of them from the top. */
     fun tap(label: String, nth: Int = 0) {
-        button(find(label, nth)).performClick()
+        at(button(find(label, nth))).performClick()
         settle()
     }
 
     fun tap(@StringRes label: Int, nth: Int = 0) = tap(app.getString(label), nth)
 
     fun hold(label: String) {
-        val held = find(label)
+        val held = at(find(label))
         held.performTouchInput { down(center) }
         settle()
         // Compose counts it on the machine's clock.
@@ -185,21 +195,25 @@ class ScreenRule : TestRule {
     fun hold(@StringRes label: Int) = hold(app.getString(label))
 
     fun touch(label: String, gesture: TouchInjectionScope.() -> Unit) {
-        find(label).performTouchInput(gesture)
+        at(find(label)).performTouchInput(gesture)
         settle()
     }
 
-    /** Types [text] in the field that says [label], in place of what it held. */
-    fun type(label: String, text: String) {
-        val field = SemanticsMatcher("the field $label") { node ->
-            SemanticsActions.SetText in node.config && (label in node.words() || node.children.any { it.says(label) })
-        }
-        waitUntil("the field \"$label\"") { shown(field).isNotEmpty() }
-        shown(field).first().performTextReplacement(text)
+    /** Types [text] in the [nth] field that says [label], in place of what it held. */
+    fun type(label: String, text: String, nth: Int = 0) {
+        val field = SemanticsMatcher("the field $label") { SemanticsActions.SetText in it.config && it.says(label) }
+        waitUntil("the field \"$label\"") { shown(field).size > nth || reveal(label) }
+        at(shown(field)[nth]).performTextReplacement(text)
         settle()
     }
+    fun type(@StringRes label: Int, text: String, nth: Int = 0) = type(app.getString(label), text, nth)
 
-    fun type(@StringRes label: Int, text: String) = type(app.getString(label), text)
+    /** Types [text] where the cursor is. */
+    fun type(text: String) {
+        val field = shown(SemanticsMatcher("the field with the cursor") { it.config.getOrNull(SemanticsProperties.Focused) == true && SemanticsActions.SetText in it.config }).single()
+        at(field).performTextReplacement(text)
+        settle()
+    }
 
     private fun SemanticsNode.says(label: String): Boolean = label in words() || children.any { it.says(label) }
 
@@ -267,6 +281,23 @@ class ScreenRule : TestRule {
 
 // Compose keeps to itself what a screen hides from screen readers.
 private val clearing = SemanticsConfiguration::class.java.methods.first { it.name.startsWith("isClearingSemantics") }
+
+/**
+ * Compose's hand on the screen's thread, made anew for each test: one that ended with work waiting would
+ * leave it waiting for ever. The animations without an end are left still, or no screen would come to
+ * rest. Compose's test clock does as much, but the app's screens run on a clock of their own.
+ */
+private object ScreenThread : InfiniteAnimationPolicy {
+    fun renew() {
+        val dispatcher = AndroidUiDispatcher::class.java.getDeclaredConstructor(Choreographer::class.java, Handler::class.java)
+            .apply { isAccessible = true }.newInstance(Choreographer.getInstance(), Handler.createAsync(Looper.getMainLooper()))
+        val main = AndroidUiDispatcher::class.java.getDeclaredField("Main\$delegate").apply { isAccessible = true }.get(null)
+        checkNotNull(AndroidUiDispatcher.Main)
+        main.javaClass.getDeclaredField("_value").apply { isAccessible = true }.set(main, dispatcher + dispatcher.frameClock + this)
+    }
+
+    override suspend fun <R> onInfiniteOperation(block: suspend () -> R): R = throw CancellationException("endless")
+}
 
 /** A phone where the app was set up: chosen for calls, and given all it asks for. */
 fun AppRule.setUpPhone() {

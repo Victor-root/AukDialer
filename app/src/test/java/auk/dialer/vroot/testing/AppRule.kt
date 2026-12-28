@@ -2,6 +2,8 @@ package auk.dialer.vroot.testing
 
 import android.os.Handler
 import android.os.Looper
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
 import auk.dialer.vroot.appModule
 import auk.dialer.vroot.controller.callbubble.CallBubble
 import auk.dialer.vroot.controller.journal.PhoneWatch
@@ -29,6 +31,7 @@ class AppRule : ExternalResource(), KoinComponent {
     lateinit var voicemails: FakeVoicemailProvider
         private set
     private val telecom = lazy { FakeTelecom() }
+    private val models = ViewModelStore()
     /** The calls, once the test asks for them. */
     val phone: FakeTelecom by telecom
 
@@ -63,9 +66,25 @@ class AppRule : ExternalResource(), KoinComponent {
             shadowOf(ReflectionHelpers.callInstanceMethod<Handler>(PhoneWatch, "getHandler").looper).idle()
         }
         shadowOf(Looper.getMainLooper()).idle()
+        models.clear()
+        // What is closed may still be reading: the database is not to go under it.
+        val deadline = System.nanoTime() + 5_000_000_000
+        var quiet = 0
+        while (quiet < 5 && System.nanoTime() < deadline) {
+            quiet = if (worksInTheBackground()) 0 else quiet + 1
+            Thread.sleep(1)
+        }
         get<AukDatabase>().close()
         stopKoin()
     }
+
+    private fun worksInTheBackground(): Boolean = Thread.getAllStackTraces().any { (thread, stack) ->
+        thread.name.startsWith("DefaultDispatcher-worker") && stack.any { it.className.startsWith("auk.dialer.vroot.") }
+    }
+
+    /** [model], which ends with the test as it does with its screen. */
+    fun <T : ViewModel> keep(model: T): T = model.also { models.put("${models.keys().size}", it) }
+    inline fun <reified T : ViewModel> model(): T = keep(get<T>())
 
     /** Lets what the app does in the background reach the screen, until [done]. */
     fun waitUntil(what: String, done: () -> Boolean) {

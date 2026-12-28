@@ -350,7 +350,7 @@ class CallRecordingsTest {
 
     @Test
     fun aRecordingShowsWhoItWasWithAsKnownToday() {
-        val model = CallRecordingsViewModel(app, auk.get(), auk.get(), prefs)
+        val model = auk.keep(CallRecordingsViewModel(app, auk.get(), auk.get(), prefs))
         auk.get<IContactsRepository>().saveContact(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678")))
         grant(Manifest.permission.READ_CALL_LOG)
         auk.calls.insert(CallLog.Calls.CONTENT_URI, contentValuesOf("number" to "0800123456", "name" to "Ma banque", "type" to 1, "date" to 1L, "duration" to 1L))

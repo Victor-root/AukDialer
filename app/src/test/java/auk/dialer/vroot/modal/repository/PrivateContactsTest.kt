@@ -2,9 +2,7 @@ package auk.dialer.vroot.modal.repository
 
 import android.accounts.Account
 import android.accounts.AccountManager
-import android.accounts.AuthenticatorDescription
 import android.content.ContentResolver
-import android.content.SyncAdapterType
 import android.graphics.Color
 import android.net.Uri
 import android.provider.ContactsContract
@@ -17,6 +15,7 @@ import auk.dialer.vroot.modal.data.PhoneNumberEntry
 import auk.dialer.vroot.modal.db.PrivateContactDao
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
+import auk.dialer.vroot.testing.addAccounts
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.isOf
 import auk.dialer.vroot.testing.picture
@@ -35,7 +34,6 @@ import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowContentResolver
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
@@ -66,16 +64,6 @@ class PrivateContactsTest {
         val contact = Contact(id = "0", name = name, phoneNumbers = listOf(number), isPrivate = true, photoUri = photo?.toString())
         assertEquals(ContactSaveResult.SAVED, repository.saveContact(contact))
         return repository.getContactById(repository.getContacts().single { it.name == name }.id)!!
-    }
-
-    private fun addAccounts(vararg accounts: Account) {
-        val manager = shadowOf(AccountManager.get(app))
-        for (account in accounts) {
-            manager.addAccount(account)
-            manager.addAuthenticator(AuthenticatorDescription(account.type, "pkg.${account.type}", 0, 0, 0, 0))
-            ContentResolver.setIsSyncable(account, ContactsContract.AUTHORITY, 1)
-        }
-        ShadowContentResolver.setSyncAdapterTypes(accounts.map { SyncAdapterType(ContactsContract.AUTHORITY, it.type, true, true) }.toTypedArray())
     }
 
     @Test

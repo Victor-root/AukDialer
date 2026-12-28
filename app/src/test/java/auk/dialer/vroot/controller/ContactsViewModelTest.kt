@@ -57,7 +57,7 @@ class ContactsViewModelTest {
         add("3M", "0600000004")
         add("Privée Personne", "0600000005", private = true)
         add("Cachée Personne", "0600000006", private = true, hidden = true)
-        model = auk.get()
+        model = auk.model()
         // A screen that watches, as the contacts tab does.
         screen.launch { model.filteredContacts.collect {} }
         screen.launch { model.groupedContacts.collect {} }
@@ -97,10 +97,10 @@ class ContactsViewModelTest {
     fun theListSortsByNameOrByLastNameAndRemembersIt() {
         model.setSortOrder(1)
         waitForList("3M", "bob", "Élan Durand", "Zoé Martin", "Privée Personne")
-        assertEquals(1, auk.get<ContactsViewModel>().sortOrder.value)
+        assertEquals(1, auk.model<ContactsViewModel>().sortOrder.value)
         model.setDisplayOrder(1)
         assertEquals(1, model.displayOrder.value)
-        assertEquals(1, auk.get<ContactsViewModel>().displayOrder.value)
+        assertEquals(1, auk.model<ContactsViewModel>().displayOrder.value)
     }
 
     @Test
@@ -184,7 +184,7 @@ class ContactsViewModelTest {
     fun anEmptyListIsReadAgainAsThePermissionMayHaveComeSince() {
         auk.contacts.refused = true
         repository.deleteContacts(model.privateContacts.value.map { it.id })
-        val fresh = auk.get<ContactsViewModel>()
+        val fresh = auk.model<ContactsViewModel>()
         fresh.loadContacts()
         auk.waitUntil("the refusal") { !fresh.isLoading.value }
         assertTrue(fresh.allContacts.value.isEmpty())
@@ -337,7 +337,7 @@ class ContactsViewModelTest {
     @Test
     fun theAccountsOfThePhoneAreListed() = runBlocking {
         shadowOf(AccountManager.get(app)).addAccount(google)
-        val fresh = auk.get<ContactsViewModel>()
+        val fresh = auk.model<ContactsViewModel>()
         auk.waitUntil("the accounts at the start") { fresh.availableAccounts.value == listOf(google) }
         model.fetchAccounts()
         auk.waitUntil("the accounts") { model.availableAccounts.value == listOf(google) && model.writableAccounts.value == listOf(google) }
@@ -373,7 +373,7 @@ class ContactsViewModelTest {
                 }
             }
         }
-        watched = ContactsViewModel(slow, prefs, app.contentResolver)
+        watched = auk.keep(ContactsViewModel(slow, prefs, app.contentResolver))
         watched.formatAllPhoneNumbers()
         auk.waitUntil("the end") { seen.size == 4 && watched.standardizeProgress.value == null }
         assertEquals(listOf<Float?>(0f, 0.25f, 1f, 1f), seen)

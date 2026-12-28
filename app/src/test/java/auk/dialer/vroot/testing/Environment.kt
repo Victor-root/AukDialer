@@ -1,9 +1,15 @@
 package auk.dialer.vroot.testing
 
+import android.accounts.Account
+import android.accounts.AccountManager
+import android.accounts.AuthenticatorDescription
 import android.app.Application
 import android.app.role.RoleManager
 import android.content.ComponentName
+import android.content.ContentResolver
+import android.content.SyncAdapterType
 import android.os.SystemClock
+import android.provider.ContactsContract
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
@@ -13,6 +19,7 @@ import android.telephony.TelephonyManager
 import androidx.test.core.app.ApplicationProvider
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowApplication
+import org.robolectric.shadows.ShadowContentResolver
 import org.robolectric.shadows.ShadowSubscriptionManager
 import org.robolectric.util.ReflectionHelpers
 import org.robolectric.util.ReflectionHelpers.ClassParameter
@@ -67,3 +74,14 @@ fun setSubscriptions(vararg sims: SubscriptionInfo) =
 /** The numbers the app has had called, as handed to Telecom, each with the SIM it asked for. */
 val placedCalls: List<Pair<String, String?>>
     get() = shadowOf(telecom).allOutgoingCalls.map { it.address.toString() to it.extras.getParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, PhoneAccountHandle::class.java)?.id }
+
+/** Signs the phone in to [accounts], which hold contacts. */
+fun addAccounts(vararg accounts: Account) {
+    val manager = shadowOf(AccountManager.get(app))
+    for (account in accounts) {
+        manager.addAccount(account)
+        manager.addAuthenticator(AuthenticatorDescription(account.type, "pkg.${account.type}", 0, 0, 0, 0))
+        ContentResolver.setIsSyncable(account, ContactsContract.AUTHORITY, 1)
+    }
+    ShadowContentResolver.setSyncAdapterTypes(accounts.map { SyncAdapterType(ContactsContract.AUTHORITY, it.type, true, true) }.toTypedArray())
+}

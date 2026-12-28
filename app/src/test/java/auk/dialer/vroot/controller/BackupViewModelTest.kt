@@ -36,7 +36,7 @@ class BackupViewModelTest {
 
     @Before
     fun setUp() {
-        backup = auk.get()
+        backup = auk.model()
         contacts = auk.get()
         calls = auk.get()
         file.createNewFile()
