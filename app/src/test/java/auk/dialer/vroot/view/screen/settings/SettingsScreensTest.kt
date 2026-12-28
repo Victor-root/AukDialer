@@ -59,7 +59,6 @@ class SettingsScreensTest {
         }
     }
 
-    // The page then goes down to the row by itself, which only a screen really drawn can show.
     @Test
     fun screensFollowOneAnotherWhateverTheAnimation() {
         for (style in 0..3) {
@@ -94,6 +93,29 @@ class SettingsScreensTest {
             string(entry.title).takeUnless { leadsThere }
         }
         assertEquals(emptyList<String>(), lost)
+    }
+
+    @Test
+    fun aSettingFoundIsBroughtInSightAndLitForAMoment() {
+        val last = R.string.settings_interface_merge_favorites
+        screen.openSettings(SettingsPage.Interface)
+        assertFalse("it is far down its page", screen.sees(last))
+        screen.openSettings()
+        screen.tap(R.string.settings_search_placeholder)
+        screen.type(string(last))
+        // What each frame shows down the left of the cards, beside their words.
+        val shown = mutableListOf<IntArray>()
+        screen.drawEachFrame { picture ->
+            shown += IntArray(picture.height).also { picture.getPixels(it, 0, 1, (20 * app.resources.displayMetrics.density).toInt(), 0, 1, picture.height) }
+        }
+        screen.tap(string(last), 1)
+        screen.settle(2)
+        assertTrue("${screen.texts()}", screen.sees(last) && !screen.sees(R.string.search_results_header))
+        val row = screen.placeOf(last).y.toInt()
+        val rest = shown.last()
+        val lighting = shown.takeLastWhile { it[row / 2] == rest[row / 2] }.map { it[row] }
+        assertTrue("it alone changes, little by little: ${lighting.distinct().size}", lighting.distinct().size > 10)
+        assertTrue("then it is as any other", lighting.takeLast(3).all { it == rest[row] })
     }
 
     @Test

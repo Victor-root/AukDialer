@@ -1,8 +1,10 @@
 package auk.dialer.vroot.view.screen
 
 import android.Manifest
+import android.graphics.Insets
 import android.telecom.Call
 import androidx.compose.ui.geometry.Offset
+import androidx.core.view.WindowCompat
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.NumberTagStore
 import auk.dialer.vroot.controller.util.PreferenceManager
@@ -25,6 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
@@ -156,6 +159,32 @@ class MainScreenTest {
         screen.slide(middle, middle - Offset(0f, 600f))
         screen.tap(R.string.nav_favorites)
         assertTrue("it is back with another tab", screen.sees(R.string.settings_title))
+    }
+
+    /** Whether the clock and the battery are drawn dark, for something light behind them. */
+    private val darkIcons get() = WindowCompat.getInsetsController(screen.activity.window, screen.activity.window.decorView).isAppearanceLightStatusBars
+
+    @Test
+    fun onceTheHeaderHasLeftTheIconsAboveFollowWhatTheListShows() {
+        prefs.setBoolean(PreferenceManager.KEY_HIDE_HEADER_ON_SCROLL, true)
+        prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, true)
+        prefs.setGlassEffect(false)
+        screen.bars = Insets.of(0, 48, 0, 48)
+        openLongList()
+        for (light in listOf(true, false)) {
+            if (!light) {
+                RuntimeEnvironment.setQualifiers("+night")
+                screen.open()
+                screen.waitUntil("the calls") { screen.sees("04 76 00 00 01") }
+            }
+            assertFalse("light on the violet header", darkIcons)
+            screen.drawEachFrame()
+            screen.slide(middle, middle - Offset(0f, 600f))
+            assertFalse(screen.sees(R.string.settings_title))
+            assertEquals(light, darkIcons)
+            screen.slide(middle, middle + Offset(0f, 300f))
+            assertFalse("the header is back", darkIcons)
+        }
     }
 
     // The search

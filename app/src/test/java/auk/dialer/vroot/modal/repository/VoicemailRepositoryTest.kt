@@ -140,6 +140,25 @@ class VoicemailRepositoryTest {
     }
 
     @Test
+    fun aMessageThePhoneDoesNotTakeIsNotCountedAndComesNextTime() {
+        openMailbox()
+        mailbox.receive("111@carrier.example")
+        auk.voicemails.refusesInserts = true
+        assertEquals(0, repository.syncNow().getOrThrow())
+        assertTrue(rows.isEmpty())
+        auk.voicemails.refusesInserts = false
+        assertEquals(1, repository.syncNow().getOrThrow())
+        assertEquals("111", rows.single()[0])
+    }
+
+    @Test
+    fun anAccessLackingAPieceIsNotTried() {
+        store.store(1, OmtpStatusParser.parseStatus("STATUS", mailbox.settings("R", ""))!!)
+        assertTrue(repository.syncNow().isFailure)
+        assertTrue(rows.isEmpty())
+    }
+
+    @Test
     fun anEmptyMailboxIsNoFailure() {
         openMailbox()
         assertEquals(0, repository.syncNow().getOrThrow())

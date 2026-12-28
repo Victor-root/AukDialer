@@ -5,6 +5,8 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Insets
 import android.os.Handler
 import android.os.Looper
 import android.view.Choreographer
@@ -12,6 +14,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -76,6 +79,9 @@ class ScreenRule : TestRule {
     private var opened: ActivityController<out ComponentActivity>? = null
     val activity: ComponentActivity get() = opened!!.get()
 
+    /** How high the status bar and the navigation bar are, in pixels: the bench has none unless told, before a screen is opened. */
+    var bars: Insets = Insets.NONE
+
     override fun apply(base: Statement, description: Description): Statement = compose.apply(object : Statement() {
         override fun evaluate() = try {
             ScreenThread.renew()
@@ -93,6 +99,7 @@ class ScreenRule : TestRule {
     fun <T : ComponentActivity> open(type: Class<T>, intent: Intent = Intent()) {
         close()
         opened = Robolectric.buildActivity(type, intent.setClass(app, type)).setup()
+        if (bars != Insets.NONE) showBars()
         settle()
     }
 
@@ -106,6 +113,27 @@ class ScreenRule : TestRule {
     private fun close() {
         opened?.close()
         opened = null
+    }
+
+    private fun showBars() {
+        val insets = WindowInsets.Builder()
+            .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, bars.top, 0, 0))
+            .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, bars.bottom)).build()
+        activity.findViewById<View>(android.R.id.content).run {
+            setOnApplyWindowInsetsListener { _, _ -> insets }
+            requestApplyInsets()
+        }
+    }
+
+    /** Draws the screen now shown at each of its frames from then on, as a phone does, and has [look] at it: for what is played over several of them. */
+    fun drawEachFrame(look: (Bitmap) -> Unit = {}) {
+        val whole = activity.window.decorView
+        val picture = Bitmap.createBitmap(whole.width, whole.height, Bitmap.Config.ARGB_8888)
+        whole.viewTreeObserver.addOnPreDrawListener {
+            whole.draw(Canvas(picture))
+            look(picture)
+            true
+        }
     }
 
     /** Lets what was asked end, animations included. */
@@ -213,7 +241,6 @@ class ScreenRule : TestRule {
     fun misplaced(): List<String> {
         fun SemanticsNode.name() = generateSequence(listOf(this)) { nodes -> nodes.flatMap { it.children }.ifEmpty { null } }.flatten()
             .flatMap { it.words() }.firstOrNull(String::isNotBlank) ?: "a button without a word"
-        fun SemanticsNode.scrolls() = above().any { SemanticsProperties.VerticalScrollAxisRange in it.config || SemanticsProperties.HorizontalScrollAxisRange in it.config }
         val buttons = shown(SemanticsMatcher("a button") { it.isButton() })
         val out = buttons.filter { !it.scrolls() && (it.boundsInRoot.size.width < it.size.width - 1 || it.boundsInRoot.size.height < it.size.height - 1) }
         val over = buttons.flatMapIndexed { index, one -> buttons.drop(index + 1).map { one to it } }.filter { (one, other) ->
@@ -224,16 +251,30 @@ class ScreenRule : TestRule {
         return out.map { "\"${it.name()}\" is not whole" } + over.map { (one, other) -> "\"${one.name()}\" and \"${other.name()}\" are one over the other" }
     }
 
+    /** What is written or drawn under the [bars] and stays there: all that scrolls is out from under the lower one once at its end, and the header may leave [onTheWayDown]. */
+    fun underBars(onTheWayDown: Boolean = false): List<String> {
+        val atTheEnd = listToGoDown() == null
+        return shown(SemanticsMatcher("says something") { node -> node.children.isEmpty() && node.words().any(String::isNotBlank) }).filter { node ->
+            val isUnderLower = node.boundsInRoot.bottom > node.window()!!.height - bars.bottom + 1
+            if (node.scrolls()) atTheEnd && isUnderLower else isUnderLower || !onTheWayDown && node.boundsInRoot.top < bars.top - 1
+        }.flatMap { it.words() }
+    }
+
     /** Goes down the page, a screen at a time, and does [look] at each. */
     fun eachScreenful(look: () -> Unit) {
         do look() while (goDown())
     }
 
+    /** The main list of the screen, if there is more of it below. */
+    private fun listToGoDown(): SemanticsNode? {
+        val list = shown(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).maxByOrNull { it.boundsInRoot.height } ?: return null
+        val place = list.config[SemanticsProperties.VerticalScrollAxisRange]
+        return list.takeIf { place.value() < place.maxValue() && SemanticsActions.ScrollBy in it.config }
+    }
+
     /** Whether there was more below. */
     private fun goDown(): Boolean {
-        val list = shown(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).maxByOrNull { it.boundsInRoot.height } ?: return false
-        val place = list.config[SemanticsProperties.VerticalScrollAxisRange]
-        if (place.value() >= place.maxValue() || SemanticsActions.ScrollBy !in list.config) return false
+        val list = listToGoDown() ?: return false
         at(list).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, list.boundsInRoot.height * 0.8f) }
         settle()
         return true
@@ -254,6 +295,7 @@ class ScreenRule : TestRule {
         return found()
     }
 
+    private fun SemanticsNode.scrolls() = above().any { SemanticsProperties.VerticalScrollAxisRange in it.config || SemanticsProperties.HorizontalScrollAxisRange in it.config }
     private fun SemanticsNode.isButton() = SemanticsActions.OnClick in config
 
     /** Scrolls what is on the screen until [label] is, but for the pages of the tabs. */
