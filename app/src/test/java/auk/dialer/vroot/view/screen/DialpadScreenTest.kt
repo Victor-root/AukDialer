@@ -11,9 +11,11 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.vibrator
 import auk.dialer.vroot.testing.AppRule
+import auk.dialer.vroot.testing.FakeShizuku
 import auk.dialer.vroot.testing.ScreenRule
 import auk.dialer.vroot.testing.addSim
 import auk.dialer.vroot.testing.app
+import auk.dialer.vroot.testing.copied
 import auk.dialer.vroot.testing.lineOf
 import auk.dialer.vroot.testing.placedCalls
 import auk.dialer.vroot.testing.setSubscriptions
@@ -304,6 +306,22 @@ class DialpadScreenTest {
         dial("*#06#")
         screen.waitUntil("the page") { screen.sent().any { it.action == Settings.ACTION_DEVICE_INFO_SETTINGS } }
         assertTrue(screen.sees(R.string.dialpad_start_dialing))
+    }
+
+    @Test
+    @Config(shadows = [FakeShizuku::class], instrumentedPackages = ["rikka.shizuku"])
+    fun withShizukuEachImeiIsShownAndCopiedOnATap() {
+        FakeShizuku.start()
+        FakeShizuku.isAllowed = true
+        open()
+        dial("*#06#")
+        screen.waitUntil("the numbers") { screen.sees(R.string.imei_dialog_title) }
+        assertTrue("${screen.texts()}", screen.sees(app.getString(R.string.imei_label, 1)) && screen.sees(app.getString(R.string.imei_label, 2)))
+        screen.tap(FakeShizuku.service.imeis[1])
+        assertEquals(FakeShizuku.service.imeis[1], copied)
+        screen.tap(R.string.action_close)
+        assertTrue(screen.sees(R.string.dialpad_start_dialing))
+        FakeShizuku.forget()
     }
 
     @Test

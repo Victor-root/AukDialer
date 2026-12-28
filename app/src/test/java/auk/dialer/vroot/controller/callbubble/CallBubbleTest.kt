@@ -1,6 +1,7 @@
 package auk.dialer.vroot.controller.callbubble
 
 import android.content.Intent
+import android.graphics.Point
 import android.graphics.Rect
 import android.os.SystemClock
 import android.telecom.Call
@@ -33,6 +34,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSettings
 import org.robolectric.util.ReflectionHelpers
@@ -196,6 +198,26 @@ class CallBubbleTest {
         assertTrue(place(bubble).y >= 0 && place(bubble).x + place(bubble).width <= whole.width())
         drag(Offset(300f, 5000f))
         assertTrue(place(bubble).y + place(bubble).height <= whole.height())
+    }
+
+    @Test
+    @Config(sdk = [29])
+    @Suppress("DEPRECATION")
+    fun onAndroid10ItKeepsClearOfTheBarsToo() {
+        val display = app.getSystemService(WindowManager::class.java).defaultDisplay
+        val all = Point().also(display::getRealSize)
+        // The navigation bar takes the bottom, which older versions tell by what they leave to the apps.
+        shadowOf(display).setHeight(all.y - 96)
+        talk()
+        assertEquals(1, windows.size)
+        assertEquals("on the right", all.x, place(bubble).x + place(bubble).width)
+        drag(Offset(300f, 5000f))
+        assertTrue("${place(bubble).y}", place(bubble).y + place(bubble).height <= all.y - 96)
+        drag(Offset(300f, -5000f))
+        val statusBar = app.resources.run { getDimensionPixelSize(getIdentifier("status_bar_height", "dimen", "android")) }
+        assertTrue("$statusBar", statusBar > 0 && place(bubble).y >= statusBar)
+        tapBubble()
+        assertTrue(screen.sees(R.string.action_end_call))
     }
 
     // Its controls
