@@ -66,6 +66,8 @@ class FakeContactsProvider : ContentProvider() {
         return true
     }
 
+    override fun shutdown() = db.close()
+
     private fun checkAccess() {
         if (refused) throw SecurityException("contacts: no access")
         check(!broken) { "contacts: no answer" }

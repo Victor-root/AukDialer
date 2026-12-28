@@ -1,5 +1,6 @@
 package auk.dialer.vroot.testing
 
+import android.content.ContentProvider
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.FileProvider
@@ -75,6 +76,7 @@ class AppRule : ExternalResource(), KoinComponent {
         rest()
         get<AukDatabase>().close()
         stopKoin()
+        listOf(contacts, calls, voicemails).forEach(ContentProvider::shutdown)
     }
 
     /** Lets the app end what it does in the background, whatever comes of it. */

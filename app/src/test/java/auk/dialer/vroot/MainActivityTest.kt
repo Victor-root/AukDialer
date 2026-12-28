@@ -53,7 +53,7 @@ class MainActivityTest {
     @Test
     fun itOpensOnTheTabChosen() {
         screen.open()
-        assertTrue(screen.sees(R.string.recents_empty_call_log))
+        screen.waitUntil("the calls") { screen.sees(R.string.recents_empty_call_log) }
         assertTrue(screen.isOn(R.string.nav_recents))
     }
 

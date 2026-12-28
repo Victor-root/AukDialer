@@ -119,6 +119,31 @@ class BlockedNumbersScreenTest {
     }
 
     @Test
+    fun theBoxesDoAsTheirRows() {
+        auk.save("Alice Durand", "0612345678")
+        auk.save("Bob Martin", "0476000001")
+        openPage()
+        pick()
+        fun tick(label: String) = screen.touchAt(screen.placeOf(label).copy(x = 90f))
+        tick("Alice Durand")
+        tick("Bob Martin")
+        assertTrue(screen.isOn("Alice Durand") && screen.isOn("Bob Martin"))
+        tick("Bob Martin")
+        assertFalse(screen.isOn("Bob Martin"))
+        screen.type(R.string.blocked_search_hint, "0899000001")
+        val typed = app.getString(R.string.contact_selection_use_number, "0899000001")
+        for (press in listOf<(String) -> Unit>(::tick, { screen.tap(it) })) {
+            press(typed)
+            assertTrue(screen.isOn(typed))
+            press(typed)
+            assertFalse(screen.isOn(typed))
+        }
+        tick(typed)
+        screen.tapUnnamed(-1)
+        screen.waitUntil("they are blocked") { blocked().toSet() == setOf("0612345678", "0899000001") }
+    }
+
+    @Test
     fun thePickerFindsAndSorts() {
         val contacts = auk.get<IContactsRepository>()
         auk.save("Alice Durand", "0612345678").let { contacts.toggleFavorite(it, true) }

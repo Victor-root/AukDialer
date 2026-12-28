@@ -225,6 +225,16 @@ class ScreenRule : TestRule {
         drawn.any { text -> text.multiParagraph.didExceedMaxLines || (0 until text.lineCount).any(text::isLineEllipsized) }
     }.flatMap { it.words() }
 
+    /** The words cut in two by the end of a line. */
+    fun brokenWords(): List<String> = shown(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)).flatMap { node ->
+        val drawn = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(drawn)
+        drawn.flatMap { text ->
+            val said = text.layoutInput.text
+            (0 until text.lineCount - 1).map(text::getLineEnd).filter { said[it - 1].isLetterOrDigit() && said[it].isLetterOrDigit() }.map { said.take(it).split(" ").last() }
+        }
+    }
+
     /** The texts whose colour is too close to what is behind them, as they are drawn. */
     fun faintTexts(least: Float = 3f): List<String> {
         val picture = picture()

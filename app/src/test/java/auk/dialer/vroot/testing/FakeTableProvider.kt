@@ -34,6 +34,8 @@ abstract class FakeTableProvider(private val columns: Map<String, List<String>>)
         return true
     }
 
+    override fun shutdown() = db.close()
+
     private fun checkAccess() {
         if (refused) throw SecurityException("no access")
     }

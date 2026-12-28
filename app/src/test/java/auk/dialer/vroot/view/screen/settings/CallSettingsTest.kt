@@ -210,6 +210,31 @@ class CallSettingsTest {
     }
 
     @Test
+    fun eachStyleGoesByItsOwnName() {
+        screen.openSettings(SettingsPage.Calls)
+        val named = listOf(
+            PreferenceManager.CALL_BACKGROUND_WAVES to R.string.settings_call_background_style_waves,
+            PreferenceManager.CALL_BACKGROUND_RINGS to R.string.settings_call_background_style_rings,
+            PreferenceManager.CALL_BACKGROUND_BUBBLES to R.string.settings_call_background_style_bubbles,
+            PreferenceManager.CALL_BACKGROUND_AURORA to R.string.settings_call_background_style_aurora,
+            PreferenceManager.CALL_BACKGROUND_PLAIN to R.string.settings_call_background_style_plain,
+            PreferenceManager.CALL_BACKGROUND_GRADIENT to R.string.settings_call_background_style_gradient,
+            PreferenceManager.CALL_BACKGROUND_PHOTO to R.string.settings_call_background_style_photo
+        )
+        var before = R.string.settings_call_background_style_animated
+        for ((style, name) in named) {
+            screen.tap(R.string.settings_call_background_style)
+            val shown = screen.placeOf(before)
+            screen.slide(shown, shown.copy(x = shown.x - 500))
+            assertTrue(app.getString(name), screen.sees(name))
+            screen.tap(R.string.settings_call_background_style_choose)
+            assertEquals(style, prefs.getInt(PreferenceManager.KEY_CALL_BACKGROUND_STYLE, -1))
+            assertTrue(screen.sees(name) && !screen.sees(before))
+            before = name
+        }
+    }
+
+    @Test
     fun theSettingsOfAutomaticRedialComeWithIt() {
         screen.openSettings(SettingsPage.Calls)
         screen.scrollTo(R.string.settings_call_auto_redial)

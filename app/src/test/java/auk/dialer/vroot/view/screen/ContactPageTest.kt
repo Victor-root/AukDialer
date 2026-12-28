@@ -225,6 +225,14 @@ class ContactPageTest {
         assertEquals("https://signal.me/#p/+33698765432", sentIntent().dataString)
     }
 
+    private fun installApp(packageName: String) {
+        val main = android.content.ComponentName(packageName, "$packageName.Main")
+        val packages = shadowOf(app.packageManager)
+        packages.installPackage(android.content.pm.PackageInfo().apply { this.packageName = packageName })
+        packages.addActivityIfNotPresent(main)
+        packages.addIntentFilterForActivity(main, android.content.IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+    }
+
     @Test
     fun aVideoCallIsOfferedToTheAppsThere() {
         openAlice()
@@ -233,17 +241,23 @@ class ContactPageTest {
         assertEquals("without any, Android's own list", Intent.ACTION_CHOOSER, request.action)
         assertEquals("tel:0612345678", chosen(request).dataString)
 
-        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage("com.whatsapp")
-        val packages = shadowOf(app.packageManager)
-        packages.installPackage(android.content.pm.PackageInfo().apply { packageName = "com.whatsapp" })
-        val main = android.content.ComponentName("com.whatsapp", "com.whatsapp.Main")
-        packages.addActivityIfNotPresent(main)
-        packages.addIntentFilterForActivity(main, android.content.IntentFilter(launcher.action).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+        installApp("com.whatsapp")
         screen.tap(R.string.contact_details_video)
         assertTrue(screen.sees(R.string.video_call_system))
         assertFalse("not there", screen.sees(R.string.brand_zoom))
         screen.tap(R.string.brand_whatsapp)
         assertEquals("https://api.whatsapp.com/send?phone=33612345678", sentIntent().dataString)
+        for ((name, packageName, address) in listOf(
+            Triple(R.string.brand_signal, "org.thoughtcrime.securesms", "https://signal.me/#p/+33612345678"),
+            Triple(R.string.brand_telegram, "org.telegram.messenger", "https://t.me/+33612345678"),
+            Triple(R.string.brand_google_meet, "com.google.android.apps.meetings", "https://meet.google.com/"),
+            Triple(R.string.brand_zoom, "us.zoom.videomeetings", "tel:0612345678")
+        )) {
+            installApp(packageName)
+            screen.tap(R.string.contact_details_video)
+            screen.tap(name)
+            assertEquals(address, sentIntent().dataString)
+        }
         screen.tap(R.string.contact_details_video)
         screen.tap(R.string.video_call_system)
         assertEquals("tel:0612345678", chosen(sentIntent()).dataString)

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageInfo
+import android.graphics.Bitmap
 import android.os.PowerManager
 import android.provider.Settings
 import auk.dialer.vroot.R
@@ -20,6 +21,7 @@ import auk.dialer.vroot.testing.restInWelcome
 import auk.dialer.vroot.testing.setDefaultDialer
 import auk.dialer.vroot.testing.setUpFirstStart
 import auk.dialer.vroot.testing.shadowApp
+import auk.dialer.vroot.view.theme.DEFAULT_PRIMARY_COLOR
 import auk.dialer.vroot.view.theme.KEY_CUSTOM_PRIMARY_COLOR
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -69,6 +71,79 @@ class WelcomeTest {
         }
         assertFalse("nothing before the first", screen.sees(R.string.action_back))
         assertFalse(welcomed)
+    }
+
+    @Test
+    fun eachPageSaysWhatItIsFor() {
+        fun name(value: Int) = app.resources.getStringArray(R.array.palette_color_names)[LauncherIconManager.ICONS.indexOfFirst { it.color == value }]
+        val told = listOf(
+            listOf(
+                R.string.onboarding_welcome_free, R.string.onboarding_welcome_free_supporting, R.string.onboarding_welcome_private,
+                R.string.onboarding_welcome_private_supporting, R.string.onboarding_welcome_yours, R.string.onboarding_welcome_yours_supporting
+            ),
+            listOf(R.string.onboarding_essentials_default, R.string.onboarding_essentials_permissions, R.string.onboarding_essentials_background),
+            listOf(R.string.settings_interface_primary_color, R.string.settings_interface_vivid_colors, R.string.settings_interface_amoled),
+            listOf(R.string.settings_interface_side_menu, R.string.settings_interface_icon_only_bar, R.string.onboarding_navigation_start_tab, R.string.onboarding_navigation_tabs),
+            listOf(R.string.settings_call_background_style, R.string.settings_call_incoming_ui),
+            listOf(R.string.settings_interface_avatar_shape),
+            listOf(R.string.settings_sound_dtmf_tone, R.string.settings_sound_dialpad_vibration, R.string.settings_call_recording, R.string.onboarding_options_voicemail),
+            listOf(R.string.onboarding_colors_title, R.string.onboarding_navigation_title, R.string.onboarding_call_title, R.string.settings_group_avatars)
+        )
+        screen.open()
+        pages.forEachIndexed { index, page ->
+            told[index].forEach { screen.scrollTo(it) }
+            if (page != pages.last()) screen.goOnInWelcome()
+        }
+        assertTrue(screen.sees(name(DEFAULT_PRIMARY_COLOR)))
+    }
+
+    /** The share of [after] that is not as in [before]. */
+    private fun changed(before: Bitmap, after: Bitmap): Float {
+        fun pixels(picture: Bitmap) = IntArray(picture.width * picture.height).also { picture.getPixels(it, 0, picture.width, 0, 0, picture.width, picture.height) }
+        val (old, new) = pixels(before) to pixels(after)
+        return old.indices.count { it >= new.size || old[it] != new[it] } / old.size.toFloat()
+    }
+
+    @Test
+    fun thePhoneDrawnFollowsEachChoice() {
+        val names = app.resources.getStringArray(R.array.palette_color_names)
+        val choices = listOf(
+            Triple(R.string.onboarding_colors_description, R.string.settings_interface_primary_color, listOf { screen.tap(names[3]) }),
+            Triple(
+                R.string.onboarding_navigation_description, R.string.settings_interface_side_menu,
+                listOf({ screen.tap(R.string.settings_interface_icon_only_bar) }, { screen.tap(R.string.settings_interface_side_menu) })
+            ),
+            Triple(
+                R.string.onboarding_call_description, R.string.settings_call_background_style,
+                listOf({ screen.tap(R.string.settings_call_incoming_ui); screen.tap(R.string.settings_call_incoming_ui_buttons) }, {
+                    screen.tap(R.string.settings_call_background_style)
+                    val shown = screen.placeOf(R.string.settings_call_background_style_animated)
+                    screen.slide(shown, shown.copy(x = shown.x - 500))
+                    screen.tap(R.string.settings_call_background_style_choose)
+                })
+            ),
+            Triple(
+                R.string.onboarding_contacts_description, R.string.settings_interface_avatar_shape,
+                listOf({ screen.tap(R.string.settings_interface_avatar_shape); screen.tap(R.string.settings_interface_avatar_shape_circle) }, { screen.tap(R.string.settings_interface_colorful_avatars) })
+            )
+        )
+        screen.open()
+        for ((description, firstSetting, makes) in choices) {
+            while (!screen.sees(description)) screen.goOnInWelcome()
+            fun phone(): Bitmap {
+                val top = screen.placeOf(description).y.toInt() + 60
+                return Bitmap.createBitmap(screen.picture(), 100, top, 600, screen.placeOf(firstSetting).y.toInt() - 60 - top)
+            }
+            for (choose in makes) {
+                val before = phone()
+                val byItself = changed(before, phone())
+                choose()
+                screen.restInWelcome()
+                screen.scrollTo(description)
+                val change = changed(before, phone())
+                assertTrue("${app.getString(description)}: choice ${makes.indexOf(choose)}", change > byItself + 0.004f)
+            }
+        }
     }
 
     @Test

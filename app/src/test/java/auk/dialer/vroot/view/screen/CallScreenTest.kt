@@ -2,6 +2,7 @@ package auk.dialer.vroot.view.screen
 
 import android.Manifest
 import android.content.Intent
+import android.os.Bundle
 import android.os.PowerManager
 import android.telecom.Call
 import android.telecom.CallAudioState
@@ -96,6 +97,19 @@ class CallScreenTest {
     }
 
     @Test
+    fun aLongNameIsWrittenSmallerRatherThanCut() {
+        val names = listOf("Maximilienne-Alexandrine", "Établissements Wolfeschlegelsteinhausenberger", "Service après-vente des Établissements Durand et Associés du Dauphiné")
+        for ((index, name) in names.withIndex()) {
+            auk.save(name, "047600001$index")
+            val call = ring("047600001$index")
+            screen.waitUntil(name) { screen.sees(name) }
+            screen.settle()
+            assertEquals(emptyList<String>(), screen.cutTexts() + screen.brokenWords())
+            phone.end(call)
+        }
+    }
+
+    @Test
     fun aNumberIsShownOnceWithItsTag() {
         auk.get<NumberTagStore>().set("0476000001", "Livreur", null, null)
         ring()
@@ -117,6 +131,17 @@ class CallScreenTest {
         val call = ring()
         phone.forward(call, "0476000009")
         screen.waitUntil("where from") { screen.tells(app.getString(R.string.call_forwarded_from, "Bureau")) }
+    }
+
+    @Test
+    fun aForwardedCallSaysSoEvenWithoutSayingFromWhom() {
+        val call = ring()
+        assertFalse(screen.tells(string(R.string.call_forwarded)))
+        phone.networkEvent(call, CallService.EVENT_SUPPLEMENTARY_SERVICE_NOTIFICATION, Bundle().apply {
+            putInt(CallService.EXTRA_NOTIFICATION_TYPE, 1)
+            putInt(CallService.EXTRA_NOTIFICATION_CODE, 0)
+        })
+        screen.waitUntil("it said") { screen.tells(string(R.string.call_forwarded)) }
     }
 
     @Test
@@ -269,6 +294,13 @@ class CallScreenTest {
         screen.tap(R.string.audio_route_speaker)
         assertEquals(listOf("setAudioRoute ${CallAudioState.ROUTE_SPEAKER} null"), phone.asked)
         assertFalse(screen.sees(R.string.audio_output_title))
+        phone.asked.clear()
+        phone.hear(CallAudioState.ROUTE_WIRED_HEADSET, supported = CallAudioState.ROUTE_WIRED_HEADSET or CallAudioState.ROUTE_SPEAKER or CallAudioState.ROUTE_BLUETOOTH)
+        screen.tap(R.string.audio_route_headset)
+        assertFalse("the headset takes its place", screen.sees(R.string.audio_route_handset))
+        assertTrue(screen.sees(R.string.audio_route_headset))
+        screen.tap(R.string.audio_route_bluetooth)
+        assertEquals(listOf("setAudioRoute ${CallAudioState.ROUTE_BLUETOOTH} null"), phone.asked)
     }
 
     @Test
@@ -327,6 +359,26 @@ class CallScreenTest {
         screen.answerPermissions(granted = false)
         assertEquals(string(R.string.call_recording_microphone_denied), ShadowToast.getTextOfLatestToast())
         assertFalse(CallRecorder.isRecording.value)
+        screen.tap(R.string.action_record)
+        shadowApp.grantPermissions(Manifest.permission.RECORD_AUDIO)
+        screen.answerPermissions(granted = true)
+        screen.waitUntil("it records") { screen.sees(R.string.call_recording_in_progress) }
+        assertTrue(CallRecorder.isRecording.value)
+    }
+
+    @Test
+    fun aCallThatGoesOutSaysWhereItStands() {
+        val call = phone.add(phone.call("0476000001", Call.STATE_CONNECTING))
+        openCall()
+        for ((state, words) in listOf(
+            Call.STATE_CONNECTING to R.string.call_status_connecting, Call.STATE_DIALING to R.string.call_status_calling,
+            Call.STATE_ACTIVE to null, Call.STATE_HOLDING to R.string.call_status_on_hold
+        )) {
+            phone.move(call, state)
+            screen.settle()
+            if (words == null) assertTrue("${screen.texts()}", screen.texts().any { Regex("\\d\\d:\\d\\d").matches(it) })
+            else assertTrue("${screen.texts()}", screen.sees(words))
+        }
     }
 
     @Test
