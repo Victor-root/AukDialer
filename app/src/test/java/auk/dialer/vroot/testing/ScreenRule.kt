@@ -40,6 +40,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.toSize
+import androidx.work.testing.WorkManagerTestInitHelper
 import auk.dialer.vroot.MainActivity
 import auk.dialer.vroot.controller.util.PreferenceManager
 import java.io.File
@@ -117,7 +118,7 @@ class ScreenRule : TestRule {
 
     private fun shown(matcher: SemanticsMatcher): List<SemanticsNode> {
         val front = frontWindow()
-        return nodes(matcher).filter { it.isShown() && it.window() in front }
+        return nodes(matcher).filter { it.isShown() && it.window() in front }.sortedWith(compareBy({ it.boundsInRoot.top }, { it.boundsInRoot.left }))
     }
 
     /** The window that takes the touches, a dialog or a menu before the page behind, with what only shows over it. */
@@ -140,7 +141,7 @@ class ScreenRule : TestRule {
 
     /** All that can be read on the screen, from top to bottom. */
     fun texts(): List<String> = shown(SemanticsMatcher("says something") { it.words().any(String::isNotBlank) })
-        .sortedWith(compareBy({ it.boundsInRoot.top }, { it.boundsInRoot.left })).flatMap { it.words() }.filter(String::isNotBlank)
+        .flatMap { it.words() }.filter(String::isNotBlank)
 
     fun sees(label: String): Boolean = shown(says(label)).isNotEmpty()
     fun sees(@StringRes label: Int): Boolean = sees(app.getString(label))
@@ -338,5 +339,6 @@ fun AppRule.setUpPhone() {
         Manifest.permission.SEND_SMS, Manifest.permission.ANSWER_PHONE_CALLS, Manifest.permission.BLUETOOTH_CONNECT
     )
     setDefaultDialer()
+    WorkManagerTestInitHelper.initializeTestWorkManager(app)
     getKoin().get<PreferenceManager>().setBoolean(PreferenceManager.KEY_ONBOARDING_SHOWN, true)
 }
