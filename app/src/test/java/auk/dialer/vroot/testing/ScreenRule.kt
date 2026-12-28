@@ -14,9 +14,12 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.toRect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.AndroidUiDispatcher
@@ -43,11 +46,14 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.roundToIntRect
 import androidx.compose.ui.unit.toSize
 import androidx.core.view.children
 import androidx.work.testing.WorkManagerTestInitHelper
 import auk.dialer.vroot.MainActivity
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.view.theme.AukTheme
 import java.io.File
 import java.time.Duration
 import kotlin.coroutines.cancellation.CancellationException
@@ -86,6 +92,13 @@ class ScreenRule : TestRule {
     fun <T : ComponentActivity> open(type: Class<T>, intent: Intent = Intent()) {
         close()
         opened = Robolectric.buildActivity(type, intent.setClass(app, type)).setup()
+        settle()
+    }
+
+    /** Puts [content] alone on the screen, in the app's theme. */
+    fun show(dark: Boolean = false, content: @Composable () -> Unit) {
+        open()
+        activity.setContent { AukTheme(darkTheme = dark) { content() } }
         settle()
     }
 
@@ -179,6 +192,21 @@ class ScreenRule : TestRule {
         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(drawn)
         drawn.any { text -> text.multiParagraph.didExceedMaxLines || (0 until text.lineCount).any(text::isLineEllipsized) }
     }.flatMap { it.words() }
+
+    /** The texts whose colour is too close to what is behind them, as they are drawn. */
+    fun faintTexts(least: Float = 3f): List<String> {
+        val picture = picture()
+        return shown(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).mapNotNull { node ->
+            if ((sequenceOf(node) + node.above()).any { SemanticsProperties.Disabled in it.config }) return@mapNotNull null
+            val place = node.boundsInRoot.roundToIntRect().intersect(IntRect(0, 0, picture.width, picture.height))
+            if (place.width < 4 || place.height < 4) return@mapNotNull null
+            val seen = IntArray(place.width * place.height).also { picture.getPixels(it, 0, place.width, place.left, place.top, place.width, place.height) }
+                .toList().groupingBy { it }.eachCount()
+            val behind = Color(seen.maxBy { it.value }.key)
+            val best = seen.keys.maxOf { contrast(Color(it), behind) }
+            if (best < least) "\"${node.words().first()}\": %.1f".format(best) else null
+        }
+    }
 
     /** The buttons that stand half out of the screen where nothing scrolls, or over one another. */
     fun misplaced(): List<String> {
