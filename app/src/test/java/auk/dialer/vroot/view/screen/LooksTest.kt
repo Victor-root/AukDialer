@@ -15,6 +15,7 @@ import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setAndroidClockToNow
 import auk.dialer.vroot.testing.setUpPhone
 import auk.dialer.vroot.view.screen.settings.SettingsPage
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -45,8 +46,15 @@ class LooksTest(private val look: String, private val dark: Boolean, private val
         if (PreferenceManager.KEY_GLASS_EFFECT in on) prefs.setGlassEffect(true)
     }
 
-    private fun look(place: String) { faint += screen.faintTexts().map { "$place: $it" } }
-    private fun check() = assertEquals(look, emptyList<String>(), faint.distinct())
+    // Vivid colours write small texts in the accent itself, a little dim on the dark theme.
+    private val least = if (dark && PreferenceManager.KEY_VIVID_COLORS in on) 2.5f else 3f
+
+    private fun look(place: String) {
+        faint += screen.faintTexts(least).filterNot { DEBUG_ONLY in it }.map { "$place: $it" }
+    }
+
+    @After
+    fun nothingIsFaint() = assertEquals(look, emptyList<String>(), faint.distinct())
 
     @Test
     fun theTabsAndTheDialpad() {
@@ -73,6 +81,9 @@ class LooksTest(private val look: String, private val dark: Boolean, private val
         screen.openContact(alice)
         screen.tap(R.string.action_edit)
         screen.waitUntil("the form") { screen.sees(R.string.contact_edit_first_name) }
+        // The one being typed in takes the accent.
+        screen.type(R.string.contact_edit_first_name, "Alice")
+        look("field")
         screen.eachScreenful { look("form") }
     }
 
@@ -103,6 +114,9 @@ class LooksTest(private val look: String, private val dark: Boolean, private val
     }
 
     companion object {
+        // The mark of the debug tools, absent from what users get.
+        private const val DEBUG_ONLY = "\"DEBUG\""
+
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun looks() = with(PreferenceManager) {

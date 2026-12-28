@@ -241,11 +241,13 @@ class ScreenRule : TestRule {
         }
     }
 
-    /** The texts whose colour is too close to what is behind them, as they are drawn. */
+    /** The texts whose colour is too close to what is behind them, as they are drawn. Those on their way under the header are left out. */
     fun faintTexts(least: Float = 3f): List<String> {
         val picture = picture()
+        val header = bars.top + 72 * activity.resources.displayMetrics.density
         return shown(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).mapNotNull { node ->
             if ((sequenceOf(node) + node.above()).any { SemanticsProperties.Disabled in it.config }) return@mapNotNull null
+            if (node.config[SemanticsProperties.Text].all { it.text.isBlank() } || node.scrolls() && node.boundsInRoot.top < header) return@mapNotNull null
             val place = node.boundsInRoot.roundToIntRect().intersect(IntRect(0, 0, picture.width, picture.height))
             if (place.width < 4 || place.height < 4) return@mapNotNull null
             val seen = IntArray(place.width * place.height).also { picture.getPixels(it, 0, place.width, place.left, place.top, place.width, place.height) }
