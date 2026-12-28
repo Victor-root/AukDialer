@@ -2,6 +2,7 @@ package auk.dialer.vroot.view.screen.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.VerticalAlignBottom
@@ -14,10 +15,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.modal.data.CallLogFilter
+import auk.dialer.vroot.modal.data.displayLabel
+import auk.dialer.vroot.view.components.AukAccentFilterBar
 import auk.dialer.vroot.view.components.AukDivider
 import auk.dialer.vroot.view.components.AukExpressiveCard
+import auk.dialer.vroot.view.components.AukFilterChip
 import auk.dialer.vroot.view.components.AukScaffold
 import auk.dialer.vroot.view.components.AukSelectListItem
+import auk.dialer.vroot.view.components.AukSortChip
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.view.components.rememberGlassEnabled
 import auk.dialer.vroot.view.components.rememberSettingsListState
@@ -98,6 +104,7 @@ fun NavigationStylesScreen(navigator: DestinationsNavigator) {
                             topBarStyle = style,
                             floating = floating,
                             visibleTabs = tabs,
+                            filters = { PreviewFilters() },
                             onOverflowChange = { overflow = it }
                         )
                     }
@@ -147,6 +154,22 @@ fun NavigationStylesScreen(navigator: DestinationsNavigator) {
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun PreviewFilters() {
+    AukAccentFilterBar {
+        item { AukSortChip(stringResource(R.string.call_sort_newest)) {} }
+        items(CallLogFilter.entries) { filter ->
+            AukFilterChip(
+                label = filter.displayLabel(),
+                selected = filter == CallLogFilter.All,
+                onClick = {},
+                isAllFilter = filter == CallLogFilter.All,
+                onAccentBar = true
+            )
         }
     }
 }

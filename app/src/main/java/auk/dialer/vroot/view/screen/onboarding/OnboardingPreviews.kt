@@ -307,6 +307,7 @@ internal fun RecentsPreview(
     topBarStyle: Int = PreferenceManager.TOP_BAR_ATTACHED,
     floating: Boolean = false,
     visibleTabs: List<Int>? = null,
+    filters: @Composable () -> Unit = {},
     onOverflowChange: ((Boolean) -> Unit)? = null
 ) {
     val header: @Composable () -> Unit = {
@@ -314,7 +315,7 @@ internal fun RecentsPreview(
             navigator = EmptyDestinationsNavigator,
             title = stringResource(R.string.nav_recents),
             search = rememberHeaderSearchState(),
-            filters = {},
+            filters = filters,
             onMenuClick = if (showBottomBar) null else ({}),
             style = topBarStyle
         )
