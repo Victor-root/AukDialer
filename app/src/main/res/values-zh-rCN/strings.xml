@@ -240,7 +240,7 @@
     <string name="contact_edit_notes_header">备注</string>
     <string name="dialpad_title">拨号键盘</string>
     <string name="dialpad_start_dialing">开始拨号</string>
-    <string name="dialpad_start_hint">输入号码或按姓名拼音拨号，例如按 97 查找张三</string>
+    <string name="dialpad_start_hint">输入姓名或号码开始拨号</string>
     <string name="content_desc_call_named">拨打 %1$s</string>
     <string name="content_desc_call_with_sim">使用 %1$s 拨打</string>
     <string name="content_desc_backspace">退格</string>
@@ -436,7 +436,7 @@
     <string name="settings_call_calling_accounts">通话账号</string>
     <string name="settings_call_calling_accounts_supporting">配置呼叫等待、呼叫转移等运营商服务</string>
     <string name="settings_call_t9_dialing">T9 拨号</string>
-    <string name="settings_call_t9_dialing_supporting">按数字键匹配姓名、昵称或公司名，支持拼音首字母、全拼和混拼</string>
+    <string name="settings_call_t9_dialing_supporting">按数字键上的字母匹配姓名、昵称或公司名</string>
     <string name="settings_call_proximity_sensor">距离传感器</string>
     <string name="settings_call_proximity_sensor_supporting">通话时靠近耳朵自动熄屏</string>
     <string name="settings_call_auto_speaker">自动切换免提</string>
