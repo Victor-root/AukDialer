@@ -203,7 +203,7 @@ class FakeContactsProvider : ContentProvider() {
 
     override fun getType(uri: Uri): String? = null
 
-    private fun changed() = context!!.contentResolver.notifyChange(ContactsContract.AUTHORITY_URI, null)
+    private fun changed() = context!!.contentResolver.notifyChange(ContactsContract.Contacts.CONTENT_URI, null)
 
     /** Makes one contact of two, as Android does with the same person in two accounts. */
     fun join(contactId: String, otherId: String) {

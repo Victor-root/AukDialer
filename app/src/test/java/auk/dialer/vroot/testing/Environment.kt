@@ -7,9 +7,12 @@ import android.os.SystemClock
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import android.telephony.SubscriptionInfo
+import android.telephony.SubscriptionManager
 import androidx.test.core.app.ApplicationProvider
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowApplication
+import org.robolectric.shadows.ShadowSubscriptionManager
 import org.robolectric.util.ReflectionHelpers
 import org.robolectric.util.ReflectionHelpers.ClassParameter
 
@@ -45,3 +48,11 @@ fun setDefaultDialer(held: Boolean = true) {
     val roles = shadowOf(app.getSystemService(RoleManager::class.java))
     if (held) roles.addHeldRole(RoleManager.ROLE_DIALER) else roles.removeHeldRole(RoleManager.ROLE_DIALER)
 }
+
+/** Puts a SIM's subscription in the phone, as Android lists them. */
+fun subscription(id: Int, slot: Int, name: String?, color: Int, iccId: String = "icc$id"): SubscriptionInfo =
+    ShadowSubscriptionManager.SubscriptionInfoBuilder.newBuilder()
+        .setId(id).setSimSlotIndex(slot).setDisplayName(name).setIconTint(color).setIccId(iccId).buildSubscriptionInfo()
+
+fun setSubscriptions(vararg sims: SubscriptionInfo) =
+    shadowOf(app.getSystemService(SubscriptionManager::class.java)).setActiveSubscriptionInfos(*sims)
