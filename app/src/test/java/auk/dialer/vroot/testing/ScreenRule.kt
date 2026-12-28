@@ -93,6 +93,8 @@ class ScreenRule : TestRule {
     fun settle() {
         compose.waitForIdle()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        // The fingers have a clock of their own, by which the next tap would make this one a double tap.
+        compose.mainClock.advanceTimeBy(1000)
         compose.waitForIdle()
     }
 
@@ -213,6 +215,27 @@ class ScreenRule : TestRule {
     }
     fun hold(@StringRes label: Int) = hold(app.getString(label))
 
+    /** The buttons that say nothing, an icon alone, from top to bottom. */
+    private fun unnamed(): List<SemanticsNode> {
+        fun SemanticsNode.says(): Boolean = words().any(String::isNotBlank) || children.any { it.says() }
+        return shown(SemanticsMatcher("a button without a word") { it.isButton() && !it.says() })
+    }
+
+    /** Taps the [nth] button that says nothing. */
+    fun tapUnnamed(nth: Int = 0) {
+        waitUntil("$nth buttons without a word") { unnamed().size > nth }
+        at(unnamed()[nth]).performClick()
+        settle()
+    }
+
+    /** Taps the button that says nothing on the line of [label]. */
+    fun tapBeside(label: String) {
+        val line = find(label)
+        val beside = line.above().firstNotNullOf { around -> unnamed().singleOrNull { button -> button.above().any { it.id == around.id } } }
+        at(beside).performClick()
+        settle()
+    }
+
     fun touch(label: String, gesture: TouchInjectionScope.() -> Unit) {
         at(find(label)).performTouchInput(gesture)
         settle()
@@ -225,6 +248,19 @@ class ScreenRule : TestRule {
     /** Slides a finger from [start] to [end], and lifts it there. */
     fun slide(start: Offset, end: Offset) {
         compose.onRoot().performTouchInput { swipe(start, end) }
+        settle()
+    }
+
+    /** Holds what is at [start] until it comes off, then lets it go at [end]. */
+    fun carry(start: Offset, end: Offset) {
+        val screen = compose.onRoot()
+        screen.performTouchInput { down(start) }
+        settle()
+        Thread.sleep(ViewConfiguration.getLongPressTimeout() + 50L)
+        settle()
+        for (step in 1..10) screen.performTouchInput { moveTo(start + (end - start) * (step / 10f)) }
+        settle()
+        screen.performTouchInput { up() }
         settle()
     }
 
