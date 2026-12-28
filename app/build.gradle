@@ -145,6 +145,7 @@ android {
                 systemProperty 'robolectric.graphicsMode', 'NATIVE'
                 // The app's delays go by the test's clock, not by the machine's.
                 systemProperty 'kotlinx.coroutines.main.delay', 'true'
+                systemProperty 'ssl.SocketFactory.provider', 'auk.dialer.vroot.testing.DefaultSockets'
             }
         }
     }

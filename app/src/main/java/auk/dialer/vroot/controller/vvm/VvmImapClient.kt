@@ -363,7 +363,11 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
             put("$prefix.connectiontimeout", CONNECT_TIMEOUT_MS.toString())
             put("$prefix.timeout", READ_TIMEOUT_MS.toString())
             put("$prefix.writetimeout", READ_TIMEOUT_MS.toString())
-            if (!useImaps) {
+            if (useImaps) {
+                // The library leaves it off: any server with a certificate of its own would be
+                // given the login and password.
+                put("$prefix.ssl.checkserveridentity", "true")
+            } else {
                 // Plaintext IMAP: try STARTTLS opportunistically. If the server
                 // doesn't advertise it, the library proceeds in cleartext,
                 // matching the transport the carrier declared.
