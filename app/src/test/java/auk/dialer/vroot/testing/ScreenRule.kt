@@ -37,9 +37,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.toSize
 import androidx.work.testing.WorkManagerTestInitHelper
 import auk.dialer.vroot.MainActivity
@@ -281,6 +283,13 @@ class ScreenRule : TestRule {
         settle()
     }
     fun type(@StringRes label: Int, text: String, nth: Int = 0) = type(app.getString(label), text, nth)
+
+    /** Selects from [start] to [end] in the field that holds [text], or puts the cursor there. */
+    fun select(text: String, start: Int, end: Int) {
+        at(shown(SemanticsMatcher("the field \"$text\"") { SemanticsActions.SetSelection in it.config && text in it.words() }).first())
+            .performTextInputSelection(TextRange(start, end))
+        settle()
+    }
 
     /** Types [text] where the cursor is. */
     fun type(text: String) {

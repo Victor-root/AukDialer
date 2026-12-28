@@ -2,12 +2,14 @@ package auk.dialer.vroot.view.screen
 
 import android.Manifest
 import android.content.Intent
+import android.media.ToneGenerator
 import android.net.Uri
 import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.view.KeyEvent
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.vibrator
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.ScreenRule
 import auk.dialer.vroot.testing.addSim
@@ -23,6 +25,7 @@ import auk.dialer.vroot.testing.tieToSim
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -32,6 +35,8 @@ import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToneGenerator
+import org.robolectric.shadows.ShadowVibrator
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-rFR-w411dp-h891dp-xhdpi")
@@ -132,6 +137,64 @@ class DialpadScreenTest {
     }
 
     @Test
+    fun openedByAnotherAppItGoesBackThere() {
+        screen.open(Intent(Intent.ACTION_DIAL, Uri.parse("tel:0612345678")))
+        shadowOf(screen.activity).setIsTaskRoot(false)
+        val shown = screen.activity
+        screen.back()
+        assertTrue("closed, the other app shows again", shown.isFinishing)
+    }
+
+    @Test
+    fun openedFromTheAppItStaysInIt() {
+        open()
+        shadowOf(screen.activity).setIsTaskRoot(false)
+        screen.back()
+        assertFalse(screen.activity.isFinishing)
+    }
+
+    @Test
+    fun aKeyTypesWhereTheCursorIs() {
+        open()
+        dial("0678")
+        screen.select("0678", 2, 2)
+        screen.tap("1")
+        assertTrue("${screen.texts()}", screen.sees("06178"))
+        screen.tap(R.string.content_desc_backspace)
+        assertTrue("${screen.texts()}", screen.sees("0678"))
+        screen.select("0678", 1, 3)
+        screen.tap("5")
+        assertTrue("${screen.texts()}", screen.sees("058"))
+        screen.select("058", 0, 2)
+        screen.tap(R.string.content_desc_backspace)
+        assertTrue("${screen.texts()}", screen.sees("8"))
+        screen.select("8", 0, 0)
+        screen.tap(R.string.content_desc_backspace)
+        assertFalse("nothing before the cursor", screen.sees(R.string.dialpad_start_dialing))
+    }
+
+    // What a key does besides typing
+
+    @Test
+    fun aKeySoundsAndVibratesUnlessItIsTurnedOff() {
+        val vibrator = shadowOf(app.vibrator)
+        open()
+        screen.waitUntil("the tones are ready") {
+            screen.tap("5")
+            ShadowToneGenerator.getPlayedTones().isNotEmpty()
+        }
+        assertEquals(ToneGenerator.TONE_DTMF_5, ShadowToneGenerator.getPlayedTones().last().type())
+        assertNotNull(vibrator.vibrationAttributesFromLastVibration)
+        ShadowToneGenerator.reset()
+        ShadowVibrator.reset()
+        prefs.setBoolean(PreferenceManager.KEY_DTMF_TONE, false)
+        prefs.setBoolean(PreferenceManager.KEY_DIALPAD_VIBRATION, false)
+        screen.tap("8")
+        assertEquals(emptyList<Any>(), ShadowToneGenerator.getPlayedTones())
+        assertNull(vibrator.vibrationAttributesFromLastVibration)
+    }
+
+    @Test
     fun turningThePhoneKeepsTheNumber() {
         open()
         dial("0612")
@@ -164,6 +227,21 @@ class DialpadScreenTest {
         assertFalse(screen.sees("Bob"))
         prefs.setBoolean(PreferenceManager.KEY_T9_DIALING, false)
         screen.waitUntil("letters no longer count") { !screen.sees("Alice Durand") }
+    }
+
+    @Test
+    fun fewSignsAreNotACode() {
+        open()
+        val phone = shadowOf(app.getSystemService(TelephonyManager::class.java))
+        for (short in listOf("*#*##*#*", "####")) {
+            dial(short)
+            assertTrue("$short stays", screen.sees(short))
+            screen.hold(R.string.content_desc_backspace)
+        }
+        assertEquals(emptyList<String>(), phone.sentDialerSpecialCodes)
+        dial("*#*#1#*#*")
+        dial("##12##")
+        assertEquals(listOf("1", "12"), phone.sentDialerSpecialCodes)
     }
 
     @Test
