@@ -10,6 +10,7 @@ import android.os.ParcelFileDescriptor
 import android.provider.CallLog
 import android.provider.CallLog.Calls
 import android.provider.VoicemailContract
+import androidx.core.content.contentValuesOf
 import org.robolectric.Robolectric
 import java.io.File
 
@@ -104,6 +105,14 @@ fun logCall(
         fill()
     })
 }
+
+/** Leaves a message in the phone's voicemail, as its carrier's app would, and gives its id. */
+fun leaveVoicemail(number: String?, date: Long, seconds: Int = 5, source: String = "org.example.carrier", vararg more: Pair<String, Any?>): Long = ContentUris.parseId(
+    app.contentResolver.insert(
+        VoicemailContract.Voicemails.CONTENT_URI,
+        contentValuesOf("number" to number, "date" to date, "duration" to seconds, "is_read" to 0, "has_content" to 1, "source_package" to source, *more)
+    )!!
+)
 
 /** The call log of a phone that does not keep the label of the SIM with each call. */
 class FakeCallLogProvider : FakeTableProvider(

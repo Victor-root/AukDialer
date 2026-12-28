@@ -29,6 +29,7 @@ import auk.dialer.vroot.testing.Mailbox
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.grant
 import auk.dialer.vroot.testing.lineOf
+import auk.dialer.vroot.testing.leaveVoicemail
 import auk.dialer.vroot.testing.setDefaultDialer
 import auk.dialer.vroot.testing.setSubscriptions
 import auk.dialer.vroot.testing.shadowApp
@@ -85,12 +86,8 @@ class VoicemailRepositoryTest {
     private fun openMailbox(id: Int = 1, state: String = "R", password: String = Mailbox.PASSWORD) =
         store.store(id, OmtpStatusParser.parseStatus("STATUS", mailbox.settings(state, password))!!)
 
-    private fun put(number: String?, date: Long, source: String = "org.example.carrier", vararg more: Pair<String, Any?>): Long = ContentUris.parseId(
-        app.contentResolver.insert(
-            Voicemails.CONTENT_URI,
-            contentValuesOf("number" to number, "date" to date, "duration" to 5, "is_read" to 0, "has_content" to 1, "source_package" to source, *more)
-        )!!
-    )
+    private fun put(number: String?, date: Long, source: String = "org.example.carrier", vararg more: Pair<String, Any?>): Long =
+        leaveVoicemail(number, date, source = source, more = more)
 
     // Reading the carrier's mailbox
 
