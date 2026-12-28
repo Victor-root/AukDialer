@@ -393,6 +393,6 @@ class FakeCallsTest {
     fun aContactsNameWinsOverTheOneTyped() {
         auk.get<IContactsRepository>().saveContact(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678")))
         auk.phone.add(auk.phone.call("0612345678", line = line, properties = Call.Details.PROPERTY_SELF_MANAGED, displayName = "Le patron"))
-        assertEquals("Alice", auk.phone.notification!!.extras.getString("android.title"))
+        auk.waitUntil("contact identified") { auk.phone.notification?.extras?.getString("android.title") == "Alice" }
     }
 }

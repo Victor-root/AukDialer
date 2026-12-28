@@ -99,6 +99,7 @@ class CallServiceTest {
         val call = phone.rings(alice)
         assertEquals(call to Call.STATE_RINGING, session?.call to session?.state)
         assertEquals(callScreen, opened)
+        auk.waitUntil("caller identified") { phone.notification.title == "Alice" }
         assertEquals("Alice" to "Appel entrant", phone.notification.title to phone.notification.text)
         assertEquals("Do Not Disturb knows the caller by it", "tel:$alice", phone.notification!!.extras.getParcelableArrayList<android.app.Person>(Notification.EXTRA_PEOPLE_LIST)!!.single().uri)
         assertTrue("it cannot be swiped away", phone.notification!!.flags and Notification.FLAG_ONGOING_EVENT != 0)
@@ -219,27 +220,30 @@ class CallServiceTest {
     @Test
     fun aTaggedNumberSaysWhoItIs() {
         auk.get<NumberTagStore>().set("0612345678", "Plombier", null, null)
-        assertEquals("06 12 34 56 78 · Plombier", shownFor("0612345678"))
+        shownFor("0612345678")
+        auk.waitUntil("number tagged") { phone.notification.title == "06 12 34 56 78 · Plombier" }
     }
 
     @Test
     fun aPrivateContactIsKnownToo() {
         save("Secret", "0612345678", private = true)
-        assertEquals("Secret", shownFor("0612345678"))
+        shownFor("0612345678")
+        auk.waitUntil("private contact identified") { phone.notification.title == "Secret" }
     }
 
     @Test
     fun screenshotModeHidesTheCaller() {
         prefs.setBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, true)
         save("Alice", alice)
-        assertTrue(shownFor(alice)!!.startsWith("Contact"))
+        shownFor(alice)
+        auk.waitUntil("name masked") { phone.notification.title?.startsWith("Contact") == true }
     }
 
     @Test
     fun theSimIsNamedWhenThereAreTwo() {
         setSubscriptions(subscription(1, 0, "Perso", 0), subscription(2, 1, "Travail", 0))
         val call = phone.rings(alice, addSim("2"))
-        assertEquals("Appel entrant via Travail", phone.notification.text)
+        auk.waitUntil("SIM identified") { phone.notification.text == "Appel entrant via Travail" }
         phone.end(call, DisconnectCause.MISSED)
         assertTrue(missed.single().text!!.endsWith(" via Travail"))
     }
