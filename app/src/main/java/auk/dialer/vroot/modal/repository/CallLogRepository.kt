@@ -36,6 +36,30 @@ class CallLogRepository(
     companion object {
         /** [PreferenceManager.KEY_HIDDEN_CONTACT_CALLS] when those calls are kept out of the call log. */
         const val HIDDEN_CALLS_KEPT_OUT = 1
+        private const val SIM_LABEL = "phone_account_label"
+    }
+
+    // This extra column belongs to some manufacturers. Ask for the provider's column
+    // names once without loading any calls or sending an invalid projection on every refresh.
+    private val callColumns by lazy {
+        val columns = mutableListOf(
+            CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME,
+            CallLog.Calls.CACHED_PHOTO_URI, CallLog.Calls.CACHED_LOOKUP_URI,
+            CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION,
+            CallLog.Calls.PHONE_ACCOUNT_ID, CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME,
+            CallLog.Calls.NUMBER_PRESENTATION
+        )
+        val hasLabel = try {
+            contentResolver.query(CallLog.Calls.CONTENT_URI, null, "0", null, null)
+                ?.use { it.getColumnIndex(SIM_LABEL) >= 0 } == true
+        } catch (e: IllegalArgumentException) {
+            // Some providers require an explicit projection or restrict the selection.
+            false
+        } catch (e: android.database.SQLException) {
+            false
+        }
+        if (hasLabel) columns.add(SIM_LABEL)
+        columns.toTypedArray()
     }
 
     override fun getCalls(): List<CallLogEntry> {
@@ -55,53 +79,11 @@ class CallLogRepository(
         }
         synchronized(hiddenCallsLock) { fileHiddenCalls(keptOut) }
 
-        val baseProjection = mutableListOf(
-            CallLog.Calls._ID,
-            CallLog.Calls.NUMBER,
-            CallLog.Calls.CACHED_NAME,
-            CallLog.Calls.CACHED_PHOTO_URI,
-            CallLog.Calls.CACHED_LOOKUP_URI,
-            CallLog.Calls.TYPE,
-            CallLog.Calls.DATE,
-            CallLog.Calls.DURATION,
-            CallLog.Calls.NUMBER_PRESENTATION
-        )
-
-        baseProjection.add("phone_account_label")
-        baseProjection.add(CallLog.Calls.PHONE_ACCOUNT_ID)
-        baseProjection.add(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME)
-
         try {
-            val cursor = contentResolver.query(
-                CallLog.Calls.CONTENT_URI,
-                baseProjection.toTypedArray(),
-                null,
-                null,
-                "${CallLog.Calls.DATE} DESC"
-            )
-
-            cursor?.use { parseCursor(it, callLogs, contactMap) }
+            contentResolver.query(CallLog.Calls.CONTENT_URI, callColumns, null, null, "${CallLog.Calls.DATE} DESC")
+                ?.use { parseCursor(it, callLogs, contactMap) }
         } catch (e: Exception) {
             Journal.failed(e) { "call history" }
-            try {
-                val safeProjection = arrayOf(
-                    CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME,
-                    CallLog.Calls.CACHED_PHOTO_URI, CallLog.Calls.CACHED_LOOKUP_URI,
-                    CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION,
-                    CallLog.Calls.PHONE_ACCOUNT_ID, CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME,
-                    CallLog.Calls.NUMBER_PRESENTATION
-                )
-                val cursor = contentResolver.query(
-                    CallLog.Calls.CONTENT_URI,
-                    safeProjection,
-                    null,
-                    null,
-                    "${CallLog.Calls.DATE} DESC"
-                )
-                cursor?.use { parseCursor(it, callLogs, contactMap) }
-            } catch (e2: Exception) {
-                Journal.failed(e2) { "call history" }
-            }
         }
 
         val simCache = mutableMapOf<String, String>()
@@ -251,7 +233,7 @@ class CallLogRepository(
         val durationIdx = cursor.getColumnIndex(CallLog.Calls.DURATION)
         val presentationIdx = cursor.getColumnIndex(CallLog.Calls.NUMBER_PRESENTATION)
 
-        val labelIdx = cursor.getColumnIndex("phone_account_label")
+        val labelIdx = cursor.getColumnIndex(SIM_LABEL)
         val accountIdIdx = cursor.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
         val componentNameIdx = cursor.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME)
 

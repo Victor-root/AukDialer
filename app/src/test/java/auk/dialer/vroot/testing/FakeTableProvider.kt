@@ -125,6 +125,13 @@ class FakeCallLogProvider : FakeTableProvider(
         )
     )
 ) {
+    val projections = mutableListOf<List<String>?>()
+
+    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? {
+        projections.add(projection?.toList())
+        return super.query(uri, projection, selection, selectionArgs, sortOrder)
+    }
+
     companion object {
         fun install(): FakeCallLogProvider =
             Robolectric.buildContentProvider(FakeCallLogProvider::class.java).create(CallLog.AUTHORITY).get()

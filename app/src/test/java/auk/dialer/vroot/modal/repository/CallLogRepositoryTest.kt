@@ -141,6 +141,15 @@ class CallLogRepositoryTest {
     }
 
     @Test
+    fun aStandardCallLogIsNeverAskedForTheExtraLabel() {
+        logCall("1", 1)
+        repeat(2) { assertEquals("1", repository.getCalls().single().number) }
+        val queries = auk.calls.projections
+        assertEquals(1, queries.count { it == null })
+        assertTrue(queries.filterNotNull().none { "phone_account_label" in it })
+    }
+
+    @Test
     fun aPhoneThatLogsTheSimsLabelIsBelieved() {
         FakeLabelledCallLogProvider.install()
         logCall("1", 2) { put("phone_account_label", "Travail") }
