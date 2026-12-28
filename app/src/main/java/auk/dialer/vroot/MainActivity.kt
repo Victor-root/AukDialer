@@ -233,7 +233,7 @@ class MainActivity : ComponentActivity() {
                 navController.navigate(ContactEditScreenDestination(initialName = name, initialPhone = phone).route)
             }
             Intent.ACTION_EDIT -> {
-                val id = data?.lastPathSegment
+                val id = data?.let { resolveContactId(it) }
                 if (id != null) {
                     navController.navigate(ContactEditScreenDestination(contactId = id).route)
                 }

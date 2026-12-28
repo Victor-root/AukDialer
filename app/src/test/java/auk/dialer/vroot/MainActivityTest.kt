@@ -170,10 +170,14 @@ class MainActivityTest {
     fun aLinkToOneOfItsNumbersOpensTheContactNotTheOneOfThatId() {
         auk.save("Bob", "0711111111")
         val alice = auk.save("Alice", "0612345678")
+        repeat(4) { auk.save("Autre $it", "047600000$it") }
         val row = auk.contacts.rows("SELECT data._id FROM data JOIN raw_contacts ON raw_contact_id = raw_contacts._id WHERE data1 = '0612345678'").single().single()!!
         assertFalse("the test needs two different ids", row == alice)
-        screen.open(Intent(Intent.ACTION_VIEW, Uri.withAppendedPath(ContactsContract.Data.CONTENT_URI, row)))
+        val number = Uri.withAppendedPath(ContactsContract.Data.CONTENT_URI, row)
+        screen.open(Intent(Intent.ACTION_VIEW, number))
         screen.waitUntil("Alice's page") { screen.sees("06 12 34 56 78") }
+        screen.open(Intent(Intent.ACTION_EDIT, number))
+        screen.waitUntil("Alice's form") { screen.sees("Alice") && screen.sees(R.string.action_save) }
     }
 
     @Test
