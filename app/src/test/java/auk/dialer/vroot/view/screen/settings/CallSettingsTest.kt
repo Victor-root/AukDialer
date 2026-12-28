@@ -70,6 +70,18 @@ class CallSettingsTest {
     }
 
     @Test
+    fun twoSimsOfOneCarrierAreToldApart() {
+        addSim("1", "Orange")
+        addSim("2", "Orange")
+        screen.openSettings(SettingsPage.Calls)
+        for (sim in listOf(2, 1)) {
+            screen.tap(R.string.settings_call_default_sim)
+            screen.tap(app.getString(R.string.sim_slot_supporting, sim))
+            assertEquals(sim, prefs.getInt("default_sim", 0))
+        }
+    }
+
+    @Test
     fun withASingleSimThereIsNothingToChoose() {
         addSim("1", "Orange")
         screen.openSettings(SettingsPage.Calls)
