@@ -1,0 +1,29 @@
+name: Release check
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to check, like 0.9.8-alpha
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Signing key and version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: gh release download "$TAG" --pattern '*.apk' --dir apks
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: .github/scripts/check-release.sh "$TAG" apks
