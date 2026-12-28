@@ -6,6 +6,7 @@ import auk.dialer.vroot.appModule
 import auk.dialer.vroot.controller.callbubble.CallBubble
 import auk.dialer.vroot.controller.journal.PhoneWatch
 import auk.dialer.vroot.controller.util.CallBackgroundStore
+import auk.dialer.vroot.modal.data.CallLine
 import auk.dialer.vroot.modal.db.AukDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
@@ -38,6 +39,7 @@ class AppRule : ExternalResource(), KoinComponent {
         // Android gives an empty list where Robolectric gives none at all.
         ShadowContentResolver.setSyncAdapterTypes(emptyArray())
         forgetCallBackgrounds()
+        ReflectionHelpers.setStaticField(Class.forName("auk.dialer.vroot.view.components.SimCallButtonKt"), "lastCallLines", emptyList<CallLine>())
         // The journal watches the phone during a call, on a thread of its own.
         ReflectionHelpers.setField(PhoneWatch, "app", app)
         startKoin {
@@ -46,7 +48,7 @@ class AppRule : ExternalResource(), KoinComponent {
         }
     }
 
-    /** The one part of the app that remembers things for the whole life of its process. */
+    /** What the app remembers of call pictures for the whole life of its process. */
     private fun forgetCallBackgrounds() {
         ReflectionHelpers.setField(CallBackgroundStore, "cachedPrefs", null)
         ReflectionHelpers.setField(CallBackgroundStore, "lastPruneAt", 0L)

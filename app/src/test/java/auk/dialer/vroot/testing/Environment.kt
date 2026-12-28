@@ -9,6 +9,7 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import androidx.test.core.app.ApplicationProvider
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowApplication
@@ -42,6 +43,12 @@ fun addSim(id: String, label: String = id): PhoneAccountHandle {
     ReflectionHelpers.callInstanceMethod<Unit>(account, "setIsEnabled", ClassParameter.from(Boolean::class.javaPrimitiveType, true))
     telecom.registerPhoneAccount(account)
     return line
+}
+
+/** Has Android know [line] as the one of the SIM [subscriptionId], itself made by [lineOf]. */
+fun tieToSim(line: PhoneAccountHandle, subscriptionId: Int) {
+    val telephony = app.getSystemService(TelephonyManager::class.java)
+    shadowOf(telephony).setTelephonyManagerForHandle(line, telephony.createForSubscriptionId(subscriptionId))
 }
 
 fun setDefaultDialer(held: Boolean = true) {

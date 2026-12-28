@@ -2,8 +2,10 @@ package auk.dialer.vroot.testing
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Looper
+import android.view.KeyEvent
 import android.view.ViewConfiguration
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
@@ -152,9 +154,19 @@ class ScreenRule : TestRule {
     fun isEnabled(label: String): Boolean =
         find(label).fetchSemanticsNode().let { sequenceOf(it) + it.above() }.none { SemanticsProperties.Disabled in it.config }
 
+    /** What to touch for [found]: the button beside it when that is only the word under a round one. */
+    private fun button(found: SemanticsNodeInteraction): SemanticsNodeInteraction {
+        fun SemanticsNode.isButton() = SemanticsActions.OnClick in config
+        val word = found.fetchSemanticsNode()
+        val around = word.parent
+        if (word.isButton() || around == null || around.isButton()) return found
+        val beside = around.children.singleOrNull { it.isButton() } ?: return found
+        return nodes(SemanticsMatcher("the button beside") { it.id == beside.id }).first()
+    }
+
     /** Taps [label], the [nth] of them from the top. */
     fun tap(label: String, nth: Int = 0) {
-        find(label, nth).performClick()
+        button(find(label, nth)).performClick()
         settle()
     }
 
@@ -227,6 +239,20 @@ class ScreenRule : TestRule {
     /** Answers a page of Android's own the app has opened for a result. */
     fun answer(request: Intent, result: Int, data: Intent? = null) {
         shadowOf(activity).receiveResult(request, result, data)
+        settle()
+    }
+
+    /** Answers what Android asks the user on the app's behalf. */
+    fun answerPermissions(granted: Boolean) {
+        val asked = shadowOf(activity).lastRequestedPermission
+        val answer = if (granted) PackageManager.PERMISSION_GRANTED else PackageManager.PERMISSION_DENIED
+        activity.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions, IntArray(asked.requestedPermissions.size) { answer })
+        settle()
+    }
+
+    /** Presses [code] on a keyboard plugged in the phone. */
+    fun key(code: Int) {
+        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) activity.dispatchKeyEvent(KeyEvent(action, code))
         settle()
     }
 
