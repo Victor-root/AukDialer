@@ -2,6 +2,7 @@ package auk.dialer.vroot.view.screen
 
 import android.Manifest
 import android.content.Intent
+import android.graphics.Color
 import android.media.ToneGenerator
 import android.net.Uri
 import android.provider.Settings
@@ -415,5 +416,23 @@ class DialpadScreenTest {
         shadowApp.grantPermissions(Manifest.permission.CALL_PHONE)
         screen.answerPermissions(granted = true)
         assertEquals(listOf("tel:0612345678"), callsTo())
+    }
+
+    @Test
+    fun itsCallButtonIsGreenOrInTheColourPicked() {
+        fun hue(): Float {
+            val place = screen.placeOf(R.string.action_call)
+            val besideItsIcon = screen.picture().getPixel((place.x - 24 * app.resources.displayMetrics.density).toInt(), place.y.toInt())
+            return FloatArray(3).also { Color.colorToHSV(besideItsIcon, it) }[0]
+        }
+        fun open() {
+            screen.open()
+            screen.tap(R.string.content_desc_dialpad)
+        }
+        open()
+        assertTrue("${hue()}", hue() in 80f..170f)
+        prefs.setInt(PreferenceManager.KEY_CALL_BUTTON_COLOR, Color.BLUE)
+        open()
+        assertTrue("${hue()}", hue() in 210f..270f)
     }
 }

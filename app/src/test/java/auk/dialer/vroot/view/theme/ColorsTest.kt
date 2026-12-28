@@ -3,6 +3,7 @@ package auk.dialer.vroot.view.theme
 import android.graphics.Color.colorToHSV
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.testing.contrast
@@ -105,6 +106,14 @@ class ColorsTest {
         val colors = aukCallColors(scheme, dark, vivid)
         assertTrue("$name: ${hue(colors.answer)}", hue(colors.answer) in 85f..175f)
         assertTrue("$name: ${hue(colors.decline)}", abs((hue(colors.decline) + 180) % 360 - 180) < 25f)
+    }
+
+    @Test
+    fun inTheDarkOnlyVividButtonsKeepTheFullTonesOfTheDay() = eachScheme { name, seed, dark, vivid, scheme ->
+        val calls = aukCallColors(scheme, dark, vivid)
+        for ((button, color) in listOf("answer" to calls.answer, "hang up" to calls.decline, "dialpad" to callButtonColorsFromSeed(seed, dark, vivid).container)) {
+            assertEquals("$name, $button: ${color.luminance()}", dark && !vivid, color.luminance() > 0.4f)
+        }
     }
 
     @Test
