@@ -66,7 +66,7 @@ class VoicemailDiagnosticsTest {
         for (said in listOf(
             "vvmType=vvm_type_omtp supported=true", "destination=21101", "source=platform", "state=READY", "usable=true", "hasUser=true hasPassword=true",
             "route=default", "answer=* OK", "OK over imap", "messages=1 unread=1", "IMAP4rev1", "durationHeader=<none>", "audio/AMR", "config=OK data=OK notif=OK",
-            "org.example.carrier offersDownload=false", "1 row(s)"
+            "org.example.carrier offersDownload=false", "1 row(s)", "number=+33*******44"
         )) assertTrue("$said in:\n$report", said.lowercase() in report.lowercase())
         assertNothingPersonal(report)
     }

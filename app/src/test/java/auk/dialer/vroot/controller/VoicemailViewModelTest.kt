@@ -3,6 +3,7 @@ package auk.dialer.vroot.controller
 import android.content.ContentUris
 import android.content.Intent
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.VoicemailContract
 import android.provider.VoicemailContract.Voicemails
 import android.telephony.CarrierConfigManager
@@ -153,8 +154,10 @@ class VoicemailViewModelTest {
     fun aMessageThatCannotBeDeletedComesBackAndItIsSaid() {
         show(voicemail(1), voicemail(2))
         mailbox.undeletable += 1
+        mailbox.gate = CountDownLatch(1)
         model.delete(setOf(1, 2))
         assertTrue(model.voicemails.value.isEmpty())
+        mailbox.gate!!.countDown()
         waitUntil("it comes back") { model.voicemails.value.map { it.id } == listOf(1L) }
         assertEquals(text(R.string.voicemail_delete_failed), model.message.value)
         model.consumeMessage()
@@ -197,9 +200,14 @@ class VoicemailViewModelTest {
 
     private fun askTheCarrier(thenIs: CarrierSetup = CarrierSetup.Waiting) {
         model.setUpWithCarrier()
-        waitUntil("the request") { "status" in mailbox.asked || model.carrierSetup.value is CarrierSetup.Failed }
-        pass()
-        assertEquals(thenIs, model.carrierSetup.value)
+        waitUntil("the request") { "status" in mailbox.asked && model.carrierSetup.value == thenIs }
+    }
+
+    /** How long goes by, in the phone's own time, before [done]. */
+    private fun timeUntil(what: String, done: () -> Boolean): Long {
+        val start = SystemClock.uptimeMillis()
+        waitUntil(what) { pass(500); done() }
+        return SystemClock.uptimeMillis() - start
     }
 
     @Test
@@ -243,13 +251,11 @@ class VoicemailViewModelTest {
     @Test
     fun aSilentCarrierIsAskedToOpenTheMailboxThenGivenUp() {
         askTheCarrier()
-        pass(29_000)
-        assertFalse("activate" in mailbox.asked)
-        pass(1500)
-        waitUntil("the second request") { "activate" in mailbox.asked }
-        pass(59_000)
+        val first = timeUntil("the second request") { "activate" in mailbox.asked }
+        assertTrue("$first", first in 30_000..45_000)
         assertEquals(CarrierSetup.Waiting, model.carrierSetup.value)
-        waitUntil("it is given up") { pass(500); model.carrierSetup.value == CarrierSetup.NoAnswer }
+        val second = timeUntil("it is given up") { model.carrierSetup.value == CarrierSetup.NoAnswer }
+        assertTrue("$second", second in 58_000..75_000)
         assertEquals(1, mailbox.asked.count { it == "activate" })
     }
 
