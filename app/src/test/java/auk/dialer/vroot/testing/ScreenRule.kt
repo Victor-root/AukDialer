@@ -226,7 +226,7 @@ class ScreenRule : TestRule {
 
     /** The buttons that say nothing, an icon alone, from top to bottom. */
     private fun unnamed(): List<SemanticsNode> {
-        fun SemanticsNode.says(): Boolean = words().any(String::isNotBlank) || children.any { it.says() }
+        fun SemanticsNode.says(): Boolean = words().any(String::isNotBlank) || !clears() && children.any { it.says() }
         return shown(SemanticsMatcher("a button without a word") { it.isButton() && !it.says() })
     }
 
