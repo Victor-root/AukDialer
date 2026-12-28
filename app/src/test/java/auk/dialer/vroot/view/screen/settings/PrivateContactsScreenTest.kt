@@ -15,6 +15,7 @@ import auk.dialer.vroot.testing.ScreenRule
 import auk.dialer.vroot.testing.addAccounts
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.placedCalls
+import auk.dialer.vroot.testing.openSettings
 import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setUpPhone
 import auk.dialer.vroot.view.components.PrivateContactsLock
@@ -52,12 +53,7 @@ class PrivateContactsScreenTest {
         return id
     }
 
-    private fun openPage() {
-        screen.open()
-        screen.tap(R.string.settings_title)
-        screen.tap(R.string.settings_private_title)
-        screen.waitUntil("the page") { screen.sees(R.string.action_back) }
-    }
+    private fun openPage() = screen.openSettings(SettingsPage.PrivateContacts)
     private fun stored() = contacts.getContacts().associate { it.name to it }
     private fun menuOf(name: String) {
         val line = screen.placeOf(name).y

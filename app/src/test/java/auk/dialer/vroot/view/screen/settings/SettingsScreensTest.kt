@@ -7,6 +7,7 @@ import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.ScreenRule
 import auk.dialer.vroot.testing.addSim
 import auk.dialer.vroot.testing.app
+import auk.dialer.vroot.testing.openSettings
 import auk.dialer.vroot.testing.setSubscriptions
 import auk.dialer.vroot.testing.setUpPhone
 import auk.dialer.vroot.testing.subscription
@@ -47,20 +48,9 @@ class SettingsScreensTest {
         return (before.keys + after.keys).filter { before[it] != after[it] }.associateWith { after[it] }
     }
 
-    private fun openSettings() {
-        screen.open()
-        if (prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false)) screen.tap(R.string.content_desc_open_menu)
-        screen.tap(R.string.settings_title)
-    }
-
-    private fun openPage(page: SettingsPage) {
-        openSettings()
-        generateSequence(page) { it.parent }.toList().reversed().drop(1).forEach { screen.tap(it.title) }
-    }
-
     @Test
     fun everyPageOpensAndBackLeavesIt() {
-        openSettings()
+        screen.openSettings()
         for (page in SettingsPage.entries.filter { it.parent == SettingsPage.Main }) {
             screen.tap(page.title)
             assertFalse("${page.name} is not open", screen.sees(R.string.settings_screenshot_mode) || screen.sees(R.string.settings_interface_supporting))
@@ -75,7 +65,7 @@ class SettingsScreensTest {
         setSubscriptions(subscription(1, 0, "Perso", 0xFF00FF00.toInt()), subscription(2, 1, "Travail", 0xFF0000FF.toInt()))
         addSim("1")
         addSim("2")
-        openSettings()
+        screen.openSettings()
         val lost = SettingsIndex.filter { it.page != SettingsPage.Main && !it.isPage }.mapNotNull { entry ->
             screen.tap(R.string.settings_search_placeholder)
             screen.type(string(entry.title))
@@ -93,7 +83,7 @@ class SettingsScreensTest {
 
     @Test
     fun aSearchReadsEveryWordWithoutAccents() {
-        openSettings()
+        screen.openSettings()
         screen.tap(R.string.settings_search_placeholder)
         screen.type("CAPTEUR proximite")
         assertTrue("${screen.texts()}", screen.sees(R.string.settings_call_proximity_sensor))
@@ -108,14 +98,14 @@ class SettingsScreensTest {
 
     /** Each of [switches] changes its own setting alone, there and back, and is found as it was left. */
     private fun check(page: SettingsPage, vararg switches: Switch) {
-        openPage(page)
+        screen.openSettings(page)
         for (switch in switches) {
             val name = string(switch.label)
             assertEquals("$name at first", switch.on, screen.isOn(name))
             assertEquals(name, mapOf(switch.key to !switch.on), changedBy { screen.tap(name) })
             assertEquals("$name once touched", !switch.on, screen.isOn(name))
         }
-        openPage(page)
+        screen.openSettings(page)
         for (switch in switches) {
             val name = string(switch.label)
             assertEquals("$name found again", !switch.on, screen.isOn(name))
@@ -195,7 +185,7 @@ class SettingsScreensTest {
 
     @Test
     fun theChoicesOfTheInterface() {
-        openPage(SettingsPage.Interface)
+        screen.openSettings(SettingsPage.Interface)
         choices(
             R.string.settings_interface_settings_icon_colors, PreferenceManager.KEY_SETTINGS_ICON_COLORS,
             R.string.number_tag_color_default to PreferenceManager.SETTINGS_ICON_COLORS_THEME, R.string.settings_interface_settings_icon_colors_section to PreferenceManager.SETTINGS_ICON_COLORS_SECTION
@@ -229,7 +219,7 @@ class SettingsScreensTest {
     @Test
     fun theChoicesOfCalls() {
         prefs.setBoolean(PreferenceManager.KEY_AUTO_REDIAL_BUSY, true)
-        openPage(SettingsPage.Calls)
+        screen.openSettings(SettingsPage.Calls)
         choices(
             R.string.settings_call_incoming_ui, PreferenceManager.KEY_INCOMING_CALL_UI_MODE,
             R.string.settings_call_incoming_ui_horizontal_swipe to 0, R.string.settings_call_incoming_ui_buttons to 1, R.string.settings_call_incoming_ui_slide_ios to 2, R.string.settings_call_incoming_ui_vertical_swipe to 3
@@ -251,7 +241,7 @@ class SettingsScreensTest {
 
     @Test
     fun theChoiceOfBlockedCalls() {
-        openPage(SettingsPage.Blocked)
+        screen.openSettings(SettingsPage.Blocked)
         choices(R.string.settings_blocked_log_visibility, PreferenceManager.KEY_BLOCK_LOG_VISIBILITY, R.string.settings_blocked_log_hide to 0, R.string.settings_blocked_log_show to 1)
     }
 }

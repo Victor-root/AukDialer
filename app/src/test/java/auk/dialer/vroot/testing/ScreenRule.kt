@@ -33,7 +33,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -143,6 +142,9 @@ class ScreenRule : TestRule {
         return !boundsInRoot.isEmpty && boundsInRoot.overlaps(screen)
     }
     private fun at(node: SemanticsNode) = compose.onNode(SemanticsMatcher("what says ${node.words()}") { it.id == node.id }, useUnmergedTree = true)
+
+    /** The whole of the front window. */
+    private fun front() = at(shown(SemanticsMatcher("a window") { it.isRoot }).last())
 
     /** All that can be read on the screen, from top to bottom. */
     fun texts(): List<String> = shown(SemanticsMatcher("says something") { it.words().any(String::isNotBlank) })
@@ -259,19 +261,19 @@ class ScreenRule : TestRule {
     fun placesOf(label: String): List<Offset> = shown(says(label)).map { it.boundsInRoot.center }
 
     fun touchAt(place: Offset) {
-        compose.onRoot().performTouchInput { click(place) }
+        front().performTouchInput { click(place) }
         settle()
     }
 
     /** Slides a finger from [start] to [end], and lifts it there. */
     fun slide(start: Offset, end: Offset) {
-        compose.onRoot().performTouchInput { swipe(start, end) }
+        front().performTouchInput { swipe(start, end) }
         settle()
     }
 
     /** Holds what is at [start] until it comes off, then lets it go at [end]. */
     fun carry(start: Offset, end: Offset) {
-        val screen = compose.onRoot()
+        val screen = front()
         screen.performTouchInput { down(start) }
         waitLongPress()
         for (step in 1..10) screen.performTouchInput { moveTo(start + (end - start) * (step / 10f)) }
@@ -363,8 +365,8 @@ class ScreenRule : TestRule {
     /** The intents the app has sent to others since last asked. */
     fun sent(): List<Intent> = generateSequence { shadowApp.nextStartedActivity }.toList()
 
-    /** The screen as it is drawn. */
-    fun picture(): Bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+    /** The front window as it is drawn. */
+    fun picture(): Bitmap = front().captureToImage().asAndroidBitmap()
 
     /** Draws the screen in [file], to be looked at. */
     fun draw(file: File) = file.outputStream().use { picture().compress(Bitmap.CompressFormat.PNG, 90, it) }

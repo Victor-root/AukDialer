@@ -7,6 +7,7 @@ import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.FakeBlockedNumberProvider
 import auk.dialer.vroot.testing.ScreenRule
 import auk.dialer.vroot.testing.app
+import auk.dialer.vroot.testing.openSettings
 import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setUpPhone
 import org.junit.Assert.assertEquals
@@ -34,12 +35,7 @@ class BlockedNumbersScreenTest {
         phone = FakeBlockedNumberProvider.install()
     }
 
-    private fun openPage() {
-        screen.open()
-        screen.tap(R.string.settings_title)
-        screen.tap(R.string.settings_blocked_title)
-        screen.waitUntil("the page") { screen.sees(R.string.blocked_select_or_enter_button) }
-    }
+    private fun openPage() = screen.openSettings(SettingsPage.Blocked)
     private fun blocked() = BlockedNumbersManager.getAll(app).map { it.originalNumber }
     private fun pick() {
         screen.tap(R.string.blocked_select_or_enter_button)
