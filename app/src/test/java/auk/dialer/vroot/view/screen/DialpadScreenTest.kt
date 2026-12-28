@@ -233,6 +233,19 @@ class DialpadScreenTest {
     }
 
     @Test
+    fun aContactsSecondNumberTypedIsTheOneCalled() {
+        auk.save("Alice Durand", "0612345678", "0476000001")
+        open()
+        for ((typed, number) in listOf("4760" to "0476000001", "254" to "0612345678")) {
+            dial(typed)
+            screen.waitUntil("Alice") { screen.sees("Alice Durand") }
+            screen.tap(app.getString(R.string.content_desc_call_named, "Alice Durand"))
+            assertEquals("tel:$number", callsTo().last())
+            screen.hold(R.string.content_desc_backspace)
+        }
+    }
+
+    @Test
     fun fewSignsAreNotACode() {
         open()
         val phone = shadowOf(app.getSystemService(TelephonyManager::class.java))

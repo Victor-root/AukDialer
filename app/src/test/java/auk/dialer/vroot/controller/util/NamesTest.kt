@@ -123,6 +123,21 @@ class NamesTest {
     }
 
     @Test
+    fun theNumberTypedIsTheOneGiven() {
+        // 527 spells Lars.
+        val lars = SearchableContact(contact("Lars", "0612345678", "+33476527001", "0799990612"))
+        for ((typed, given) in mapOf("0476" to "+33476527001", "+33 4 76" to "+33476527001", "0799" to "0799990612", "0612" to "0612345678", "7001" to "+33476527001")) {
+            assertEquals(typed, given, lars.numberDialled(typed, byLetters = true))
+            assertEquals(typed, given, lars.numberFound(typed))
+        }
+        assertEquals("looked for by name", "0612345678", lars.numberDialled("527", byLetters = true))
+        assertEquals("letters turned off", "+33476527001", lars.numberDialled("527", byLetters = false))
+        assertEquals("0612345678", lars.numberFound("lar"))
+        assertEquals("the digits of a name", "0612345678", SearchableContact(contact("Garage 7001", "0612345678", "0476527001")).numberFound("Garage 7001"))
+        assertNull(SearchableContact(contact("Lars")).numberFound("lars"))
+    }
+
+    @Test
     fun everyLetterSitsOnItsKey() {
         val keys = mapOf(
             '2' to "abc", '3' to "def", '4' to "ghi", '5' to "jkl", '6' to "mno", '7' to "pqrs", '8' to "tuv", '9' to "wxyz"

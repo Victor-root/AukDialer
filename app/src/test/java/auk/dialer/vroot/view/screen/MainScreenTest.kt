@@ -234,6 +234,16 @@ class MainScreenTest {
     }
 
     @Test
+    fun aContactsSecondNumberLookedForIsTheOneCalled() {
+        auk.save("Alice Durand", "0612345678", "0476000001")
+        screen.open()
+        search("0476")
+        screen.waitUntil("her number") { screen.sees("04 76 00 00 01") }
+        screen.tapBeside("Alice Durand")
+        assertEquals("tel:0476000001", placedCalls.single().first)
+    }
+
+    @Test
     fun aNumberIsFoundByItsTag() {
         auk.get<NumberTagStore>().set("0476000009", "Plombier", null, null)
         screen.open()

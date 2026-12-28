@@ -12,24 +12,44 @@ class SearchableContact(val contact: Contact) {
     private val texts = listOfNotNull(contact.name, contact.nickname, contact.company).map { it.withoutAccents() }
     private val lowercaseTexts = texts.map { it.lowercase() }
     private val keys = texts.map(::dialPadKeys)
-    private val numberDigits = contact.phoneNumbers.flatMap { listOf(it.digits(), toNationalFrenchNumber(it).digits()) }
+    private val numberDigits = contact.phoneNumbers.map { listOf(it.digits(), toNationalFrenchNumber(it).digits()) }
 
     /** Its name, nickname or company contains [query] whatever the accents and case, or one of its numbers its digits. */
-    fun matches(query: String): Boolean {
-        val plainQuery = query.withoutAccents().lowercase()
-        return lowercaseTexts.any { it.contains(plainQuery) } || matchesNumber(query)
-    }
+    fun matches(query: String): Boolean = isNamed(query) || matchesNumber(query)
 
     /**
      * One of its numbers contains the digits dialled, or, [byLetters], a word of its name, nickname
      * or company starts with the letters the keys pressed carry, "527" finding "Lars".
      */
     fun matchesDialled(query: String, byLetters: Boolean): Boolean =
-        matchesNumber(query) || (byLetters && keys.any { keysStartWord(it, query) })
+        matchesNumber(query) || (byLetters && isSpelled(query))
+
+    /** The one of its numbers to show and call when [matches] finds it. */
+    fun numberFound(query: String): String? = numberFor(query, foundByName = isNamed(query))
+
+    /** The one of its numbers to show and call when [matchesDialled] finds it. */
+    fun numberDialled(query: String, byLetters: Boolean): String? = numberFor(query, foundByName = byLetters && isSpelled(query))
+
+    /** The number being typed, else its first one if it was looked for by name. */
+    private fun numberFor(query: String, foundByName: Boolean): String? {
+        val digits = query.digits()
+        fun numberThat(holds: (String) -> Boolean) =
+            if (digits.isEmpty()) null else contact.phoneNumbers.getOrNull(numberDigits.indexOfFirst { it.any(holds) })
+        return numberThat { it.startsWith(digits) }
+            ?: (if (foundByName) null else numberThat { it.contains(digits) })
+            ?: contact.phoneNumbers.firstOrNull()
+    }
+
+    private fun isNamed(query: String): Boolean {
+        val plainQuery = query.withoutAccents().lowercase()
+        return lowercaseTexts.any { it.contains(plainQuery) }
+    }
+
+    private fun isSpelled(query: String): Boolean = keys.any { keysStartWord(it, query) }
 
     private fun matchesNumber(query: String): Boolean {
         val queryDigits = query.digits()
-        return queryDigits.isNotEmpty() && numberDigits.any { it.contains(queryDigits) }
+        return queryDigits.isNotEmpty() && numberDigits.any { forms -> forms.any { it.contains(queryDigits) } }
     }
 }
 

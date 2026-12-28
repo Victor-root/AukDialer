@@ -280,8 +280,8 @@ fun DialPadScreen(
         if (query.isEmpty()) emptyList()
         else searchableContacts.asSequence()
             .filter { it.matchesDialled(query, byLetters = t9Enabled) }
-            .map { it.contact }
             .take(50)
+            .map { it.contact to it.numberDialled(query, byLetters = t9Enabled) }
             .toList()
     }
 
@@ -404,8 +404,7 @@ fun DialPadScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(top = 6.dp + headerRoom, bottom = 16.dp + keypadRoom)
                     ) {
-                        itemsIndexed(searchResults) { index, contact ->
-                            val contactNumber = contact.phoneNumbers.firstOrNull()
+                        itemsIndexed(searchResults) { index, (contact, contactNumber) ->
                             val isFirst = index == 0
                             val isLast = index == searchResults.size - 1
 
