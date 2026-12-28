@@ -61,6 +61,21 @@ class SettingsScreensTest {
 
     // The page then goes down to the row by itself, which only a screen really drawn can show.
     @Test
+    fun screensFollowOneAnotherWhateverTheAnimation() {
+        for (style in 0..3) {
+            prefs.setInt(PreferenceManager.KEY_TRANSITION_STYLE, style)
+            screen.openSettings(SettingsPage.Interface)
+            assertFalse("$style", screen.sees(R.string.settings_title))
+            assertEquals("$style: fully there", emptyList<String>(), screen.faintTexts())
+            screen.back()
+            assertTrue("$style: ${screen.texts()}", screen.sees(R.string.settings_title) && !screen.sees(R.string.settings_interface_primary_color))
+            assertEquals("$style: fully back", emptyList<String>(), screen.faintTexts())
+            screen.back()
+            assertTrue("$style", screen.isOn(R.string.nav_recents))
+        }
+    }
+
+    @Test
     fun everySettingIsFoundByItsNameAndLeadsToItsPage() {
         setSubscriptions(subscription(1, 0, "Perso", 0xFF00FF00.toInt()), subscription(2, 1, "Travail", 0xFF0000FF.toInt()))
         addSim("1")
