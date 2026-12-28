@@ -256,7 +256,7 @@ class PrivateContactsScreenTest {
     fun theCallsOfHiddenOnesCanBeKeptOutOfTheHistory() {
         val prefs = auk.get<PreferenceManager>()
         openPage()
-        assertTrue(screen.sees(R.string.private_hidden_calls_number_only))
+        screen.waitUntil("the choice made") { screen.sees(R.string.private_hidden_calls_number_only) }
         screen.tap(R.string.private_hidden_calls)
         screen.tap(R.string.private_hidden_calls_kept_out)
         assertEquals(CallLogRepository.HIDDEN_CALLS_KEPT_OUT, prefs.getInt(PreferenceManager.KEY_HIDDEN_CONTACT_CALLS, 0))

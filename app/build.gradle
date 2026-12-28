@@ -251,7 +251,6 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.18.1'
     testImplementation 'androidx.test:core-ktx:1.7.0'
     testImplementation 'androidx.work:work-testing:2.12.0'
-    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0'
     // A carrier's mailbox. It talks through the app's own copy of the mail library.
     testImplementation('com.icegreen:greenmail:1.6.15') { exclude group: 'com.sun.mail' }
     testImplementation platform('androidx.compose:compose-bom:2026.12.00')

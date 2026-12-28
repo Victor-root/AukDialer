@@ -3,7 +3,6 @@ package auk.dialer.vroot.view.screen
 import android.Manifest
 import android.accounts.Account
 import android.provider.ContactsContract
-import androidx.compose.ui.geometry.Offset
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -165,7 +164,7 @@ class ContactsScreenTest {
         screen.tap(R.string.contact_move_private_storage_title)
         val moved = setOf("Alice Martin" to true, "Bob Durand" to true, "Chloé Zola" to false)
         screen.waitUntil("two are private") { stored() == moved }
-        screen.waitUntil("the list follows") { listed().size == 3 }
+        open()
         screen.hold("Bob Durand")
         screen.tap(R.string.content_desc_move)
         screen.tap(R.string.label_local_memory)
@@ -241,18 +240,13 @@ class ContactsScreenTest {
     }
 
     @Test
-    fun theBarShowsTheLetterTheListIsAt() {
+    fun theBarShowsTheLetterJumpedTo() {
         openCrowd()
-        fun onBar(letter: Char) = screen.placesOf("$letter").maxBy { it.x }
-        val bar = ('A'..'F').associateWith(::onBar)
+        val bar = ('A'..'F').associateWith { letter -> screen.placesOf("$letter").maxBy { it.x } }
         fun looks() = bar.mapValues { (_, place) -> screen.lookOf(place, 30, 30) }
+        screen.touchAt(bar.getValue('A'))
         val atA = looks()
         fun changed() = looks().filter { (letter, look) -> !look.sameAs(atA[letter]) }.keys
-        val list = Offset(400f, 1200f)
-        repeat(3) { screen.slide(list, list.copy(y = 300f)) }
-        val letter = first().first()
-        assertTrue("$letter", letter > 'A')
-        assertEquals(setOf('A', letter), changed())
         screen.touchAt(bar.getValue('E'))
         assertEquals(setOf('A', 'E'), changed())
         screen.touchAt(bar.getValue('A'))

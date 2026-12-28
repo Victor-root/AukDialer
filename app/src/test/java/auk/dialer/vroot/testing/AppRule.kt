@@ -90,10 +90,6 @@ class AppRule : ExternalResource(), KoinComponent {
         }
     }
 
-    private fun worksInTheBackground(): Boolean = Thread.getAllStackTraces().any { (thread, stack) ->
-        thread.name.startsWith("DefaultDispatcher-worker") && stack.any { it.className.startsWith("auk.dialer.vroot.") }
-    }
-
     /** [model], which ends with the test as it does with its screen. */
     fun <T : ViewModel> keep(model: T): T = model.also { models.put("${models.keys().size}", it) }
     inline fun <reified T : ViewModel> model(): T = keep(get<T>())
@@ -107,4 +103,9 @@ class AppRule : ExternalResource(), KoinComponent {
             Thread.sleep(2)
         }
     }
+}
+
+/** Whether the app reads or writes something away from its screen just now. */
+fun worksInTheBackground(): Boolean = Thread.getAllStackTraces().any { (thread, stack) ->
+    thread.name.startsWith("DefaultDispatcher-worker") && stack.any { it.className.startsWith("auk.dialer.vroot.") }
 }
