@@ -141,6 +141,8 @@ android {
             all {
                 maxHeapSize = '3g'
                 systemProperty 'robolectric.graphicsMode', 'NATIVE'
+                // The app's delays go by the test's clock, not by the machine's.
+                systemProperty 'kotlinx.coroutines.main.delay', 'true'
             }
         }
     }

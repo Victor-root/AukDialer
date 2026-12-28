@@ -1,6 +1,7 @@
 package auk.dialer.vroot.testing
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -10,6 +11,7 @@ import android.view.Choreographer
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
@@ -24,7 +26,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
@@ -40,8 +41,10 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.toSize
+import androidx.core.view.children
 import androidx.work.testing.WorkManagerTestInitHelper
 import auk.dialer.vroot.MainActivity
 import auk.dialer.vroot.controller.util.PreferenceManager
@@ -92,12 +95,18 @@ class ScreenRule : TestRule {
     }
 
     /** Lets what was asked end, animations included. */
-    fun settle() {
-        compose.waitForIdle()
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+    fun settle(seconds: Long = 1) {
+        waitForScreens()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds))
         // The fingers have a clock of their own, by which the next tap would make this one a double tap.
         compose.mainClock.advanceTimeBy(1000)
-        compose.waitForIdle()
+        waitForScreens()
+    }
+
+    // With none at all it would first give one two seconds to come.
+    private fun waitForScreens() {
+        fun View.isScreen(): Boolean = this is ViewRootForTest || this is ViewGroup && children.any { it.isScreen() }
+        if (windows().any { it.isScreen() }) compose.waitForIdle()
     }
 
     fun waitUntil(what: String, done: () -> Boolean) {
@@ -130,11 +139,15 @@ class ScreenRule : TestRule {
 
     /** The window that takes the touches, a dialog or a menu before the page behind, with what only shows over it. */
     private fun frontWindow(): List<View> {
-        val windows = Class.forName("android.view.WindowManagerGlobal").let { ReflectionHelpers.callStaticMethod<Any>(it, "getInstance") }
-        val views = ReflectionHelpers.getField<List<View>>(windows, "mViews")
+        val views = windows()
         val front = views.indexOfLast { it.isShown && (it.layoutParams as WindowManager.LayoutParams).flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE == 0 }
         return views.drop(front.coerceAtLeast(0))
     }
+
+    /** All that is open, from the back to the front. */
+    fun windows(): List<View> = ReflectionHelpers.callStaticMethod<Any>(Class.forName("android.view.WindowManagerGlobal"), "getInstance")
+        .let { ReflectionHelpers.getField(it, "mViews") }
+
     private fun SemanticsNode.window(): View? = (root as? ViewRootForTest)?.view?.rootView
 
     private fun SemanticsNode.above(): Sequence<SemanticsNode> = generateSequence(parent) { it.parent }
@@ -146,15 +159,56 @@ class ScreenRule : TestRule {
     }
     private fun at(node: SemanticsNode) = compose.onNode(SemanticsMatcher("what says ${node.words()}") { it.id == node.id }, useUnmergedTree = true)
 
-    /** The whole of the front window. */
-    private fun front() = at(shown(SemanticsMatcher("a window") { it.isRoot }).last())
+    /** The whole of the front window. Compose only takes a dialog's picture from what is known as one. */
+    private fun front() = at((shown(SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)) + shown(SemanticsMatcher("a window") { it.isRoot })).first())
 
     /** All that can be read on the screen, from top to bottom. */
     fun texts(): List<String> = shown(SemanticsMatcher("says something") { it.words().any(String::isNotBlank) })
         .flatMap { it.words() }.filter(String::isNotBlank)
 
+    /** What of it is written, as a picture of the screen shows it. */
+    fun written(): List<String> = shown(SemanticsMatcher("has something written") { true })
+        .flatMap { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty() + listOfNotNull(node.config.getOrNull(SemanticsProperties.EditableText)) }.map { it.text }
+
     fun sees(label: String): Boolean = shown(says(label)).isNotEmpty()
     fun sees(@StringRes label: Int): Boolean = sees(app.getString(label))
+
+    /** The texts that do not fit where they are written. */
+    fun cutTexts(): List<String> = shown(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)).filter { node ->
+        val drawn = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(drawn)
+        drawn.any { text -> text.multiParagraph.didExceedMaxLines || (0 until text.lineCount).any(text::isLineEllipsized) }
+    }.flatMap { it.words() }
+
+    /** The buttons that stand half out of the screen where nothing scrolls, or over one another. */
+    fun misplaced(): List<String> {
+        fun SemanticsNode.name() = generateSequence(listOf(this)) { nodes -> nodes.flatMap { it.children }.ifEmpty { null } }.flatten()
+            .flatMap { it.words() }.firstOrNull(String::isNotBlank) ?: "a button without a word"
+        fun SemanticsNode.scrolls() = above().any { SemanticsProperties.VerticalScrollAxisRange in it.config || SemanticsProperties.HorizontalScrollAxisRange in it.config }
+        val buttons = shown(SemanticsMatcher("a button") { it.isButton() })
+        val out = buttons.filter { !it.scrolls() && (it.boundsInRoot.size.width < it.size.width - 1 || it.boundsInRoot.size.height < it.size.height - 1) }
+        val over = buttons.flatMapIndexed { index, one -> buttons.drop(index + 1).map { one to it } }.filter { (one, other) ->
+            val both = one.boundsInRoot.intersect(other.boundsInRoot)
+            // One may hold the other, as a row does the button at its end.
+            both.width > 2 && both.height > 2 && both != one.boundsInRoot && both != other.boundsInRoot && one.scrolls() == other.scrolls()
+        }
+        return out.map { "\"${it.name()}\" is not whole" } + over.map { (one, other) -> "\"${one.name()}\" and \"${other.name()}\" are one over the other" }
+    }
+
+    /** Goes down the page, a screen at a time, and does [look] at each. */
+    fun eachScreenful(look: () -> Unit) {
+        do look() while (goDown())
+    }
+
+    /** Whether there was more below. */
+    private fun goDown(): Boolean {
+        val list = shown(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).maxByOrNull { it.boundsInRoot.height } ?: return false
+        val place = list.config[SemanticsProperties.VerticalScrollAxisRange]
+        if (place.value() >= place.maxValue() || SemanticsActions.ScrollBy !in list.config) return false
+        at(list).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, list.boundsInRoot.height * 0.8f) }
+        settle()
+        return true
+    }
 
     /** Whether some text shown holds [part]. */
     fun tells(part: String): Boolean = texts().any { part in it }
@@ -163,7 +217,12 @@ class ScreenRule : TestRule {
     private fun find(label: String, nth: Int = 0): SemanticsNode {
         waitUntil("\"$label\"") { shown(says(label)).size > nth || nth == 0 && reveal(label) }
         // What can be tapped, rather than a title that says the same.
-        return shown(says(label)).partition { node -> (sequenceOf(node) + node.above()).any { it.isButton() } }.toList().flatten()[nth]
+        fun found() = shown(says(label)).partition { node -> (sequenceOf(node) + node.above()).any { it.isButton() } }.toList().flatten()[nth]
+        val found = found()
+        // Half out of the screen, it would be touched where it does not show.
+        if (found.boundsInRoot.size == found.size.toSize() || runCatching { at(found).performScrollTo() }.isFailure) return found
+        settle()
+        return found()
     }
 
     private fun SemanticsNode.isButton() = SemanticsActions.OnClick in config
@@ -179,17 +238,12 @@ class ScreenRule : TestRule {
         return false
     }
 
-    /** The nearest of what holds [label] that tells its [state]: the switch may be beside the text. */
-    private fun <T> state(label: String, state: SemanticsPropertyKey<T>): T? {
-        fun SemanticsNode.told(): T? = config.getOrNull(state) ?: children.firstNotNullOfOrNull { it.told() }
-        return find(label).let { sequenceOf(it) + it.above() }.firstNotNullOfOrNull { it.told() }
-    }
-
-    /** Whether the switch or the choice [label] is on. */
-    fun isOn(label: String): Boolean = when (state(label, SemanticsProperties.ToggleableState)) {
-        ToggleableState.On -> true
-        null -> checkNotNull(state(label, SemanticsProperties.Selected)) { "\"$label\" is neither a switch nor a choice" }
-        else -> false
+    /** Whether the switch or the choice [label] is on, told by the nearest of what holds it: the switch may be beside the text. */
+    fun isOn(label: String): Boolean {
+        fun SemanticsNode.told(): Boolean? = config.getOrNull(SemanticsProperties.ToggleableState)?.let { it == ToggleableState.On }
+            ?: config.getOrNull(SemanticsProperties.Selected) ?: children.firstNotNullOfOrNull { it.told() }
+        val told = find(label).let { sequenceOf(it) + it.above() }.firstNotNullOfOrNull { it.told() }
+        return checkNotNull(told) { "\"$label\" is neither a switch nor a choice" }
     }
     fun isOn(@StringRes label: Int): Boolean = isOn(app.getString(label))
 
@@ -258,7 +312,9 @@ class ScreenRule : TestRule {
 
     /** Puts the [nth] slider at [value]. */
     fun slideTo(value: Float, nth: Int = 0) {
-        at(shown(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))[nth]).performSemanticsAction(SemanticsActions.SetProgress) { it(value) }
+        fun sliders() = shown(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
+        while (sliders().size <= nth) check(goDown()) { "no slider: ${texts()}" }
+        at(sliders()[nth]).performSemanticsAction(SemanticsActions.SetProgress) { it(value) }
         settle()
     }
 
@@ -374,6 +430,8 @@ class ScreenRule : TestRule {
     fun answerPermissions(granted: Boolean) {
         val asked = shadowOf(activity).lastRequestedPermission
         val answer = if (granted) PackageManager.PERMISSION_GRANTED else PackageManager.PERMISSION_DENIED
+        // Android takes no other request until this one is answered, which it notes by itself.
+        ReflectionHelpers.setField(Activity::class.java, activity, "mHasCurrentPermissionsRequest", false)
         activity.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions, IntArray(asked.requestedPermissions.size) { answer })
         settle()
     }

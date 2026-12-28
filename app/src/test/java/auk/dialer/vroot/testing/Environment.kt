@@ -17,6 +17,7 @@ import android.telecom.TelecomManager
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
+import androidx.core.os.BundleCompat
 import androidx.test.core.app.ApplicationProvider
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowApplication
@@ -74,7 +75,7 @@ fun setSubscriptions(vararg sims: SubscriptionInfo) =
 
 /** The numbers the app has had called, as handed to Telecom, each with the SIM it asked for. */
 val placedCalls: List<Pair<String, String?>>
-    get() = shadowOf(telecom).allOutgoingCalls.map { it.address.toString() to it.extras.getParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, PhoneAccountHandle::class.java)?.id }
+    get() = shadowOf(telecom).allOutgoingCalls.map { it.address.toString() to BundleCompat.getParcelable(it.extras, TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, PhoneAccountHandle::class.java)?.id }
 
 /** Signs the phone in to [accounts], which hold contacts. */
 fun addAccounts(vararg accounts: Account) {

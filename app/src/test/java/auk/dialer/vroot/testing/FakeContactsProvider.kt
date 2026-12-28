@@ -34,6 +34,9 @@ class FakeContactsProvider : ContentProvider() {
     /** As when the user has not given access to the contacts. */
     var refused = false
 
+    /** As when they stop answering. */
+    var broken = false
+
     /** As on a phone whose new contacts all go to a cloud account: none is taken in device storage. */
     var refusesDeviceStorage = false
 
@@ -65,6 +68,7 @@ class FakeContactsProvider : ContentProvider() {
 
     private fun checkAccess() {
         if (refused) throw SecurityException("contacts: no access")
+        check(!broken) { "contacts: no answer" }
     }
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? {

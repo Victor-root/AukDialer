@@ -11,6 +11,7 @@ import auk.dialer.vroot.controller.journal.PhoneWatch
 import auk.dialer.vroot.controller.util.CallBackgroundStore
 import auk.dialer.vroot.modal.data.CallLine
 import auk.dialer.vroot.modal.db.AukDatabase
+import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import org.junit.rules.ExternalResource
@@ -71,14 +72,20 @@ class AppRule : ExternalResource(), KoinComponent {
         shadowOf(Looper.getMainLooper()).idle()
         models.clear()
         // What is closed may still be reading: the database is not to go under it.
+        rest()
+        get<AukDatabase>().close()
+        stopKoin()
+    }
+
+    /** Lets the app end what it does in the background, whatever comes of it. */
+    fun rest() {
         val deadline = System.nanoTime() + 5_000_000_000
         var quiet = 0
         while (quiet < 5 && System.nanoTime() < deadline) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
             quiet = if (worksInTheBackground()) 0 else quiet + 1
             Thread.sleep(1)
         }
-        get<AukDatabase>().close()
-        stopKoin()
     }
 
     private fun worksInTheBackground(): Boolean = Thread.getAllStackTraces().any { (thread, stack) ->
@@ -94,7 +101,7 @@ class AppRule : ExternalResource(), KoinComponent {
         val deadline = System.nanoTime() + 10_000_000_000
         while (!done()) {
             check(System.nanoTime() < deadline) { "still waiting for: $what" }
-            shadowOf(Looper.getMainLooper()).idle()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
             Thread.sleep(2)
         }
     }
