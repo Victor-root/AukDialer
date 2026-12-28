@@ -30,6 +30,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onRoot
@@ -244,6 +245,14 @@ class ScreenRule : TestRule {
     /** Where [label] is on the screen. */
     fun placeOf(label: String): Offset = find(label).boundsInRoot.center
     fun placeOf(@StringRes label: Int): Offset = placeOf(app.getString(label))
+
+    /** Where each [label] shown is, from top to bottom. */
+    fun placesOf(label: String): List<Offset> = shown(says(label)).map { it.boundsInRoot.center }
+
+    fun touchAt(place: Offset) {
+        compose.onRoot().performTouchInput { click(place) }
+        settle()
+    }
 
     /** Slides a finger from [start] to [end], and lifts it there. */
     fun slide(start: Offset, end: Offset) {

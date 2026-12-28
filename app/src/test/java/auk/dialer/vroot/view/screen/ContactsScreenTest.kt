@@ -2,6 +2,7 @@ package auk.dialer.vroot.view.screen
 
 import android.Manifest
 import android.accounts.Account
+import android.provider.ContactsContract
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -21,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -171,10 +173,97 @@ class ContactsScreenTest {
     }
 
     @Test
-    fun withoutAccessItAsksForIt() {
+    fun withoutAccessItAsksForItAndListsThemOnceGiven() {
+        save("Bob Durand")
         shadowApp.denyPermissions(Manifest.permission.READ_CONTACTS)
         screen.open()
         assertTrue("${screen.texts()}", screen.sees(R.string.contacts_permission_rationale))
+        assertFalse(screen.sees("Bob Durand"))
+        screen.tap(R.string.action_grant_permission_lower)
+        shadowApp.grantPermissions(Manifest.permission.READ_CONTACTS)
+        screen.answerPermissions(granted = true)
+        screen.waitUntil("he is listed") { screen.sees("Bob Durand") }
+        assertFalse(screen.sees(R.string.contacts_permission_rationale))
+    }
+
+    @Test
+    fun selectedOnesCanBeMovedToAnAccount() {
+        addAccounts(Account("alice@example.org", "com.google"))
+        people.forEach { save(it) }
+        open()
+        screen.hold("Alice Martin")
+        screen.tap("Bob Durand")
+        screen.tap("Bob Durand")
+        screen.tap(R.string.content_desc_move)
+        screen.tap("alice@example.org")
+        fun homes() = contacts.getContacts().associate { it.name to it.accountName }
+        screen.waitUntil("she is in the account") { homes()["Alice Martin"] == "alice@example.org" }
+        assertEquals("the one left out stays", setOf(null), homes().filterKeys { it != "Alice Martin" }.values.toSet())
+        assertFalse("the selection is over", screen.sees(R.string.content_desc_move))
+    }
+
+    // A long list
+
+    private val crowd = ('A'..'F').flatMap { letter -> (1..8).map { "$letter$letter$letter number$it" } }
+    private fun openCrowd() {
+        crowd.forEach { save(it) }
+        screen.open()
+        screen.waitUntil("the first of them") { screen.sees(crowd.first()) }
+    }
+    private fun first() = screen.texts().first { it in crowd }
+
+    @Test
+    fun aLetterOfTheBarJumpsToItsContactsAndTheButtonBackToTheTop() {
+        openCrowd()
+        assertFalse(screen.sees(R.string.content_desc_scroll_to_top))
+        val bar = screen.placesOf("D").maxBy { it.x }
+        screen.touchAt(bar)
+        assertEquals("DDD number1", first())
+        screen.tap(R.string.content_desc_scroll_to_top)
+        assertEquals(crowd.first(), first())
+    }
+
+    @Test
+    fun aFingerSlidOnTheBarGoesThroughTheLetters() {
+        openCrowd()
+        fun onBar(letter: String) = screen.placesOf(letter).maxBy { it.x }
+        screen.slide(onBar("B"), onBar("E"))
+        assertEquals("EEE number1", first())
+        assertEquals("the letter is not left over the list", 1, screen.placesOf("E").count { it.x > 300 })
+    }
+
+    @Test
+    fun anotherOrderIsReadFromItsTop() {
+        openCrowd()
+        screen.touchAt(screen.placesOf("E").maxBy { it.x })
+        assertEquals("EEE number1", first())
+        screen.tap(R.string.content_desc_show_filters)
+        screen.tap(R.string.contact_sort_first_name)
+        screen.tap(R.string.contact_sort_last_name)
+        screen.back()
+        assertTrue("${screen.texts()}", first().endsWith("number1") && first().startsWith("AAA"))
+    }
+
+    @Test
+    fun oneAddedElsewhereComesByItself() {
+        save("Bob Durand")
+        open()
+        save("Alice Martin")
+        screen.waitUntil("she is there") { screen.sees("Alice Martin") }
+    }
+
+    @Test
+    fun pulledDownItReadsThePhoneAgain() {
+        save("Bob Durand")
+        open()
+        // Changed without the phone telling of it.
+        shadowOf(app.contentResolver).getContentObservers(ContactsContract.Contacts.CONTENT_URI).toList().forEach(app.contentResolver::unregisterContentObserver)
+        save("Alice Martin")
+        screen.settle()
+        assertFalse(screen.sees("Alice Martin"))
+        val row = screen.placeOf("Bob Durand")
+        screen.slide(row, row.copy(y = row.y + 900))
+        screen.waitUntil("she is there") { screen.sees("Alice Martin") }
     }
 
     // Looking for one
