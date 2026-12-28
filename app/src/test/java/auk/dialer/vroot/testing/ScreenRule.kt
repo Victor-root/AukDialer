@@ -324,6 +324,10 @@ class ScreenRule : TestRule {
         return false
     }
 
+    /** Whether [label] is on the page now, further down as it may be. */
+    fun holds(@StringRes label: Int): Boolean = holds(app.getString(label))
+    fun holds(label: String): Boolean = sees(label) || reveal(label)
+
     /** Whether the switch or the choice [label] is on, told by the nearest of what holds it: the switch may be beside the text. */
     fun isOn(label: String): Boolean {
         fun SemanticsNode.told(): Boolean? = config.getOrNull(SemanticsProperties.ToggleableState)?.let { it == ToggleableState.On }

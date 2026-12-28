@@ -59,7 +59,7 @@ class NumberPageTest {
 
     private fun openHistory() {
         openPage()
-        screen.waitUntil("the calls") { runCatching { screen.scrollTo(R.string.contact_show_full_history) }.isSuccess }
+        screen.waitUntil("the calls") { screen.holds(R.string.contact_show_full_history) }
         screen.tap(R.string.contact_show_full_history)
         screen.waitUntil("the history") { screen.sees(app.getString(R.string.call_history_with_contact, shown)) }
     }

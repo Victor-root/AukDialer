@@ -167,7 +167,7 @@ class ScreenshotModeTest {
         "history" to {
             openTab(PreferenceManager.TAB_RECENTS, "Alice Durand")
             screen.tap(screen.texts().first { it.startsWith(shown.number("0476000001")) })
-            screen.waitUntil("the calls") { runCatching { screen.scrollTo(R.string.contact_show_full_history) }.isSuccess }
+            screen.waitUntil("the calls") { screen.holds(R.string.contact_show_full_history) }
             screen.tap(R.string.contact_show_full_history)
         }
     )

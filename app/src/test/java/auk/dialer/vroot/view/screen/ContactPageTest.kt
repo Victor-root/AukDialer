@@ -98,8 +98,10 @@ class ContactPageTest {
     @Test
     fun aSectionWithNothingInItIsLeftOut() {
         openAlice()
+        auk.rest()
+        assertTrue(screen.holds(R.string.contact_details_info_title))
         for (title in listOf(R.string.contact_details_addresses_title, R.string.contact_details_dates_title, R.string.label_notes, R.string.contact_recent_activity_title, R.string.contact_call_sim)) {
-            assertFalse(string(title), runCatching { screen.scrollTo(title) }.isSuccess)
+            assertFalse(string(title), screen.holds(title))
         }
     }
 
@@ -416,7 +418,7 @@ class ContactPageTest {
     fun theirCallBackgroundIsPickedChangedThenRemoved() {
         val id = openAlice()
         fun current() = CallBackgroundStore.peek(app, id, listOf("0612345678"))
-        assertTrue(screen.sees(R.string.contact_call_background_none).or(runCatching { screen.scrollTo(R.string.contact_call_background_none) }.isSuccess))
+        assertTrue(screen.holds(R.string.contact_call_background_none))
         screen.tap(R.string.contact_call_background)
         screen.answer(sentIntent(), Activity.RESULT_OK, Intent().setData(picture(Color.RED)))
         screen.waitUntil("the picture is kept") { screen.sees(R.string.contact_call_background_set) }
@@ -463,7 +465,7 @@ class ContactPageTest {
         for (i in 1..5) logCall("0612345678", now - i * 60_000L, if (i == 5) Calls.OUTGOING_TYPE else Calls.INCOMING_TYPE, duration = 60L * i)
         logCall("0476000001", now)
         openAlice()
-        screen.waitUntil("the calls") { runCatching { screen.scrollTo(R.string.contact_show_full_history) }.isSuccess }
+        screen.waitUntil("the calls") { screen.holds(R.string.contact_show_full_history) }
         screen.tap(R.string.contact_show_full_history)
         screen.waitUntil("their whole history") { screen.sees(app.getString(R.string.call_history_with_contact, "Alice Durand")) }
     }
@@ -472,7 +474,7 @@ class ContactPageTest {
     fun threeCallsAreShownWithoutMore() {
         for (i in 1..3) logCall("0612345678", now - i * 60_000L)
         openAlice()
-        screen.waitUntil("the calls") { runCatching { screen.scrollTo(R.string.contact_recent_activity_title) }.isSuccess }
-        assertFalse(runCatching { screen.scrollTo(R.string.contact_show_full_history) }.isSuccess)
+        screen.waitUntil("the calls") { screen.holds(R.string.contact_recent_activity_title) }
+        assertFalse(screen.holds(R.string.contact_show_full_history))
     }
 }

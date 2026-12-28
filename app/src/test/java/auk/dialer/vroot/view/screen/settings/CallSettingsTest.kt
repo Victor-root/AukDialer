@@ -110,7 +110,7 @@ class CallSettingsTest {
         auk.save("Alice Durand", "0612345678")
         auk.save("Bob Martin", "0476000001")
         screen.openSettings(SettingsPage.SpeedDial)
-        assertEquals("keys 2 to 9", (2..9).map(Int::toString), (0..9).map(Int::toString).filter { key -> runCatching { screen.scrollTo(key) }.isSuccess })
+        assertEquals("keys 2 to 9", (2..9).map(Int::toString), (0..9).map(Int::toString).filter(screen::holds))
         screen.scrollTo("2")
         screen.tap(R.string.content_desc_assign)
         screen.type(R.string.search_contacts_placeholder, "zzz")

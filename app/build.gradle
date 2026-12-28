@@ -140,6 +140,8 @@ android {
             includeAndroidResources = true
             all {
                 maxHeapSize = '3g'
+                // Each line of tests takes about three cores and three gigabytes.
+                maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors().intdiv(3))
                 systemProperty 'robolectric.graphicsMode', 'NATIVE'
                 // The app's delays go by the test's clock, not by the machine's.
                 systemProperty 'kotlinx.coroutines.main.delay', 'true'
