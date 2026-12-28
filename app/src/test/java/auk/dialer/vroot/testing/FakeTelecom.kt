@@ -21,6 +21,8 @@ import org.robolectric.shadows.CallDetailsBuilder
 import org.robolectric.util.ReflectionHelpers
 import org.robolectric.util.ReflectionHelpers.ClassParameter.from
 import java.lang.reflect.Proxy
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.TimeUnit
 
 /**
  * Stands in for Telecom: binds the app's call service, hands it calls, and notes in [asked] what the
@@ -148,15 +150,27 @@ class FakeTelecom {
 
     /** What the notification of a call says, null without one. */
     val notification: Notification?
-        get() = app.getSystemService(NotificationManager::class.java).activeNotifications
-            .firstOrNull { it.notification.channelId == "call_channel_silent" }?.notification
+        get() {
+            awaitPosts()
+            return app.getSystemService(NotificationManager::class.java).activeNotifications
+                .firstOrNull { it.notification.channelId == "call_channel_silent" }?.notification
+        }
+
+    // Drain already queued updates without advancing the clock or assuming how fast Android posts.
+    private fun awaitPosts() {
+        ReflectionHelpers.getStaticField<ExecutorService>(CallService::class.java, "notificationExecutor")
+            .submit {}.get(5, TimeUnit.SECONDS)
+    }
 
     fun press(action: String) {
         service.onStartCommand(Intent(action), 0, 0)
         idle()
     }
 
-    fun idle() = shadowOf(android.os.Looper.getMainLooper()).idle()
+    fun idle() {
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        awaitPosts()
+    }
 
     /** Leaves nothing of the calls to the next test: the service's state lives as long as the app does. */
     fun close() {

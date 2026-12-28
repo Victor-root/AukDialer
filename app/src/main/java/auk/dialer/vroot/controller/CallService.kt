@@ -10,6 +10,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -63,6 +64,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import org.koin.android.ext.android.inject
+import java.util.concurrent.Executors
 
 data class CallSession(
     val call: Call,
@@ -89,6 +91,33 @@ class CallService : InCallService() {
     // only changes from the app's settings.
     private val callScreenComponent by lazy { launcherIconManager.callScreenComponent() }
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+
+    // Only immutable display values cross the thread boundary. Never read live Telecom calls,
+    // Compose state, or the main-thread lookup cache from the notification worker.
+    private data class CallNotice(
+        val callId: Int,
+        val isRinging: Boolean,
+        val alerts: Boolean,
+        val opensCallScreen: Boolean,
+        val startedAt: Long?,
+        val number: String,
+        val contactName: String,
+        val contactPhoto: Bitmap?,
+        val simLabel: String?,
+        val audioRoute: Int,
+        val bluetooth: BluetoothDevice?,
+        val microphone: Boolean,
+        val component: ComponentName
+    )
+
+    private val notices = CallNotificationQueue(
+        notificationExecutor, ::publishNotice, ::removeNotice,
+        { Journal.failed(it) { "call notification: system update" } }
+    )
+    // Confined to notificationExecutor, including hangup and service teardown.
+    private var foregroundId = 0
+    private var foregroundTypes = 0
+
     private var redialCount = 0
     // The number being redialled: its new calls are attempts of the same series, not a fresh start.
     private var redialNumber: String? = null
@@ -126,6 +155,8 @@ class CallService : InCallService() {
     }
 
     companion object {
+        // Serial across successive bindings so an old service cannot cancel the next notification.
+        private val notificationExecutor = Executors.newSingleThreadExecutor { Thread(it, "AukCallNotify") }
         private const val FOLLOWED = "calls"
         // Silent: Telecom already rings and vibrates for an incoming call, and a channel's sound is
         // fixed once created, hence a new id for the old one that played the notification sound.
@@ -389,8 +420,7 @@ class CallService : InCallService() {
 
                 val remaining = getCalls()?.filter { it.currentState != Call.STATE_DISCONNECTED } ?: emptyList()
                 if (remaining.isEmpty()) {
-                    removeForeground()
-                    cancelNotification()
+                    endCallNotification()
                 }
             } else {
                 updateNotification(call)
@@ -693,8 +723,10 @@ class CallService : InCallService() {
         }
     }
 
-    private fun removeForeground() {
-        stopForeground(STOP_FOREGROUND_REMOVE)
+    private fun endCallNotification() {
+        callScreenStartJob?.cancel()
+        callScreenStartJob = null
+        notices.end()
     }
 
     override fun onCallAdded(call: Call) {
@@ -838,8 +870,7 @@ class CallService : InCallService() {
         val calls = getCalls() ?: emptyList()
         if (calls.isEmpty()) {
             CallRecorder.stop()
-            removeForeground()
-            cancelNotification()
+            endCallNotification()
         } else {
             _currentCallSession.value?.call?.let { updateNotification(it) }
         }
@@ -879,21 +910,7 @@ class CallService : InCallService() {
 
     private fun updateNotification(call: Call) {
         val isRinging = call.currentState == Call.STATE_RINGING
-        if (isRinging && choosingWhereToRing) return
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            getString(R.string.notif_channel_calls),
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply {
-            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            setSound(null, null)
-            enableVibration(false)
-        }
-        notificationManager.createNotificationChannel(channel)
-        notificationManager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
-
+        if (call.currentState == Call.STATE_DISCONNECTED || (isRinging && choosingWhereToRing)) return
         val handle = call.details.handle
         val number = handle?.schemeSpecificPart ?: ""
 
@@ -915,13 +932,56 @@ class CallService : InCallService() {
         val contactPhoto = getContactBitmap(privacy.photo(contact?.photoUri))
 
         val simLabel = simLabelFor(call)
-        
-        val fullScreenIntent = Intent().setComponent(callScreenComponent).apply {
+
+        // Over the call screen or the bubble, a heads-up would only repeat it. It alerts while the
+        // call is on neither, nor about to be.
+        val alerts = isRinging && !isActivityVisible.value && callScreenStartJob == null &&
+            _ringingInBubble.value == null
+        val opensCallScreen = isRinging && systemOpensCallScreen && callScreenStartJob != null
+        Journal.note {
+            "call notification: for ${callName(call)}, from ${contactKind(contact)}, " +
+                (if (isRinging) "ringing, " else "") + if (alerts) "alerts over the screen" else "quiet"
+        }
+
+        val audio = if (isRinging) null else _audioState.value
+        val route = audio?.route ?: CallAudioState.ROUTE_EARPIECE
+        notices.update(
+            CallNotice(
+                call.hashCode(), isRinging, alerts, opensCallScreen, callStartTimes[call],
+                number, contactName, contactPhoto, simLabel, route,
+                if (route == CallAudioState.ROUTE_BLUETOOTH) audio?.activeBluetoothDevice else null,
+                CallRecorder.usesMicrophone(), callScreenComponent
+            )
+        )
+    }
+
+    private fun publishNotice(notice: CallNotice, stillCurrent: () -> Boolean) {
+        val isRinging = notice.isRinging
+        val alerts = notice.alerts
+        val number = notice.number
+        val contactName = notice.contactName
+        val contactPhoto = notice.contactPhoto
+        val simLabel = notice.simLabel
+        val notificationManager = getSystemService(NotificationManager::class.java)
+        if (foregroundId == 0) {
+            val channel = NotificationChannel(
+                CHANNEL_ID, getString(R.string.notif_channel_calls), NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                setSound(null, null)
+                enableVibration(false)
+            }
+            notificationManager.createNotificationChannel(channel)
+            notificationManager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
+        }
+
+        if (!stillCurrent()) return
+        val fullScreenIntent = Intent().setComponent(notice.component).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
         val fullScreenPendingIntent = PendingIntent.getActivity(
             this,
-            if (isRinging) call.hashCode() else 0,
+            if (isRinging) notice.callId else 0,
             fullScreenIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -947,13 +1007,11 @@ class CallService : InCallService() {
         }
         val person = personBuilder.build()
 
-        val audioState = _audioState.value
-        val audioRoute = audioState?.route ?: CallAudioState.ROUTE_EARPIECE
-        val audioLabel = when (audioRoute) {
+        val audioLabel = when (notice.audioRoute) {
             CallAudioState.ROUTE_SPEAKER -> getString(R.string.audio_route_speaker)
             CallAudioState.ROUTE_BLUETOOTH -> {
                 try {
-                    audioState?.activeBluetoothDevice?.name ?: getString(R.string.audio_route_bluetooth)
+                    notice.bluetooth?.name ?: getString(R.string.audio_route_bluetooth)
                 } catch (e: SecurityException) {
                     getString(R.string.audio_route_bluetooth)
                 }
@@ -968,16 +1026,6 @@ class CallService : InCallService() {
                 append(" ")
                 append(getString(R.string.notif_via_sim, simLabel))
             }
-        }
-
-        // Over the call screen or the bubble, a heads-up would only repeat it. It alerts while the
-        // call is on neither, nor about to be.
-        val alerts = isRinging && !isActivityVisible.value && callScreenStartJob == null &&
-            _ringingInBubble.value == null
-        val opensCallScreen = systemOpensCallScreen && callScreenStartJob != null
-        Journal.note {
-            "call notification: for ${callName(call)}, from ${contactKind(contact)}, " +
-                (if (isRinging) "ringing, " else "") + if (alerts) "alerts over the screen" else "quiet"
         }
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -1004,10 +1052,10 @@ class CallService : InCallService() {
 
         if (isRinging) {
             builder.setColor(getColor(R.color.notification_incoming_call))
-            if (alerts || opensCallScreen) builder.setFullScreenIntent(fullScreenPendingIntent, true)
+            if (alerts || notice.opensCallScreen) builder.setFullScreenIntent(fullScreenPendingIntent, true)
         } else {
             // The call's running time rather than when the notification was last posted.
-            callStartTimes[call]?.let { startedAt ->
+            notice.startedAt?.let { startedAt ->
                 builder.setWhen(startedAt).setShowWhen(true).setUsesChronometer(true)
             }
             builder.addAction(
@@ -1020,25 +1068,43 @@ class CallService : InCallService() {
         }
 
         val notification = builder.build()
+        if (!stillCurrent()) return
         val id = if (isRinging && systemOpensCallScreen) RINGING_NOTIFICATION_ID else NOTIFICATION_ID
         val phoneCall = ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
-        if (CallRecorder.usesMicrophone() && CallRecorder.hasPermission(this)) {
-            // Android grants the microphone type only while the app is in sight, as when the user
-            // taps record on the call screen; a recording started out of sight goes on without it.
-            try {
-                startForeground(id, notification, phoneCall or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-                return
-            } catch (e: SecurityException) {
-                Journal.failed(e) { "call notification: keeping the microphone in the background" }
-            }
+        val types = if (Build.VERSION.SDK_INT >= 30 && notice.microphone && CallRecorder.hasPermission(this)) {
+            phoneCall or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        } else phoneCall
+        // Updating the same notification does not require another foreground service transition.
+        val canNotify = Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val refresh = foregroundId == id && foregroundTypes == types && canNotify
+        if (!stillCurrent()) return
+        if (refresh) {
+            notificationManager.notify(id, notification)
+            return
         }
-        startForeground(id, notification, phoneCall)
+        try {
+            startForeground(id, notification, types)
+            foregroundTypes = types
+        } catch (e: SecurityException) {
+            if (types == phoneCall) throw e
+            Journal.failed(e) { "call notification: keeping the microphone in the background" }
+            if (!stillCurrent()) return
+            startForeground(id, notification, phoneCall)
+            foregroundTypes = phoneCall
+        }
+        // Android 10 and 11 use separate ids for ringing and ongoing calls.
+        val previous = foregroundId
+        foregroundId = id
+        if (previous != 0 && previous != id) notificationManager.cancel(previous)
     }
 
-    private fun cancelNotification() {
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.cancel(NOTIFICATION_ID)
-        notificationManager.cancel(RINGING_NOTIFICATION_ID)
+    private fun removeNotice() {
+        if (foregroundId == 0) return
+        foregroundId = 0
+        foregroundTypes = 0
+        // REMOVE already cancels the foreground notification. Do not cancel it a second time.
+        stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
     override fun onDestroy() {
@@ -1048,6 +1114,7 @@ class CallService : InCallService() {
         flipToSilence.stop()
         proximityRouteSwitcher.stop()
         CallRecorder.stop()
+        endCallNotification()
         if (instance == this) instance = null
         _ringingInBubble.value = null
         serviceScope.cancel()
