@@ -4,6 +4,7 @@ import android.provider.CallLog.Calls
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.BlockedNumbersManager
 import auk.dialer.vroot.controller.util.NumberTagColors
+import auk.dialer.vroot.controller.util.NumberTagDuration
 import auk.dialer.vroot.controller.util.NumberTagStore
 import auk.dialer.vroot.controller.util.tagFor
 import auk.dialer.vroot.testing.AppRule
@@ -126,6 +127,25 @@ class NumberPageTest {
         assertEquals("the red one", NumberTagColors.first(), tag.color)
         assertEquals("a week", 7.0, (tag.expiresAt!! - now) / day.toDouble(), 1.1)
         assertTrue("${screen.texts()}", screen.tells(app.getString(R.string.number_tag_until, "").trim()))
+    }
+
+    @Test
+    fun aTagChangedKeepsItsEndUnlessAnotherIsPicked() {
+        tags.set(number, "Livreur", NumberTagDuration.Day, NumberTagColors.first())
+        val end = tag()!!.expiresAt!!
+        openPage()
+        screen.waitUntil("the tag") { screen.sees("Livreur") }
+        screen.tap("Livreur")
+        fun saysUntil() = screen.tells(app.getString(R.string.number_tag_until, "").trim())
+        assertTrue("${screen.texts()}", saysUntil())
+        screen.tap(R.string.number_tag_color_default)
+        screen.tap(R.string.action_save)
+        screen.waitUntil("no colour of its own") { tag()!!.color == null }
+        assertEquals(end, tag()!!.expiresAt)
+        screen.tap("Livreur")
+        screen.tap(R.string.number_tag_week)
+        screen.tap(R.string.action_save)
+        screen.waitUntil("later") { tag()!!.expiresAt!! > end + 5 * day }
     }
 
     @Test

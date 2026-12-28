@@ -274,19 +274,35 @@ class ContactPageTest {
         assertEquals(app.getString(R.string.contact_share_text, "Alice Durand", "0612345678"), shared.getStringExtra(Intent.EXTRA_TEXT))
     }
 
-    @Test
-    fun theCodeShownIsReadBackByAnotherPhone() {
-        openOn(Contact(id = "", name = "Alice Durand", phoneNumbers = listOf("0612345678"), emails = listOf("a@example.org")))
-        screen.tap(R.string.contact_qr_code)
+    /** What a phone that scans the screen reads. */
+    private fun scanned(): String {
         var read = ""
         screen.waitUntil("a code that reads") {
             val picture = screen.picture()
             val pixels = IntArray(picture.width * picture.height).also { picture.getPixels(it, 0, picture.width, 0, 0, picture.width, picture.height) }
             runCatching { QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(picture.width, picture.height, pixels)))).text }.onSuccess { read = it }.isSuccess
         }
+        return read
+    }
+
+    @Test
+    fun theCodeShownIsReadBackByAnotherPhone() {
+        openOn(Contact(id = "", name = "Alice Durand", phoneNumbers = listOf("0612345678"), emails = listOf("a@example.org")))
+        screen.tap(R.string.contact_qr_code)
+        val read = scanned()
         assertTrue(read, "FN:Alice Durand" in read && "0612345678" in read && "a@example.org" in read)
         screen.tap(R.string.action_close)
         assertTrue(screen.sees(R.string.contact_share))
+    }
+
+    @Test
+    fun onAScreenshotTheCodeGivesNothingAway() {
+        prefs.setBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, true)
+        openOn(Contact(id = "", name = "Alice Durand", phoneNumbers = listOf("0612345678"), emails = listOf("a@example.org")))
+        screen.tap(R.string.contact_qr_code)
+        val read = scanned()
+        assertTrue(read, "FN:" in read)
+        for (secret in listOf("Alice", "Durand", "12345678", "a@example.org")) assertFalse("$secret in $read", secret in read)
     }
 
     // Changing them

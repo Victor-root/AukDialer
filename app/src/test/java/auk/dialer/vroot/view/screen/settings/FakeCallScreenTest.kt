@@ -33,6 +33,7 @@ import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-rFR-w411dp-h891dp-xhdpi")
@@ -148,6 +149,23 @@ class FakeCallScreenTest {
         screen.tap(R.string.fake_call_gesture)
         screen.tap(R.string.fake_call_gesture_none)
         assertFalse(screen.sees(R.string.fake_call_turn_on))
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun beforeAndroid13ItSaysHowToAddTheTileByHand() {
+        screen.openSettings(SettingsPage.FakeCall)
+        screen.tap(R.string.fake_call_tile)
+        assertEquals(app.getString(R.string.fake_call_tile_manual), ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun theShortcutOfBothButtonsIsExplained() {
+        screen.openSettings(SettingsPage.FakeCall)
+        screen.tap(R.string.fake_call_gesture)
+        screen.tap(R.string.fake_call_gesture_both_held)
+        val help = app.getString(R.string.fake_call_turn_on_both, app.getString(R.string.fake_call_service_label), app.getString(R.string.fake_call_title))
+        assertTrue("${screen.texts()}", screen.sees(help))
     }
 
     @Test
