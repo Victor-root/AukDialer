@@ -247,6 +247,55 @@ class CallServiceTest {
     // Answering and hanging up from the notification
 
     @Test
+    fun answeringFromTheNotificationDoesNotKeepTheServiceStartedAfterHangup() {
+        val call = phone.rings(alice)
+        val service = phone.service
+        service.onStartCommand(Intent("ANSWER_CALL"), 0, 17)
+        phone.idle()
+        assertEquals(listOf("answerCall 1 0"), phone.asked)
+        phone.move(call, Call.STATE_ACTIVE)
+        assertNotNull(phone.notification)
+        phone.end(call)
+        assertNull(phone.notification)
+        assertEquals("release the answer request", 17, shadowOf(service).stopSelfId)
+    }
+
+    @Test
+    fun furtherNotificationActionsReleaseTheirOwnStartAndLeaveTheOtherCallAlone() {
+        val first = phone.talksTo(alice)
+        val second = phone.rings("0612345678")
+        val service = phone.service
+        service.onStartCommand(Intent("DECLINE_CALL"), 0, 21)
+        assertEquals(21, shadowOf(service).stopSelfId)
+        phone.end(second, DisconnectCause.REJECTED)
+        assertEquals(first, session?.call)
+        assertNotNull(phone.notification)
+        service.onStartCommand(Intent("TOGGLE_SPEAKER"), 0, 22)
+        assertEquals(22, shadowOf(service).stopSelfId)
+        service.onStartCommand(Intent("TOGGLE_MUTE"), 0, 23)
+        phone.end(first)
+        assertNull(phone.notification)
+        assertEquals("release the latest action", 23, shadowOf(service).stopSelfId)
+    }
+
+    @Test
+    fun anActionDeliveredAfterTheLastCallDoesNotKeepTheServiceStarted() {
+        val service = phone.service
+        service.onStartCommand(Intent("DECLINE_CALL"), 0, 31)
+        phone.idle()
+        assertTrue(phone.asked.isEmpty())
+        assertEquals(31, shadowOf(service).stopSelfId)
+    }
+
+    @Test
+    fun aRestartWithNoActionDoesNotAskToRestartAgain() {
+        val service = phone.service
+        val result = service.onStartCommand(null, 0, 41)
+        assertEquals(android.app.Service.START_NOT_STICKY, result)
+        assertEquals(41, shadowOf(service).stopSelfId)
+    }
+
+    @Test
     fun theNotificationDeclinesARingingCallAndHangsUpAnAnsweredOne() {
         val call = phone.rings(alice)
         phone.press("DECLINE_CALL")
