@@ -13,6 +13,7 @@ import android.view.ViewConfiguration
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.layout.findRootCoordinates
@@ -37,6 +38,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.toSize
 import auk.dialer.vroot.MainActivity
 import auk.dialer.vroot.controller.util.PreferenceManager
@@ -212,6 +214,16 @@ class ScreenRule : TestRule {
 
     fun touch(label: String, gesture: TouchInjectionScope.() -> Unit) {
         at(find(label)).performTouchInput(gesture)
+        settle()
+    }
+
+    /** Where [label] is on the screen. */
+    fun placeOf(label: String): Offset = find(label).boundsInRoot.center
+    fun placeOf(@StringRes label: Int): Offset = placeOf(app.getString(label))
+
+    /** Slides a finger from [start] to [end], and lifts it there. */
+    fun slide(start: Offset, end: Offset) {
+        compose.onRoot().performTouchInput { swipe(start, end) }
         settle()
     }
 
