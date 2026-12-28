@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,9 +52,7 @@ import auk.dialer.vroot.controller.util.ContactStorage
 import auk.dialer.vroot.controller.util.ContactTypeLabels
 import auk.dialer.vroot.controller.util.EventDates
 import auk.dialer.vroot.controller.util.PickPhoto
-import auk.dialer.vroot.controller.util.deduplicateNumbers
 import auk.dialer.vroot.modal.data.AddressEntry
-import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactSaveResult
 import auk.dialer.vroot.modal.data.ContactEvent
 import auk.dialer.vroot.modal.data.EmailEntry
@@ -93,45 +92,39 @@ fun ContactEditScreen(
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val writableAccounts by contactsVM.writableAccounts.collectAsState()
     val context = LocalContext.current
+    val isNew = contactId == null || contactId == "0" || contactId == "null"
 
     // Opened from its page, the contact is already loaded in full: the form opens filled, rather than
     // filling up, its labels moving, as the screen slides in.
-    val cached = remember { contactId?.takeIf { it != "0" && it != "null" }?.let(contactsVM::cachedFullContact) }
-    val initialSplit = remember { cached?.let(::editableName) ?: splitDisplayName(initialName ?: "") }
-    var givenName by remember { mutableStateOf(initialSplit.first) }
-    var familyName by remember { mutableStateOf(initialSplit.second) }
-    var nickname by remember { mutableStateOf(cached?.nickname ?: "") }
-    var company by remember { mutableStateOf(cached?.company ?: "") }
-    var notes by remember { mutableStateOf(cached?.notes ?: "") }
-    var photoUri by remember { mutableStateOf(cached?.photoUri) }
-    var selectedAccount by remember { mutableStateOf(cached?.takeIf { !it.isPrivate }?.account()) }
-    val isNew = contactId == null || contactId == "0" || contactId == "null"
-    var isPrivate by remember { mutableStateOf(cached?.isPrivate ?: (isNew && contactsVM.savesNewContactsPrivately)) }
-    // What this screen does not edit is carried over from it, or saving would wipe it.
+    val cached = remember { contactId?.takeUnless { isNew }?.let(contactsVM::cachedFullContact) }
+    // The form as loaded, to tell whether leaving would lose something typed.
+    var loadedForm by rememberSaveable(stateSaver = ContactForm.Saver) {
+        mutableStateOf(
+            if (cached != null) {
+                ContactForm.of(cached)
+            } else {
+                val (givenName, familyName) = splitDisplayName(initialName ?: "")
+                ContactForm(
+                    givenName = givenName,
+                    familyName = familyName,
+                    isPrivate = isNew && contactsVM.savesNewContactsPrivately,
+                    phones = listOf(PhoneNumberEntry(initialPhone.orEmpty()))
+                )
+            }
+        )
+    }
+    var form by rememberSaveable(stateSaver = ContactForm.Saver) { mutableStateOf(loadedForm) }
     var loadedContact by remember { mutableStateOf(cached) }
     // Set when the system only takes new contacts into this cloud account, not into device storage.
     var cloudDefaultAccount by remember { mutableStateOf<Account?>(null) }
 
-    val phones = remember { editablePhones(cached).toMutableStateList() }
-    val emails = remember { editableEmails(cached).toMutableStateList() }
-    val addresses = remember { editableAddresses(cached).toMutableStateList() }
-    val events = remember { cached?.events.orEmpty().toMutableStateList() }
-
-    val displayName = "${givenName.trim()} ${familyName.trim()}".trim()
-
     val scope = rememberCoroutineScope()
     var isSaving by remember { mutableStateOf(false) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     var saveFailure by remember { mutableStateOf<ContactSaveResult?>(null) }
-    var showDiscardDialog by remember { mutableStateOf(false) }
+    var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
 
-    // The form as loaded, to tell whether leaving would lose something typed.
-    fun formState(): List<Any?> = listOf(
-        givenName, familyName, nickname, company, notes, photoUri, selectedAccount, isPrivate,
-        phones.toList(), emails.toList(), addresses.toList(), events.toList()
-    )
-    var loadedForm by remember { mutableStateOf<List<Any?>?>(null) }
-    val hasChanges = loadedForm.let { it != null && it != formState() }
+    val hasChanges = form != loadedForm
     val leave: () -> Unit = { if (hasChanges) showDiscardDialog = true else navigator.navigateUp() }
     BackHandler(enabled = hasChanges && !isSaving) { showDiscardDialog = true }
 
@@ -140,47 +133,29 @@ fun ContactEditScreen(
 
     LaunchedEffect(contactId, writableAccounts) {
         cloudDefaultAccount = contactsVM.getCloudDefaultAccount()
-        if (!isNew) {
-            val existing = contactsVM.getFullContactById(contactId)
-            // Rewritten only if it changed since the form was filled.
-            if (existing != null && existing != loadedContact) {
-                loadedContact = existing
-                val split = editableName(existing)
-                givenName = split.first
-                familyName = split.second
-                nickname = existing.nickname ?: ""
-                company = existing.company ?: ""
-                notes = existing.notes ?: ""
-                photoUri = existing.photoUri
-                isPrivate = existing.isPrivate
-                if (selectedAccount == null && !existing.isPrivate) {
-                    selectedAccount = existing.account()
-                }
-                phones.clear()
-                phones.addAll(editablePhones(existing))
-                emails.clear()
-                emails.addAll(editableEmails(existing))
-                events.clear()
-                events.addAll(existing.events)
-                addresses.clear()
-                addresses.addAll(editableAddresses(existing))
+        if (isNew) {
+            if (loadedForm.account == null && !loadedForm.isPrivate) {
+                val account = contactsVM.accountForNewContact(writableAccounts, cloudDefaultAccount)
+                if (form.account == null && !form.isPrivate) form = form.savedIn(account)
+                loadedForm = loadedForm.savedIn(account)
             }
         } else {
-            if (selectedAccount == null && !isPrivate) {
-                selectedAccount = contactsVM.accountForNewContact(writableAccounts, cloudDefaultAccount)
-            }
-
-            if (!initialPhone.isNullOrBlank() && phones.all { it.number.isBlank() }) {
-                phones.clear()
-                phones.add(PhoneNumberEntry(initialPhone))
+            val existing = contactsVM.getFullContactById(contactId)
+            if (existing != null && existing != loadedContact) {
+                loadedContact = existing
+                val current = ContactForm.of(existing)
+                // Rewritten only if the contact changed since the form was filled: what is typed stays.
+                if (current != loadedForm) {
+                    loadedForm = current
+                    form = current
+                }
             }
         }
-        loadedForm = formState()
     }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = PickPhoto(),
-        onResult = { uri -> if (uri != null) photoUri = uri.toString() }
+        onResult = { uri -> if (uri != null) form = form.copy(photoUri = uri.toString()) }
     )
 
     AukScaffold(
@@ -217,37 +192,7 @@ fun ContactEditScreen(
                             onClick = {
                                 isSaving = true
                                 scope.launch {
-                                    val savedPhones = phones.filter { it.number.isNotBlank() }
-                                    val savedEmails = emails.filter { it.address.isNotBlank() }
-                                    val savedAddresses = addresses.filter { it.address.isNotBlank() }
-                                    val editedContact = Contact(
-                                        id = if (contactId == "null" || contactId == "0" || contactId == null) "0" else contactId,
-                                        name = displayName,
-                                        givenName = givenName.trim().ifBlank { null },
-                                        familyName = familyName.trim().ifBlank { null },
-                                        nickname = nickname.ifBlank { null },
-                                        company = company.trim().ifBlank { null },
-                                        phoneNumbers = savedPhones.map { it.number },
-                                        emails = savedEmails.map { it.address },
-                                        phones = savedPhones,
-                                        emailEntries = savedEmails,
-                                        addresses = savedAddresses.map { it.address },
-                                        addressEntries = savedAddresses,
-                                        photoUri = photoUri,
-                                        accountName = if (isPrivate) null else selectedAccount?.name,
-                                        accountType = if (isPrivate) null else selectedAccount?.type,
-                                        isPrivate = isPrivate,
-                                        notes = notes.ifBlank { null },
-                                        events = events.toList()
-                                    )
-                                    val contactToSave = loadedContact?.let { loaded ->
-                                        editedContact.copy(
-                                            isFavorite = loaded.isFavorite,
-                                            customRingtone = loaded.customRingtone,
-                                            isHidden = loaded.isHidden
-                                        )
-                                    } ?: editedContact
-                                    val result = contactsVM.saveContact(contactToSave)
+                                    val result = contactsVM.saveContact(form.toContact(contactId.takeUnless { isNew } ?: "0", loadedContact))
                                     if (result == ContactSaveResult.SAVED) {
                                         navigator.navigateUp()
                                     } else {
@@ -256,7 +201,7 @@ fun ContactEditScreen(
                                     }
                                 }
                             },
-                            enabled = displayName.isNotBlank() && phones.any { it.number.isNotBlank() },
+                            enabled = form.displayName.isNotBlank() && form.phones.any { it.number.isNotBlank() } && (isNew || loadedContact != null),
                             modifier = Modifier.padding(end = 8.dp)
                         ) {
                             Icon(Icons.Default.Check, contentDescription = stringResource(R.string.action_save))
@@ -319,17 +264,17 @@ fun ContactEditScreen(
                 ) {
                     Box(contentAlignment = Alignment.BottomEnd) {
                         AukAvatar(
-                            name = displayName,
-                            photoUri = photoUri,
+                            name = form.displayName,
+                            photoUri = form.photoUri,
                             modifier = Modifier.size(120.dp),
                             textStyle = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
                             iconSize = 64.dp
                         )
 
                         Row {
-                            if (photoUri != null) {
+                            if (form.photoUri != null) {
                                 SmallFloatingActionButton(
-                                    onClick = { photoUri = null },
+                                    onClick = { form = form.copy(photoUri = null) },
                                     containerColor = MaterialTheme.colorScheme.errorContainer,
                                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                                     shape = CircleShape,
@@ -368,7 +313,7 @@ fun ContactEditScreen(
                     (writableAccounts + listOfNotNull(loadedContact?.account())).distinct()
                 }
                 val storageOptions = rememberContactStorageOptions(pickerAccounts, cloudDefaultAccount)
-                val currentStorage = if (isPrivate) ContactStorage.PRIVATE else selectedAccount?.let(ContactStorage::of) ?: ContactStorage.LOCAL
+                val currentStorage = if (form.isPrivate) ContactStorage.PRIVATE else form.account?.let(ContactStorage::of) ?: ContactStorage.LOCAL
 
                 // Drawn like the chosen row of the picker it opens, so both read the same.
                 storageOptions.firstOrNull { it.key == currentStorage }?.let { current ->
@@ -394,8 +339,10 @@ fun ContactEditScreen(
                         isEnabled = { it.enabled },
                         isSelected = { it.key == currentStorage },
                         onItemSelected = { selectedOption ->
-                            isPrivate = selectedOption.key == ContactStorage.PRIVATE
-                            selectedAccount = pickerAccounts.find { ContactStorage.of(it) == selectedOption.key }
+                            form = form.savedIn(
+                                account = pickerAccounts.find { ContactStorage.of(it) == selectedOption.key },
+                                isPrivate = selectedOption.key == ContactStorage.PRIVATE
+                            )
                             showPicker = false
                         }
                     )
@@ -407,29 +354,29 @@ fun ContactEditScreen(
                 AukExpressiveCard {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         ContactTextField(
-                            value = givenName,
-                            onValueChange = { givenName = it },
+                            value = form.givenName,
+                            onValueChange = { form = form.copy(givenName = it) },
                             label = { Text(stringResource(R.string.contact_edit_first_name)) },
                             modifier = Modifier.fillMaxWidth(),
                             leadingIcon = { Icon(Icons.Default.Person, null) }
                         )
                         ContactTextField(
-                            value = familyName,
-                            onValueChange = { familyName = it },
+                            value = form.familyName,
+                            onValueChange = { form = form.copy(familyName = it) },
                             label = { Text(stringResource(R.string.contact_edit_last_name)) },
                             modifier = Modifier.fillMaxWidth(),
                             leadingIcon = { Icon(Icons.Default.Badge, null) }
                         )
                         ContactTextField(
-                            value = nickname,
-                            onValueChange = { nickname = it },
+                            value = form.nickname,
+                            onValueChange = { form = form.copy(nickname = it) },
                             label = { Text(stringResource(R.string.contact_edit_nickname)) },
                             modifier = Modifier.fillMaxWidth(),
                             leadingIcon = { Icon(Icons.AutoMirrored.Filled.Label, null) }
                         )
                         ContactTextField(
-                            value = company,
-                            onValueChange = { company = it },
+                            value = form.company,
+                            onValueChange = { form = form.copy(company = it) },
                             label = { Text(stringResource(R.string.contact_edit_company)) },
                             modifier = Modifier.fillMaxWidth(),
                             leadingIcon = { Icon(Icons.Default.Business, null) }
@@ -444,28 +391,22 @@ fun ContactEditScreen(
                 AukExpressiveCard {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         val phoneFieldLabel = stringResource(R.string.contact_edit_phone_field_label)
-                        phones.forEachIndexed { index, phone ->
+                        form.phones.forEachIndexed { index, phone ->
                             TypedEditField(
                                 value = phone.number,
-                                onValueChange = { phones[index] = phone.copy(number = it) },
+                                onValueChange = { form = form.copy(phones = form.phones.with(index, phone.copy(number = it))) },
                                 label = phoneFieldLabel,
                                 typeIcon = ContactTypeLabels::phoneTypeIcon,
                                 keyboardType = KeyboardType.Phone,
                                 typeValue = phone.type,
                                 typeOptions = ContactTypeLabels.phoneTypeOptions,
                                 typeLabel = { ContactTypeLabels.phoneTypeLabel(context, it, null) },
-                                onTypeChange = { phones[index] = phone.copy(type = it) },
-                                onDelete = {
-                                    if (phones.size > 1) {
-                                        phones.removeAt(index)
-                                    } else {
-                                        phones[0] = PhoneNumberEntry("")
-                                    }
-                                }
+                                onTypeChange = { form = form.copy(phones = form.phones.with(index, phone.copy(type = it))) },
+                                onDelete = { form = form.copy(phones = form.phones.without(index).ifEmpty { listOf(PhoneNumberEntry("")) }) }
                             )
                         }
                         TextButton(
-                            onClick = { phones.add(PhoneNumberEntry("")) },
+                            onClick = { form = form.copy(phones = form.phones + PhoneNumberEntry("")) },
                             modifier = Modifier.align(Alignment.Start)
                         ) {
                             Icon(Icons.Default.Add, null)
@@ -482,28 +423,22 @@ fun ContactEditScreen(
                 AukExpressiveCard {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         val emailFieldLabel = stringResource(R.string.label_email)
-                        emails.forEachIndexed { index, email ->
+                        form.emails.forEachIndexed { index, email ->
                             TypedEditField(
                                 value = email.address,
-                                onValueChange = { emails[index] = email.copy(address = it) },
+                                onValueChange = { form = form.copy(emails = form.emails.with(index, email.copy(address = it))) },
                                 label = emailFieldLabel,
                                 typeIcon = ContactTypeLabels::emailTypeIcon,
                                 keyboardType = KeyboardType.Email,
                                 typeValue = email.type,
                                 typeOptions = ContactTypeLabels.emailTypeOptions,
                                 typeLabel = { ContactTypeLabels.emailTypeLabel(context, it, null) },
-                                onTypeChange = { emails[index] = email.copy(type = it) },
-                                onDelete = {
-                                    if (emails.size > 1) {
-                                        emails.removeAt(index)
-                                    } else {
-                                        emails[0] = EmailEntry("")
-                                    }
-                                }
+                                onTypeChange = { form = form.copy(emails = form.emails.with(index, email.copy(type = it))) },
+                                onDelete = { form = form.copy(emails = form.emails.without(index).ifEmpty { listOf(EmailEntry("")) }) }
                             )
                         }
                         TextButton(
-                            onClick = { emails.add(EmailEntry("")) },
+                            onClick = { form = form.copy(emails = form.emails + EmailEntry("")) },
                             modifier = Modifier.align(Alignment.Start)
                         ) {
                             Icon(Icons.Default.Add, null)
@@ -520,27 +455,21 @@ fun ContactEditScreen(
                 AukExpressiveCard {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         val addressFieldLabel = stringResource(R.string.label_address)
-                        addresses.forEachIndexed { index, address ->
+                        form.addresses.forEachIndexed { index, address ->
                             TypedEditField(
                                 value = address.address,
-                                onValueChange = { addresses[index] = address.copy(address = it) },
+                                onValueChange = { form = form.copy(addresses = form.addresses.with(index, address.copy(address = it))) },
                                 label = addressFieldLabel,
                                 typeIcon = ContactTypeLabels::addressTypeIcon,
                                 typeValue = address.type,
                                 typeOptions = ContactTypeLabels.addressTypeOptions,
                                 typeLabel = { ContactTypeLabels.addressTypeLabel(context, it, null) },
-                                onTypeChange = { addresses[index] = address.copy(type = it) },
-                                onDelete = {
-                                    if (addresses.size > 1) {
-                                        addresses.removeAt(index)
-                                    } else {
-                                        addresses[0] = AddressEntry("")
-                                    }
-                                }
+                                onTypeChange = { form = form.copy(addresses = form.addresses.with(index, address.copy(type = it))) },
+                                onDelete = { form = form.copy(addresses = form.addresses.without(index).ifEmpty { listOf(AddressEntry("")) }) }
                             )
                         }
                         TextButton(
-                            onClick = { addresses.add(AddressEntry("")) },
+                            onClick = { form = form.copy(addresses = form.addresses + AddressEntry("")) },
                             modifier = Modifier.align(Alignment.Start)
                         ) {
                             Icon(Icons.Default.Add, null)
@@ -557,16 +486,16 @@ fun ContactEditScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         // Index of the date being picked, events.size for a new one.
                         var pickingIndex by remember { mutableStateOf<Int?>(null) }
-                        events.forEachIndexed { index, event ->
+                        form.events.forEachIndexed { index, event ->
                             EventEditField(
                                 event = event,
                                 onPick = { pickingIndex = index },
-                                onTypeChange = { events[index] = event.copy(type = it, label = null) },
-                                onDelete = { events.removeAt(index) }
+                                onTypeChange = { form = form.copy(events = form.events.with(index, event.copy(type = it, label = null))) },
+                                onDelete = { form = form.copy(events = form.events.without(index)) }
                             )
                         }
                         TextButton(
-                            onClick = { pickingIndex = events.size },
+                            onClick = { pickingIndex = form.events.size },
                             modifier = Modifier.align(Alignment.Start)
                         ) {
                             Icon(Icons.Default.Add, null)
@@ -575,19 +504,19 @@ fun ContactEditScreen(
                         }
                         pickingIndex?.let { index ->
                             EventDatePickerDialog(
-                                initial = events.getOrNull(index)?.date,
+                                initial = form.events.getOrNull(index)?.date,
                                 onDismissRequest = { pickingIndex = null },
                                 onConfirm = { date ->
-                                    if (index < events.size) {
-                                        events[index] = events[index].copy(date = date)
+                                    if (index < form.events.size) {
+                                        form = form.copy(events = form.events.with(index, form.events[index].copy(date = date)))
                                     } else {
                                         // The first date added is the birthday, the ones after it other dates.
-                                        val type = if (events.none { it.type == ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY }) {
+                                        val type = if (form.events.none { it.type == ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY }) {
                                             ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY
                                         } else {
                                             ContactsContract.CommonDataKinds.Event.TYPE_OTHER
                                         }
-                                        events.add(ContactEvent(type, null, date))
+                                        form = form.copy(events = form.events + ContactEvent(type, null, date))
                                     }
                                     pickingIndex = null
                                 }
@@ -601,8 +530,8 @@ fun ContactEditScreen(
                 AukSectionHeader(title = stringResource(R.string.contact_edit_notes_header))
                 AukExpressiveCard {
                     ContactTextField(
-                        value = notes,
-                        onValueChange = { notes = it },
+                        value = form.notes,
+                        onValueChange = { form = form.copy(notes = it) },
                         modifier = Modifier.fillMaxWidth(),
                         leadingIcon = { Icon(Icons.AutoMirrored.Filled.Notes, null) },
                         minLines = 3
@@ -615,37 +544,9 @@ fun ContactEditScreen(
     }
 }
 
-fun splitDisplayName(full: String): Pair<String, String> {
-    val trimmed = full.trim()
-    if (trimmed.isEmpty()) return "" to ""
-    val parts = trimmed.split(Regex("\\s+"))
-    return if (parts.size == 1) {
-        parts[0] to ""
-    } else {
-        parts.first() to parts.drop(1).joinToString(" ")
-    }
-}
+private fun <T> List<T>.with(index: Int, item: T): List<T> = mapIndexed { at, kept -> if (at == index) item else kept }
 
-/** The given and family names the form edits, split from the display name if the contact has none. */
-private fun editableName(contact: Contact): Pair<String, String> =
-    if (!contact.givenName.isNullOrBlank() || !contact.familyName.isNullOrBlank()) {
-        (contact.givenName ?: "") to (contact.familyName ?: "")
-    } else {
-        splitDisplayName(contact.name)
-    }
-
-// Each list holds one empty field at least, to type the first entry into.
-private fun editablePhones(contact: Contact?): List<PhoneNumberEntry> =
-    contact?.phones.orEmpty().ifEmpty { contact?.phoneNumbers.orEmpty().map { PhoneNumberEntry(it) } }
-        .ifEmpty { listOf(PhoneNumberEntry("")) }
-
-private fun editableEmails(contact: Contact?): List<EmailEntry> =
-    contact?.emailEntries.orEmpty().ifEmpty { contact?.emails.orEmpty().map { EmailEntry(it) } }
-        .ifEmpty { listOf(EmailEntry("")) }
-
-private fun editableAddresses(contact: Contact?): List<AddressEntry> =
-    contact?.addressEntries.orEmpty().ifEmpty { contact?.addresses.orEmpty().map { AddressEntry(it) } }
-        .ifEmpty { listOf(AddressEntry("")) }
+private fun <T> List<T>.without(index: Int): List<T> = filterIndexed { at, _ -> at != index }
 
 /** A phone number or email whose type is picked from its own icon, which then shows that type. */
 @Composable
@@ -910,12 +811,6 @@ private fun ContactTextField(
             unfocusedLeadingIconColor = MaterialTheme.colorScheme.primary
         )
     )
-}
-
-private fun Contact.account(): Account? {
-    val name = accountName ?: return null
-    val type = accountType ?: return null
-    return Account(name, type)
 }
 
 /** Why the contact was not saved; the screen stays open so nothing typed is lost. */

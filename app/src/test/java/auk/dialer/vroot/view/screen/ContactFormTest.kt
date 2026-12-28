@@ -10,10 +10,12 @@ import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Event
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import androidx.compose.runtime.saveable.SaverScope
 import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.data.AddressEntry
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactEvent
+import auk.dialer.vroot.modal.data.EmailEntry
 import auk.dialer.vroot.modal.data.PhoneNumberEntry
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
@@ -319,6 +321,67 @@ class ContactFormTest {
         screen.tap(R.string.contact_discard_confirm)
         assertFalse(screen.sees(R.string.action_save))
         assertEquals("Alice", only().name)
+    }
+
+    @Test
+    fun turningThePhoneKeepsWhatWasTyped() {
+        addAccounts(account)
+        openEmpty()
+        screen.type(R.string.contact_edit_first_name, "Alice")
+        screen.type(R.string.contact_edit_phone_field_label, "0612345678")
+        screen.tap(R.string.label_local_memory)
+        screen.tap(screen.texts().first { account.name in it })
+        screen.rebuild()
+        assertTrue("${screen.texts()}", screen.sees("Alice") && screen.sees("0612345678") && screen.tells(account.name))
+        screen.back()
+        assertTrue("it is still to be saved", screen.sees(R.string.contact_discard_title))
+        screen.rebuild()
+        assertTrue("the question stays", screen.sees(R.string.contact_discard_title))
+        screen.tap(R.string.contact_discard_keep)
+        saveIt()
+        assertEquals(Triple("Alice", listOf("0612345678"), account.name), only().let { Triple(it.name, it.phoneNumbers, it.accountName) })
+    }
+
+    @Test
+    fun aContactBeingChangedIsKeptTooWithTheRestOfIt() {
+        val id = auk.save(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678"), notes = "Sonner deux fois"))
+        contacts.toggleFavorite(id, true)
+        openOnId(id)
+        screen.type(R.string.contact_edit_last_name, "Durand")
+        screen.rebuild()
+        assertTrue("${screen.texts()}", screen.sees("Durand"))
+        saveIt()
+        only().let {
+            assertEquals("Alice Durand", it.name)
+            assertEquals(listOf("0612345678"), it.phoneNumbers)
+            assertEquals("Sonner deux fois", it.notes)
+            assertTrue("still a favorite", it.isFavorite)
+        }
+    }
+
+    @Test
+    fun allOfTheFormIsPutAsideAndGivenBack() {
+        val form = ContactForm(
+            "Alice", "Durand", "Ali", "Garage", "Sonner\ndeux fois", "content://picture", account.name, account.type, true,
+            listOf(PhoneNumberEntry("0612345678", Phone.TYPE_CUSTOM, "Atelier"), PhoneNumberEntry("")), listOf(EmailEntry("a@example.org", Email.TYPE_WORK)),
+            listOf(AddressEntry("1 rue de l'Exemple", 2, "Été")), listOf(ContactEvent(Event.TYPE_BIRTHDAY, null, "--06-20"))
+        )
+        val written = with(ContactForm.Saver) { SaverScope { true }.save(form) }!!
+        assertEquals(form, ContactForm.Saver.restore(written))
+        assertEquals("written by another version", ContactForm(givenName = "Alice"), ContactForm.Saver.restore("""{"givenName":"Alice","unheard":1}"""))
+    }
+
+    @Test
+    fun aNameTypedBeforeTheAccountsAreListedIsAskedAboutToo() {
+        openEmpty()
+        screen.type(R.string.contact_edit_first_name, "Alice")
+        addAccounts(account)
+        auk.contacts.cloudDefaultAccount = account
+        app.contentResolver.notifyChange(ContactsContract.Contacts.CONTENT_URI, null)
+        screen.waitUntil("the account") { screen.tells(account.name) }
+        assertTrue(screen.sees("Alice"))
+        screen.back()
+        assertTrue(screen.sees(R.string.contact_discard_title))
     }
 
     @Test
