@@ -1,9 +1,14 @@
 package auk.dialer.vroot.testing
 
+import android.os.Handler
 import android.os.Looper
 import auk.dialer.vroot.appModule
+import auk.dialer.vroot.controller.callbubble.CallBubble
+import auk.dialer.vroot.controller.journal.PhoneWatch
 import auk.dialer.vroot.controller.util.CallBackgroundStore
 import auk.dialer.vroot.modal.db.AukDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import org.junit.rules.ExternalResource
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.component.KoinComponent
@@ -22,6 +27,9 @@ class AppRule : ExternalResource(), KoinComponent {
         private set
     lateinit var voicemails: FakeVoicemailProvider
         private set
+    private val telecom = lazy { FakeTelecom() }
+    /** The calls, once the test asks for them. */
+    val phone: FakeTelecom by telecom
 
     override fun before() {
         contacts = FakeContactsProvider.install()
@@ -30,6 +38,8 @@ class AppRule : ExternalResource(), KoinComponent {
         // Android gives an empty list where Robolectric gives none at all.
         ShadowContentResolver.setSyncAdapterTypes(emptyArray())
         forgetCallBackgrounds()
+        // The journal watches the phone during a call, on a thread of its own.
+        ReflectionHelpers.setField(PhoneWatch, "app", app)
         startKoin {
             androidContext(app)
             modules(appModule)
@@ -44,6 +54,12 @@ class AppRule : ExternalResource(), KoinComponent {
     }
 
     override fun after() {
+        if (telecom.isInitialized()) {
+            // It outlives its test through the calls it follows, which every test shares.
+            ReflectionHelpers.getField<CoroutineScope>(get<CallBubble>(), "scope").cancel()
+            phone.close()
+            shadowOf(ReflectionHelpers.callInstanceMethod<Handler>(PhoneWatch, "getHandler").looper).idle()
+        }
         shadowOf(Looper.getMainLooper()).idle()
         get<AukDatabase>().close()
         stopKoin()

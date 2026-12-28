@@ -4,12 +4,17 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.BlockedNumberContract
 import android.telephony.PhoneNumberUtils
+import androidx.core.content.contentValuesOf
 import androidx.core.os.bundleOf
 import org.robolectric.Robolectric
 
 /** The phone's list of blocked numbers. */
 class FakeBlockedNumberProvider : FakeTableProvider(mapOf("blocked" to listOf("original_number", "e164_number"))) {
     var canBlock = true
+
+    fun block(number: String) {
+        insert(BlockedNumberContract.BlockedNumbers.CONTENT_URI, contentValuesOf("original_number" to number))
+    }
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
         if (refused) throw SecurityException("no access")
