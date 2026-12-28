@@ -44,7 +44,9 @@ class ColorsTest {
 
     @Test
     fun whatIsWrittenCanBeReadInEveryColour() {
-        val bad = unreadable(least = 4.5f) { _, _, _, scheme ->
+        val bad = unreadable(least = 4.5f) { seed, dark, _, scheme ->
+            // Worked out before the vivid colours, as the theme does.
+            val soft = aukColorSchemeFromSeed(seed, dark).softAccentColors(dark)
             with(scheme) {
                 mapOf(
                     "text on the page" to (onBackground to background), "text on a surface" to (onSurface to surface),
@@ -52,7 +54,8 @@ class ColorsTest {
                     "text on a card" to (onSurface to surfaceContainerHighest), "a button" to (onPrimary to primary),
                     "a tile" to (onPrimaryContainer to primaryContainer), "a picked tab" to (onSecondaryContainer to secondaryContainer),
                     "a tertiary tile" to (onTertiaryContainer to tertiaryContainer), "an error" to (onError to error),
-                    "an error tile" to (onErrorContainer to errorContainer), "a picked row" to softAccentColors().run { onSelection to selection }
+                    "an error tile" to (onErrorContainer to errorContainer), "a picked row" to (soft.onSelection to soft.selection),
+                    "the label of the field typed in" to (soft.onField to soft.field), "what is typed in it" to (onSurface to soft.field)
                 )
             }
         }

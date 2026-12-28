@@ -592,18 +592,21 @@ val MaterialTheme.callColors: CallColors
 data class SoftAccentColors(
     val selection: Color,
     val onSelection: Color,
-    /** Pale primary tint: the field being typed in, a picked option. */
-    val field: Color
+    /** Pale primary tint, a deep one in the dark theme: the field being typed in, a picked option. */
+    val field: Color,
+    /** The label, icon and cursor of that field. */
+    val onField: Color
 )
 
-fun ColorScheme.softAccentColors() = SoftAccentColors(
+fun ColorScheme.softAccentColors(darkTheme: Boolean) = SoftAccentColors(
     selection = secondaryContainer,
     onSelection = onSecondaryContainer,
-    field = primaryContainer
+    field = primaryContainer,
+    onField = if (darkTheme) onPrimaryContainer else primary
 )
 
 val LocalSoftAccentColors: ProvidableCompositionLocal<SoftAccentColors> = staticCompositionLocalOf {
-    AukLightColorScheme.softAccentColors()
+    AukLightColorScheme.softAccentColors(darkTheme = false)
 }
 
 val MaterialTheme.softAccentColors: SoftAccentColors

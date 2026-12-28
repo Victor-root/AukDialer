@@ -255,7 +255,7 @@ fun AukTheme(
     val colorScheme = remember(baseScheme, vividColors) {
         if (vividColors) baseScheme.withVividContainers(darkTheme) else baseScheme
     }
-    val softAccentColors = remember(baseScheme) { baseScheme.softAccentColors() }
+    val softAccentColors = remember(baseScheme) { baseScheme.softAccentColors(darkTheme) }
 
     val shapes = remember(cardRoundness) { aukShapes(cardRoundness) }
 

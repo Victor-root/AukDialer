@@ -28,6 +28,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
@@ -789,6 +790,7 @@ private fun ContactTextField(
             interactionSource.interactions.collect { if (it is PressInteraction.Release) currentOnClick() }
         }
     }
+    val accent = MaterialTheme.softAccentColors
     TextField(
         value = value,
         onValueChange = onValueChange,
@@ -803,11 +805,14 @@ private fun ContactTextField(
         shape = RoundedCornerShape(16.dp),
         colors = TextFieldDefaults.colors(
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            focusedContainerColor = MaterialTheme.softAccentColors.field,
+            focusedContainerColor = accent.field,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,
-            focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+            cursorColor = accent.onField,
+            selectionColors = TextSelectionColors(accent.onField, accent.onField.copy(alpha = 0.4f)),
+            focusedLabelColor = accent.onField,
+            focusedLeadingIconColor = accent.onField,
             unfocusedLeadingIconColor = MaterialTheme.colorScheme.primary
         )
     )
