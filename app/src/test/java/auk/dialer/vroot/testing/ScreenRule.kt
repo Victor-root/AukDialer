@@ -474,8 +474,9 @@ class ScreenRule : TestRule {
         settle()
     }
 
-    /** Hands [intent] to the screen already open. */
+    /** Opens the app again for [intent], as Android does: the main screen is built anew unless asked otherwise, there is only one call screen. */
     fun reopen(intent: Intent) {
+        if (activity is MainActivity && intent.flags and Intent.FLAG_ACTIVITY_SINGLE_TOP == 0) return open(intent)
         opened!!.pause().newIntent(intent).resume()
         settle()
     }

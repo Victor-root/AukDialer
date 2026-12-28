@@ -15,7 +15,9 @@ import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.placedCalls
 import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setDefaultDialer
+import auk.dialer.vroot.testing.openSettings
 import auk.dialer.vroot.testing.setUpPhone
+import auk.dialer.vroot.view.screen.settings.SettingsPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -92,8 +94,10 @@ class MainActivityTest {
     fun aNumberMayBeWrittenAnyWayALinkDoes() {
         screen.open(Intent(Intent.ACTION_VIEW, Uri.parse("tel:06%2012%2034%2056%2078")))
         assertTrue("${screen.texts()}", screen.sees("06 12 34 56 78"))
-        screen.reopen(Intent(Intent.ACTION_DIAL, Uri.parse("tel:%2A%2321%23")))
-        assertTrue("${screen.texts()}", screen.sees("*#21#"))
+        for (flags in listOf(0, Intent.FLAG_ACTIVITY_SINGLE_TOP)) {
+            screen.reopen(Intent(Intent.ACTION_DIAL, Uri.parse("tel:%2A%2321%23")).addFlags(flags))
+            assertTrue("${screen.texts()}", screen.sees("*#21#"))
+        }
     }
 
     @Test
@@ -165,11 +169,22 @@ class MainActivityTest {
 
     // Its notifications
 
+    /** What the only notification shown opens. */
+    private fun tapped(): Intent = shadowOf(app.getSystemService(NotificationManager::class.java).activeNotifications.single().notification.contentIntent).savedIntent
+
     @Test
-    fun aMissedCallOpensTheRecents() {
+    fun aMissedCallOpensTheRecentsWhereverTheAppWas() {
         prefs.setInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_FAVORITES)
-        screen.open(Intent("auk.dialer.vroot.ACTION_VIEW_RECENTS"))
+        MissedCallNotifier.notify(app, "0612345678", "Alice", null, null)
+        val missed = tapped()
+        screen.open(missed)
         assertTrue(screen.isOn(R.string.nav_recents))
+        screen.tap(R.string.nav_contacts)
+        screen.reopen(missed)
+        assertTrue("from another tab", screen.isOn(R.string.nav_recents))
+        screen.openSettings(SettingsPage.Sound)
+        screen.reopen(missed)
+        assertTrue("from the settings", screen.isOn(R.string.nav_recents))
     }
 
     @Test
