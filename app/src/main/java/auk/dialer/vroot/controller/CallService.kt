@@ -874,7 +874,10 @@ class CallService : InCallService() {
             "TOGGLE_MUTE" -> toggleMute()
             "TOGGLE_SPEAKER" -> cycleAudioRoute()
         }
-        return super.onStartCommand(intent, flags, startId)
+        // Each notification action also starts the service. Finish this request and let
+        // Telecom's binding keep the service alive while a call is in progress.
+        stopSelf(startId)
+        return START_NOT_STICKY
     }
 
     private fun updateNotification(call: Call) {
