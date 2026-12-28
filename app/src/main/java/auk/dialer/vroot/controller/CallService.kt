@@ -863,7 +863,7 @@ class CallService : InCallService() {
             "ANSWER_CALL" -> {
                 val inBubble = _ringingInBubble.value != null
                 answerCall()
-                if (!inBubble) {
+                if (!inBubble && !isActivityVisible.value) {
                     val activityIntent = Intent().setComponent(callScreenComponent).apply {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                     }

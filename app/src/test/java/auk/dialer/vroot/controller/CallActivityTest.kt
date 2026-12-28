@@ -78,6 +78,16 @@ class CallActivityTest {
     }
 
     @Test
+    fun aRingingScreenLeftInTheBackgroundClosesWhenTheCallerGivesUp() {
+        val call = phone.rings("0476000001")
+        open()
+        screen.leave()
+        assertFalse(screen.activity.isFinishing)
+        phone.end(call)
+        screen.waitUntil("the background call screen closes") { screen.activity.isFinishing }
+    }
+
+    @Test
     fun anotherCallComingAsItClosesKeepsIt() {
         val first = phone.talksTo("0476000001")
         open()
