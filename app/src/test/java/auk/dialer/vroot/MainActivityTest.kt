@@ -9,12 +9,11 @@ import android.provider.ContactsContract
 import auk.dialer.vroot.controller.MissedCallNotifier
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.vvm.VvmNotifier
-import auk.dialer.vroot.modal.data.Contact
-import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.ScreenRule
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.placedCalls
+import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setDefaultDialer
 import auk.dialer.vroot.testing.setUpPhone
 import org.junit.Assert.assertEquals
@@ -47,13 +46,6 @@ class MainActivityTest {
 
     private fun tel(action: String, number: String) = Intent(action, Uri.fromParts("tel", number, null))
 
-    private fun saved(name: String, number: String): String {
-        auk.get<IContactsRepository>().run {
-            saveContact(Contact(id = "", name = name, phoneNumbers = listOf(number)))
-            return getContacts().single { it.name == name }.id
-        }
-    }
-
     // Its icon
 
     @Test
@@ -66,7 +58,7 @@ class MainActivityTest {
     @Test
     fun anotherTabMayBeTheFirst() {
         prefs.setInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_CONTACTS)
-        saved("Alice", "0612345678")
+        auk.save("Alice", "0612345678")
         screen.open()
         screen.waitUntil("the contacts") { screen.sees("Alice") }
         assertTrue(screen.isOn(R.string.nav_contacts))
@@ -136,8 +128,8 @@ class MainActivityTest {
 
     @Test
     fun aLinkToAContactOpensItsPage() {
-        saved("Bob", "0711111111")
-        val alice = saved("Alice", "0612345678")
+        auk.save("Bob", "0711111111")
+        val alice = auk.save("Alice", "0612345678")
         screen.open(Intent(Intent.ACTION_VIEW, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, alice)))
         screen.waitUntil("Alice's page") { screen.sees("06 12 34 56 78") && screen.sees(R.string.action_edit) }
         assertFalse(screen.sees("Bob"))
@@ -145,8 +137,8 @@ class MainActivityTest {
 
     @Test
     fun aLinkToOneOfItsNumbersOpensTheContactNotTheOneOfThatId() {
-        saved("Bob", "0711111111")
-        val alice = saved("Alice", "0612345678")
+        auk.save("Bob", "0711111111")
+        val alice = auk.save("Alice", "0612345678")
         val row = auk.contacts.rows("SELECT data._id FROM data JOIN raw_contacts ON raw_contact_id = raw_contacts._id WHERE data1 = '0612345678'").single().single()!!
         assertFalse("the test needs two different ids", row == alice)
         screen.open(Intent(Intent.ACTION_VIEW, Uri.withAppendedPath(ContactsContract.Data.CONTENT_URI, row)))
@@ -166,7 +158,7 @@ class MainActivityTest {
 
     @Test
     fun aContactMayBeOpenedToBeEdited() {
-        val alice = saved("Alice", "0612345678")
+        val alice = auk.save("Alice", "0612345678")
         screen.open(Intent(Intent.ACTION_EDIT, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, alice)))
         screen.waitUntil("the form") { screen.sees("Alice") && screen.sees(R.string.action_save) }
     }
