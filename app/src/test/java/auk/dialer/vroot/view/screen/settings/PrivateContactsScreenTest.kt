@@ -78,8 +78,8 @@ class PrivateContactsScreenTest {
         screen.tap("Bob Martin")
         screen.tap("Chloé Zola")
         screen.tap("Bob Martin")
-        // After the three boxes, the button at the bottom, which says nothing to a screen reader.
-        screen.tapUnnamed(3)
+        // The button at the bottom, which says nothing to a screen reader.
+        screen.tapUnnamed(-1)
         screen.waitUntil("they are private") { stored().filterValues { it.isPrivate }.keys == setOf("Alice Durand", "Chloé Zola") }
         screen.waitUntil("they are listed") { screen.sees("Alice Durand") && screen.sees("Chloé Zola") }
         assertFalse(screen.sees("Bob Martin"))

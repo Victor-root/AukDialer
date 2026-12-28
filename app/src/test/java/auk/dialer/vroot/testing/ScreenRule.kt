@@ -230,10 +230,11 @@ class ScreenRule : TestRule {
         return shown(SemanticsMatcher("a button without a word") { it.isButton() && !it.says() })
     }
 
-    /** Taps the [nth] button that says nothing. */
+    /** Taps the [nth] button that says nothing, from the last one when negative. */
     fun tapUnnamed(nth: Int = 0) {
-        waitUntil("$nth buttons without a word") { unnamed().size > nth }
-        at(unnamed()[nth]).performClick()
+        fun place() = if (nth < 0) unnamed().size + nth else nth
+        waitUntil("$nth buttons without a word") { place() in unnamed().indices }
+        at(unnamed()[place()]).performClick()
         settle()
     }
 
