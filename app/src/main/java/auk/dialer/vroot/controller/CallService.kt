@@ -29,6 +29,7 @@ import android.telecom.CallAudioState
 import android.telecom.Connection
 import android.telecom.DisconnectCause
 import android.telecom.InCallService
+import android.telecom.PhoneAccountHandle
 import android.telecom.VideoProfile
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -49,6 +50,7 @@ import auk.dialer.vroot.controller.util.callerLabel
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
@@ -60,7 +62,10 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import org.koin.android.ext.android.inject
 
@@ -89,6 +94,11 @@ class CallService : InCallService() {
     // only changes from the app's settings.
     private val callScreenComponent by lazy { launcherIconManager.callScreenComponent() }
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+
+    private data class CallerKey(val call: Call, val number: String, val account: PhoneAccountHandle?, val presentation: Int)
+    private data class CallerInfo(val contact: Contact?, val photo: Bitmap?, val sim: String?, val tag: String?)
+    private val callers = NotificationLookup<CallerKey, CallerInfo>(serviceScope)
+
     private var redialCount = 0
     // The number being redialled: its new calls are attempts of the same series, not a fresh start.
     private var redialNumber: String? = null
@@ -140,6 +150,7 @@ class CallService : InCallService() {
         // intent is opened at once, provided the notification is new, hence an id for ringing calls.
         private val systemOpensCallScreen = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
         private const val CALL_SCREEN_START_TIMEOUT_MS = 1500L
+        private const val CALLER_CHANGE_DEBOUNCE_MS = 250L
         private const val SCREEN_WAKE_CHECK_MS = 400L
         private const val SCREEN_WAKE_MS = 3000L
 
@@ -336,6 +347,15 @@ class CallService : InCallService() {
         serviceScope.launch {
             _ringingInBubble.collectLatest { if (it != null) openCallScreenOnceLocked(it) }
         }
+        // The caller can be saved, tagged or renamed during the call.
+        serviceScope.launch {
+            merge(contactsRepository.changes, numberTags.tags.filterNotNull().drop(1), preferenceManager.settingsChanged.drop(1))
+                .collectLatest {
+                    delay(CALLER_CHANGE_DEBOUNCE_MS)
+                    callers.outdate()
+                    _currentCallSession.value?.call?.let { updateNotification(it) }
+                }
+        }
         // Starting the service in the foreground with the microphone type is what lets the app keep
         // capturing once the call screen is left: without it, Android hands it silence.
         serviceScope.launch {
@@ -350,6 +370,9 @@ class CallService : InCallService() {
             super.onDetailsChanged(call, details)
             Journal.note { "${callName(call)}: details now ${callKind(this@CallService, preferenceManager, call)}" }
             updateForwarding(call)
+            if (_currentCallSession.value?.call === call && displayedCaller != null &&
+                callerKey(call) != displayedCaller
+            ) updateNotification(call)
         }
 
         override fun onConnectionEvent(call: Call, event: String?, extras: Bundle?) {
@@ -391,9 +414,11 @@ class CallService : InCallService() {
                 if (remaining.isEmpty()) {
                     removeForeground()
                     cancelNotification()
+                } else {
+                    _currentCallSession.value?.call?.let { updateNotification(it) }
                 }
             } else {
-                updateNotification(call)
+                _currentCallSession.value?.call?.let { updateNotification(it) }
             }
         }
     }
@@ -694,6 +719,8 @@ class CallService : InCallService() {
     }
 
     private fun removeForeground() {
+        callers.clear()
+        displayedCaller = null
         stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
@@ -880,9 +907,34 @@ class CallService : InCallService() {
         return START_NOT_STICKY
     }
 
+    private var displayedCaller: CallerKey? = null
+
+    private fun callerKey(call: Call): CallerKey {
+        val details = call.details
+        return CallerKey(call, details.handle?.schemeSpecificPart.orEmpty(), details.accountHandle, details.handlePresentation)
+    }
+
+    private fun loadCaller(key: CallerKey, details: Call.Details): CallerInfo {
+        val contact = key.number.takeIf { it.isNotEmpty() }?.let {
+            runCatching { contactsRepository.getContactByNumber(it) }
+                .noted { "call notification: finding the contact" }.getOrNull()
+        }
+        val photo = runCatching {
+            val privacy = PrivacyMask.of(this, preferenceManager)
+            getContactBitmap(privacy.photo(contact?.photoUri))
+        }.noted { "call notification: loading the photo" }.getOrNull()
+        val sim = runCatching {
+            SimBadges.forCall(this, preferenceManager, details)?.let { SimBadges.label(this, it) }
+        }.noted { "call notification: identifying the SIM" }.getOrNull()
+        val tag = if (contact == null && key.number.isNotEmpty()) {
+            runCatching { numberTags.find(key.number)?.label }.noted { "call notification" }.getOrNull()
+        } else null
+        return CallerInfo(contact, photo, sim, tag)
+    }
+
     private fun updateNotification(call: Call) {
         val isRinging = call.currentState == Call.STATE_RINGING
-        if (isRinging && choosingWhereToRing) return
+        if (call.currentState == Call.STATE_DISCONNECTED || (isRinging && choosingWhereToRing)) return
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         
         val channel = NotificationChannel(
@@ -897,27 +949,22 @@ class CallService : InCallService() {
         notificationManager.createNotificationChannel(channel)
         notificationManager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
 
-        val handle = call.details.handle
-        val number = handle?.schemeSpecificPart ?: ""
-
-        val contact = if (number.isNotEmpty()) {
-            try {
-                contactsRepository.getContactByNumber(number)
-            } catch (e: Exception) {
-                Journal.failed(e) { "call notification: finding the contact" }
-                null
+        // Keep the immediate display state independent of contact and photo lookups.
+        val key = callerKey(call)
+        displayedCaller = key
+        val details = call.details
+        val number = key.number
+        val info = callers.getOrLoad(key, { loadCaller(key, details) }) {
+            if (_currentCallSession.value?.call === call && callerKey(call) == key) {
+                updateNotification(call)
             }
-        } else null
-
-        val privacy = PrivacyMask.of(this, preferenceManager)
-        val contactName = when {
-            contact != null -> privacy.name(contact.name)
-            else -> callerLabel(this, call.details) ?: withNumberTag(privacy.number(number), number, privacy)
         }
-
-        val contactPhoto = getContactBitmap(privacy.photo(contact?.photoUri))
-
-        val simLabel = simLabelFor(call)
+        val privacy = PrivacyMask.of(this, preferenceManager)
+        val contact = info?.contact
+        val contactName = contact?.let { privacy.name(it.name) } ?: callerLabel(this, details)
+            ?: (privacy.number(number) + (info?.tag?.let { " · " + privacy.text(it) } ?: ""))
+        val contactPhoto = info?.photo?.takeUnless { privacy.enabled }
+        val simLabel = info?.sim
         
         val fullScreenIntent = Intent().setComponent(callScreenComponent).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)

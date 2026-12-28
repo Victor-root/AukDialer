@@ -4,8 +4,12 @@ import android.accounts.Account
 import android.net.Uri
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactSaveResult
+import kotlinx.coroutines.flow.Flow
 
 interface IContactsRepository {
+    /** Each change of the phone's contacts, whoever makes it, or of the private ones. */
+    val changes: Flow<Unit>
+
     /** Hidden private contacts included, flagged so: each list decides whether to show them. */
     fun getContacts(includePrivate: Boolean = true): List<Contact>
     fun getContactById(contactId: String): Contact?

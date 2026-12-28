@@ -1,11 +1,15 @@
 package auk.dialer.vroot.modal.db
 
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PrivateContactDao {
     @Query("SELECT * FROM private_contacts ORDER BY name ASC")
     fun getAll(): List<PrivateContactEntity>
+
+    @Query("SELECT * FROM private_contacts")
+    fun watchAll(): Flow<List<PrivateContactEntity>>
 
     @Query("SELECT * FROM private_contacts WHERE localId = :id")
     fun getById(id: Long): PrivateContactEntity?
