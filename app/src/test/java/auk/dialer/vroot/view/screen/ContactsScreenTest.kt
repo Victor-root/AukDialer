@@ -80,6 +80,22 @@ class ContactsScreenTest {
     }
 
     @Test
+    fun theSheetFollowsTheFingerAndGoesUpAPartOfTheWay() {
+        save("Bob Durand")
+        open()
+        screen.tap(R.string.content_desc_show_filters)
+        screen.tap(R.string.contact_sort_first_name)
+        val density = app.resources.displayMetrics.density
+        val rest = screen.placeOf(R.string.contact_sort_title).y
+        val grip = screen.placeOf(R.string.contact_display_last_first).run { copy(y = y + 46 * density) }
+        screen.slide(grip, grip.copy(y = grip.y * 0.9f))
+        assertEquals("let go too soon it comes back", rest, screen.placeOf(R.string.contact_sort_title).y, 1f)
+        screen.slide(grip, grip.copy(y = grip.y * 0.3f))
+        assertFalse(screen.sees(R.string.contact_sort_title))
+        assertTrue(screen.sees("Bob Durand"))
+    }
+
+    @Test
     fun aFilterKeepsThoseOfOnePlace() {
         addAccounts(Account("alice@example.org", "com.google"))
         save("Alice Martin", account = "alice@example.org")

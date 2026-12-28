@@ -57,6 +57,7 @@ import auk.dialer.vroot.view.theme.AukTheme
 import java.io.File
 import java.time.Duration
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.abs
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
@@ -328,7 +329,8 @@ class ScreenRule : TestRule {
     /** Taps the button that says nothing on the line of [label]. */
     fun tapBeside(label: String) {
         val line = find(label)
-        val beside = line.above().firstNotNullOf { around -> unnamed().singleOrNull { button -> button.above().any { it.id == around.id } } }
+        val near = line.above().firstNotNullOf { around -> unnamed().filter { button -> button.above().any { it.id == around.id } }.ifEmpty { null } }
+        val beside = near.minBy { abs(it.boundsInRoot.center.y - line.boundsInRoot.center.y) }
         at(beside).performClick()
         settle()
     }

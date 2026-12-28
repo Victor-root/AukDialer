@@ -1,8 +1,10 @@
 package auk.dialer.vroot.controller.callbubble
 
+import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.Point
 import android.graphics.Rect
+import android.os.PowerManager
 import android.os.SystemClock
 import android.telecom.Call
 import android.telecom.CallAudioState
@@ -24,6 +26,7 @@ import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setAndroidClockToNow
 import auk.dialer.vroot.testing.setUpPhone
+import auk.dialer.vroot.testing.shadowApp
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -337,6 +340,60 @@ class CallBubbleTest {
         val controls = windows.last()
         val early = MotionEvent.obtain(SystemClock.uptimeMillis() - 5000, SystemClock.uptimeMillis(), MotionEvent.ACTION_DOWN, 10f, 10f, 0)
         assertTrue("kept from its buttons", controls.dispatchTouchEvent(early))
+    }
+
+    // Android 10 lays a window out to learn that an app fills the screen, as one always does on the bench.
+    @Test
+    @Config(sdk = [29])
+    fun overAGameItRingsThereUntilThePhoneIsLocked() {
+        shadowOf(app.getSystemService(PowerManager::class.java)).turnScreenOn(true)
+        while (shadowApp.nextStartedActivity != null) Unit
+        val call = phone.rings("0476000001")
+        screen.settle()
+        assertEquals("the bubble and its controls", 2, windows.size)
+        assertTrue("${screen.texts()}", screen.sees(R.string.action_answer))
+        assertEquals("the game is not left", null, shadowApp.nextStartedActivity)
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_ON))
+        screen.settle()
+        assertEquals("woken up without a lock", call, CallService.ringingInBubble.value)
+
+        shadowOf(app.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(true)
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_ON))
+        screen.settle()
+        assertTrue("${shadowApp.peekNextStartedActivity()}", shadowApp.nextStartedActivity.component!!.className.contains("CallAlias"))
+        assertEquals("the bubble gives way", emptyList<View>(), windows)
+    }
+
+    @Test
+    @Config(sdk = [29])
+    fun itRingsThereOnlyWhenOnAndThePhoneInUse() {
+        val power = shadowOf(app.getSystemService(PowerManager::class.java))
+        val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
+        fun ringsThere(): Boolean {
+            val call = phone.rings("0476000001")
+            screen.settle()
+            return (CallService.ringingInBubble.value == call).also {
+                phone.end(call)
+                phone.remove(call)
+                screen.settle()
+            }
+        }
+        power.turnScreenOn(true)
+        assertTrue(ringsThere())
+        prefs.setBoolean(PreferenceManager.KEY_CALL_BUBBLE, false)
+        assertFalse("off", ringsThere())
+        prefs.setBoolean(PreferenceManager.KEY_CALL_BUBBLE, true)
+        power.turnScreenOn(false)
+        assertFalse("asleep", ringsThere())
+        power.turnScreenOn(true)
+        keyguard.setKeyguardLocked(true)
+        assertFalse("locked", ringsThere())
+        keyguard.setKeyguardLocked(false)
+        val talk = phone.talksTo("0476000002")
+        CallService.isActivityVisible.value = true
+        screen.settle()
+        assertFalse("the call screen is there already", ringsThere())
+        phone.end(talk)
     }
 
     @Test

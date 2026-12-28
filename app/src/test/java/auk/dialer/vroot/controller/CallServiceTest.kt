@@ -403,6 +403,18 @@ class CallServiceTest {
     }
 
     @Test
+    fun aNumberBlockedWhileItRingsIsMissedInSilenceUnlessItsCallsAreListed() {
+        for (listed in listOf(false, true)) {
+            val blocked = FakeBlockedNumberProvider.install()
+            prefs.setInt(PreferenceManager.KEY_BLOCK_LOG_VISIBILITY, if (listed) 1 else 0)
+            val call = phone.rings(alice)
+            blocked.block(alice)
+            phone.end(call, DisconnectCause.MISSED)
+            assertEquals(if (listed) 1 else 0, missed.size)
+        }
+    }
+
+    @Test
     fun missedCallsAreKeptQuietWhenTheSettingSaysSo() {
         prefs.setBoolean(PreferenceManager.KEY_MISSED_CALL_NOTIFICATIONS, false)
         phone.end(phone.rings(alice), DisconnectCause.MISSED)

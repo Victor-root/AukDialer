@@ -225,4 +225,40 @@ class NumberPageTest {
         screen.back()
         screen.waitUntil("then back leaves the page") { !screen.sees(R.string.filter_missed) }
     }
+
+    @Test
+    fun aNumberIsBlockedFromItsHistoryAndCanBeTagged() {
+        logSeveral()
+        openHistory()
+        screen.hold(missed)
+        assertTrue("${screen.texts()}", screen.sees(R.string.number_tag_add))
+        screen.tap(R.string.action_block_number)
+        screen.tap(R.string.action_block)
+        screen.waitUntil("it is blocked") { isBlocked() }
+        assertFalse("the choice is over", screen.sees(R.string.content_desc_delete_selected))
+    }
+
+    @Test
+    fun onceAllDeletedItsHistorySaysItIsEmpty() {
+        for (i in 0..3L) logCall(number, now - i * day)
+        openHistory()
+        screen.hold(received)
+        for (other in 1..3) screen.tap(received, other)
+        screen.tap(R.string.content_desc_delete_selected)
+        screen.tap(R.string.action_delete)
+        screen.waitUntil("nothing left") { screen.sees(R.string.call_log_no_history_found) }
+    }
+
+    @Test
+    fun aLongHistoryGoesBackToItsTopOnAButton() {
+        for (i in 0..39L) logCall(number, now - i * day, if (i == 0L) Calls.MISSED_TYPE else Calls.INCOMING_TYPE)
+        openHistory()
+        assertFalse(screen.sees(R.string.content_desc_scroll_to_top))
+        val row = screen.placeOf(received)
+        repeat(6) { screen.slide(row.copy(y = 1400f), row.copy(y = 400f)) }
+        assertFalse(screen.sees(missed))
+        screen.tap(R.string.content_desc_scroll_to_top)
+        assertTrue(screen.sees(missed))
+        screen.waitUntil("of no more use") { !screen.sees(R.string.content_desc_scroll_to_top) }
+    }
 }

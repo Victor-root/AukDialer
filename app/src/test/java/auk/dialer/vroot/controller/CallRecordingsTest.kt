@@ -8,6 +8,7 @@ import android.media.MediaRecorder.AudioSource
 import android.net.Uri
 import android.provider.CallLog
 import android.telecom.Call
+import android.telecom.TelecomManager
 import androidx.core.content.contentValuesOf
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.Contact
@@ -182,6 +183,31 @@ class CallRecordingsTest {
         auk.phone.end(first)
         assertFalse(CallRecorder.isRecording.value)
         assertTrue(working.listFiles()!!.single().name.startsWith("111_"))
+    }
+
+    @Test
+    fun aSecondCallAnsweredDoesNotCutTheFirstOnesRecording() {
+        autoRecord()
+        val first = auk.phone.talksTo("111")
+        auk.waitUntil("it records") { CallRecorder.isRecording.value }
+        val second = auk.phone.rings("222")
+        auk.phone.move(first, Call.STATE_HOLDING)
+        auk.phone.move(second, Call.STATE_ACTIVE)
+        auk.rest()
+        assertEquals("one file, still the first's", listOf("111"), working.listFiles()!!.map { it.name.substringBefore('_') })
+        auk.phone.end(second)
+        auk.phone.end(first)
+        assertEquals(1, working.listFiles()!!.size)
+    }
+
+    @Test
+    fun aHiddenCallerIsNamedSo() {
+        autoRecord()
+        val hidden = auk.phone.call(null, presentation = TelecomManager.PRESENTATION_RESTRICTED)
+        auk.phone.move(auk.phone.add(hidden), Call.STATE_ACTIVE)
+        auk.waitUntil("it records") { CallRecorder.isRecording.value }
+        CallRecorder.stop()
+        assertTrue("${working.list()!!.toList()}", working.listFiles()!!.single().name.startsWith("Num"))
     }
 
     @Test

@@ -211,6 +211,30 @@ class ContactFormTest {
         assertTrue("$left", left.emails.isEmpty() && left.addresses.isEmpty() && left.events.isEmpty() && left.notes.isNullOrEmpty())
     }
 
+    @Test
+    fun oneOfTwoIsTakenOffAndTheOnlyNumberIsEmptied() {
+        openOn(
+            Contact(
+                id = "", name = "Alice", phoneNumbers = listOf("0612345678"), emails = listOf("a@example.org", "b@example.org"),
+                addressEntries = listOf(AddressEntry("1 rue de l'Exemple"), AddressEntry("2 rue de l'Exemple"))
+            )
+        )
+        screen.tapBeside("a@example.org")
+        assertTrue(screen.sees("b@example.org"))
+        screen.scrollTo("1 rue de l'Exemple")
+        screen.tapBeside("1 rue de l'Exemple")
+        assertTrue(screen.sees("2 rue de l'Exemple"))
+        saveIt()
+        assertEquals(listOf("b@example.org"), only().emails)
+        assertEquals(listOf("2 rue de l'Exemple"), only().addresses)
+
+        openOnId(only().id)
+        screen.tapUnnamed(1)
+        assertFalse(screen.sees("0612345678"))
+        assertTrue("its line stays, to type another", screen.sees(R.string.contact_edit_phone_field_label))
+        assertFalse("a contact needs one", screen.isEnabled(save))
+    }
+
     private fun day(number: Int) = screen.texts().first { " $number " in it }
 
     @Test

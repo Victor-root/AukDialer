@@ -3,6 +3,7 @@ package auk.dialer.vroot.view.screen
 import android.Manifest
 import android.app.NotificationManager
 import android.content.ClipboardManager
+import android.content.Intent
 import android.provider.CallLog.Calls
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.MissedCallNotifier
@@ -100,6 +101,11 @@ class RecentsScreenTest {
             assertEquals(expected, callers())
             assertTrue(screen.isOn(label))
         }
+        // The tab of the same name is below.
+        val (chip, tab) = screen.placesOf(app.getString(R.string.nav_contacts))
+        assertTrue(chip.y < tab.y)
+        screen.touchAt(chip)
+        assertEquals("only those of contacts", listOf("Alice"), callers())
         prefs.setBoolean(PreferenceManager.KEY_RECENTS_FAVORITES_COLLAPSED, true)
         screen.tap(R.string.content_desc_hide_filters)
         assertFalse(screen.sees(R.string.filter_missed))
@@ -385,6 +391,43 @@ class RecentsScreenTest {
         assertTrue(screen.isOn(R.string.nav_recents))
         screen.hold("Numéro masqué")
         for (label in listOf(R.string.action_copy_number, R.string.contact_add_to_contacts, R.string.number_tag_add)) assertFalse(app.getString(label), screen.sees(label))
+    }
+
+    @Test
+    fun pulledDownTheyAreReadAgain() {
+        logCall("0476000001", now)
+        open("04 76 00 00 01")
+        // Changed without a word, as a call log restored by another app may be.
+        auk.calls.run { rows("UPDATE calls SET number = '0476000002' RETURNING _id") }
+        screen.settle(5)
+        assertEquals(listOf("04 76 00 00 01"), callers())
+        val row = screen.placeOf("04 76 00 00 01")
+        screen.slide(row, row.copy(y = row.y + 800))
+        screen.waitUntil("read again") { callers() == listOf("04 76 00 00 02") }
+    }
+
+    // Taken off the bar
+
+    @Test
+    fun onItsOwnItFiltersAndSelectsAllTheSame() {
+        prefs.setHiddenBottomNavTabs(setOf(PreferenceManager.TAB_RECENTS))
+        logCall("0476000001", now, Calls.MISSED_TYPE)
+        logCall("0476000002", now - 5000, Calls.INCOMING_TYPE)
+        screen.open(Intent("auk.dialer.vroot.ACTION_VIEW_RECENTS"))
+        screen.waitUntil("the calls") { callers().size == 2 }
+        assertTrue("under its own name", screen.sees(R.string.nav_recents))
+        assertFalse("without the tabs", screen.sees(R.string.nav_favorites))
+        filter(R.string.filter_missed)
+        assertEquals(listOf("04 76 00 00 01"), callers())
+        filter(R.string.filter_all)
+        screen.hold("04 76 00 00 02")
+        assertFalse("the choice takes the place of the title", screen.sees(R.string.nav_recents))
+        screen.tap(R.string.content_desc_delete_selected)
+        screen.tap(R.string.action_delete)
+        screen.waitUntil("one is left") { callers() == listOf("04 76 00 00 01") }
+        assertTrue(screen.sees(R.string.nav_recents))
+        screen.back()
+        assertTrue(screen.isOn(R.string.nav_favorites) || screen.isOn(R.string.nav_contacts))
     }
 
     // Without the right to read them
