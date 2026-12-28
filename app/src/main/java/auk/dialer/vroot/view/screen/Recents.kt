@@ -42,6 +42,7 @@ import auk.dialer.vroot.controller.MissedCallNotifier
 import androidx.lifecycle.compose.currentStateAsState
 import auk.dialer.vroot.controller.util.groupedByDay
 import auk.dialer.vroot.view.components.*
+import auk.dialer.vroot.view.components.AukTextButton
 import auk.dialer.vroot.controller.util.PreferenceManager
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -608,12 +609,11 @@ fun CallLogFullContent(
                                     }
 
                                     if (isEditingFavorites) {
-                                        TextButton(onClick = { isEditingFavorites = false }) {
+                                        AukTextButton(onClick = { isEditingFavorites = false }) {
                                             Text(
                                                 text = stringResource(R.string.action_done),
                                                 style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.primary
+                                                fontWeight = FontWeight.Bold
                                             )
                                         }
                                     }

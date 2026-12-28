@@ -2,6 +2,7 @@ package auk.dialer.vroot.view.components
 
 import auk.dialer.vroot.view.theme.LocalCollapsingHeader
 import auk.dialer.vroot.view.theme.LocalContentBehindHeader
+import auk.dialer.vroot.view.theme.LocalAccentTextColor
 import auk.dialer.vroot.view.components.mainPagePadding
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -228,7 +229,7 @@ fun ContactsLetterHeader(letter: Char) {
         Text(
             text = letter.toString(),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = LocalAccentTextColor.current,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 8.dp)
         )

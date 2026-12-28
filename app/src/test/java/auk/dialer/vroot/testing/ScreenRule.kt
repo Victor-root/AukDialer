@@ -242,7 +242,7 @@ class ScreenRule : TestRule {
     }
 
     /** The texts whose colour is too close to what is behind them, as they are drawn. Those on their way under the header are left out. */
-    fun faintTexts(least: Float = 3f): List<String> {
+    fun faintTexts(): List<String> {
         val picture = picture()
         val header = bars.top + 72 * activity.resources.displayMetrics.density
         return shown(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).mapNotNull { node ->
@@ -254,7 +254,7 @@ class ScreenRule : TestRule {
                 .toList().groupingBy { it }.eachCount()
             val behind = Color(seen.maxBy { it.value }.key)
             val best = seen.keys.maxOf { contrast(Color(it), behind) }
-            if (best < least) "\"${node.words().first()}\": %.1f".format(best) else null
+            if (best < 3f) "\"${node.words().first()}\": %.1f".format(best) else null
         }
     }
 

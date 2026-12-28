@@ -65,6 +65,7 @@ import auk.dialer.vroot.view.components.SelectionDeleteActionBar
 import auk.dialer.vroot.view.components.TopBar
 import auk.dialer.vroot.view.components.rememberHeaderSearchState
 import auk.dialer.vroot.view.components.navigationTabLabel
+import auk.dialer.vroot.view.components.AukTextButton
 import auk.dialer.vroot.controller.util.PreferenceManager
 import org.koin.compose.koinInject
 import auk.dialer.vroot.view.screen.transitions.NoTransitions
@@ -536,7 +537,7 @@ private fun VoicemailStatusState(
         }
         if (offersDiagnostics) {
             Spacer(modifier = Modifier.height(8.dp))
-            TextButton(onClick = diagnostics.copy, enabled = !diagnostics.inProgress) {
+            AukTextButton(onClick = diagnostics.copy, enabled = !diagnostics.inProgress) {
                 if (diagnostics.inProgress) {
                     AukSmallProgressIndicator()
                     Spacer(modifier = Modifier.width(8.dp))

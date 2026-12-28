@@ -63,6 +63,7 @@ import auk.dialer.vroot.view.components.ScrollToTopFabGap
 import auk.dialer.vroot.view.components.TopBar
 import auk.dialer.vroot.view.components.rememberHeaderSearchState
 import auk.dialer.vroot.view.components.navigationTabLabel
+import auk.dialer.vroot.view.components.AukTextButton
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.screen.transitions.NoTransitions
 import com.ramcosta.composedestinations.annotation.Destination
@@ -326,7 +327,7 @@ fun BatchActionBar(
             title = stringResource(R.string.contact_move_to_storage),
             icon = Icons.AutoMirrored.Filled.DriveFileMove,
             dismissButton = {
-                TextButton(onClick = { showMoveDialog = false }) {
+                AukTextButton(onClick = { showMoveDialog = false }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }

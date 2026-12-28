@@ -61,6 +61,7 @@ import auk.dialer.vroot.view.theme.AukMotion
 import auk.dialer.vroot.view.theme.AukShapeDefaults
 import auk.dialer.vroot.view.theme.rememberAukMorphShape
 import auk.dialer.vroot.view.theme.aukCornerDp
+import auk.dialer.vroot.view.theme.LocalAccentTextColor
 import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 
@@ -411,6 +412,25 @@ fun AukSectionHeader(
     }
 }
 
+/** A button that is only its text, written in the accent. */
+@Composable
+fun AukTextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: Shape = ButtonDefaults.textShape,
+    content: @Composable RowScope.() -> Unit
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shape = shape,
+        colors = ButtonDefaults.textButtonColors(contentColor = LocalAccentTextColor.current),
+        content = content
+    )
+}
+
 @Composable
 fun AukExpressiveButton(
     onClick: () -> Unit,
@@ -695,7 +715,7 @@ fun AukListItem(
                     Text(
                         text = supporting2,
                         style = AukListItemDefaults.metaStyle(),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = LocalAccentTextColor.current,
                         maxLines = supporting2MaxLines ?: Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 2.dp)
@@ -1036,7 +1056,7 @@ fun AukSliderListItem(
                 Text(
                     text = valueLabel,
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalAccentTextColor.current,
                     modifier = Modifier.padding(start = AukListItemDefaults.TrailingSpacing)
                 )
             }

@@ -67,6 +67,7 @@ import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.EmailEntry
 import auk.dialer.vroot.modal.data.PhoneNumberEntry
 import auk.dialer.vroot.view.components.*
+import auk.dialer.vroot.view.components.AukTextButton
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.CallLogFullScreenDestination
@@ -408,7 +409,7 @@ fun ContactDetailsScreen(
             title = stringResource(R.string.contact_call_background),
             icon = Icons.Default.Wallpaper,
             dismissButton = {
-                TextButton(onClick = { showBackgroundDialog = false }) {
+                AukTextButton(onClick = { showBackgroundDialog = false }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }
@@ -1011,7 +1012,7 @@ fun ContactDetailsScreen(
 
                                     if (contactLogs.size > 3) {
                                         val finalContactId = if (fullContact?.id != null) fullContact!!.id else if (contactId != "null") contactId else null
-                                        TextButton(
+                                        AukTextButton(
                                             onClick = {
                                                 navigator.navigate(CallLogFullScreenDestination(
                                                     contactId = finalContactId,
@@ -1191,7 +1192,7 @@ fun ContactDetailsScreen(
 @Composable
 private fun NumberTagHeader(tag: NumberTagEntity?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     if (tag == null) {
-        TextButton(onClick = onClick, modifier = modifier) {
+        AukTextButton(onClick = onClick, modifier = modifier) {
             Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.number_tag_add))

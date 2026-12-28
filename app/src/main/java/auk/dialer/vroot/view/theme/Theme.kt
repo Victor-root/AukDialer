@@ -256,6 +256,7 @@ fun AukTheme(
         if (vividColors) baseScheme.withVividContainers(darkTheme) else baseScheme
     }
     val softAccentColors = remember(baseScheme) { baseScheme.softAccentColors(darkTheme) }
+    val accentTextColor = remember(colorScheme, darkTheme) { colorScheme.accentTextColor(darkTheme) }
 
     val shapes = remember(cardRoundness) { aukShapes(cardRoundness) }
 
@@ -290,6 +291,7 @@ fun AukTheme(
         LocalCallColors provides callColors,
         LocalCallButtonColors provides callButtonColors,
         LocalSoftAccentColors provides softAccentColors,
+        LocalAccentTextColor provides accentTextColor,
         LocalCardRoundness provides cardRoundness,
         LocalAccentBarColor provides barColor,
         LocalOnAccentBarColor provides onBarColor,

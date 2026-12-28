@@ -41,6 +41,7 @@ import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukListItem
 import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
+import auk.dialer.vroot.view.components.AukTextButton
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ContactSelectionScreenDestination
@@ -367,7 +368,7 @@ fun BlockedNumbersScreen(
             title = stringResource(R.string.action_unblock),
             icon = Icons.Outlined.LockOpen,
             confirmButton = {
-                TextButton(
+                AukTextButton(
                     onClick = {
                         BlockedNumbersManager.unblockById(context, target.id)
                         numberToUnblock = null
@@ -378,7 +379,7 @@ fun BlockedNumbersScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { numberToUnblock = null }) {
+                AukTextButton(onClick = { numberToUnblock = null }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }

@@ -41,6 +41,7 @@ import kotlin.math.roundToInt
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
 import auk.dialer.vroot.view.theme.aukScrollContentPadding
+import auk.dialer.vroot.view.theme.LocalAccentTextColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>
@@ -304,7 +305,7 @@ private fun IntensitySlider(
             Text(
                 text = stringResource(R.string.settings_sound_vibration_intensity_value, value),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = LocalAccentTextColor.current
             )
         }
         Slider(

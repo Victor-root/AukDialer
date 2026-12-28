@@ -60,8 +60,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -77,7 +75,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.SpanStyle
-import androidx.core.graphics.ColorUtils
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -111,8 +108,10 @@ import auk.dialer.vroot.view.components.AukSelectionDialog
 import auk.dialer.vroot.view.components.ContactCompany
 import auk.dialer.vroot.view.components.NumberTagText
 import auk.dialer.vroot.view.components.rememberTagTones
+import auk.dialer.vroot.view.components.AukTextButton
 import auk.dialer.vroot.modal.db.NumberTagEntity
 import auk.dialer.vroot.view.theme.callColors
+import auk.dialer.vroot.view.theme.readableOn
 import auk.dialer.vroot.view.theme.aukAvatarShape
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -1021,22 +1020,6 @@ fun formatDuration(seconds: Long): String {
 }
 
 /**
- * [color], brought towards the text colour of [background] until it reads on it: a theme colour made
- * to fill buttons can be too dark on a dark surface, or too light on a light one.
- */
-private fun readableOn(color: Color, background: Color, minContrast: Double = 4.5): Color {
-    val bg = background.copy(alpha = 1f)
-    val towards = if (bg.luminance() < 0.5f) Color.White else Color.Black
-    var step = 0
-    var candidate = color
-    while (step < 10 && ColorUtils.calculateContrast(candidate.toArgb(), bg.toArgb()) < minContrast) {
-        step++
-        candidate = lerp(color, towards, step / 10f)
-    }
-    return candidate
-}
-
-/**
  * The answer or decline colour for a swipe hint. Those colours are made to fill buttons and read too
  * dark as text on the dark theme's call screen, so they are lightened there.
  */
@@ -1603,7 +1586,7 @@ fun CallWaitingButtons(
             Text(stringResource(R.string.call_waiting_end_and_answer), fontWeight = FontWeight.Bold)
         }
 
-        TextButton(
+        AukTextButton(
             onClick = onDecline,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {

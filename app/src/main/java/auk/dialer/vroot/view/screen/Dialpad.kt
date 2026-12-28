@@ -98,6 +98,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.SocialUtils
 import auk.dialer.vroot.controller.ShizukuBridge
 import auk.dialer.vroot.view.components.*
+import auk.dialer.vroot.view.components.AukTextButton
 import auk.dialer.vroot.view.screen.transitions.SlideUpTransitions
 import kotlin.concurrent.thread
 import com.ramcosta.composedestinations.annotation.Destination
@@ -725,7 +726,7 @@ fun DialPadScreen(
             title = stringResource(R.string.dialpad_connect_via_social),
             icon = Icons.AutoMirrored.Filled.Chat,
             dismissButton = {
-                TextButton(
+                AukTextButton(
                     onClick = { showSocialDialog = false },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp)

@@ -55,7 +55,8 @@ class ColorsTest {
                     "a tile" to (onPrimaryContainer to primaryContainer), "a picked tab" to (onSecondaryContainer to secondaryContainer),
                     "a tertiary tile" to (onTertiaryContainer to tertiaryContainer), "an error" to (onError to error),
                     "an error tile" to (onErrorContainer to errorContainer), "a picked row" to (soft.onSelection to soft.selection),
-                    "the label of the field typed in" to (soft.onField to soft.field), "what is typed in it" to (onSurface to soft.field)
+                    "the label of the field typed in" to (soft.onField to soft.field), "what is typed in it" to (onSurface to soft.field),
+                    "a text in the accent" to (accentTextColor(dark) to surfaceContainerLow), "one in a dialog" to (accentTextColor(dark) to surfaceContainerHigh)
                 )
             }
         }
