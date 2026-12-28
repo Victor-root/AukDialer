@@ -38,8 +38,10 @@ abstract class FakeTableProvider(private val columns: Map<String, List<String>>)
 
     private fun table(uri: Uri) = uri.pathSegments.first()
 
+    protected open fun idIn(uri: Uri): Long? = uri.pathSegments.getOrNull(1)?.toLong()
+
     private fun where(uri: Uri, selection: String?): String? {
-        val id = uri.pathSegments.getOrNull(1)?.let { "_id = ${it.toLong()}" }
+        val id = idIn(uri)?.let { "_id = $it" }
         return listOfNotNull(id, selection).joinToString(" AND ") { "($it)" }.ifEmpty { null }
     }
 
@@ -77,6 +79,8 @@ abstract class FakeTableProvider(private val columns: Map<String, List<String>>)
     override fun getType(uri: Uri): String? = null
 
     private fun changed(uri: Uri) = context!!.contentResolver.notifyChange(uri, null)
+
+    fun change(sql: String) = db.execSQL(sql)
 
     fun rows(sql: String): List<List<String?>> = db.rawQuery(sql, null).use { c ->
         generateSequence { if (c.moveToNext()) List(c.columnCount, c::getString) else null }.toList()
