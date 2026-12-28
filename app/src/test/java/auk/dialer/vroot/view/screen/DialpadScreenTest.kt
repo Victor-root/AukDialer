@@ -8,8 +8,6 @@ import android.telephony.TelephonyManager
 import android.view.KeyEvent
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
-import auk.dialer.vroot.modal.data.Contact
-import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.ScreenRule
 import auk.dialer.vroot.testing.addSim
@@ -17,6 +15,7 @@ import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.lineOf
 import auk.dialer.vroot.testing.placedCalls
 import auk.dialer.vroot.testing.setSubscriptions
+import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setUpPhone
 import auk.dialer.vroot.testing.shadowApp
 import auk.dialer.vroot.testing.subscription
@@ -46,11 +45,6 @@ class DialpadScreenTest {
     fun setUp() {
         auk.setUpPhone()
         prefs = auk.get()
-    }
-
-    private fun save(name: String, vararg numbers: String): String = auk.get<IContactsRepository>().run {
-        saveContact(Contact(id = "", name = name, phoneNumbers = numbers.toList()))
-        getContacts().single { it.name == name }.id
     }
 
     private fun open() {
@@ -158,8 +152,8 @@ class DialpadScreenTest {
 
     @Test
     fun aContactIsFoundByTheirNumberOrTheLettersOfTheKeys() {
-        save("Alice Durand", "0612345678")
-        save("Bob", "0476000001")
+        auk.save("Alice Durand", "0612345678")
+        auk.save("Bob", "0476000001")
         open()
         dial("4760")
         screen.waitUntil("Bob") { screen.sees("Bob") }
@@ -174,7 +168,7 @@ class DialpadScreenTest {
 
     @Test
     fun oneFoundIsCalledOnTheirButtonAndOpenedOnATap() {
-        val alice = save("Alice Durand", "0612345678")
+        val alice = auk.save("Alice Durand", "0612345678")
         open()
         dial("0612")
         val button = app.getString(R.string.content_desc_call_named, "Alice Durand")
@@ -271,7 +265,7 @@ class DialpadScreenTest {
     @Test
     fun calledFromAContactTheSimIsAskedUnlessOneIsSet() {
         twoSims()
-        val alice = save("Alice Durand", "0612345678")
+        val alice = auk.save("Alice Durand", "0612345678")
         open()
         dial("0612")
         val button = app.getString(R.string.content_desc_call_named, "Alice Durand")

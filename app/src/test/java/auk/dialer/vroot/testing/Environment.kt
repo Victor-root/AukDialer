@@ -5,6 +5,7 @@ import android.accounts.AccountManager
 import android.accounts.AuthenticatorDescription
 import android.app.Application
 import android.app.role.RoleManager
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.ContentResolver
 import android.content.SyncAdapterType
@@ -85,3 +86,6 @@ fun addAccounts(vararg accounts: Account) {
     }
     ShadowContentResolver.setSyncAdapterTypes(accounts.map { SyncAdapterType(ContactsContract.AUTHORITY, it.type, true, true) }.toTypedArray())
 }
+
+/** What was last copied, ready to be pasted. */
+val copied: String? get() = app.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString()

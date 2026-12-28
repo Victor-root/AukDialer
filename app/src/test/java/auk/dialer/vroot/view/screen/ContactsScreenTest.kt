@@ -130,7 +130,7 @@ class ContactsScreenTest {
         assertEquals(3, contacts.getContacts().size)
         screen.tap(R.string.action_delete)
         // The one of the dialog, over the one of the bar.
-        screen.tap(R.string.action_delete, 1)
+        screen.tap(R.string.action_delete)
         screen.waitUntil("they are gone") { contacts.getContacts().map { it.name } == listOf("Bob Durand") }
         screen.waitUntil("the list follows") { listed() == listOf("Bob Durand") }
         assertTrue("the selection is over", screen.sees(R.string.settings_title))

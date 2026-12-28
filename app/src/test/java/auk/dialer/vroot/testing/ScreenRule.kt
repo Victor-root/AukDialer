@@ -8,7 +8,9 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Choreographer
 import android.view.KeyEvent
+import android.view.View
 import android.view.ViewConfiguration
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.geometry.toRect
@@ -16,6 +18,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.platform.InfiniteAnimationPolicy
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.semantics.SemanticsNode
@@ -47,6 +50,7 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.shadows.ShadowChoreographer
+import org.robolectric.util.ReflectionHelpers
 
 /**
  * The app's own screens, opened, read and touched as its user does: by what is written on them, or
@@ -109,7 +113,19 @@ class ScreenRule : TestRule {
     private fun nodes(matcher: SemanticsMatcher): List<SemanticsNode> = compose.onAllNodes(matcher, useUnmergedTree = true)
         .fetchSemanticsNodes(atLeastOneRootRequired = false).filter { node -> node.above().none { it.clears() } }
 
-    private fun shown(matcher: SemanticsMatcher) = nodes(matcher).filter { it.isShown() }
+    private fun shown(matcher: SemanticsMatcher): List<SemanticsNode> {
+        val front = frontWindow()
+        return nodes(matcher).filter { it.isShown() && it.window() in front }
+    }
+
+    /** The window that takes the touches, a dialog or a menu before the page behind, with what only shows over it. */
+    private fun frontWindow(): List<View> {
+        val windows = Class.forName("android.view.WindowManagerGlobal").let { ReflectionHelpers.callStaticMethod<Any>(it, "getInstance") }
+        val views = ReflectionHelpers.getField<List<View>>(windows, "mViews")
+        val front = views.indexOfLast { it.isShown && (it.layoutParams as WindowManager.LayoutParams).flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE == 0 }
+        return views.drop(front.coerceAtLeast(0))
+    }
+    private fun SemanticsNode.window(): View? = (root as? ViewRootForTest)?.view?.rootView
 
     private fun SemanticsNode.above(): Sequence<SemanticsNode> = generateSequence(parent) { it.parent }
     private fun SemanticsNode.clears(): Boolean = clearing.invoke(config) as Boolean
@@ -223,7 +239,9 @@ class ScreenRule : TestRule {
     fun scrollTo(@StringRes label: Int) = scrollTo(app.getString(label))
 
     fun back() {
-        activity.runOnUiThread { activity.onBackPressedDispatcher.onBackPressed() }
+        val front = frontWindow().first()
+        if (front == activity.window.decorView) activity.onBackPressedDispatcher.onBackPressed()
+        else for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) front.dispatchKeyEvent(KeyEvent(action, KeyEvent.KEYCODE_BACK))
         settle()
     }
 
@@ -273,10 +291,11 @@ class ScreenRule : TestRule {
     /** The intents the app has sent to others since last asked. */
     fun sent(): List<Intent> = generateSequence { shadowApp.nextStartedActivity }.toList()
 
+    /** The screen as it is drawn. */
+    fun picture(): Bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+
     /** Draws the screen in [file], to be looked at. */
-    fun draw(file: File) = file.outputStream().use {
-        compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 90, it)
-    }
+    fun draw(file: File) = file.outputStream().use { picture().compress(Bitmap.CompressFormat.PNG, 90, it) }
 }
 
 // Compose keeps to itself what a screen hides from screen readers.

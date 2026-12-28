@@ -166,7 +166,7 @@ class ContactFormTest {
         openOn(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678")))
         screen.tap(R.string.action_delete)
         assertTrue(screen.sees(R.string.contact_delete_dialog_title))
-        screen.tap(R.string.action_delete, 1)
+        screen.tap(R.string.action_delete)
         screen.waitUntil("it is gone") { contacts.getContacts().isEmpty() }
         assertFalse(screen.sees(R.string.action_save))
     }
