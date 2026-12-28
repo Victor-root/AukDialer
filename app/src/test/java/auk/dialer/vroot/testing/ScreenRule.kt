@@ -36,10 +36,10 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.toSize
 import androidx.work.testing.WorkManagerTestInitHelper
@@ -114,7 +114,10 @@ class ScreenRule : TestRule {
             listOfNotNull(config.getOrNull(SemanticsProperties.EditableText)?.text) +
             config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
 
-    private fun says(label: String) = SemanticsMatcher("says \"$label\"") { label in it.words() }
+    // Whatever the kind of its spaces, which a language may want unbreakable.
+    private fun String.plain() = replace('\u00a0', ' ').replace('\u202f', ' ')
+    private fun SemanticsNode.reads(label: String): Boolean = words().any { it.plain() == label.plain() }
+    private fun says(label: String) = SemanticsMatcher("says \"$label\"") { it.reads(label) }
 
     // Every text apart, as a screen reader goes through them, and none a screen has put out of its reach.
     private fun nodes(matcher: SemanticsMatcher): List<SemanticsNode> = compose.onAllNodes(matcher, useUnmergedTree = true)
@@ -253,6 +256,19 @@ class ScreenRule : TestRule {
         settle()
     }
 
+    /** Puts the [nth] slider at [value]. */
+    fun slideTo(value: Float, nth: Int = 0) {
+        at(shown(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))[nth]).performSemanticsAction(SemanticsActions.SetProgress) { it(value) }
+        settle()
+    }
+
+    /** Has a screen reader do [action] on the [nth] thing that offers it. */
+    fun perform(action: String, nth: Int = 0) {
+        fun SemanticsNode.offered() = config.getOrNull(SemanticsActions.CustomActions).orEmpty().firstOrNull { it.label == action }
+        checkNotNull(shown(SemanticsMatcher("offers $action") { it.offered() != null })[nth].offered()).action()
+        settle()
+    }
+
     /** Where [label] is on the screen. */
     fun placeOf(label: String): Offset = find(label).boundsInRoot.center
     fun placeOf(@StringRes label: Int): Offset = placeOf(app.getString(label))
@@ -267,18 +283,24 @@ class ScreenRule : TestRule {
 
     /** Slides a finger from [start] to [end], and lifts it there. */
     fun slide(start: Offset, end: Offset) {
-        front().performTouchInput { swipe(start, end) }
-        settle()
+        front().performTouchInput { down(start) }
+        dragTo(start, end)
     }
 
     /** Holds what is at [start] until it comes off, then lets it go at [end]. */
     fun carry(start: Offset, end: Offset) {
-        val screen = front()
-        screen.performTouchInput { down(start) }
+        front().performTouchInput { down(start) }
         waitLongPress()
-        for (step in 1..10) screen.performTouchInput { moveTo(start + (end - start) * (step / 10f)) }
-        settle()
-        screen.performTouchInput { up() }
+        dragTo(start, end)
+    }
+
+    // The screen follows each move, as it does under a real finger.
+    private fun dragTo(start: Offset, end: Offset) {
+        for (step in 1..10) {
+            front().performTouchInput { moveTo(start + (end - start) * (step / 10f)) }
+            compose.waitForIdle()
+        }
+        front().performTouchInput { up() }
         settle()
     }
 
@@ -305,7 +327,7 @@ class ScreenRule : TestRule {
         settle()
     }
 
-    private fun SemanticsNode.says(label: String): Boolean = label in words() || children.any { it.says(label) }
+    private fun SemanticsNode.says(label: String): Boolean = reads(label) || children.any { it.says(label) }
 
     fun scrollTo(label: String) {
         find(label)
