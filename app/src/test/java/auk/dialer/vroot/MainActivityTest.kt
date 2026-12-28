@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.NotificationManager
 import android.app.role.RoleManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract
 import auk.dialer.vroot.controller.MissedCallNotifier
@@ -47,6 +48,9 @@ class MainActivityTest {
     }
 
     private fun tel(action: String, number: String) = Intent(action, Uri.fromParts("tel", number, null))
+
+    /** Asked by the app itself, through the entry other apps cannot reach. */
+    private fun Intent.byTheApp() = setClassName(app, MainActivity.OWN_REQUEST)
 
     // Its icon
 
@@ -101,25 +105,48 @@ class MainActivityTest {
     }
 
     @Test
-    fun askedToCallItCalls() {
-        screen.open(tel(Intent.ACTION_CALL, "0612345678"))
+    fun askedToCallByItselfItCalls() {
+        screen.open(tel(Intent.ACTION_CALL, "0612345678").byTheApp())
         assertEquals(listOf("tel:0612345678" to null), placedCalls)
         assertFalse(screen.sees(R.string.content_desc_backspace))
     }
 
     @Test
+    fun anotherAppCannotHaveItCall() {
+        val launchers = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_ACTIVITIES or PackageManager.MATCH_DISABLED_COMPONENTS)
+            .activities!!.filter { it.exported && (it.targetActivity ?: it.name) == MainActivity::class.java.name }.map { it.name }
+        assertTrue("$launchers", launchers.size > 20 && MainActivity.OWN_REQUEST !in launchers)
+        for (name in listOf(MainActivity::class.java.name, launchers.last())) {
+            screen.open(tel(Intent.ACTION_CALL, "0612345678").setClassName(app, name))
+            assertEquals(name, emptyList<Any>(), placedCalls)
+            assertTrue("it waits in the dialpad: ${screen.texts()}", screen.sees("0612345678"))
+        }
+    }
+
+    @Test
+    fun anotherAppCannotHaveItWriteNorTakeANotificationAway() {
+        // Seeing the call history takes them away too.
+        prefs.setInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_CONTACTS)
+        MissedCallNotifier.notify(app, "0612345678", "Alice", null, null)
+        val manager = app.getSystemService(NotificationManager::class.java)
+        screen.open(tel(MainActivity.ACTION_MESSAGE_CALLER, "0612345678").putExtra(MainActivity.EXTRA_DISMISS_NOTIFICATION, manager.activeNotifications.single().id))
+        assertEquals(emptyList<Intent>(), screen.sent().filter { it.action == Intent.ACTION_SENDTO })
+        assertEquals(1, manager.activeNotifications.size)
+    }
+
+    @Test
     fun aCodeIsNeverDialledByItself() {
         for (code in listOf("*#06#", "*#*#4636#*#*", "##002#", "*# 21 #")) {
-            screen.open(tel(Intent.ACTION_CALL, code))
+            screen.open(tel(Intent.ACTION_CALL, code).byTheApp())
             assertEquals(code, emptyList<Any>(), placedCalls)
             assertTrue("${screen.texts()}", screen.sees(R.string.content_desc_backspace))
         }
     }
 
     @Test
-    fun beforeItIsThePhoneAppNothingIsCalledForAnother() {
+    fun beforeItIsThePhoneAppNothingIsCalled() {
         setDefaultDialer(false)
-        screen.open(tel(Intent.ACTION_CALL, "0612345678"))
+        screen.open(tel(Intent.ACTION_CALL, "0612345678").byTheApp())
         assertEquals(emptyList<Any>(), placedCalls)
     }
 
@@ -232,7 +259,7 @@ class MainActivityTest {
 
     @Test
     fun openedAgainFromTheAppsUsedLatelyItDoesNotAskAgain() {
-        screen.open(tel(Intent.ACTION_CALL, "0612345678").addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY))
+        screen.open(tel(Intent.ACTION_CALL, "0612345678").byTheApp().addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY))
         assertEquals(emptyList<Any>(), placedCalls)
     }
 

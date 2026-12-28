@@ -68,8 +68,8 @@ object MissedCallNotifier {
             fun action(intentAction: String, requestOffset: Int): PendingIntent = PendingIntent.getActivity(
                 context,
                 notificationId * 31 + requestOffset,
-                Intent(context, MainActivity::class.java)
-                    .setAction(intentAction)
+                Intent(intentAction)
+                    .setClassName(context, MainActivity.OWN_REQUEST)
                     .setData(Uri.fromParts("tel", number, null))
                     .putExtra(MainActivity.EXTRA_DISMISS_NOTIFICATION, notificationId)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),

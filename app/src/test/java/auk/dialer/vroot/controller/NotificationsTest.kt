@@ -64,13 +64,13 @@ class NotificationsTest {
     fun itOpensTheCallHistoryCallsBackOrWrites() {
         missed("0612345678")
         val notification = shown.single()
-        fun opens(pending: android.app.PendingIntent): Intent = shadowOf(pending).savedIntent.also {
-            assertEquals(MainActivity::class.java.name, it.component!!.className)
+        fun opens(pending: android.app.PendingIntent, name: String): Intent = shadowOf(pending).savedIntent.also {
+            assertEquals(name, it.component!!.className)
         }
-        assertEquals("auk.dialer.vroot.ACTION_VIEW_RECENTS", opens(notification.contentIntent).action)
+        assertEquals("auk.dialer.vroot.ACTION_VIEW_RECENTS", opens(notification.contentIntent, MainActivity::class.java.name).action)
         assertEquals(listOf("Rappeler", "Message"), notification.actions.map { it.title.toString() })
         for ((action, expected) in notification.actions.zip(listOf(Intent.ACTION_CALL, MainActivity.ACTION_MESSAGE_CALLER))) {
-            val intent = opens(action.actionIntent)
+            val intent = opens(action.actionIntent, MainActivity.OWN_REQUEST)
             assertEquals(expected, intent.action)
             assertEquals("tel:0612345678", intent.dataString)
             assertEquals("it goes away with it", manager.activeNotifications.single().id, intent.getIntExtra(MainActivity.EXTRA_DISMISS_NOTIFICATION, 0))

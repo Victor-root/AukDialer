@@ -98,7 +98,8 @@ class ScreenRule : TestRule {
 
     fun <T : ComponentActivity> open(type: Class<T>, intent: Intent = Intent()) {
         close()
-        opened = Robolectric.buildActivity(type, intent.setClass(app, type)).setup()
+        if (intent.component == null) intent.setClass(app, type)
+        opened = Robolectric.buildActivity(type, intent).setup()
         if (bars != Insets.NONE) showBars()
         settle()
     }

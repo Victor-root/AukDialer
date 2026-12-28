@@ -193,14 +193,15 @@ class MainActivity : ComponentActivity() {
         // What was asked of the app, never for whom.
         Journal.note { "app: opened for ${action?.substringAfterLast('.') ?: "no action"}${data?.scheme?.let { ", with a $it address" }.orEmpty()}" }
 
+        val ownRequest = intent.component?.className == OWN_REQUEST
         // A missed call notification's button: the notification has done its job.
-        if (intent.hasExtra(EXTRA_DISMISS_NOTIFICATION)) {
+        if (ownRequest && intent.hasExtra(EXTRA_DISMISS_NOTIFICATION)) {
             NotificationManagerCompat.from(this).cancel(intent.getIntExtra(EXTRA_DISMISS_NOTIFICATION, 0))
         }
 
         when (action) {
             "auk.dialer.vroot.ACTION_VIEW_RECENTS" -> openTab(navController, PreferenceManager.TAB_RECENTS)
-            ACTION_MESSAGE_CALLER -> data?.schemeSpecificPart?.let { number ->
+            ACTION_MESSAGE_CALLER -> if (ownRequest) data?.schemeSpecificPart?.let { number ->
                 runCatching { startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number"))) }.noted { "app: writing to a caller" }
             }
             VvmNotifier.ACTION_VIEW_VOICEMAIL -> openTab(navController, PreferenceManager.TAB_VOICEMAIL)
@@ -210,7 +211,7 @@ class MainActivity : ComponentActivity() {
                     val number = android.net.Uri.decode(rawNumber) ?: rawNumber
                     val cleanNumber = number.replace(" ", "")
                     val isSecretOrImei = cleanNumber == "*#06#" || cleanNumber.startsWith("*#*#") || cleanNumber.startsWith("##") || (cleanNumber.startsWith("*#") && cleanNumber.endsWith("#"))
-                    if (action == Intent.ACTION_CALL && isAlreadyDefaultDialer(this) && !isSecretOrImei) {
+                    if (ownRequest && action == Intent.ACTION_CALL && isAlreadyDefaultDialer(this) && !isSecretOrImei) {
                         makeCall(this, number)
                     } else {
                         navController.navigate(DialPadScreenDestination(initialNumber = number, openedByOtherApp = true).route)
@@ -240,6 +241,12 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        /**
+         * The entry other apps cannot reach. Any app may open this activity: calling or writing by
+         * itself is only done for what comes in through here.
+         */
+        const val OWN_REQUEST = "auk.dialer.vroot.OwnRequest"
+
         /** Opens a text to the number in the intent's data, from a missed call notification. */
         const val ACTION_MESSAGE_CALLER = "auk.dialer.vroot.ACTION_MESSAGE_CALLER"
 

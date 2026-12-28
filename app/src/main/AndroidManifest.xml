@@ -161,6 +161,12 @@
             </intent-filter>
         </activity>
 
+        <!-- What only the app's own notifications may ask, such as calling back: closed to other apps. -->
+        <activity-alias
+            android:name=".OwnRequest"
+            android:targetActivity=".MainActivity"
+            android:exported="false" />
+
         <!-- Launcher icon colours. Exactly one alias is enabled at a time,
              switched by LauncherIconManager. -->
         <activity-alias
