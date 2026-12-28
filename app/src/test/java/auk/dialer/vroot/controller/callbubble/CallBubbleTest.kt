@@ -1,7 +1,9 @@
 package auk.dialer.vroot.controller.callbubble
 
 import android.app.KeyguardManager
+import android.content.ContextWrapper
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Point
 import android.graphics.Rect
 import android.os.PowerManager
@@ -37,10 +39,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSettings
 import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-rFR-w411dp-h891dp-xhdpi")
@@ -64,7 +68,8 @@ class CallBubbleTest {
 
     /** What the app shows over the others, the bubble first. */
     private val windows: List<View> get() = screen.windows().filter { place(it).type == LayoutParams.TYPE_APPLICATION_OVERLAY }
-    private fun place(window: View) = window.layoutParams as LayoutParams
+    // What the phone was told of it last, which is where it shows.
+    private fun place(window: View): LayoutParams = ReflectionHelpers.getField(window.parent, "mWindowAttributes")
     private val bubble get() = windows.first()
     private val isLeft get() = place(bubble).x < whole.centerX() / 2
 
@@ -223,6 +228,40 @@ class CallBubbleTest {
         assertTrue(screen.sees(R.string.action_end_call))
     }
 
+    /** The phone turned, or turned back. */
+    private fun turn(shape: String) {
+        RuntimeEnvironment.setQualifiers("+$shape")
+        val context = generateSequence(bubble.context) { (it as? ContextWrapper)?.baseContext }.first { it.javaClass.simpleName == "WindowContext" }
+        ReflectionHelpers.callInstanceMethod<Unit>(context, "dispatchConfigurationChanged", ClassParameter.from(Configuration::class.java, app.resources.configuration))
+        screen.settle()
+    }
+
+    @Test
+    fun onAPhoneThatIsTurnedItKeepsItsSideAndItsShareOfTheWay() {
+        talk()
+        drag(Offset(0f, 500f))
+        fun share() = place(bubble).run { y.toFloat() / (whole.height() - height) }
+        val before = share()
+        tapBubble()
+        assertEquals(2, windows.size)
+        turn("w891dp-h411dp-land")
+        assertEquals("its controls were for the other shape", 1, windows.size)
+        assertEquals(whole.width(), place(bubble).x + place(bubble).width)
+        assertEquals(before, share(), 0.02f)
+        turn("w411dp-h891dp-port")
+        assertEquals(whole.width(), place(bubble).x + place(bubble).width)
+        assertEquals(before, share(), 0.02f)
+    }
+
+    @Test
+    fun itTellsWhatTheCallIsDoing() {
+        val call = talk()
+        assertTrue("${screen.states()}", screen.states().single().matches(Regex("0?0:0\\d")))
+        phone.move(call, Call.STATE_HOLDING)
+        screen.settle()
+        assertEquals(listOf(app.getString(R.string.call_status_on_hold)), screen.states())
+    }
+
     // Its controls
 
     @Test
@@ -314,6 +353,14 @@ class CallBubbleTest {
         Finger { windows.last() }.outside(Offset(100f, 1500f))
         screen.settle()
         assertEquals("a game is touched all the time", 2, windows.size)
+    }
+
+    @Test
+    fun onAPhoneThatIsTurnedItsControlsComeAgain() {
+        ringInTheBubble()
+        turn("w891dp-h411dp-land")
+        assertEquals(2, windows.size)
+        assertTrue(screen.sees(R.string.action_answer))
     }
 
     @Test

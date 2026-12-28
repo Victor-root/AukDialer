@@ -208,6 +208,9 @@ class ScreenRule : TestRule {
     fun texts(): List<String> = shown(SemanticsMatcher("says something") { it.words().any(String::isNotBlank) })
         .flatMap { it.words() }.filter(String::isNotBlank)
 
+    /** The states told to someone who does not see the screen, beside what [texts] says. */
+    fun states(): List<String> = shown(SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription)).map { it.config[SemanticsProperties.StateDescription] }
+
     /** What of it is written, as a picture of the screen shows it. */
     fun written(): List<String> = shown(SemanticsMatcher("has something written") { true })
         .flatMap { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty() + listOfNotNull(node.config.getOrNull(SemanticsProperties.EditableText)) }.map { it.text }
