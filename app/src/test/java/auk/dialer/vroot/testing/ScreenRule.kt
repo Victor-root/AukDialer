@@ -206,13 +206,19 @@ class ScreenRule : TestRule {
 
     fun tap(@StringRes label: Int, nth: Int = 0) = tap(app.getString(label), nth)
 
+    // Compose counts it on the machine's clock, and in two parts.
+    private fun waitLongPress() {
+        settle()
+        for (part in listOf(ViewConfiguration.getLongPressTimeout() + 50L, 50L)) {
+            Thread.sleep(part)
+            settle()
+        }
+    }
+
     fun hold(label: String) {
         val held = at(find(label))
         held.performTouchInput { down(center) }
-        settle()
-        // Compose counts it on the machine's clock.
-        Thread.sleep(ViewConfiguration.getLongPressTimeout() + 50L)
-        settle()
+        waitLongPress()
         held.performTouchInput { up() }
         settle()
     }
@@ -266,9 +272,7 @@ class ScreenRule : TestRule {
     fun carry(start: Offset, end: Offset) {
         val screen = compose.onRoot()
         screen.performTouchInput { down(start) }
-        settle()
-        Thread.sleep(ViewConfiguration.getLongPressTimeout() + 50L)
-        settle()
+        waitLongPress()
         for (step in 1..10) screen.performTouchInput { moveTo(start + (end - start) * (step / 10f)) }
         settle()
         screen.performTouchInput { up() }

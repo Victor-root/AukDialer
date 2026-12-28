@@ -1,9 +1,11 @@
 package auk.dialer.vroot.view.screen
 
 import android.Manifest
+import android.app.NotificationManager
 import android.content.ClipboardManager
 import android.provider.CallLog.Calls
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.MissedCallNotifier
 import auk.dialer.vroot.controller.util.BlockedNumbersManager
 import auk.dialer.vroot.controller.util.NumberTagStore
 import auk.dialer.vroot.controller.util.PreferenceManager
@@ -27,6 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -290,12 +293,111 @@ class RecentsScreenTest {
         screen.waitUntil("she is one") { repository.getContacts().filter { it.isFavorite }.map { it.name }.toSet() == setOf("Alice", "Bob") }
     }
 
+    private fun favorites() = auk.get<IContactsRepository>().getContacts().filter { it.isFavorite }.map { it.name }.toSet()
+    /** The first names under the circles, from the left. */
+    private fun circles() = listOf("Alice", "Bob", "Chloé").filter(screen::sees).sortedBy { screen.placeOf(it).x }
+
+    @Test
+    fun heldTheyCanBeTakenOffAndNoLongerCall() {
+        listOf("Alice", "Bob", "Chloé").forEachIndexed { index, name -> save(name, "047600000$index", favorite = true) }
+        prefs.setFavoritesOrder(auk.get<IContactsRepository>().getContacts().sortedByDescending { it.name }.map { it.id })
+        open("Chloé")
+        assertEquals("in the order they were put in", listOf("Chloé", "Bob", "Alice"), circles())
+        screen.hold("A")
+        assertFalse("no more added meanwhile", screen.sees(R.string.favorites_add_button))
+        screen.tap("B")
+        assertEquals(emptyList<Any>(), placedCalls)
+        screen.tap(R.string.content_desc_remove_favorite, 1)
+        screen.waitUntil("one is no longer") { favorites() == setOf("Alice", "Chloé") }
+        screen.waitUntil("the row follows") { circles() == listOf("Chloé", "Alice") }
+        screen.tap(R.string.action_done)
+        assertTrue(screen.sees(R.string.favorites_add_button))
+        assertFalse(screen.sees(R.string.content_desc_remove_favorite))
+        screen.tap("A")
+        assertEquals("tel:0476000000", placedCalls.single().first)
+    }
+
+    @Test
+    fun theLastOneTakenOffTheNextIsNotBeingEdited() {
+        val bob = save("Bob", "0476000002", favorite = true)
+        logCall("0476000001", now)
+        open("Bob")
+        screen.hold("B")
+        screen.tap(R.string.content_desc_remove_favorite)
+        screen.waitUntil("none left") { favorites().isEmpty() && !screen.sees(R.string.favorites_collapse) }
+        auk.get<IContactsRepository>().toggleFavorite(bob.id, true)
+        screen.waitUntil("he is back") { screen.sees("Bob") }
+        assertFalse(screen.sees(R.string.content_desc_remove_favorite))
+    }
+
+    // What came in the meantime
+
+    @Test
+    fun seenTheMissedCallsAreNoLongerNotified() {
+        save("Bob", "0476000002")
+        fun miss() = MissedCallNotifier.notify(app, "0612345678", "Alice", null, null)
+        fun notified() = shadowOf(app.getSystemService(NotificationManager::class.java)).size()
+        prefs.setInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_CONTACTS)
+        screen.open()
+        miss()
+        screen.settle()
+        assertEquals("the contacts are in front", 1, notified())
+        screen.tap(R.string.nav_recents)
+        assertEquals(0, notified())
+        screen.leave()
+        miss()
+        screen.settle()
+        assertEquals("the app is not in front", 1, notified())
+        screen.comeBack()
+        assertEquals(0, notified())
+    }
+
+    @Test
+    fun aCallComesInTheListByItself() {
+        logCall("0476000001", now - 1000)
+        open("04 76 00 00 01")
+        logCall("0476000002", now)
+        screen.waitUntil("the second") { callers() == listOf("04 76 00 00 02", "04 76 00 00 01") }
+    }
+
+    // A long history
+
+    @Test
+    fun anotherFilterIsReadFromItsTopAndAButtonGoesBackThere() {
+        for (i in 0..29) logCall("0476%06d".format(i), now - i * 60_000, if (i % 2 == 0) Calls.INCOMING_TYPE else Calls.OUTGOING_TYPE)
+        open("04 76 00 00 00")
+        fun first() = screen.texts().first { it.startsWith("04 76") }
+        assertFalse(screen.sees(R.string.content_desc_scroll_to_top))
+        screen.scrollTo("04 76 00 00 29")
+        assertFalse(screen.sees("04 76 00 00 00"))
+        filter(R.string.filter_outgoing)
+        assertEquals("04 76 00 00 01", first())
+        screen.scrollTo("04 76 00 00 29")
+        screen.tap(R.string.content_desc_scroll_to_top)
+        assertEquals("04 76 00 00 01", first())
+    }
+
+    @Test
+    fun aHiddenNumberHasNoPageNorButtonToCallIt() {
+        logCall("", now, presentation = Calls.PRESENTATION_RESTRICTED)
+        open("Numéro masqué")
+        screen.tap("Numéro masqué")
+        assertTrue(screen.isOn(R.string.nav_recents))
+        screen.hold("Numéro masqué")
+        for (label in listOf(R.string.action_copy_number, R.string.contact_add_to_contacts, R.string.number_tag_add)) assertFalse(app.getString(label), screen.sees(label))
+    }
+
     // Without the right to read them
 
     @Test
-    fun withoutAccessTheScreenAsksForIt() {
+    fun withoutAccessTheScreenAsksForItAndListsThemOnceGiven() {
+        logCall("0476000001", now)
         shadowApp.denyPermissions(Manifest.permission.READ_CALL_LOG)
         screen.open()
         assertTrue("${screen.texts()}", screen.sees(R.string.recents_permission_title))
+        screen.tap(R.string.action_grant_permission)
+        shadowApp.grantPermissions(Manifest.permission.READ_CALL_LOG)
+        screen.answerPermissions(granted = true)
+        screen.waitUntil("the call") { callers() == listOf("04 76 00 00 01") }
     }
 }
