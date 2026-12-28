@@ -14,6 +14,7 @@ import auk.dialer.vroot.testing.setAndroidClockToNow
 import auk.dialer.vroot.testing.setUpPhone
 import auk.dialer.vroot.view.screen.settings.SettingsPage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -63,6 +64,17 @@ class BehindTheBarsTest(private val look: String, private val onEdge: Boolean, p
             screen.tap(tab)
             check(screen.texts().first())
         }
+        nothingUnder()
+    }
+
+    @Test
+    fun theSideMenu() {
+        auk.get<PreferenceManager>().setBoolean(PreferenceManager.KEY_SIDE_MENU, true)
+        screen.open()
+        check("without the lower bar")
+        screen.tap(R.string.content_desc_open_menu)
+        assertTrue(screen.sees(R.string.drawer_subtitle))
+        check("menu")
         nothingUnder()
     }
 

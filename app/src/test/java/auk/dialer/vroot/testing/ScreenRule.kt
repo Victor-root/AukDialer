@@ -255,6 +255,8 @@ class ScreenRule : TestRule {
     fun underBars(onTheWayDown: Boolean = false): List<String> {
         val atTheEnd = listToGoDown() == null
         return shown(SemanticsMatcher("says something") { node -> node.children.isEmpty() && node.words().any(String::isNotBlank) }).filter { node ->
+            // What shades the whole screen is under both, as it should.
+            if (node.boundsInRoot.height >= node.window()!!.height) return@filter false
             val isUnderLower = node.boundsInRoot.bottom > node.window()!!.height - bars.bottom + 1
             if (node.scrolls()) atTheEnd && isUnderLower else isUnderLower || !onTheWayDown && node.boundsInRoot.top < bars.top - 1
         }.flatMap { it.words() }

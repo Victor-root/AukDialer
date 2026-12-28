@@ -379,6 +379,21 @@ class MainScreenTest {
         assertFalse(screen.sees(R.string.notif_active_call))
     }
 
+    @Test
+    fun itSaysHowLongTheCallHasLasted() {
+        val call = auk.phone.rings("0476000001")
+        screen.open()
+        fun lasted() = screen.texts().firstOrNull { Regex("\\d\\d:\\d\\d").matches(it) }?.split(':')?.let { (minutes, seconds) -> minutes.toInt() * 60 + seconds.toInt() }
+        assertEquals("nothing before it is answered", null, lasted())
+        auk.phone.move(call, Call.STATE_ACTIVE)
+        screen.settle()
+        val first = lasted()!!
+        // It is told by the real time, unlike the rest of the bench.
+        Thread.sleep(1100)
+        screen.settle()
+        assertTrue("$first then ${lasted()}", lasted()!! > first)
+    }
+
     // With glass
 
     @Test
