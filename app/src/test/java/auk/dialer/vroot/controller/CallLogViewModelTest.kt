@@ -116,7 +116,7 @@ class CallLogViewModelTest {
             model.fetchLogs()
             auk.waitUntil("the call") { kept().size == 1 && auk.calls.rows("SELECT * FROM calls").isEmpty() }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
-            Thread.sleep(50)
+            auk.rest()
             delete()
             auk.waitUntil("its end") { kept().isEmpty() }
         }
@@ -137,9 +137,7 @@ class CallLogViewModelTest {
         val before = model.callIndex.value
         model.setHiddenNumbers(setOf("1"))
         model.setHiddenNumbers(setOf("1"))
-        shadowOf(Looper.getMainLooper()).idle()
-        Thread.sleep(50)
-        shadowOf(Looper.getMainLooper()).idle()
+        auk.rest()
         assertTrue(before === model.callIndex.value)
         assertFalse(model.isLoading.value)
         model.setHiddenNumbers(emptySet())

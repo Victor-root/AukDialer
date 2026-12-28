@@ -175,8 +175,7 @@ class ContactsViewModelTest {
     fun comingBackToTheTabDoesNotReadTheContactsAgain() {
         val before = model.allContacts.value
         model.loadContacts()
-        Thread.sleep(50)
-        shadowOf(android.os.Looper.getMainLooper()).idle()
+        auk.rest()
         assertTrue(before === model.allContacts.value)
     }
 

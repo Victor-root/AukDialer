@@ -2,6 +2,7 @@ package auk.dialer.vroot.controller
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.media.MediaMetadataRetriever
 import android.media.MediaRecorder.AudioSource
 import android.net.Uri
@@ -119,7 +120,8 @@ class CallRecordingsTest {
         CallRecorder.start(app, "Bob")
         CallRecorder.stop()
         assertFalse(CallRecorder.usesMicrophone())
-        Thread.sleep(1200)
+        val heard = System.currentTimeMillis() + 1000
+        auk.waitUntil("the time a source has to be heard is over") { System.currentTimeMillis() > heard }
         assertFalse(CallRecorder.isRecording.value)
         assertEquals("nothing left behind", 0, working.listFiles()!!.size)
         assertTrue("one attempt at most", FakeRecorder.tried.size <= 1)
@@ -158,8 +160,12 @@ class CallRecordingsTest {
         auk.get<IContactsRepository>().saveContact(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678")))
         val call = auk.phone.rings("0612345678")
         assertFalse(CallRecorder.usesMicrophone())
+        fun keepsTheMicrophone() = auk.phone.service.foregroundServiceType and ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE != 0
+        assertFalse(keepsTheMicrophone())
         auk.phone.move(call, Call.STATE_ACTIVE)
         auk.waitUntil("it records") { CallRecorder.isRecording.value }
+        auk.phone.idle()
+        assertTrue("or Android would mute it once the app is left", keepsTheMicrophone())
         auk.phone.end(call)
         assertFalse(CallRecorder.isRecording.value)
         assertTrue(working.listFiles()!!.single().name.startsWith("Alice_"))
@@ -184,7 +190,7 @@ class CallRecordingsTest {
             prefs.setBoolean(PreferenceManager.KEY_CALL_RECORDING, on)
             prefs.setBoolean(PreferenceManager.KEY_CALL_RECORDING_AUTO, auto)
             val call = auk.phone.talksTo("111")
-            Thread.sleep(100)
+            auk.rest()
             assertFalse(CallRecorder.usesMicrophone())
             auk.phone.end(call)
         }

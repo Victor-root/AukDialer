@@ -278,9 +278,12 @@ class ContactPageTest {
     fun theCodeShownIsReadBackByAnotherPhone() {
         openOn(Contact(id = "", name = "Alice Durand", phoneNumbers = listOf("0612345678"), emails = listOf("a@example.org")))
         screen.tap(R.string.contact_qr_code)
-        val picture = screen.picture()
-        val pixels = IntArray(picture.width * picture.height).also { picture.getPixels(it, 0, picture.width, 0, 0, picture.width, picture.height) }
-        val read = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(picture.width, picture.height, pixels)))).text
+        var read = ""
+        screen.waitUntil("a code that reads") {
+            val picture = screen.picture()
+            val pixels = IntArray(picture.width * picture.height).also { picture.getPixels(it, 0, picture.width, 0, 0, picture.width, picture.height) }
+            runCatching { QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(picture.width, picture.height, pixels)))).text }.onSuccess { read = it }.isSuccess
+        }
         assertTrue(read, "FN:Alice Durand" in read && "0612345678" in read && "a@example.org" in read)
         screen.tap(R.string.action_close)
         assertTrue(screen.sees(R.string.contact_share))
