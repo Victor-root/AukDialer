@@ -162,6 +162,7 @@
     <!-- Contacts list -->
     <string name="contact_filter_private">Privé</string>
     <string name="contact_move_failed">Contact non déplacé : il est toujours dans les contacts privés</string>
+    <string name="no_app_for_it">Aucune application de ce téléphone ne peut ouvrir cet élément</string>
     <string name="contact_move_to_storage">Déplacer vers un stockage</string>
     <string name="contact_move_private_storage_title">Stockage privé</string>
     <string name="contact_move_private_storage_supporting">Stockage réservé à l’application</string>

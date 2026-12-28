@@ -39,8 +39,7 @@ fun rememberEmailLauncher(): EmailLauncher {
     var pendingContact by remember { mutableStateOf<Contact?>(null) }
 
     val performFinalEmail = { email: String ->
-        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))
-        context.startActivity(intent)
+        openInAnotherApp(context, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email")))
     }
 
     val emailLauncher = remember {

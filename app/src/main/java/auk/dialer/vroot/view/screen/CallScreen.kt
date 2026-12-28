@@ -89,6 +89,7 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.callerLabel
+import auk.dialer.vroot.controller.util.openInAnotherApp
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.view.components.FittedText
 import androidx.compose.ui.graphics.Shape
@@ -999,14 +1000,8 @@ fun HeroAvatar(photoUri: String?, isLandscape: Boolean = false) {
 
 /** What the call is doing, or its running time once connected. */
 /** Opens a message to [number], in a task of its own: the call screen removes its own task when the call ends. */
-fun writeMessage(context: Context, number: String) {
-    // Nothing may be able to send a text (no SMS app), and the call must not go down for it.
-    runCatching {
-        context.startActivity(
-            Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-    }.noted { "call screen" }
-}
+fun writeMessage(context: Context, number: String) =
+    openInAnotherApp(context, Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
 @Composable
 fun callStatusText(callState: Int, seconds: Long): String = when (callState) {

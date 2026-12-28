@@ -919,8 +919,7 @@ fun ContactDetailsScreen(
                                             .ifBlank { stringResource(R.string.label_address) },
                                         leadingIcon = ContactTypeLabels.addressTypeIcon(addressEntry.type),
                                         onClick = {
-                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(address)}"))
-                                            context.startActivity(intent)
+                                            openInAnotherApp(context, Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(address)}")))
                                         }
                                     )
                                     if (index < addressEntries.size - 1) {

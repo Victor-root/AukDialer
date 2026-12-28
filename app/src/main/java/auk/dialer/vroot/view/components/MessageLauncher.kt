@@ -39,8 +39,7 @@ fun rememberMessageLauncher(): MessageLauncher {
     var pendingContact by remember { mutableStateOf<Contact?>(null) }
 
     val performFinalMessage = { number: String ->
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("sms:$number"))
-        context.startActivity(intent)
+        openInAnotherApp(context, Intent(Intent.ACTION_VIEW, Uri.parse("sms:$number")))
     }
 
     val initiateMessage = { number: String, contact: Contact? ->

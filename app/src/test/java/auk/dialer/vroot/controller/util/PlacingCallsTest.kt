@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
+import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
@@ -28,6 +29,7 @@ import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-rFR")
@@ -212,9 +214,10 @@ class PlacingCallsTest {
     }
 
     @Test
-    fun aLinkNothingOpensDoesNotCrash() {
+    fun aLinkNothingOpensIsSaidTo() {
         shadowApp.checkActivities(true)
         openLink(app, "https://example.org")
+        assertEquals(app.getString(R.string.no_app_for_it), ShadowToast.getTextOfLatestToast())
     }
 
     @Test

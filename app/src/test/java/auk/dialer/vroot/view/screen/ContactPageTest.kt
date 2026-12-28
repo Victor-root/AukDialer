@@ -33,6 +33,7 @@ import auk.dialer.vroot.testing.placedCalls
 import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setAndroidClockToNow
 import auk.dialer.vroot.testing.setUpPhone
+import auk.dialer.vroot.testing.shadowApp
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
@@ -49,6 +50,7 @@ import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 import java.time.LocalDate
 
 /** The page of a contact: what it tells of them and all that can be done from it. */
@@ -263,6 +265,18 @@ class ContactPageTest {
         screen.tap(R.string.contact_details_video)
         screen.tap(R.string.video_call_system)
         assertEquals("tel:0612345678", chosen(sentIntent()).dataString)
+    }
+
+    @Test
+    fun whatNoAppOnThePhoneOpensIsSaidTo() {
+        openOn(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678"), emails = listOf("a@example.org"), addressEntries = listOf(AddressEntry("1 rue de l'Exemple"))))
+        shadowApp.checkActivities(true)
+        for (place in listOf(app.getString(R.string.action_message), "a@example.org", "1 rue de l'Exemple", app.getString(R.string.brand_whatsapp))) {
+            ShadowToast.reset()
+            screen.tap(place)
+            assertEquals(place, app.getString(R.string.no_app_for_it), ShadowToast.getTextOfLatestToast())
+        }
+        assertTrue("its page stays open", screen.sees("Alice"))
     }
 
     @Test
