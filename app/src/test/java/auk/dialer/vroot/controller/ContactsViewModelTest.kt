@@ -11,6 +11,7 @@ import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactSaveResult
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
+import auk.dialer.vroot.testing.SlowReading
 import auk.dialer.vroot.testing.app
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -391,6 +392,25 @@ class ContactsViewModelTest {
         val id = idOf("bob")
         model.setCustomRingtone(id, "content://tone")
         auk.waitUntil("the ringtone") { repository.getContactById(id)!!.customRingtone == "content://tone" }
+    }
+
+    @Test
+    fun aSlowReadingDoesNotTakeAwayAContactALaterOneFound() {
+        val slow = SlowReading()
+        val watched = auk.keep(ContactsViewModel(object : IContactsRepository by repository {
+            override fun getContacts(includePrivate: Boolean) = slow.of { repository.getContacts(includePrivate) }
+        }, prefs, app.contentResolver))
+        watched.fetchContacts()
+        slow.waitUntilRead()
+        add("Arrivée Depuis", "0600000008")
+        add("Privée Depuis", "0600000009", private = true)
+        fun all() = (watched.allContacts.value + watched.privateContacts.value).map { it.name }
+        watched.fetchContacts()
+        auk.waitUntil("the later reading") { "Privée Depuis" in all() }
+        slow.release()
+        assertTrue("${all()}", "Arrivée Depuis" in all() && "Privée Depuis" in all())
+        watched.deleteContact(idOf("Arrivée Depuis"))
+        auk.waitUntil("the next one") { "Arrivée Depuis" !in all() }
     }
 
     @Test

@@ -11,8 +11,10 @@ import androidx.lifecycle.ViewModelStore
 import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.data.Voicemail
 import auk.dialer.vroot.modal.data.VoicemailStatus
+import auk.dialer.vroot.modal.`interface`.IVoicemailRepository
 import auk.dialer.vroot.testing.FakeVoicemailProvider
 import auk.dialer.vroot.testing.FakeVoicemails
+import auk.dialer.vroot.testing.SlowReading
 import auk.dialer.vroot.testing.app
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -113,6 +115,23 @@ class VoicemailViewModelTest {
         waitUntil("it is deleted") { mailbox.messages.size == 1 }
         pass()
         assertNull(model.message.value)
+    }
+
+    @Test
+    fun aSlowReadingDoesNotBringBackAMessageDeletedSince() {
+        val slow = SlowReading()
+        mailbox.messages = listOf(voicemail(1), voicemail(2))
+        model = VoicemailViewModel(object : IVoicemailRepository by mailbox {
+            override fun getVoicemails() = slow.of { mailbox.getVoicemails() }
+        }, app.contentResolver, app).also { owner.put("slow", it) }
+        model.fetchVoicemails()
+        pass()
+        slow.waitUntilRead()
+        model.delete(setOf(1))
+        waitUntil("the later reading") { !model.isLoading.value }
+        slow.release()
+        pass()
+        assertEquals(listOf(2L), model.voicemails.value.map { it.id })
     }
 
     @Test

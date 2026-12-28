@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.NewestReading
 import auk.dialer.vroot.controller.util.PerfLog
 import auk.dialer.vroot.controller.util.SpeechPlayer
 import auk.dialer.vroot.modal.`interface`.IVoicemailRepository
@@ -192,19 +193,24 @@ class VoicemailViewModel(
         viewModelScope.launch { load() }
     }
 
+    private val readings = NewestReading()
+
     /**
      * Reads the rows and the status together, and only returns once both are
      * published. Callers that report a failure afterwards depend on that: acting
      * on a status that has not caught up yet describes the previous state.
      */
     private suspend fun load() {
+        val reading = readings.start()
         val (status, rows) = withContext(Dispatchers.IO) {
             PerfLog.timed({ (state, messages) -> "voicemail: ${messages.size} messages read, $state" }) { voicemailRepo.getStatus() to voicemailRepo.getVoicemails() }
         }
-        _status.value = status
-        // A list read while messages are being deleted would bring them back for a moment.
-        _voicemails.value = rows.filterNot { it.id in deleting }
-        _isLoading.value = false
+        readings.show(reading) {
+            _status.value = status
+            // A list read while messages are being deleted would bring them back for a moment.
+            _voicemails.value = rows.filterNot { it.id in deleting }
+            _isLoading.value = false
+        }
     }
 
     /** Registers the carrier SMS filter. Safe to call on every screen entry. */

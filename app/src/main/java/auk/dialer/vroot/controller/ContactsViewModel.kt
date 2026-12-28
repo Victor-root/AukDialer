@@ -14,6 +14,7 @@ import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import auk.dialer.vroot.controller.util.ContactStorage
+import auk.dialer.vroot.controller.util.NewestReading
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.SearchableContact
 import auk.dialer.vroot.modal.data.Contact
@@ -219,15 +220,20 @@ class ContactsViewModel(
         contentResolver.unregisterContentObserver(contactsObserver)
     }
 
+    private val readings = NewestReading()
+
     fun fetchContacts() {
         viewModelScope.launch(Dispatchers.IO) {
+            val reading = readings.start()
             if (_allContacts.value.isEmpty()) {
                 _isLoading.value = true
             }
             val result = PerfLog.timed({ all -> "contacts: ${all.size} read, ${all.count { it.isPrivate }} private, ${all.count { it.isHidden }} hidden," }) { contactsRepo.getContacts() }
-            _privateContacts.value = result.filter { it.isPrivate }
-            _allContacts.value = result.filterNot { it.isHidden }
-            _isLoading.value = false
+            readings.show(reading) {
+                _privateContacts.value = result.filter { it.isPrivate }
+                _allContacts.value = result.filterNot { it.isHidden }
+                _isLoading.value = false
+            }
         }
     }
 

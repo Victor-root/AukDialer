@@ -12,6 +12,7 @@ import auk.dialer.vroot.modal.`interface`.ICallLogRepository
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.modal.repository.CallLogRepository
 import auk.dialer.vroot.testing.AppRule
+import auk.dialer.vroot.testing.SlowReading
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.logCall
 import kotlinx.coroutines.CoroutineScope
@@ -29,9 +30,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(RobolectricTestRunner::class)
 class CallLogViewModelTest {
@@ -75,29 +73,20 @@ class CallLogViewModelTest {
     fun aSlowReadingDoesNotBringBackWhatALaterOneFoundGone() {
         logCall("0612345678", 100)
         val real = auk.get<ICallLogRepository>()
-        val before = real.getCalls()
-        val started = CountDownLatch(1)
-        val released = CountDownLatch(1)
-        val ended = CountDownLatch(1)
-        val readings = AtomicInteger()
-        val slow = object : ICallLogRepository by real {
-            override fun getCalls(): List<CallLogEntry> {
-                if (readings.getAndIncrement() > 0) return emptyList()
-                started.countDown()
-                released.await(10, TimeUnit.SECONDS)
-                return before.also { ended.countDown() }
-            }
+        var calls = real.getCalls()
+        val slow = SlowReading()
+        val repository = object : ICallLogRepository by real {
+            override fun getCalls() = slow.of { calls }
         }
-        model = auk.keep(CallLogViewModel(slow, app.contentResolver, prefs))
+        model = auk.keep(CallLogViewModel(repository, app.contentResolver, prefs))
         val shown = CopyOnWriteArrayList<Int>()
         val watching = CoroutineScope(Dispatchers.Unconfined).launch { model.allCalls.collect { shown += it.size } }
         model.fetchLogs()
-        assertTrue(started.await(10, TimeUnit.SECONDS))
+        slow.waitUntilRead()
+        calls = emptyList()
         model.fetchLogs()
         auk.waitUntil("the second reading") { !model.isLoading.value }
-        released.countDown()
-        assertTrue(ended.await(10, TimeUnit.SECONDS))
-        Thread.sleep(300)
+        slow.release()
         watching.cancel()
         assertEquals("no call ever showed", listOf(0), shown.toList())
     }
