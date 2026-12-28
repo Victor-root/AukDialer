@@ -231,6 +231,32 @@ class CallServiceTest {
         auk.waitUntil("private contact identified") { phone.notification.title == "Secret" }
     }
 
+    private fun showsSoon(title: String) = auk.waitUntil(title) { pass(50); phone.notification.title == title }
+
+    @Test
+    fun aCallerSavedDuringTheCallIsNamedAtOnce() {
+        for (private in listOf(false, true)) {
+            val number = if (private) "0698765432" else "0612345678"
+            val call = phone.talksTo(number)
+            showsSoon(if (private) "06 98 76 54 32" else "06 12 34 56 78")
+            save("Alice", number, private = private)
+            showsSoon("Alice")
+            phone.end(call)
+        }
+    }
+
+    @Test
+    fun aTagSetOrRemovedDuringTheCallIsFollowed() {
+        val tags = auk.get<NumberTagStore>()
+        phone.talksTo("0612345678")
+        showsSoon("06 12 34 56 78")
+        auk.waitUntil("the tags are read") { pass(50); tags.tags.value != null }
+        tags.set("0612345678", "Plombier", null, null)
+        showsSoon("06 12 34 56 78 · Plombier")
+        tags.remove("0612345678")
+        showsSoon("06 12 34 56 78")
+    }
+
     @Test
     fun screenshotModeHidesTheCaller() {
         prefs.setBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, true)

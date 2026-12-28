@@ -62,7 +62,10 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import org.koin.android.ext.android.inject
 
@@ -147,6 +150,7 @@ class CallService : InCallService() {
         // intent is opened at once, provided the notification is new, hence an id for ringing calls.
         private val systemOpensCallScreen = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
         private const val CALL_SCREEN_START_TIMEOUT_MS = 1500L
+        private const val CALLER_CHANGE_DEBOUNCE_MS = 250L
         private const val SCREEN_WAKE_CHECK_MS = 400L
         private const val SCREEN_WAKE_MS = 3000L
 
@@ -342,6 +346,15 @@ class CallService : InCallService() {
         }
         serviceScope.launch {
             _ringingInBubble.collectLatest { if (it != null) openCallScreenOnceLocked(it) }
+        }
+        // The caller can be saved, tagged or renamed during the call.
+        serviceScope.launch {
+            merge(contactsRepository.changes, numberTags.tags.filterNotNull().drop(1), preferenceManager.settingsChanged.drop(1))
+                .collectLatest {
+                    delay(CALLER_CHANGE_DEBOUNCE_MS)
+                    callers.outdate()
+                    _currentCallSession.value?.call?.let { updateNotification(it) }
+                }
         }
         // Starting the service in the foreground with the microphone type is what lets the app keep
         // capturing once the call screen is left: without it, Android hands it silence.

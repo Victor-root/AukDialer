@@ -15,11 +15,15 @@ internal class NotificationLookup<K : Any, V : Any>(private val scope: Coroutine
     private var key: K? = null
     private var value: V? = null
     private var job: Job? = null
+    private var outdated = false
 
     fun getOrLoad(request: K, load: () -> V, refresh: () -> Unit): V? {
-        if (key == request) return value
-        clear()
+        if (key == request && !outdated) return value
+        // What was found for this caller stays shown until it is found again.
+        if (key != request) value = null
+        job?.cancel()
         key = request
+        outdated = false
         job = scope.launch {
             val result = withContext(Dispatchers.IO) { load() }
             if (key == request) {
@@ -27,7 +31,12 @@ internal class NotificationLookup<K : Any, V : Any>(private val scope: Coroutine
                 refresh()
             }
         }
-        return null
+        return value
+    }
+
+    /** Has the next read look the caller up again. */
+    fun outdate() {
+        outdated = true
     }
 
     fun clear() {

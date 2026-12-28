@@ -28,6 +28,20 @@ class NotificationLookupTest {
     }
 
     @Test
+    fun anOutdatedCallerStaysShownUntilFoundAgain() = runBlocking {
+        val lookup = NotificationLookup<String, String>(this)
+        val first = CompletableDeferred<Unit>()
+        lookup.getOrLoad("a", { "number" }) { first.complete(Unit) }
+        withTimeout(5000) { first.await() }
+        lookup.outdate()
+        val second = CompletableDeferred<Unit>()
+        assertEquals("number", lookup.getOrLoad("a", { "Alice" }) { second.complete(Unit) })
+        withTimeout(5000) { second.await() }
+        assertEquals("Alice", lookup.getOrLoad("a", { error("unexpected reload") }) {})
+        lookup.clear()
+    }
+
+    @Test
     fun anOldLookupCannotReplaceANewCallerOrRefreshAfterHangup() = runBlocking {
         val lookup = NotificationLookup<String, String>(this)
         val started = CompletableDeferred<Unit>()
