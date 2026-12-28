@@ -2,11 +2,21 @@ package auk.dialer.vroot.modal.repository
 
 import android.accounts.Account
 import android.accounts.AccountManager
+import android.content.ComponentName
 import android.content.ContentResolver
+import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.ServiceInfo
+import android.content.pm.Signature
+import android.content.res.Resources
+import android.content.res.XmlResourceParser
 import android.graphics.Color
 import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.util.Xml
+import androidx.core.os.bundleOf
 import auk.dialer.vroot.controller.util.CallBackgroundStore
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.Contact
@@ -34,7 +44,9 @@ import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowPackageManager
 import java.io.File
+import java.lang.reflect.Proxy
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-rFR")
@@ -294,6 +306,49 @@ class PrivateContactsTest {
         addAccounts(google, messenger)
         assertEquals(listOf(google, messenger), repository.getAvailableAccounts())
         assertEquals(listOf(google), repository.getWritableAccounts())
+    }
+
+    /** The app behind [account] syncs contacts and describes them with [structure]. */
+    private fun declareContacts(account: Account, structure: String) {
+        val owner = ComponentName("pkg.${account.type}", "ContactsSync")
+        shadowOf(app.packageManager).addOrUpdateService(ServiceInfo().apply {
+            packageName = owner.packageName
+            name = owner.className
+            applicationInfo = ApplicationInfo().apply { packageName = owner.packageName }
+            metaData = bundleOf("android.provider.CONTACTS_STRUCTURE" to 1)
+        })
+        shadowOf(app.packageManager).addIntentFilterForService(owner, IntentFilter("android.content.SyncAdapter"))
+        ShadowPackageManager.resources[owner.packageName] = object : Resources(app.assets, app.resources.displayMetrics, app.resources.configuration) {
+            override fun getXml(id: Int): XmlResourceParser {
+                val parser = Xml.newPullParser().apply { setInput(structure.reader()) }
+                return Proxy.newProxyInstance(javaClass.classLoader, arrayOf(XmlResourceParser::class.java)) { _, method, arguments ->
+                    if (method.name == "close") null else method.invoke(parser, *arguments.orEmpty())
+                } as XmlResourceParser
+            }
+        }
+    }
+
+    @Test
+    fun anAccountTakesContactsWhenItsAppSaysHowToEditThem() {
+        addAccounts(google, messenger)
+        declareContacts(messenger, "<ContactsAccountType><ContactsDataKind/></ContactsAccountType>")
+        assertEquals("it only says how to show them", listOf(google), repository.getWritableAccounts())
+        declareContacts(messenger, "<ContactsAccountType><EditSchema/></ContactsAccountType>")
+        assertEquals(listOf(google, messenger), repository.getWritableAccounts())
+    }
+
+    @Test
+    fun anAccountOfThePhonesOwnMakerTakesContacts() {
+        addAccounts(google, messenger)
+        fun sign(signed: String, key: String) = shadowOf(app.packageManager).installPackage(PackageInfo().apply {
+            packageName = signed
+            signatures = arrayOf(Signature(key))
+        })
+        sign("android", "abcd")
+        sign("pkg.${messenger.type}", "abce")
+        assertEquals(listOf(google), repository.getWritableAccounts())
+        sign("pkg.${messenger.type}", "abcd")
+        assertEquals(listOf(google, messenger), repository.getWritableAccounts())
     }
 
     // To a file and back

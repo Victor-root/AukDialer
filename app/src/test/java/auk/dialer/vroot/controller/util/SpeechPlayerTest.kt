@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.util
 
+import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.Uri
@@ -66,6 +67,7 @@ class SpeechPlayerTest {
         assertEquals("a" to 10_000, shown.id to shown.duration)
         assertEquals(AudioManager.MODE_IN_COMMUNICATION, audio.mode)
         assertEquals(speaker, audio.communicationDevice)
+        assertEquals("the one sound that can go to the earpiece", AudioAttributes.USAGE_VOICE_COMMUNICATION, made.single().audioAttributes.usage)
         pass(3000)
         assertTrue("${shown.position}", shown.position in 2700..3000)
     }
@@ -134,6 +136,10 @@ class SpeechPlayerTest {
         player.seekTo(7000)
         pass(300)
         assertTrue("${shown.position}", shown.position in 7000..7300)
+        player.toggle("a", recording("a"))
+        val told = updates
+        player.seekTo(2000)
+        assertEquals("paused, it is told too", told + 1, updates)
     }
 
     @Test
@@ -218,6 +224,9 @@ class SpeechPlayerTest {
             shadowOf(audio).lastAudioFocusRequest.listener.onAudioFocusChange(loss)
             assertFalse(shown.playing)
             assertEquals(AudioManager.MODE_NORMAL, audio.mode)
+            val told = updates
+            pass(1000)
+            assertEquals("the screen is left alone", told, updates)
         }
     }
 
@@ -228,6 +237,16 @@ class SpeechPlayerTest {
         pass()
         assertEquals("a" to false, shown.id to shown.playing)
         assertEquals("the call's sound is left alone", AudioManager.MODE_NORMAL, audio.mode)
+        player.release()
+        val uri = recording("b")
+        player.toggle("b", uri)
+        pass(1000)
+        player.toggle("b", uri)
+        shadowOf(audio).setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+        player.toggle("b", uri)
+        pass()
+        assertFalse("nor goes on", shown.playing)
+        assertEquals(AudioManager.MODE_NORMAL, audio.mode)
     }
 
     @Test

@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -25,7 +26,9 @@ import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class CallBackgroundStoreTest {
@@ -169,6 +172,14 @@ class CallBackgroundStoreTest {
     }
 
     @Test
+    fun aMissingFileIsNoticedAfterItsFirstLook() {
+        val gone = File(app.cacheDir, "gone.png").path
+        prefs.setContactBackground("7", gone)
+        assertEquals("reading the files would hold up the screen", Uri.fromFile(File(gone)).toString(), store.peek(app, "7", emptyList()))
+        auk.waitUntil("the file looked for") { store.peek(app, "7", emptyList()) == null }
+    }
+
+    @Test
     fun aPictureKeptByItsAddressInAnOldVersionIsCopied() {
         val old = picture(Color.BLUE).toString()
         prefs.setContactBackground("7", old)
@@ -202,6 +213,11 @@ class CallBackgroundStoreTest {
         assertEquals("the same contact keeps it", Color.RED, colorOf(store.peek(app, "p1", emptyList())))
         store.carryBlocking(app, null, "9", listOf("0799999999"))
         assertNull(store.peek(app, "9", emptyList()))
+        save("8", color = Color.BLUE)
+        store.carryBlocking(app, "8", "p1", emptyList())
+        assertEquals("it takes the place of the other's", Color.BLUE, colorOf(store.peek(app, "p1", emptyList())))
+        store.carryBlocking(app, "p1", "9", listOf("0612345678", "0476000001"))
+        auk.waitUntil("the picture no one has any more to go") { files.size == 1 }
     }
 
     @Test
@@ -231,6 +247,16 @@ class CallBackgroundStoreTest {
         resolve("0612345678")
         auk.waitUntil("the sweep") { prefs.getContactBackground("999") == null }
         assertEquals(setOf("contact_background_$id", "contact_background_p5", "contact_background_num_612345678"), prefs.getContactBackgroundEntries().keys)
+
+        fun leaveOne() = prefs.setContactBackground("998", files.single().path)
+        leaveOne()
+        ShadowSystemClock.advanceBy(14, TimeUnit.MINUTES)
+        resolve("0612345678")
+        Thread.sleep(300)
+        assertNotNull("not at every call", prefs.getContactBackground("998"))
+        ShadowSystemClock.advanceBy(2, TimeUnit.MINUTES)
+        resolve("0612345678")
+        auk.waitUntil("the next sweep") { prefs.getContactBackground("998") == null }
     }
 
     @Test

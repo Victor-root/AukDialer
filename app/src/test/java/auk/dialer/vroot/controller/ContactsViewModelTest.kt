@@ -131,6 +131,8 @@ class ContactsViewModelTest {
         model.setShowLocalOnly(true)
         model.setShowPrivateOnly(true)
         assertFalse(model.showLocalOnly.value)
+        model.setShowLocalOnly(false)
+        model.selectAccount(google)
         model.setShowLocalOnly(true)
         assertNull(model.selectedAccount.value)
         model.setShowLocalOnly(false)
@@ -295,6 +297,45 @@ class ContactsViewModelTest {
         waitForList("Élan Durand", "Privée Personne", "Zoé Martin")
         assertEquals(listOf("x"), prefs.getFavoritesOrder())
         assertNull(model.cachedFullContact(ids[0]) ?: model.cachedFullContact(ids[1]))
+    }
+
+    /** Android says nothing of them: they are not in its address book. */
+    @Test
+    fun everyChangeToAPrivateContactShowsAtOnce() = runBlocking {
+        val private = model.getFullContactById(idOf("Privée Personne"))!!
+        model.toggleFavorite(private)
+        auk.waitUntil("the favourite") { model.allContacts.value.single { it.id == private.id }.isFavorite }
+        model.saveContact(private.copy(name = "Autre Personne"))
+        waitForList("3M", "Autre Personne", "bob", "Élan Durand", "Zoé Martin")
+        model.deleteContactNow(private.id)
+        waitForList("3M", "bob", "Élan Durand", "Zoé Martin")
+        add("Alice", "0600000007", private = true)
+        add("Carl", "0600000008", private = true)
+        model.fetchContacts()
+        waitForList("3M", "Alice", "bob", "Carl", "Élan Durand", "Zoé Martin")
+        model.deleteContacts(listOf(idOf("Alice"), idOf("Carl")))
+        waitForList("3M", "bob", "Élan Durand", "Zoé Martin")
+    }
+
+    @Test
+    fun onlyAnEmptyListIsShownAsLoading() {
+        val seen = mutableListOf<Boolean>()
+        lateinit var watched: ContactsViewModel
+        var contacts = emptyList<Contact>()
+        val watching = object : IContactsRepository by repository {
+            override fun getContacts(includePrivate: Boolean): List<Contact> = contacts.also { seen += watched.isLoading.value }
+        }
+        watched = auk.keep(ContactsViewModel(watching, prefs, app.contentResolver))
+        fun read() {
+            val before = seen.size
+            watched.fetchContacts()
+            auk.waitUntil("the contacts read") { seen.size > before && !watched.isLoading.value && watched.allContacts.value == contacts }
+        }
+        read()
+        contacts = repository.getContacts().filterNot { it.isHidden }
+        read()
+        read()
+        assertEquals(listOf(true, true, false), seen)
     }
 
     @Test

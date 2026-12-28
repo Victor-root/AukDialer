@@ -4,14 +4,19 @@ import android.os.Looper
 import android.provider.CallLog.Calls
 import androidx.lifecycle.ViewModelStore
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.modal.data.CallLogEntry
 import auk.dialer.vroot.modal.data.CallLogFilter
 import auk.dialer.vroot.modal.data.CallLogSort
 import auk.dialer.vroot.modal.data.Contact
+import auk.dialer.vroot.modal.`interface`.ICallLogRepository
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.modal.repository.CallLogRepository
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.logCall
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -23,6 +28,10 @@ import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.time.Duration
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(RobolectricTestRunner::class)
 class CallLogViewModelTest {
@@ -60,6 +69,59 @@ class CallLogViewModelTest {
         waitForCalls()
         logCall("0612345678", 100)
         waitForCalls(100)
+    }
+
+    @Test
+    fun aSlowReadingDoesNotBringBackWhatALaterOneFoundGone() {
+        logCall("0612345678", 100)
+        val real = auk.get<ICallLogRepository>()
+        val before = real.getCalls()
+        val started = CountDownLatch(1)
+        val released = CountDownLatch(1)
+        val ended = CountDownLatch(1)
+        val readings = AtomicInteger()
+        val slow = object : ICallLogRepository by real {
+            override fun getCalls(): List<CallLogEntry> {
+                if (readings.getAndIncrement() > 0) return emptyList()
+                started.countDown()
+                released.await(10, TimeUnit.SECONDS)
+                return before.also { ended.countDown() }
+            }
+        }
+        model = auk.keep(CallLogViewModel(slow, app.contentResolver, prefs))
+        val shown = CopyOnWriteArrayList<Int>()
+        val watching = CoroutineScope(Dispatchers.Unconfined).launch { model.allCalls.collect { shown += it.size } }
+        model.fetchLogs()
+        assertTrue(started.await(10, TimeUnit.SECONDS))
+        model.fetchLogs()
+        auk.waitUntil("the second reading") { !model.isLoading.value }
+        released.countDown()
+        assertTrue(ended.await(10, TimeUnit.SECONDS))
+        Thread.sleep(300)
+        watching.cancel()
+        assertEquals("no call ever showed", listOf(0), shown.toList())
+    }
+
+    @Test
+    fun onlyAnEmptyHistoryIsShownAsLoading() {
+        val seen = mutableListOf<Boolean>()
+        val real = auk.get<ICallLogRepository>()
+        val watching = object : ICallLogRepository by real {
+            override fun getCalls(): List<CallLogEntry> = real.getCalls().also { seen += model.isLoading.value }
+        }
+        model = auk.keep(CallLogViewModel(watching, app.contentResolver, prefs))
+        model.fetchLogs()
+        waitForCalls()
+        val empty = seen.size
+        model.fetchLogs()
+        auk.waitUntil("the second reading") { seen.size > empty }
+        assertTrue("$seen", seen.all { it })
+        logCall("0612345678", 100)
+        waitForCalls(100)
+        val full = seen.size
+        model.fetchLogs()
+        auk.waitUntil("the last reading") { seen.size > full }
+        assertFalse(seen.last())
     }
 
     @Test
