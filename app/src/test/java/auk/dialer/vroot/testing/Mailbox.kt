@@ -54,6 +54,10 @@ class Mailbox : ExternalResource() {
         user.deliver(message)
     }
 
+    /** A message as the carrier's server writes it, [text] being the whole of it. */
+    fun receiveRaw(text: String) =
+        user.deliver(MimeMessage(Session.getInstance(Properties()), text.trimIndent().replace("\n", "\r\n").byteInputStream()))
+
     private val inbox get() = server.managers.imapHostManager.getInbox(user)
     val count: Int get() = inbox.messageCount
     val read: List<Boolean> get() = inbox.messages.map { it.flags.contains(Flags.Flag.SEEN) }
