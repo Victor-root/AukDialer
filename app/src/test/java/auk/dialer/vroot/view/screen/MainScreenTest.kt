@@ -212,6 +212,11 @@ class MainScreenTest {
         assertTrue(screen.sees("Bob Martin") && !screen.sees("Alice Durand"))
         screen.type("zzz")
         assertTrue(screen.sees(R.string.search_no_results_hint))
+        auk.save("Alice Martin", "0476000002")
+        screen.type("MAR")
+        screen.waitUntil("both, by name") { screen.texts().filter { "Martin" in it } == listOf("Alice Martin", "Bob Martin") }
+        screen.tap("Bob Martin")
+        assertTrue("the page of the one tapped", screen.sees("Bob Martin") && screen.sees(R.string.contact_details_video) && !screen.sees("Alice Martin"))
     }
 
     @Test

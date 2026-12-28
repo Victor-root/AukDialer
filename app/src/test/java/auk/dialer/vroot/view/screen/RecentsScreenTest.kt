@@ -217,6 +217,24 @@ class RecentsScreenTest {
     }
 
     @Test
+    fun theCallsSelectedStandOut() {
+        logCall("0476000001", now)
+        logCall("0476000002", now - 5000)
+        open("04 76 00 00 01")
+        fun looks() = listOf("04 76 00 00 01", "04 76 00 00 02").map(screen::lineOf)
+        val (one, other) = looks()
+        fun standOut() = looks().zip(listOf(one, other)) { now, before -> !now.sameAs(before) }
+        screen.hold("04 76 00 00 01")
+        assertEquals(listOf(true, false), standOut())
+        screen.tap("04 76 00 00 02")
+        assertEquals(listOf(true, true), standOut())
+        screen.tap("04 76 00 00 01")
+        assertEquals(listOf(false, true), standOut())
+        screen.back()
+        assertEquals(listOf(false, false), standOut())
+    }
+
+    @Test
     fun aNumberCanBeCopiedSavedOrBlockedFromThere() {
         logCall("0476000001", now)
         open("04 76 00 00 01")

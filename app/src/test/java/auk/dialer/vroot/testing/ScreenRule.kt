@@ -536,6 +536,14 @@ class ScreenRule : TestRule {
     /** The front window as it is drawn. */
     fun picture(): Bitmap = front().captureToImage().asAndroidBitmap()
 
+    /** What is drawn around [place], for what is told by its look alone. */
+    fun lookOf(place: Offset, width: Int, height: Int): Bitmap = picture().let { screen ->
+        Bitmap.createBitmap(screen, (place.x.toInt() - width / 2).coerceIn(0, screen.width - width), (place.y.toInt() - height / 2).coerceIn(0, screen.height - height), width, height)
+    }
+
+    /** The line of [label], from side to side. */
+    fun lineOf(label: String): Bitmap = lookOf(placeOf(label), activity.window.decorView.width, 60)
+
     /** Draws the screen in [file], to be looked at. */
     fun draw(file: File) = file.outputStream().use { picture().compress(Bitmap.CompressFormat.PNG, 90, it) }
 }

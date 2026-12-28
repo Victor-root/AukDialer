@@ -139,13 +139,18 @@ class VoicemailTabTest {
         menuOf(1)
         screen.tap(R.string.notif_action_call_back)
         assertEquals("tel:0476000002", placedCalls.single().first)
+        fun look() = screen.lookOf(screen.placeOf("04 76 00 00 01"), 230, 40)
+        val new = look()
         menuOf(0)
         screen.tap(R.string.voicemail_mark_read)
         screen.waitUntil("it is read") { rows("is_read") == mapOf("0476000001" to "1", "0476000002" to "0") }
         screen.settle()
+        assertFalse("a new one stands out", new.sameAs(look()))
         menuOf(0)
         screen.tap(R.string.voicemail_mark_unread)
         screen.waitUntil("it is new again") { rows("is_read").values.toSet() == setOf("0") }
+        screen.settle()
+        assertTrue("and looks so", new.sameAs(look()))
         menuOf(0)
         screen.tap(R.string.action_delete)
         screen.tap(R.string.action_cancel)

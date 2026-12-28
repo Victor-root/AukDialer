@@ -70,7 +70,7 @@ class ContactFormTest {
 
     private fun saveIt() {
         screen.tap(R.string.action_save)
-        screen.waitUntil("the form closes") { !screen.sees(R.string.contact_edit_first_name) }
+        screen.waitUntil("the form closes") { listOf(R.string.contact_create_title, R.string.contact_edit_title).none { screen.sees(it) } }
     }
 
     @Test

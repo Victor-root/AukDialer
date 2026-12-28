@@ -72,6 +72,8 @@ class SecretCodesTest {
             "6484" to "com.miui.cit.CitLauncherActivity",
             "64663" to "com.miui.cit.CitLauncherActivity",
             "225" to "com.android.providers.calendar.CalendarDebugActivity",
+            "426" to "com.google.android.gms.gcm.GcmDiagnostics",
+            "759" to "com.google.android.apps.rlz.DebugActivity",
         )
         for ((code, menu) in menus) {
             processSecretCode(app, "*#*#$code#*#*")

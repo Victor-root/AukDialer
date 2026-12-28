@@ -3,6 +3,7 @@ package auk.dialer.vroot.view.screen
 import android.Manifest
 import android.accounts.Account
 import android.provider.ContactsContract
+import androidx.compose.ui.geometry.Offset
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -237,6 +238,25 @@ class ContactsScreenTest {
         assertEquals("DDD number1", first())
         screen.tap(R.string.content_desc_scroll_to_top)
         assertEquals(crowd.first(), first())
+    }
+
+    @Test
+    fun theBarShowsTheLetterTheListIsAt() {
+        openCrowd()
+        fun onBar(letter: Char) = screen.placesOf("$letter").maxBy { it.x }
+        val bar = ('A'..'F').associateWith(::onBar)
+        fun looks() = bar.mapValues { (_, place) -> screen.lookOf(place, 30, 30) }
+        val atA = looks()
+        fun changed() = looks().filter { (letter, look) -> !look.sameAs(atA[letter]) }.keys
+        val list = Offset(400f, 1200f)
+        repeat(3) { screen.slide(list, list.copy(y = 300f)) }
+        val letter = first().first()
+        assertTrue("$letter", letter > 'A')
+        assertEquals(setOf('A', letter), changed())
+        screen.touchAt(bar.getValue('E'))
+        assertEquals(setOf('A', 'E'), changed())
+        screen.touchAt(bar.getValue('A'))
+        assertEquals(emptySet<Char>(), changed())
     }
 
     @Test

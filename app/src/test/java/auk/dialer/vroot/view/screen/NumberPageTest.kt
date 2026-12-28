@@ -237,9 +237,14 @@ class NumberPageTest {
     fun leavingTheChoiceDeletesNothing() {
         logSeveral()
         openHistory()
+        fun behind(label: String) = screen.lookOf(screen.placeOf(label).copy(x = 60f), 8, 8)
+        val card = behind(missed)
+        fun standOut() = listOf(missed, made).map { !behind(it).sameAs(card) }
         screen.hold(missed)
         assertTrue(screen.sees(R.string.content_desc_delete_selected))
+        assertEquals("the one chosen stands out", listOf(true, false), standOut())
         screen.back()
+        assertEquals(listOf(false, false), standOut())
         assertFalse(screen.sees(R.string.content_desc_delete_selected))
         assertEquals(4, kinds().size)
         screen.back()
