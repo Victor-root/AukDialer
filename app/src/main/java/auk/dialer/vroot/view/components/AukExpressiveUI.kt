@@ -70,6 +70,7 @@ import kotlin.math.roundToInt
 
 /** Opacity of an unselected filter chip sitting on the accent band. */
 private const val AccentChipContainerAlpha = 0.16f
+private val ButtonLabelMinFontSize = 8.sp
 
 object AukElevation {
     val Flat: Dp = 0.dp
@@ -499,14 +500,15 @@ fun AukExpressiveButton(
         }
         if (label != null) {
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
+            // A row of four buttons leaves too little width for some labels on one line, or for a long word.
+            FittedText(
                 text = label,
-                style = MaterialTheme.typography.labelMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                // A row of four buttons leaves too little width for some labels on one line.
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                style = MaterialTheme.typography.labelMediumEmphasized.copy(
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center
+                ),
+                minFontSize = ButtonLabelMinFontSize,
+                maxLines = 2
             )
         }
     }

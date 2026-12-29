@@ -48,7 +48,7 @@
     <string name="label_private_number">Скрытый номер</string>
     <string name="label_payphone">Таксофон</string>
     <string name="label_mobile">Мобильный</string>
-    <string name="label_email">Электронная почта</string>
+    <string name="label_email">Эл. почта</string>
     <string name="label_address">Адрес</string>
     <string name="label_notes">Заметки</string>
     <string name="label_social_apps">Социальные сети и мессенджеры</string>
