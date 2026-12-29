@@ -52,7 +52,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -71,6 +70,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukLeadingIconTile
 import auk.dialer.vroot.view.components.AukListItemDefaults
+import auk.dialer.vroot.view.components.AukTextButton
 import auk.dialer.vroot.view.theme.AukMaterialShapes
 import auk.dialer.vroot.view.theme.AukMotion
 import auk.dialer.vroot.view.theme.AukPlainStatusBar
@@ -135,7 +135,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
                 back = {
                     if (current > 0) {
-                        TextButton(onClick = { current-- }) {
+                        AukTextButton(onClick = { current-- }) {
                             Text(stringResource(R.string.action_back), style = MaterialTheme.typography.labelLargeEmphasized)
                         }
                     }
@@ -187,7 +187,7 @@ private fun StepEmblem(step: OnboardingStep, size: Dp) {
 @Composable
 private fun SkipButton(onSkip: () -> Unit, modifier: Modifier = Modifier) {
     // Its text lines up with the page's edge rather than the button's own padding.
-    TextButton(onClick = onSkip, modifier = modifier.offset(x = 12.dp)) {
+    AukTextButton(onClick = onSkip, modifier = modifier.offset(x = 12.dp)) {
         Text(stringResource(R.string.onboarding_skip), style = MaterialTheme.typography.labelLargeEmphasized)
     }
 }

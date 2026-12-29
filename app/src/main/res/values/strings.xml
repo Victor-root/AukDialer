@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Phone</string>
-    <string name="trial_badge">TEST</string>
 
     <!-- Shared actions / generic labels reused across multiple screens -->
     <string name="action_cancel">Cancel</string>
@@ -172,6 +171,7 @@
     <!-- Contacts list -->
     <string name="contact_filter_private">Private</string>
     <string name="contact_move_failed">Contact not moved: it is still in the private contacts</string>
+    <string name="no_app_for_it">No app on this phone can open this</string>
     <string name="contact_move_to_storage">Move to storage</string>
     <string name="contact_move_private_storage_title">Private storage</string>
     <string name="contact_move_private_storage_supporting">App-only storage</string>
@@ -212,6 +212,7 @@
     <string name="contact_show_full_history">Show full history</string>
     <string name="contact_settings_title">Contact settings</string>
     <string name="contact_custom_ringtone">Custom ringtone</string>
+    <string name="contact_call_sim">SIM for calls</string>
     <string name="contact_select_ringtone">Select ringtone</string>
     <string name="contact_share">Share contact</string>
     <string name="contact_share_description">Send contact details to others</string>
@@ -268,6 +269,7 @@
     <string name="dialpad_start_dialing">Start dialing</string>
     <string name="dialpad_start_hint">Enter a name or number to start</string>
     <string name="content_desc_call_named">Call %1$s</string>
+    <string name="content_desc_call_with_sim">Call with %1$s</string>
     <string name="content_desc_backspace">Backspace</string>
     <string name="dialpad_connect_via_social">Connect via social</string>
 
@@ -353,40 +355,7 @@
     <string name="screenshot_mode_contact">Contact %1$d</string>
     <string name="settings_about_headline">About AukDialer</string>
     <string name="settings_about_supporting">Version, author and source code</string>
-    <string name="settings_debug_simulate_call_number_label">Caller number or text</string>
-    <string name="settings_debug_simulate_call_number_placeholder">0600000000</string>
-    <string name="debug_only_badge">DEBUG</string>
-    <string name="settings_debug_section">Only in debug and test versions</string>
     <string name="settings_sim_test_rename_supporting">Test SIM %1$s · tap to rename</string>
-    <string name="settings_debug_call_seconds">%d s</string>
-    <string name="settings_debug_call_presentation">How the number shows</string>
-    <string name="settings_debug_call_presentation_shown">Shown</string>
-    <string name="settings_debug_call_presentation_hidden">Hidden</string>
-    <string name="settings_debug_call_presentation_unknown">Unknown</string>
-    <string name="settings_debug_call_presentation_payphone">Payphone</string>
-    <string name="settings_debug_call_sim">SIM</string>
-    <string name="settings_debug_call_sim_line">Test line, no SIM</string>
-    <string name="settings_debug_call_sim_name_1">Personal</string>
-    <string name="settings_debug_call_sim_name_2">Work</string>
-    <string name="settings_debug_call_forwarding">Forwarded call</string>
-    <string name="settings_debug_call_forwarding_none">No</string>
-    <string name="settings_debug_call_forwarding_notice">Said so, without the number</string>
-    <string name="settings_debug_call_forwarding_number">From a number</string>
-    <string name="settings_debug_call_forwarded_from">Forwarded from</string>
-    <string name="settings_debug_call_delay">Rings after</string>
-    <string name="settings_debug_call_delay_none">At once</string>
-    <string name="settings_debug_call_hang_up">Caller hangs up</string>
-    <string name="settings_debug_call_hang_up_never">Never</string>
-    <string name="settings_debug_call_second">Second call after answering</string>
-    <string name="settings_debug_call_second_never">None</string>
-    <string name="settings_debug_call_second_number">Second caller number</string>
-    <string name="settings_debug_simulate_call_headline">Simulate an incoming call</string>
-    <string name="settings_debug_simulate_call_supporting">Test the call screen without placing a real call (debug builds only)</string>
-    <string name="settings_debug_notifications">Show the notifications</string>
-    <string name="settings_debug_notifications_supporting">A missed call, a blocked call and a voice message</string>
-    <string name="settings_debug_journal">Copy the journal</string>
-    <string name="settings_debug_journal_supporting">What the app and the phone did, without names or numbers. It folds by itself once pasted on GitHub</string>
-    <string name="settings_debug_journal_copied">Journal copied</string>
 
     <!-- Settings > Interface -->
     <string name="settings_interface_title">User interface</string>
@@ -515,10 +484,12 @@
     <string name="settings_call_t9_dialing_supporting">Predicts words from numeric keypad inputs</string>
     <string name="settings_call_proximity_sensor">Proximity sensor</string>
     <string name="settings_call_proximity_sensor_supporting">Turn off screen during calls when near ear</string>
-    <string name="settings_call_proximity_speaker_switch">Switch to the earpiece at the ear</string>
-    <string name="settings_call_proximity_speaker_switch_supporting">On speaker, bringing the phone to the ear moves the call to the earpiece, and back to speaker when moved away</string>
-    <string name="settings_call_proximity_speaker_first">Start calls on speaker</string>
-    <string name="settings_call_proximity_speaker_first_supporting">Unless the phone is already at the ear: no need to turn the speaker on first</string>
+    <string name="settings_call_auto_speaker">Automatic speaker</string>
+    <string name="settings_call_auto_speaker_off_supporting">The speaker is only turned on and off with its button</string>
+    <string name="settings_call_auto_speaker_once_on">Once the speaker is on</string>
+    <string name="settings_call_auto_speaker_once_on_supporting">Moves to the earpiece at the ear, and back to speaker when moved away</string>
+    <string name="settings_call_auto_speaker_from_start">From the start of the call</string>
+    <string name="settings_call_auto_speaker_from_start_supporting">The call starts on speaker, then moves to the earpiece at the ear</string>
     <string name="settings_call_incoming_ui">Incoming call UI</string>
     <string name="settings_call_incoming_ui_supporting">Choose how to answer incoming calls</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Horizontal swipe</string>

@@ -6,7 +6,6 @@ import auk.dialer.vroot.controller.util.decline
 import auk.dialer.vroot.controller.journal.noted
 import android.telecom.Call
 import android.telecom.CallAudioState
-import android.view.HapticFeedbackConstants
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
@@ -443,7 +442,7 @@ private fun PanelButton(
     active: Boolean = false,
     container: Color = if (active) MaterialTheme.callColors.action else MaterialTheme.colorScheme.surfaceContainerLow,
     content: Color = if (active) MaterialTheme.callColors.onAction else MaterialTheme.colorScheme.onSurfaceVariant,
-    haptic: Int = HapticFeedbackConstants.KEYBOARD_TAP
+    haptic: Int = HapticFeedbackConstantsCompat.KEYBOARD_TAP
 ) {
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }

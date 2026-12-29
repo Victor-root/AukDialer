@@ -10,7 +10,10 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.ColorUtils
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -592,18 +595,21 @@ val MaterialTheme.callColors: CallColors
 data class SoftAccentColors(
     val selection: Color,
     val onSelection: Color,
-    /** Pale primary tint: the field being typed in, a picked option. */
-    val field: Color
+    /** Pale primary tint, a deep one in the dark theme: the field being typed in, a picked option. */
+    val field: Color,
+    /** The label, icon and cursor of that field. */
+    val onField: Color
 )
 
-fun ColorScheme.softAccentColors() = SoftAccentColors(
+fun ColorScheme.softAccentColors(darkTheme: Boolean) = SoftAccentColors(
     selection = secondaryContainer,
     onSelection = onSecondaryContainer,
-    field = primaryContainer
+    field = primaryContainer,
+    onField = if (darkTheme) onPrimaryContainer else primary
 )
 
 val LocalSoftAccentColors: ProvidableCompositionLocal<SoftAccentColors> = staticCompositionLocalOf {
-    AukLightColorScheme.softAccentColors()
+    AukLightColorScheme.softAccentColors(darkTheme = false)
 }
 
 val MaterialTheme.softAccentColors: SoftAccentColors
@@ -665,3 +671,27 @@ fun readableOn(background: Color): Color {
     val luminance = background.luminance()
     return if ((luminance + 0.05f) / 0.05f >= 1.05f / (luminance + 0.05f)) Color.Black else Color.White
 }
+
+/**
+ * [color], brought towards the text colour of [background] until it reads on it: a theme colour made
+ * to fill buttons can be too dark on a dark surface, or too light on a light one.
+ */
+fun readableOn(color: Color, background: Color, minContrast: Double = 4.5): Color {
+    val bg = background.copy(alpha = 1f)
+    val towards = if (bg.luminance() < 0.5f) Color.White else Color.Black
+    var step = 0
+    var candidate = color
+    while (step < 10 && ColorUtils.calculateContrast(candidate.toArgb(), bg.toArgb()) < minContrast) {
+        step++
+        candidate = lerp(color, towards, step / 10f)
+    }
+    return candidate
+}
+
+/**
+ * The accent for the small texts written in it. The vivid accent keeps its depth in the dark theme,
+ * too dim for a text: it is lightened there until it reads on a dialog, the palest of its surfaces.
+ */
+fun ColorScheme.accentTextColor(dark: Boolean): Color = if (dark) readableOn(primary, surfaceContainerHigh) else primary
+
+val LocalAccentTextColor: ProvidableCompositionLocal<Color> = staticCompositionLocalOf { AukLightColorScheme.primary }

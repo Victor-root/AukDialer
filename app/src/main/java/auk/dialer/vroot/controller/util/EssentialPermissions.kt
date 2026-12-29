@@ -18,6 +18,10 @@ val ESSENTIAL_PERMISSIONS: Array<String> = buildList {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
 }.toTypedArray()
 
+/** Whether the app may ask the phone about its SIMs and lines. */
+fun checkPhonePermission(context: Context): Boolean =
+    ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
+
 fun hasEssentialPermissions(context: Context): Boolean = ESSENTIAL_PERMISSIONS.all {
     ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
 }

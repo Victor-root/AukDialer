@@ -35,6 +35,7 @@ import auk.dialer.vroot.view.components.AukSwitchListItem
 import auk.dialer.vroot.view.components.ScrollToTopButton
 import auk.dialer.vroot.view.components.scrollBackToTop
 import auk.dialer.vroot.view.components.rememberCallCapablePhoneAccounts
+import auk.dialer.vroot.view.components.rememberSimDetails
 import auk.dialer.vroot.view.components.rememberSimLabels
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -85,8 +86,7 @@ fun CallAccountsScreen(
     var speedDial by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SPEED_DIAL, true)) }
     var t9Dialing by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_T9_DIALING, true)) }
     var proximitySensor by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SENSOR, true)) }
-    var proximitySpeakerSwitch by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, false)) }
-    var proximitySpeakerFirst by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_FIRST, false)) }
+    var autoSpeaker by remember(settingsState) { mutableStateOf(prefs.autoSpeaker) }
     var callBackgroundPhoto by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_CALL_BACKGROUND_CONTACT_PHOTO, true)) }
     var callBackgroundStyle by remember(settingsState) {
         mutableStateOf(prefs.getInt(PreferenceManager.KEY_CALL_BACKGROUND_STYLE, PreferenceManager.CALL_BACKGROUND_ANIMATED))
@@ -99,6 +99,7 @@ fun CallAccountsScreen(
     // Only the SIMs really in the phone, and no choice at all with a single one.
     val simAccounts = rememberCallCapablePhoneAccounts()
     val simLabels = rememberSimLabels(simAccounts)
+    val askEveryTimeLabel = stringResource(R.string.sim_ask_every_time)
     val simCards = remember(settingsState) { SimBadges.all(context, prefs) }
     val showSimName = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIM_SHOW_NAME, false) }
 
@@ -174,7 +175,6 @@ fun CallAccountsScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item {
-                val askEveryTimeLabel = stringResource(R.string.sim_ask_every_time)
                 AukExpressiveCard {
                     AukListItem(
                         headline = stringResource(R.string.settings_call_speed_dial),
@@ -256,29 +256,28 @@ fun CallAccountsScreen(
                         }
                     )
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    AukSwitchListItem(
-                        headline = stringResource(R.string.settings_call_proximity_speaker_switch),
-                        supporting = stringResource(R.string.settings_call_proximity_speaker_switch_supporting),
-                        leadingIcon = Icons.Outlined.Hearing,
-                        checked = proximitySpeakerSwitch,
-                        onCheckedChange = {
-                            proximitySpeakerSwitch = it
-                            prefs.setBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_SWITCH, it)
-                        }
+                    val autoSpeakerOptions = listOf(
+                        stringResource(R.string.settings_call_disabled) to PreferenceManager.AUTO_SPEAKER_OFF,
+                        stringResource(R.string.settings_call_auto_speaker_once_on) to PreferenceManager.AUTO_SPEAKER_ONCE_ON,
+                        stringResource(R.string.settings_call_auto_speaker_from_start) to PreferenceManager.AUTO_SPEAKER_FROM_START
                     )
-                    if (proximitySpeakerSwitch) {
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        AukSwitchListItem(
-                            headline = stringResource(R.string.settings_call_proximity_speaker_first),
-                            supporting = stringResource(R.string.settings_call_proximity_speaker_first_supporting),
-                            leadingIcon = Icons.AutoMirrored.Outlined.VolumeUp,
-                            checked = proximitySpeakerFirst,
-                            onCheckedChange = {
-                                proximitySpeakerFirst = it
-                                prefs.setBoolean(PreferenceManager.KEY_PROXIMITY_SPEAKER_FIRST, it)
-                            }
-                        )
-                    }
+                    val autoSpeakerDescriptions = listOf(
+                        stringResource(R.string.settings_call_auto_speaker_off_supporting),
+                        stringResource(R.string.settings_call_auto_speaker_once_on_supporting),
+                        stringResource(R.string.settings_call_auto_speaker_from_start_supporting)
+                    )
+                    AukSelectListItem(
+                        headline = stringResource(R.string.settings_call_auto_speaker),
+                        supporting = autoSpeakerOptions.first { it.second == autoSpeaker }.first,
+                        leadingIcon = Icons.AutoMirrored.Outlined.VolumeUp,
+                        options = autoSpeakerOptions,
+                        selectedValue = autoSpeaker,
+                        onValueChange = {
+                            autoSpeaker = it
+                            prefs.autoSpeaker = it
+                        },
+                        optionSupporting = { autoSpeakerDescriptions[it] }
+                    )
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     AukSelectListItem(
                         headline = stringResource(R.string.settings_call_incoming_ui),
@@ -545,19 +544,20 @@ fun CallAccountsScreen(
     }
 
     if (showSimDialog) {
-        val simOptions = listOf(stringResource(R.string.sim_ask_every_time)) + simLabels
+        // Two SIMs of one carrier go by the same name: the line below it tells them apart.
+        val simDetails = rememberSimDetails(simAccounts)
         AukSelectionDialog(
             onDismissRequest = { showSimDialog = false },
             title = stringResource(R.string.settings_call_default_sim),
             icon = Icons.Outlined.SimCard,
-            items = simOptions,
-            itemLabel = { option -> option },
+            items = (0..simAccounts.size).toList(),
+            itemLabel = { sim -> simLabels.getOrNull(sim - 1) ?: askEveryTimeLabel },
+            itemSupporting = { sim -> simDetails.getOrNull(sim - 1).orEmpty() },
             itemIcon = { Icons.Outlined.SimCard },
-            isSelected = { option -> simOptions.indexOf(option) == defaultSim },
-            onItemSelected = { selectedLabel ->
-                val index = simOptions.indexOf(selectedLabel)
-                defaultSim = index
-                prefs.setInt("default_sim", index)
+            isSelected = { sim -> sim == defaultSim },
+            onItemSelected = { sim ->
+                defaultSim = sim
+                prefs.setInt("default_sim", sim)
                 showSimDialog = false
             }
         )

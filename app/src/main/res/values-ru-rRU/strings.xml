@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Телефон</string>
     <!-- Shared actions / generic labels reused across multiple screens -->
     <string name="action_cancel">Отмена</string>
@@ -168,6 +168,7 @@
     <!-- Contacts list -->
     <string name="contact_filter_private">Личный</string>
     <string name="contact_move_failed">Контакт не перемещён: он по-прежнему в личных контактах</string>
+    <string name="no_app_for_it">На этом телефоне нет приложения, которое может это открыть</string>
     <string name="contact_move_to_storage">Переместить в хранилище</string>
     <string name="contact_move_private_storage_title">Личное хранилище</string>
     <string name="contact_move_private_storage_supporting">Хранилище приложения</string>
@@ -209,6 +210,7 @@
     <string name="contact_show_full_history">Показать всю историю</string>
     <string name="contact_settings_title">Настройки контакта</string>
     <string name="contact_custom_ringtone">Пользовательский рингтон</string>
+    <string name="contact_call_sim">SIM-карта для вызовов</string>
     <string name="contact_select_ringtone">Выбрать рингтон</string>
     <string name="contact_share">Поделиться контактом</string>
     <string name="contact_share_description">Передать контакт</string>
@@ -253,6 +255,7 @@
     <string name="dialpad_start_dialing">Начать вызов</string>
     <string name="dialpad_start_hint">Введите имя или номер</string>
     <string name="content_desc_call_named">Позвонить: %1$s</string>
+    <string name="content_desc_call_with_sim">Позвонить с %1$s</string>
     <string name="content_desc_backspace">Стереть</string>
     <string name="dialpad_connect_via_social">Связаться через соц. сети</string>
     <!-- Search -->
@@ -471,10 +474,12 @@
     <string name="settings_call_t9_dialing_supporting">Предиктивный ввод с цифровой клавиатуры</string>
     <string name="settings_call_proximity_sensor">Датчик приближения</string>
     <string name="settings_call_proximity_sensor_supporting">Выключать экран во время вызова, когда телефон у уха</string>
-    <string name="settings_call_proximity_speaker_switch">Переключение на динамик разговора у уха</string>
-    <string name="settings_call_proximity_speaker_switch_supporting">При включённой громкой связи поднесение телефона к уху переключает вызов на разговорный динамик, а при удалении возвращает громкую связь</string>
-    <string name="settings_call_proximity_speaker_first">Начинать вызовы с громкой связи</string>
-    <string name="settings_call_proximity_speaker_first_supporting">Кроме случаев, когда телефон уже у уха: включать громкую связь заранее не нужно</string>
+    <string name="settings_call_auto_speaker">Автоматическая громкая связь</string>
+    <string name="settings_call_auto_speaker_off_supporting">Громкая связь включается и выключается только кнопкой</string>
+    <string name="settings_call_auto_speaker_once_on">После включения громкой связи</string>
+    <string name="settings_call_auto_speaker_once_on_supporting">У уха звук переходит на разговорный динамик, а при удалении возвращается на громкую связь</string>
+    <string name="settings_call_auto_speaker_from_start">С начала вызова</string>
+    <string name="settings_call_auto_speaker_from_start_supporting">Вызов начинается на громкой связи, а у уха переходит на разговорный динамик</string>
     <string name="settings_call_incoming_ui">Интерфейс входящего вызова</string>
     <string name="settings_call_incoming_ui_supporting">Выберите способ ответа на входящие вызовы</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Горизонтальный свайп</string>
@@ -591,7 +596,8 @@
         <item quantity="many">Удалить %1$d контактов?</item>
         <item quantity="other">Удалить %1$d контакта?</item>
     </plurals>
-    <plurals name="contacts_delete_dialog_message">
+    <!-- ImpliedQuantity: The same words whatever the number. -->
+    <plurals name="contacts_delete_dialog_message" tools:ignore="ImpliedQuantity">
         <item quantity="one">Удаление окончательное, отменить его нельзя.</item>
         <item quantity="few">Удаление окончательное, отменить его нельзя.</item>
         <item quantity="many">Удаление окончательное, отменить его нельзя.</item>
@@ -778,7 +784,7 @@
         <item quantity="many">Удалить %d записей?</item>
         <item quantity="other">Удалить %d записи?</item>
     </plurals>
-    <plurals name="call_recordings_delete_selected_message">
+    <plurals name="call_recordings_delete_selected_message" tools:ignore="ImpliedQuantity">
         <item quantity="one">Удаление с устройства окончательное, отменить его нельзя.</item>
         <item quantity="few">Удаление с устройства окончательное, отменить его нельзя.</item>
         <item quantity="many">Удаление с устройства окончательное, отменить его нельзя.</item>
@@ -790,7 +796,7 @@
         <item quantity="many">Удалить %d голосовых сообщений?</item>
         <item quantity="other">Удалить %d голосового сообщения?</item>
     </plurals>
-    <plurals name="voicemail_delete_selected_message">
+    <plurals name="voicemail_delete_selected_message" tools:ignore="ImpliedQuantity">
         <item quantity="one">Удаление окончательное, отменить его нельзя.</item>
         <item quantity="few">Удаление окончательное, отменить его нельзя.</item>
         <item quantity="many">Удаление окончательное, отменить его нельзя.</item>

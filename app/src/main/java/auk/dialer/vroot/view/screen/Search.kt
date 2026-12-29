@@ -146,7 +146,7 @@ private fun ContactSearchResults(
 
     val filteredContacts = remember(query, contacts) {
         if (query.isBlank()) emptyList()
-        else contacts.asSequence().filter { it.matches(query) }.map { it.contact }.take(50).toList()
+        else contacts.asSequence().filter { it.matches(query) }.take(50).map { it.contact to it.numberFound(query) }.toList()
     }
     // Numbers that are no contact, found by their tag.
     val tagStore = koinInject<NumberTagStore>()
@@ -189,7 +189,7 @@ private fun ContactSearchResults(
                                 AukSectionHeader(title = stringResource(R.string.search_results_header), modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                             }
 
-                            itemsIndexed(filteredContacts) { index, contact ->
+                            itemsIndexed(filteredContacts) { index, (contact, number) ->
                                 val isFirst = index == 0
                                 val isLast = index == filteredContacts.size - 1
 
@@ -220,7 +220,7 @@ private fun ContactSearchResults(
                                                     headline = privacy.name(contact.name),
                                                     supporting = buildString {
                                                         contact.subtitle?.let { append("${privacy.text(it)} • ") }
-                                                        contact.phoneNumbers.firstOrNull()?.let { append(privacy.number(it)) }
+                                                        number?.let { append(privacy.number(it)) }
                                                     }.ifEmpty { null },
                                                     headlineMaxLines = 2,
                                                     supportingMaxLines = 2,
@@ -231,7 +231,7 @@ private fun ContactSearchResults(
                                                     }
                                                 )
                                             }
-                                            contact.phoneNumbers.firstOrNull()?.let { num ->
+                                            number?.let { num ->
                                                 IconButton(
                                                     onClick = { 
                                                         callLauncher.dial(num, contact)

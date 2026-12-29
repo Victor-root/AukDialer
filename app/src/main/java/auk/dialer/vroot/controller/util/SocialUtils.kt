@@ -1,6 +1,5 @@
 package auk.dialer.vroot.controller.util
 
-import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -22,11 +21,7 @@ object SocialUtils {
     }
 
     private fun open(context: Context, url: String) {
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (e: Exception) {
-            Journal.failed(e) { "opening an app" }
-        }
+        openInAnotherApp(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
 
     /**

@@ -5,8 +5,9 @@ import android.content.Context
 import android.os.Build
 import android.os.PersistableBundle
 import android.telephony.CarrierConfigManager
-import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
+import auk.dialer.vroot.controller.util.activeSims
+import auk.dialer.vroot.controller.util.checkPhonePermission
 
 /**
  * What the system knows about a SIM's visual voicemail service.
@@ -67,10 +68,7 @@ data class VvmCarrierConfig(
 
         fun readAll(context: Context): List<VvmCarrierConfig> {
             return try {
-                val subscriptionManager = context.getSystemService(SubscriptionManager::class.java)
-                    ?: return emptyList()
-                val subs = subscriptionManager.activeSubscriptionInfoList ?: return emptyList()
-                subs.map { sub ->
+                activeSims(context).map { sub ->
                     read(context, sub.subscriptionId, sub.carrierName?.toString() ?: "")
                 }
             } catch (e: Exception) {
@@ -81,6 +79,7 @@ data class VvmCarrierConfig(
 
         /** The carrier config values for [keys] on [subscriptionId], or null when unreadable. */
         fun carrierValues(context: Context, subscriptionId: Int, vararg keys: String): PersistableBundle? {
+            if (!checkPhonePermission(context)) return null
             val manager = context.getSystemService(CarrierConfigManager::class.java) ?: return null
             return try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {

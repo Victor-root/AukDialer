@@ -6,9 +6,9 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.provider.VoicemailContract
-import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.telephony.VisualVoicemailSmsFilterSettings
+import auk.dialer.vroot.controller.util.activeSims
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.vvm.ProvisioningState
 import auk.dialer.vroot.controller.vvm.VoicemailFetchRequest
@@ -395,15 +395,7 @@ class VoicemailRepository(
 
     private fun lookupSubIdByIccId(iccId: String?): Int? {
         if (iccId.isNullOrBlank()) return null
-        return try {
-            context.getSystemService(SubscriptionManager::class.java)
-                ?.activeSubscriptionInfoList
-                ?.firstOrNull { it.iccId == iccId }
-                ?.subscriptionId
-        } catch (e: Exception) {
-            Journal.failed(e) { "voicemail" }
-            null
-        }
+        return activeSims(context).firstOrNull { it.iccId == iccId }?.subscriptionId
     }
 
     companion object {

@@ -124,6 +124,18 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         prefs.edit().putInt(key, value).apply()
     }
 
+    /** Whether calls move between the speaker and the earpiece by themselves: one of the AUTO_SPEAKER values. */
+    var autoSpeaker: Int
+        get() = when {
+            !getBoolean(KEY_PROXIMITY_SPEAKER_SWITCH, false) -> AUTO_SPEAKER_OFF
+            getBoolean(KEY_PROXIMITY_SPEAKER_FIRST, false) -> AUTO_SPEAKER_FROM_START
+            else -> AUTO_SPEAKER_ONCE_ON
+        }
+        set(value) {
+            setBoolean(KEY_PROXIMITY_SPEAKER_SWITCH, value != AUTO_SPEAKER_OFF)
+            setBoolean(KEY_PROXIMITY_SPEAKER_FIRST, value == AUTO_SPEAKER_FROM_START)
+        }
+
     fun setLastUsedNumber(contactId: String, number: String) {
         prefs.edit().putString("last_used_number_$contactId", number).apply()
     }
@@ -140,13 +152,16 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         return prefs.getString("favorite_number_$contactId", null)
     }
 
-    fun setFavoriteSim(contactId: String, simHandle: String?) {
-        prefs.edit().putString("favorite_sim_$contactId", simHandle).apply()
+    /** The SIM, by its phone account's id, a contact is always called with. Null for the default one. */
+    fun setContactSim(contactId: String, accountId: String?) {
+        prefs.edit().putString(CONTACT_SIM_PREFIX + contactId, accountId).apply()
     }
 
-    fun getFavoriteSim(contactId: String): String? {
-        return prefs.getString("favorite_sim_$contactId", null)
+    fun getContactSim(contactId: String): String? {
+        return prefs.getString(CONTACT_SIM_PREFIX + contactId, null)
     }
+
+    fun hasContactSims(): Boolean = prefs.all.keys.any { it.startsWith(CONTACT_SIM_PREFIX) }
 
     fun setFavoriteEmail(contactId: String, email: String?) {
         prefs.edit().putString("favorite_email_$contactId", email).apply()
@@ -348,6 +363,9 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_PROXIMITY_SENSOR = "proximity_sensor"
         const val KEY_PROXIMITY_SPEAKER_SWITCH = "proximity_speaker_switch"
         const val KEY_PROXIMITY_SPEAKER_FIRST = "proximity_speaker_first"
+        const val AUTO_SPEAKER_OFF = 0
+        const val AUTO_SPEAKER_ONCE_ON = 1
+        const val AUTO_SPEAKER_FROM_START = 2
         const val KEY_INCOMING_CALL_POPUP = "incoming_call_popup"
         const val KEY_AUTO_REDIAL_BUSY = "auto_redial_busy"
         const val KEY_REDIAL_ATTEMPTS = "redial_attempts"
@@ -434,6 +452,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_SHOW_CALL_SCREEN_AVATAR = "show_call_screen_avatar"
         const val KEY_CARD_ROUNDNESS = "card_roundness"
         const val KEY_ONBOARDING_SHOWN = "onboarding_shown"
+        const val CONTACT_SIM_PREFIX = "favorite_sim_"
         const val KEY_LAST_USED_ACCOUNT_NAME = "last_used_account_name"
         const val KEY_LAST_USED_ACCOUNT_TYPE = "last_used_account_type"
 

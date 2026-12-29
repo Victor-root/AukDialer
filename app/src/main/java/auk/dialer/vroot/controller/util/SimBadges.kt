@@ -3,9 +3,13 @@ package auk.dialer.vroot.controller.util
 import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
 import android.telecom.Call
-import android.telephony.SubscriptionManager
+import android.telecom.PhoneAccount
+import android.telecom.PhoneAccountHandle
+import android.telecom.TelecomManager
+import android.telephony.TelephonyManager
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.R
+import auk.dialer.vroot.modal.data.CallLine
 import auk.dialer.vroot.modal.data.SimBadge
 
 /**
@@ -14,6 +18,8 @@ import auk.dialer.vroot.modal.data.SimBadge
  * which SIM it was tells nothing.
  */
 object SimBadges {
+
+    private const val UNKNOWN_SIM_COLOR = 0xFF757575.toInt()
 
     // The debug tools' simulated call comes on a test line of its own, one per SIM it can pose as:
     // Telecom hands the call screen the line, where the call's own extras would not get through.
@@ -36,12 +42,8 @@ object SimBadges {
     )
 
     /** The phone's SIMs, each with its account ids: none with a single SIM. */
-    private fun phoneSims(context: Context, prefs: PreferenceManager): List<Pair<SimBadge, List<String>>> = try {
-        val subs = context.getSystemService(SubscriptionManager::class.java)
-            ?.activeSubscriptionInfoList
-            ?.takeIf { it.size > 1 }
-            .orEmpty()
-        subs.mapIndexed { index, sub ->
+    private fun phoneSims(context: Context, prefs: PreferenceManager): List<Pair<SimBadge, List<String>>> =
+        activeSims(context).takeIf { it.size > 1 }.orEmpty().mapIndexed { index, sub ->
             val sim = badge(
                 prefs = prefs,
                 key = sub.subscriptionId.toString(),
@@ -53,10 +55,6 @@ object SimBadges {
             // A phone account carries the SIM's iccId on some devices, its subscription id on others.
             sim to listOfNotNull(sub.iccId?.takeIf { it.isNotBlank() }, sub.subscriptionId.toString())
         }
-    } catch (e: Exception) {
-        Journal.failed(e) { "SIMs" }
-        emptyList()
-    }
 
     /**
      * The SIMs whose name can be changed in the settings. A debug build on a phone with a single
@@ -75,6 +73,40 @@ object SimBadges {
         phoneSims(context, prefs).forEach { (sim, ids) -> ids.forEach { put(it, sim) } }
     }
 
+    /**
+     * The lines a call can go out on, by SIM number. A line that is no SIM Android lists, such as an
+     * internet calling account, is numbered by its place instead, and so are the others with it.
+     */
+    fun callLines(context: Context, prefs: PreferenceManager): List<CallLine> {
+        if (!checkPhonePermission(context)) return emptyList()
+        return try {
+            val telecom = context.getSystemService(TelecomManager::class.java)
+            val accounts = telecom.callCapablePhoneAccounts
+            val sims = phoneSims(context, prefs).map { it.first }
+            val lines = accounts.mapNotNull { account ->
+                val id = subscriptionIdOf(context, account)?.toString()
+                sims.find { it.key == id }?.let { CallLine(account, it) }
+            }
+            if (lines.size == accounts.size) return lines.sortedBy { it.sim.number }
+            accounts.mapIndexed { index, handle ->
+                val account = telecom.getPhoneAccount(handle)
+                CallLine(
+                    handle,
+                    badge(
+                        prefs = prefs,
+                        key = handle.id,
+                        number = index + 1,
+                        color = account?.highlightColor?.takeIf { it != PhoneAccount.NO_HIGHLIGHT_COLOR } ?: UNKNOWN_SIM_COLOR,
+                        systemName = account?.label?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            Journal.failed(e) { "SIMs" }
+            emptyList()
+        }
+    }
+
     /** The SIM a call came on or goes out on, null with a single SIM or when it cannot be told. */
     fun forCall(context: Context, prefs: PreferenceManager, details: Call.Details): SimBadge? {
         val accountId = details.accountHandle?.id ?: return null
@@ -91,4 +123,21 @@ object SimBadges {
     /** What to call [sim] in words: its name, else its slot number. */
     fun label(context: Context, sim: SimBadge): String =
         sim.name ?: context.getString(R.string.call_screen_sim_label, sim.number.toString())
+}
+
+/**
+ * The SIM a phone account belongs to, as Android itself resolves it. Null when it is not a SIM's.
+ *
+ * [PhoneAccountHandle.getId] cannot tell: it holds the subscription id on some versions, and on
+ * others the SIM's serial number with a trailing padding that SubscriptionInfo leaves out.
+ */
+fun subscriptionIdOf(context: Context, account: PhoneAccountHandle): Int? = try {
+    context.getSystemService(TelephonyManager::class.java)
+        ?.createForPhoneAccountHandle(account)
+        // The subscription id, under the only name Android 10 gives it.
+        ?.networkSpecifier
+        ?.toIntOrNull()
+} catch (e: Exception) {
+    Journal.failed(e) { "SIMs" }
+    null
 }

@@ -7,6 +7,9 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.FrameMetrics
 import android.view.Window
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import auk.dialer.vroot.BuildConfig
 import auk.dialer.vroot.controller.journal.Journal
 
@@ -31,14 +34,17 @@ object PerfLog {
         return result
     }
 
-    /** Logs every frame of [window] that missed its deadline, with where its time went. */
-    fun watchFrames(window: Window) {
+    private val frameHandler by lazy { Handler(HandlerThread("AukPerfFrames").apply { start() }.looper) }
+
+    /** Logs late frames until this activity's window goes away. */
+    fun watchFrames(activity: ComponentActivity) {
         if (!BuildConfig.DEBUG_TOOLS) return
-        val handler = Handler(HandlerThread("AukPerfFrames").apply { start() }.looper)
-        val stutters = Stutters(handler)
+        val window = activity.window
+        val stutters = Stutters(frameHandler)
         @Suppress("DEPRECATION")
         val frameMs = 1000.0 / window.windowManager.defaultDisplay.refreshRate
-        window.addOnFrameMetricsAvailableListener({ _, metrics, _ ->
+        val listener = Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
+            if (stutters.stopped) return@OnFrameMetricsAvailableListener
             fun ms(id: Int) = metrics.getMetric(id) / 1_000_000.0
             val total = ms(FrameMetrics.TOTAL_DURATION)
             // The deadline the system gave the frame, which follows the screen's refresh rate.
@@ -60,7 +66,14 @@ object PerfLog {
                     )
                 )
             }
-        }, handler)
+        }
+        window.addOnFrameMetricsAvailableListener(listener, frameHandler)
+        activity.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_DESTROY) {
+                stutters.stop()
+                window.removeOnFrameMetricsAvailableListener(listener)
+            }
+        })
     }
 
     /** Tells the journal of the late frames of a movement in one line, once it is over. */
@@ -68,6 +81,16 @@ object PerfLog {
         private var frames = 0
         private var worst = 0
         private var on = ""
+
+        @Volatile
+        var stopped = false
+            private set
+
+        fun stop() {
+            stopped = true
+            // Run after any frame already in progress, which may still post a report.
+            handler.post { handler.removeCallbacksAndMessages(this) }
+        }
 
         fun add(screen: String, ms: Int) {
             if (frames > 0 && screen != on) tell()
@@ -79,6 +102,7 @@ object PerfLog {
         }
 
         private fun tell() {
+            if (stopped) return
             if (worst >= SEEN_MS) Journal.note { "smoothness: $frames late frames, the worst $worst ms, on $on" }
             frames = 0
             worst = 0

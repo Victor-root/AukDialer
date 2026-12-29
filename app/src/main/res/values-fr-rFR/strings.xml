@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Téléphone</string>
-    <string name="trial_badge">TEST</string>
     <!-- Shared actions / generic labels reused across multiple screens -->
     <string name="action_cancel">Annuler</string>
     <string name="action_confirm">Confirmer</string>
@@ -165,6 +164,7 @@
     <!-- Contacts list -->
     <string name="contact_filter_private">Privé</string>
     <string name="contact_move_failed">Contact non déplacé : il est toujours dans les contacts privés</string>
+    <string name="no_app_for_it">Aucune application de ce téléphone ne peut ouvrir cet élément</string>
     <string name="contact_move_to_storage">Déplacer vers un stockage</string>
     <string name="contact_move_private_storage_title">Stockage privé</string>
     <string name="contact_move_private_storage_supporting">Stockage réservé à l’application</string>
@@ -205,6 +205,7 @@
     <string name="contact_show_full_history">Afficher l’historique complet</string>
     <string name="contact_settings_title">Paramètres du contact</string>
     <string name="contact_custom_ringtone">Sonnerie personnalisée</string>
+    <string name="contact_call_sim">SIM pour les appels</string>
     <string name="contact_select_ringtone">Choisir une sonnerie</string>
     <string name="contact_share">Partager le contact</string>
     <string name="contact_share_description">Envoyer les coordonnées à d’autres personnes</string>
@@ -230,7 +231,8 @@
         <item quantity="one">Supprimer %1$d contact ?</item>
         <item quantity="other">Supprimer %1$d contacts ?</item>
     </plurals>
-    <plurals name="contacts_delete_dialog_message">
+    <!-- ImpliedQuantity: Never shown for 0, which French writes like 1. -->
+    <plurals name="contacts_delete_dialog_message" tools:ignore="ImpliedQuantity">
         <item quantity="one">Ce contact sera supprimé définitivement. Cette action est irréversible.</item>
         <item quantity="other">Ces contacts seront supprimés définitivement. Cette action est irréversible.</item>
     </plurals>
@@ -259,6 +261,7 @@
     <string name="dialpad_start_dialing">Composer un numéro</string>
     <string name="dialpad_start_hint">Saisissez un nom ou un numéro pour commencer</string>
     <string name="content_desc_call_named">Appeler %1$s</string>
+    <string name="content_desc_call_with_sim">Appeler avec %1$s</string>
     <string name="content_desc_backspace">Effacer</string>
     <string name="dialpad_connect_via_social">Contacter via les réseaux sociaux</string>
     <!-- Search -->
@@ -339,40 +342,7 @@
     <string name="screenshot_mode_contact">Contact %1$d</string>
     <string name="settings_about_headline">À propos d’AukDialer</string>
     <string name="settings_about_supporting">Version, auteur et code source</string>
-    <string name="settings_debug_simulate_call_number_label">Numéro ou texte de l’appelant</string>
-    <string name="settings_debug_simulate_call_number_placeholder">0600000000</string>
-    <string name="debug_only_badge">DEBUG</string>
-    <string name="settings_debug_section">Seulement dans les versions debug et test</string>
     <string name="settings_sim_test_rename_supporting">SIM de test %1$s · touchez pour renommer</string>
-    <string name="settings_debug_call_seconds">%d s</string>
-    <string name="settings_debug_call_presentation">Affichage du numéro</string>
-    <string name="settings_debug_call_presentation_shown">Affiché</string>
-    <string name="settings_debug_call_presentation_hidden">Masqué</string>
-    <string name="settings_debug_call_presentation_unknown">Inconnu</string>
-    <string name="settings_debug_call_presentation_payphone">Cabine téléphonique</string>
-    <string name="settings_debug_call_sim">Carte SIM</string>
-    <string name="settings_debug_call_sim_line">Ligne de test, sans SIM</string>
-    <string name="settings_debug_call_sim_name_1">Perso</string>
-    <string name="settings_debug_call_sim_name_2">Pro</string>
-    <string name="settings_debug_call_forwarding">Appel transféré</string>
-    <string name="settings_debug_call_forwarding_none">Non</string>
-    <string name="settings_debug_call_forwarding_notice">Signalé, sans le numéro</string>
-    <string name="settings_debug_call_forwarding_number">Depuis un numéro</string>
-    <string name="settings_debug_call_forwarded_from">Transféré depuis</string>
-    <string name="settings_debug_call_delay">Sonne après</string>
-    <string name="settings_debug_call_delay_none">Tout de suite</string>
-    <string name="settings_debug_call_hang_up">L’appelant raccroche</string>
-    <string name="settings_debug_call_hang_up_never">Jamais</string>
-    <string name="settings_debug_call_second">Second appel après avoir répondu</string>
-    <string name="settings_debug_call_second_never">Aucun</string>
-    <string name="settings_debug_call_second_number">Numéro du second appelant</string>
-    <string name="settings_debug_simulate_call_headline">Simuler un appel entrant</string>
-    <string name="settings_debug_simulate_call_supporting">Teste l’écran d’appel sans passer un vrai appel (versions de test uniquement)</string>
-    <string name="settings_debug_notifications">Afficher les notifications</string>
-    <string name="settings_debug_notifications_supporting">Un appel manqué, un appel bloqué et un message vocal</string>
-    <string name="settings_debug_journal">Copier le journal</string>
-    <string name="settings_debug_journal_supporting">Ce que l’application et le téléphone ont fait, sans nom ni numéro. Il se replie une fois collé sur GitHub</string>
-    <string name="settings_debug_journal_copied">Journal copié</string>
     <!-- Settings > Interface -->
     <string name="settings_interface_title">Interface utilisateur</string>
     <string name="settings_interface_restart_required">Un redémarrage est nécessaire pour appliquer entièrement les changements de thème.</string>
@@ -495,10 +465,12 @@
     <string name="settings_call_t9_dialing_supporting">Prédit des mots à partir des touches du clavier numérique</string>
     <string name="settings_call_proximity_sensor">Capteur de proximité</string>
     <string name="settings_call_proximity_sensor_supporting">Éteindre l’écran pendant les appels lorsqu’il est près de l’oreille</string>
-    <string name="settings_call_proximity_speaker_switch">Passer au combiné à l’oreille</string>
-    <string name="settings_call_proximity_speaker_switch_supporting">En haut-parleur, porter le téléphone à l’oreille passe l’appel sur le combiné, et repasse en haut-parleur en l’éloignant</string>
-    <string name="settings_call_proximity_speaker_first">Commencer en haut-parleur</string>
-    <string name="settings_call_proximity_speaker_first_supporting">Sauf si le téléphone est déjà à l’oreille : inutile d’activer d’abord le haut-parleur</string>
+    <string name="settings_call_auto_speaker">Haut-parleur automatique</string>
+    <string name="settings_call_auto_speaker_off_supporting">Le haut-parleur s’active et se coupe uniquement avec le bouton</string>
+    <string name="settings_call_auto_speaker_once_on">Une fois le haut-parleur activé</string>
+    <string name="settings_call_auto_speaker_once_on_supporting">Passe au combiné à l’oreille, et revient en haut-parleur en l’éloignant</string>
+    <string name="settings_call_auto_speaker_from_start">Dès le début de l’appel</string>
+    <string name="settings_call_auto_speaker_from_start_supporting">L’appel commence en haut-parleur, puis passe au combiné à l’oreille</string>
     <string name="settings_call_incoming_ui">Interface d’appel entrant</string>
     <string name="settings_call_incoming_ui_supporting">Choisissez comment répondre aux appels entrants</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Glissement horizontal</string>
@@ -798,7 +770,7 @@
         <item quantity="many">Supprimer %d enregistrements ?</item>
         <item quantity="other">Supprimer %d enregistrements ?</item>
     </plurals>
-    <plurals name="call_recordings_delete_selected_message">
+    <plurals name="call_recordings_delete_selected_message" tools:ignore="ImpliedQuantity">
         <item quantity="one">Cet enregistrement sera définitivement supprimé de votre appareil.</item>
         <item quantity="many">Ces enregistrements seront définitivement supprimés de votre appareil.</item>
         <item quantity="other">Ces enregistrements seront définitivement supprimés de votre appareil.</item>
@@ -808,7 +780,7 @@
         <item quantity="many">Supprimer %d messages vocaux ?</item>
         <item quantity="other">Supprimer %d messages vocaux ?</item>
     </plurals>
-    <plurals name="voicemail_delete_selected_message">
+    <plurals name="voicemail_delete_selected_message" tools:ignore="ImpliedQuantity">
         <item quantity="one">Ce message vocal sera définitivement supprimé.</item>
         <item quantity="many">Ces messages vocaux seront définitivement supprimés.</item>
         <item quantity="other">Ces messages vocaux seront définitivement supprimés.</item>

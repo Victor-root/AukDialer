@@ -164,6 +164,7 @@
     <!-- Contacts list -->
     <string name="contact_filter_private">Privat</string>
     <string name="contact_move_failed">Kontakt nicht verschoben: Er befindet sich weiterhin in den privaten Kontakten</string>
+    <string name="no_app_for_it">Keine App auf diesem Telefon kann dies öffnen</string>
     <string name="contact_move_to_storage">In den Speicher verschieben</string>
     <string name="contact_move_private_storage_title">Privater Speicher</string>
     <string name="contact_move_private_storage_supporting">App-spezifischer Speicher</string>
@@ -203,6 +204,7 @@
     <string name="contact_show_full_history">Gesamten Verlauf anzeigen</string>
     <string name="contact_settings_title">Kontakt-Einstellungen</string>
     <string name="contact_custom_ringtone">Individueller Klingelton</string>
+    <string name="contact_call_sim">SIM für Anrufe</string>
     <string name="contact_select_ringtone">Klingelton auswählen</string>
     <string name="contact_share">Kontaktdaten teilen</string>
     <string name="contact_share_description">Kontaktdaten versenden</string>
@@ -247,6 +249,7 @@
     <string name="dialpad_start_dialing">Wahlvorgang beginnen</string>
     <string name="dialpad_start_hint">Zum Beginnen Name oder Nummer eingeben</string>
     <string name="content_desc_call_named">%1$s anrufen</string>
+    <string name="content_desc_call_with_sim">Mit %1$s anrufen</string>
     <string name="content_desc_backspace">Rücktaste</string>
     <string name="dialpad_connect_via_social">Über Social verbinden</string>
     <!-- Search -->
@@ -463,10 +466,12 @@
     <string name="settings_call_t9_dialing_supporting">Worte über numerische Eingaben vorhersagen</string>
     <string name="settings_call_proximity_sensor">Nähe-Sensor</string>
     <string name="settings_call_proximity_sensor_supporting">Bildschirm bei Anrufen ausschalten, wenn das Telefon am Ohr ist</string>
-    <string name="settings_call_proximity_speaker_switch">Am Ohr auf Hörmuschel umschalten</string>
-    <string name="settings_call_proximity_speaker_switch_supporting">Bei Lautsprecherbetrieb wird der Anruf beim Anlegen des Telefons ans Ohr auf die Hörmuschel umgeschaltet, und beim Entfernen wieder auf den Lautsprecher</string>
-    <string name="settings_call_proximity_speaker_first">Anrufe mit Lautsprecher beginnen</string>
-    <string name="settings_call_proximity_speaker_first_supporting">Außer wenn das Telefon bereits am Ohr ist: Der Lautsprecher muss nicht erst eingeschaltet werden</string>
+    <string name="settings_call_auto_speaker">Automatischer Lautsprecher</string>
+    <string name="settings_call_auto_speaker_off_supporting">Der Lautsprecher wird nur über die Taste ein- und ausgeschaltet</string>
+    <string name="settings_call_auto_speaker_once_on">Sobald der Lautsprecher an ist</string>
+    <string name="settings_call_auto_speaker_once_on_supporting">Wechselt am Ohr zur Hörmuschel und beim Entfernen zurück zum Lautsprecher</string>
+    <string name="settings_call_auto_speaker_from_start">Ab Beginn des Anrufs</string>
+    <string name="settings_call_auto_speaker_from_start_supporting">Der Anruf beginnt mit Lautsprecher und wechselt am Ohr zur Hörmuschel</string>
     <string name="settings_call_incoming_ui">Bildschirm bei eingehendem Anruf</string>
     <string name="settings_call_incoming_ui_supporting">Auswahl der Annahmeform bei Anrufen</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Horizontales Wischen</string>

@@ -65,6 +65,7 @@ import auk.dialer.vroot.view.components.SelectionDeleteActionBar
 import auk.dialer.vroot.view.components.TopBar
 import auk.dialer.vroot.view.components.rememberHeaderSearchState
 import auk.dialer.vroot.view.components.navigationTabLabel
+import auk.dialer.vroot.view.components.AukTextButton
 import auk.dialer.vroot.controller.util.PreferenceManager
 import org.koin.compose.koinInject
 import auk.dialer.vroot.view.screen.transitions.NoTransitions
@@ -297,13 +298,15 @@ fun VoicemailScreenContent(
                                 )
                             } else {
                                 val today = rememberCurrentDay()
-                                val groupedVoicemails = remember(voicemails, today, sort.value, sortByLastName) {
+                                val heard = stringResource(R.string.sort_header_heard)
+                                val unread = stringResource(R.string.sort_header_unread)
+                                val groupedVoicemails = remember(voicemails, today, sort.value, sortByLastName, heard, unread) {
                                     when (sort.value) {
                                         VoicemailSort.Newest -> voicemails.sortedByDescending { it.date }.groupedByDay(context) { it.date }
                                         VoicemailSort.Oldest -> voicemails.sortedBy { it.date }.groupedByDay(context) { it.date }
                                         VoicemailSort.Unread -> voicemails.sortedByDescending { it.date }.groupBy { it.isRead }
                                             .toSortedMap()
-                                            .mapKeys { (isRead, _) -> context.getString(if (isRead) R.string.sort_header_heard else R.string.sort_header_unread) }
+                                            .mapKeys { (isRead, _) -> if (isRead) heard else unread }
                                         VoicemailSort.Name -> voicemails.groupedByInitial(
                                             sortByLastName,
                                             { it.contactName?.trim()?.takeIf { name -> name.isNotEmpty() } },
@@ -534,7 +537,7 @@ private fun VoicemailStatusState(
         }
         if (offersDiagnostics) {
             Spacer(modifier = Modifier.height(8.dp))
-            TextButton(onClick = diagnostics.copy, enabled = !diagnostics.inProgress) {
+            AukTextButton(onClick = diagnostics.copy, enabled = !diagnostics.inProgress) {
                 if (diagnostics.inProgress) {
                     AukSmallProgressIndicator()
                     Spacer(modifier = Modifier.width(8.dp))

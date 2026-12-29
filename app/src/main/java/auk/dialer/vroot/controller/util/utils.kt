@@ -16,6 +16,7 @@ import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import android.text.format.DateUtils
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import auk.dialer.vroot.R
@@ -299,7 +300,7 @@ fun isVoicemailNumber(context: Context, number: String?): Boolean {
 
 fun getSystemVoicemailNumber(context: Context): String? {
     val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-    if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+    if (checkPhonePermission(context)) {
         try {
             val accounts = telecomManager.callCapablePhoneAccounts
             val defaultHandle = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -351,16 +352,11 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
 
     var preferredHandle = accountHandle
     if (preferredHandle == null) {
-        val accounts = if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+        val accounts = if (checkPhonePermission(context)) {
             runCatching { telecomManager.callCapablePhoneAccounts }.noted { "phone: listing the SIMs" }.getOrDefault(emptyList())
         } else emptyList()
 
-        val favSim = contactId?.let { prefs.getFavoriteSim(it) }
-        val favNum = contactId?.let { prefs.getFavoriteNumber(it) }
-        
-        preferredHandle = if (favSim != null && areNumbersEqual(number, favNum)) {
-            accounts.find { it.id == favSim }
-        } else null
+        preferredHandle = contactSim(prefs, accounts, number, contactId)
 
         if (preferredHandle == null) {
             val defaultSim = prefs.getInt("default_sim", 0)
@@ -398,19 +394,20 @@ fun openInContacts(context: Context, contactId: String) {
     context.startActivity(intent)
 }
 
-fun openLink(context: Context, link: String) {
+/** Hands [intent] to another app, or says that the phone has none for it. */
+fun openInAnotherApp(context: Context, intent: Intent) {
     try {
-        val uri = link.toUri()
-        val intent = if (uri.scheme == "tel") {
-            Intent(Intent.ACTION_DIAL, uri)
-        } else {
-            Intent(Intent.ACTION_VIEW, uri)
-        }
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context.startActivity(intent)
     } catch (e: Exception) {
-        Journal.failed(e) { "phone" }
+        Journal.failed(e) { "opening another app" }
+        Toast.makeText(context, R.string.no_app_for_it, Toast.LENGTH_LONG).show()
     }
+}
+
+fun openLink(context: Context, link: String) {
+    val uri = link.toUri()
+    val action = if (uri.scheme == "tel") Intent.ACTION_DIAL else Intent.ACTION_VIEW
+    openInAnotherApp(context, Intent(action, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
 fun getAppVersion(context: Context): Pair<String, Long> {

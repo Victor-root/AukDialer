@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -48,8 +49,9 @@ fun iconSwatchOf(color: Int): Color? =
 @Composable
 private fun rememberIconPreview(color: Int): ImageBitmap {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val icon = LauncherIconManager.SELECTABLE_ICONS.first { it.color == color }
-    return remember(icon) { requireNotNull(context.getDrawable(icon.preview)).toBitmap().asImageBitmap() }
+    return remember(resources, icon) { requireNotNull(resources.getDrawable(icon.preview, context.theme)).toBitmap().asImageBitmap() }
 }
 
 /** The colours the launcher icon can take, with a preview of the icon as it would look. */

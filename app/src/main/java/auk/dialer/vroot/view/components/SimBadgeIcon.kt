@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
@@ -24,9 +26,12 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.modal.data.SimBadge
 
-/** A SIM as a small plain card in the colour Android's settings give it, its slot number on it. */
+/**
+ * A SIM as a small plain card in the colour Android's settings give it, its slot number on it.
+ * [outline] sets it off from a coloured background.
+ */
 @Composable
-fun SimBadgeIcon(sim: SimBadge, modifier: Modifier = Modifier, height: Dp = 15.dp) {
+fun SimBadgeIcon(sim: SimBadge, modifier: Modifier = Modifier, height: Dp = 15.dp, outline: Color = Color.Unspecified) {
     val color = Color(sim.color)
     val description = SimBadges.label(LocalContext.current, sim)
     val fontSize = with(LocalDensity.current) { (height * 0.6f).toSp() }
@@ -50,6 +55,7 @@ fun SimBadgeIcon(sim: SimBadge, modifier: Modifier = Modifier, height: Dp = 15.d
                     quadraticTo(0f, 0f, radius, 0f)
                     close()
                 }
+                if (outline.isSpecified) drawPath(path, outline, style = Stroke(3.dp.toPx()))
                 drawPath(path, color)
             },
         contentAlignment = Alignment.Center

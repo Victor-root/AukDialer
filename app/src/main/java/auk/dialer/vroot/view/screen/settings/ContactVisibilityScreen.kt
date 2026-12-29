@@ -21,6 +21,7 @@ import auk.dialer.vroot.controller.ContactsViewModel
 import auk.dialer.vroot.controller.util.ContactUtils
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukSwitchListItem
+import auk.dialer.vroot.view.components.AukTextButton
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -105,7 +106,7 @@ fun ContactVisibilityScreen(
             }
 
             item {
-                TextButton(
+                AukTextButton(
                     onClick = { viewModel.setVisibleAccounts(null) },
                     modifier = Modifier.fillMaxWidth()
                 ) {

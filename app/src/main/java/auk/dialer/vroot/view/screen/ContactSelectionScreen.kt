@@ -51,6 +51,7 @@ import org.koin.compose.viewmodel.koinActivityViewModel
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
 import auk.dialer.vroot.view.theme.aukScrollContentPadding
+import auk.dialer.vroot.view.theme.LocalAccentTextColor
 import auk.dialer.vroot.controller.util.nameCollator
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -403,7 +404,7 @@ fun ContactSelectionScreen(
                                 text = initial,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = LocalAccentTextColor.current,
                                 modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp)
                             )
                         }

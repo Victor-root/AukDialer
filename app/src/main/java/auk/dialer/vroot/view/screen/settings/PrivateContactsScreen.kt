@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -291,7 +292,7 @@ fun PrivateContactsScreen(
                                 isSelecting = isSelecting,
                                 onClick = { if (isSelecting) toggleSelection() else contactPage.open(contact.id) },
                                 onLongClick = toggleSelection,
-                                onCall = { contact.phoneNumbers.firstOrNull()?.let { num -> makeCall(context, num) } },
+                                onCall = { contact.phoneNumbers.firstOrNull()?.let { num -> makeCall(context, num, contactId = contact.id) } },
                                 onToggleHidden = { viewModel.setContactsHidden(listOf(contact.id), !contact.isHidden) },
                                 onMove = { askWhereToMove(listOf(contact)) },
                                 onEdit = { navigator.navigate(ContactEditScreenDestination(contactId = contact.id)) },
@@ -308,6 +309,7 @@ fun PrivateContactsScreen(
 
     pendingMove?.let { move ->
         val privacy = LocalPrivacyMask.current
+        val resources = LocalResources.current
         AukSelectionDialog(
             onDismissRequest = { pendingMove = null },
             title = stringResource(R.string.contact_move_to_public_storage),
@@ -315,14 +317,14 @@ fun PrivateContactsScreen(
             // Null is the phone's own memory.
             items = listOf<Account?>(null) + writableAccounts,
             itemLabel = { account ->
-                if (account == null) context.getString(R.string.label_local_memory)
+                if (account == null) resources.getString(R.string.label_local_memory)
                 else ContactUtils.getAccountTitle(context, account, privacy)
             },
             itemSupporting = { account ->
                 when {
                     account != null -> ContactUtils.getAccountSubtitle(context, account, privacy).orEmpty()
-                    move.cloudDefault != null -> context.getString(R.string.contact_edit_local_memory_unavailable)
-                    else -> context.getString(R.string.contact_move_local_memory_supporting)
+                    move.cloudDefault != null -> resources.getString(R.string.contact_edit_local_memory_unavailable)
+                    else -> resources.getString(R.string.contact_move_local_memory_supporting)
                 }
             },
             itemIcon = { account -> account?.let(ContactUtils::getAccountIcon) ?: Icons.Outlined.PhoneAndroid },

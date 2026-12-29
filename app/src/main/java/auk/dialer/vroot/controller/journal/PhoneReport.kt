@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.journal
 
+import android.annotation.SuppressLint
 import auk.dialer.vroot.controller.RecordingStorage
 import auk.dialer.vroot.controller.util.currentState
 import auk.dialer.vroot.controller.util.simPlaces
@@ -19,6 +20,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.UserManager
+import android.os.Vibrator
 import android.provider.Settings
 import android.telecom.Call
 import android.telephony.SubscriptionManager
@@ -28,10 +30,12 @@ import auk.dialer.vroot.controller.CallRecorder
 import auk.dialer.vroot.controller.CallService
 import auk.dialer.vroot.controller.ShizukuBridge
 import auk.dialer.vroot.controller.fakecall.VolumeButtonsService
+import auk.dialer.vroot.controller.util.AukHaptics
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.isAirplaneModeOn
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.util.isUnrestrictedInBackground
+import auk.dialer.vroot.controller.util.vibrator
 import org.koin.core.context.GlobalContext
 
 /** The phone and the app as they stand when the journal is copied: what it lets the app do, and how the app is set. */
@@ -59,6 +63,7 @@ internal object PhoneReport {
         part("permissions") { permissions(context) }
         part("battery") { battery(context) }
         part("sound") { sound(context) }
+        part("vibration") { vibration(context) }
         part("sensors") { sensors(context) }
         part("sims") { sims(context) }
         part("calls") { calls() }
@@ -137,6 +142,21 @@ internal object PhoneReport {
             "volumes: $volumes, mode ${audioMode(audio.mode)}, outputs: $outputs, for calls: $voice"
     }
 
+    private fun vibration(context: Context): String {
+        val vibrator = context.vibrator
+        fun yesOrNo(what: Int) = when (what) {
+            Vibrator.VIBRATION_EFFECT_SUPPORT_YES -> "yes"
+            Vibrator.VIBRATION_EFFECT_SUPPORT_NO -> "no"
+            else -> "not told"
+        }
+        val effects = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            AukHaptics.Effect.entries.joinToString("") {
+                ", ${it.name} effect ${yesOrNo(vibrator.areAllEffectsSupported(it.predefined))} primitive ${yes(vibrator.areAllPrimitivesSupported(it.primitive))}"
+            }
+        } else ", effects not told"
+        return "vibrator ${yes(vibrator.hasVibrator())}, strength can be varied ${yes(vibrator.hasAmplitudeControl())}$effects"
+    }
+
     private fun sensors(context: Context): String {
         val sensors = context.service<SensorManager>()
         val near = sensors.getSensorList(Sensor.TYPE_PROXIMITY) +
@@ -150,6 +170,8 @@ internal object PhoneReport {
     }
 
     /** The SIMs by their place in the phone alone: neither their names, their numbers nor their networks. */
+    // Refused phone access is told by build(). Without the location, Android only leaves the cell out of the service state.
+    @SuppressLint("MissingPermission")
     private fun sims(context: Context): String {
         val telephony = context.service<TelephonyManager>()
         val sims = context.service<SubscriptionManager>().activeSubscriptionInfoList.orEmpty().joinToString { sim ->

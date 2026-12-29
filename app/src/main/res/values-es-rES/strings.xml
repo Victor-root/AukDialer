@@ -164,6 +164,7 @@
     <!-- Contacts list -->
     <string name="contact_filter_private">Privado</string>
     <string name="contact_move_failed">Contacto no movido: sigue en los contactos privados</string>
+    <string name="no_app_for_it">Ninguna aplicación de este teléfono puede abrir esto</string>
     <string name="contact_move_to_storage">Mover al almacenamiento</string>
     <string name="contact_move_private_storage_title">Almacenamiento privado</string>
     <string name="contact_move_private_storage_supporting">Solo en la aplicación</string>
@@ -204,6 +205,7 @@
     <string name="contact_show_full_history">Ver historial completo</string>
     <string name="contact_settings_title">Ajustes del contacto</string>
     <string name="contact_custom_ringtone">Tono personalizado</string>
+    <string name="contact_call_sim">SIM para las llamadas</string>
     <string name="contact_select_ringtone">Seleccionar tono</string>
     <string name="contact_share">Compartir contacto</string>
     <string name="contact_share_description">Enviar los datos del contacto a otras personas</string>
@@ -248,6 +250,7 @@
     <string name="dialpad_start_dialing">Empezar a marcar</string>
     <string name="dialpad_start_hint">Introduzca un nombre o número para empezar</string>
     <string name="content_desc_call_named">Llamar a %1$s</string>
+    <string name="content_desc_call_with_sim">Llamar con %1$s</string>
     <string name="content_desc_backspace">Borrar</string>
     <string name="dialpad_connect_via_social">Conectar por redes sociales</string>
     <!-- Search -->
@@ -465,10 +468,12 @@
     <string name="settings_call_t9_dialing_supporting">Predice palabras de las entradas del teclado numérico</string>
     <string name="settings_call_proximity_sensor">Sensor de proximidad</string>
     <string name="settings_call_proximity_sensor_supporting">Apagar la pantalla durante las llamadas cerca de la oreja</string>
-    <string name="settings_call_proximity_speaker_switch">Cambiar al auricular junto al oído</string>
-    <string name="settings_call_proximity_speaker_switch_supporting">Con el altavoz activo, al acercar el teléfono al oído la llamada pasa al auricular, y vuelve al altavoz al alejarlo</string>
-    <string name="settings_call_proximity_speaker_first">Empezar las llamadas con el altavoz</string>
-    <string name="settings_call_proximity_speaker_first_supporting">Salvo si el teléfono ya está junto al oído: no hace falta activar antes el altavoz</string>
+    <string name="settings_call_auto_speaker">Altavoz automático</string>
+    <string name="settings_call_auto_speaker_off_supporting">El altavoz solo se activa y se desactiva con su botón</string>
+    <string name="settings_call_auto_speaker_once_on">Una vez activado el altavoz</string>
+    <string name="settings_call_auto_speaker_once_on_supporting">Pasa al auricular junto al oído y vuelve al altavoz al alejar el teléfono</string>
+    <string name="settings_call_auto_speaker_from_start">Desde el inicio de la llamada</string>
+    <string name="settings_call_auto_speaker_from_start_supporting">La llamada empieza con el altavoz y pasa al auricular junto al oído</string>
     <string name="settings_call_incoming_ui">Pantalla de llamada entrante</string>
     <string name="settings_call_incoming_ui_supporting">Elija cómo responder a las llamadas entrantes</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Deslizamiento horizontal</string>

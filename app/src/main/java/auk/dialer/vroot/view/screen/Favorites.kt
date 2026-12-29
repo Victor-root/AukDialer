@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.theme.callButtonColors
+import auk.dialer.vroot.view.theme.LocalAccentTextColor
 import auk.dialer.vroot.view.components.MainPageSideMargin
 import auk.dialer.vroot.view.components.LocalHeaderInset
 import auk.dialer.vroot.view.components.mainPagePadding
@@ -71,6 +72,7 @@ import auk.dialer.vroot.view.components.navigationTabLabel
 import auk.dialer.vroot.view.components.rememberCallLauncher
 import auk.dialer.vroot.view.components.rememberGridDragDropState
 import auk.dialer.vroot.view.components.aukWiggle
+import auk.dialer.vroot.view.components.AukTextButton
 import auk.dialer.vroot.view.screen.transitions.NoTransitions
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -226,19 +228,18 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                     stringResource(R.string.recents_favorites)
                 },
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = LocalAccentTextColor.current,
                 fontWeight = FontWeight.Bold
             )
             if (canReorder) {
-                TextButton(onClick = {
+                AukTextButton(onClick = {
                     if (isEditing) prefs.setFavoritesOrder(items.map { it.id })
                     isEditing = !isEditing
                 }) {
                     Text(
                         text = if (isEditing) stringResource(R.string.action_done) else stringResource(R.string.action_edit),
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }

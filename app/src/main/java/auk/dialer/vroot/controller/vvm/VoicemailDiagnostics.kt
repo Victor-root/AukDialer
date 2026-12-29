@@ -7,9 +7,10 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.provider.VoicemailContract
 import android.telephony.CarrierConfigManager
-import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.telephony.VisualVoicemailService
+import auk.dialer.vroot.controller.util.activeSims
+import auk.dialer.vroot.controller.util.checkPhonePermission
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -111,13 +112,9 @@ object VoicemailDiagnostics {
             appendLine("no active subscription")
             return
         }
-        val subs = try {
-            context.getSystemService(SubscriptionManager::class.java)?.activeSubscriptionInfoList
-        } catch (_: Exception) {
-            null
-        }
+        val subs = activeSims(context)
         for (config in configs) {
-            val sub = subs?.firstOrNull { it.subscriptionId == config.subscriptionId }
+            val sub = subs.firstOrNull { it.subscriptionId == config.subscriptionId }
             appendLine("subId=${config.subscriptionId} carrier=${config.carrierName}")
             if (sub != null) {
                 appendLine("  mccMnc=${sub.mccString ?: "?"}-${sub.mncString ?: "?"} country=${sub.countryIso}")
@@ -467,6 +464,7 @@ object VoicemailDiagnostics {
         context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     private fun groupIdLevel1(context: Context, subscriptionId: Int): String {
+        if (!checkPhonePermission(context)) return "<unreadable>"
         return try {
             context.getSystemService(TelephonyManager::class.java)
                 ?.createForSubscriptionId(subscriptionId)

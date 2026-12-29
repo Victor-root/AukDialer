@@ -31,24 +31,39 @@ Ideas are welcome! Open an issue describing **the need**: what you want to do an
 Pull requests are welcome! 🎉 One pull request = one clear change. Several small ones are better than a big one.
 
 * 📞 Never break the essentials: placing, receiving and hanging up a call
-* 🎨 Any visual addition must blend into the existing design: something out of line will get a request for changes
-* 🌐 Every new text goes in English in `values/strings.xml`. If your native language is another one, add it there too: a native translation is the most reliable (see [TRANSLATING.md](TRANSLATING.md))
+* 🌐 Write new texts in English first, then translate them into every language in a separate last commit (see [TRANSLATING.md](TRANSLATING.md))
+* ✅ `./gradlew assembleDebug lintDebug testDebugUnitTest` must pass
+* ✍️ Signed commits are optional, but welcome
 
 **📝 The description** must be understandable by any reader, even without any knowledge of code: the problem, what changes for the user, and how it was tested. **Code is not discussed there**: it is looked at during the review. The goal is that anyone browsing the history of pull requests understands what each one is about.
 
 ---
 
+## 🎨 The interface
+
+**The interface matters as much as the engine.** I am very demanding about it: a change that works but does not look polished will not be accepted.
+
+* 📐 Alignment, spacing, sizes and colors: everything must be clean and consistent with the rest of the app
+* 🌗 Check every screen you touch in light and dark, with and without the glass effect, and with a large text size
+* 🎞️ Animations must be smooth, without jumps or flicker
+* 🖼️ Attach screenshots, or a short video for anything that moves
+
+---
+
 ## 🤖 With the help of an AI
 
-Using an AI (Claude, ChatGPT, Copilot...) to contribute is **welcome**, and it can write the description too, as long as it follows the rule above. Simply say that an AI was used.
+Using an AI (Claude, ChatGPT, Copilot...) to contribute is **welcome**, and it can write the description too, as long as it follows the rule above. Have it read [AGENTS.md](AGENTS.md) first, and say in the pull request which AI was used.
 
-What is not welcome is **AI slop**: a generated change sent without being really tested. What matters above all is **testing**.
+**You are the author**: an AI must never appear as the author or co-author of a commit. Some tools add a `Co-Authored-By` line on their own: check your commits before sending them.
+
+**An AI saves a considerable amount of time: put a good part of it back into testing and going back and forth with it.** A prompt followed by a pull request brings nothing, anyone can do that. Careful work with an AI, tried, corrected and started over until it is clean, is much rarer, and that is what has value here. A flaw visible on first use must be found by you, not during the review.
+
+What is not welcome is **AI slop**: a generated change sent without being really tested.
 
 * 📱 Test on a real phone with a SIM card: "it compiles" or "the AI says it works" are not tests
 * 🔁 Test the case you changed, but also the essentials around it: incoming call, outgoing call, hanging up from both sides
 * ⏳ Take your time: telephony on Android is finicky, and a bug can take a while to show up
-* 📋 In the description, say exactly what you did (phone, Android version, carrier, scenarios tried), not just "it works"
-* 🎯 Keep the change focused on the problem: no refactoring or "improvements" nobody asked for
+* 📋 In the description, say exactly what you did (phone, Android version, carrier, scenarios tried), not just "it works", and what you could not test
 
 A pull request without serious testing will be **closed without review**.
 

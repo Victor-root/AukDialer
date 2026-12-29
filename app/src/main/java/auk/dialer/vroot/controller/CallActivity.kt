@@ -18,7 +18,9 @@ import android.telecom.CallAudioState
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.lifecycle.lifecycleScope
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -50,7 +52,9 @@ import auk.dialer.vroot.view.screen.ExpressiveCallScreen
 import auk.dialer.vroot.view.theme.AukTheme
 import auk.dialer.vroot.view.theme.AukStaticMotion
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 import auk.dialer.vroot.modal.db.NumberTagEntity
@@ -101,6 +105,17 @@ class CallActivity : ComponentActivity() {
         setupProximitySensor()
         applySystemBarStyle(isNightMode())
 
+        // A ringing screen sent to the back is no longer recomposing. Finish its task even
+        // when the caller hangs up while the user is still in another app.
+        lifecycleScope.launch {
+            CallService.currentCallSession.collectLatest { session ->
+                if (session == null || session.state == Call.STATE_DISCONNECTED) {
+                    delay(1200)
+                    dismissCallScreen()
+                }
+            }
+        }
+
         runAnimationsOnSteadyClock()
         setContent {
             // The call screen paints its own full bleed background and drives the system bars from
@@ -118,6 +133,12 @@ class CallActivity : ComponentActivity() {
                 val displaySession = session ?: retainedSession
                 val displayCall = displaySession?.call
                 val callState = session?.state
+
+                // Keep the separate ringing task available for an answer from the notification.
+                // The keypad and dialogs still consume Back before this handler.
+                BackHandler(enabled = callState == Call.STATE_RINGING) {
+                    if (!moveTaskToBack(false)) finish()
+                }
 
                 val identity = if (displayCall != null) {
                     rememberCallIdentity(displayCall, settingsState)
@@ -173,30 +194,10 @@ class CallActivity : ComponentActivity() {
                     } else {
                         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
-                    when (callState) {
-                        Call.STATE_ACTIVE -> {
-                            if (preferenceManager.getBoolean(
-                                    PreferenceManager.KEY_VIBRATE_ON_ANSWER,
-                                    true
-                                )
-                            ) {
-                                AukHaptics.play(this@CallActivity, AukHaptics.Vibration.Answer, preferenceManager)
-                            }
-                        }
-
-                        Call.STATE_DISCONNECTED -> {
-                            delay(1200)
-                            dismissCallScreen()
-                        }
-
-                        else -> Unit
-                    }
-
-                    if (session == null) {
-                        delay(1200)
-                        if (CallService.allCalls.value.none { it.currentState != Call.STATE_DISCONNECTED }) {
-                            dismissCallScreen()
-                        }
+                    if (callState == Call.STATE_ACTIVE &&
+                        preferenceManager.getBoolean(PreferenceManager.KEY_VIBRATE_ON_ANSWER, true)
+                    ) {
+                        AukHaptics.play(this@CallActivity, AukHaptics.Vibration.Answer, preferenceManager)
                     }
                 }
 
@@ -388,7 +389,7 @@ class CallActivity : ComponentActivity() {
     }
 
     private fun dismissCallScreen() {
-        if (isFinishingCall) return
+        if (isFinishingCall || isFinishing || isDestroyed) return
         isFinishingCall = true
 
         if (CallService.allCalls.value.any { it.currentState != Call.STATE_DISCONNECTED }) {

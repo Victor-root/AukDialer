@@ -21,6 +21,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
 import android.provider.Settings
+import android.telecom.PhoneAccountHandle
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Spring
@@ -97,6 +98,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.SocialUtils
 import auk.dialer.vroot.controller.ShizukuBridge
 import auk.dialer.vroot.view.components.*
+import auk.dialer.vroot.view.components.AukTextButton
 import auk.dialer.vroot.view.screen.transitions.SlideUpTransitions
 import kotlin.concurrent.thread
 import com.ramcosta.composedestinations.annotation.Destination
@@ -270,6 +272,7 @@ fun DialPadScreen(
     }
 
     val callLauncher = rememberCallLauncher()
+    val callLines = rememberCallLines()
     val contactPage = rememberContactPageOpener(navigator)
 
     val searchableContacts by contactsVM.searchableContacts.collectAsState()
@@ -278,8 +281,8 @@ fun DialPadScreen(
         if (query.isEmpty()) emptyList()
         else searchableContacts.asSequence()
             .filter { it.matchesDialled(query, byLetters = t9Enabled) }
-            .map { it.contact }
             .take(50)
+            .map { it.contact to it.numberDialled(query, byLetters = t9Enabled) }
             .toList()
     }
 
@@ -293,7 +296,7 @@ fun DialPadScreen(
         }
     }
 
-    val performCall = { targetNumber: String, contactId: String? ->
+    val performCall = { targetNumber: String, contactId: String?, account: PhoneAccountHandle? ->
         val cleanNumber = targetNumber.replace(" ", "")
         // The same codes as those caught while typing. Network codes such as ##21# (cancel call
         // forwarding) are not among them: they have to reach the carrier as a call.
@@ -302,11 +305,11 @@ fun DialPadScreen(
                 textFieldValue = TextFieldValue("")
             } else {
                 val contact = allContacts.find { it.id == contactId }
-                callLauncher.dial(targetNumber, contact)
+                callLauncher.dial(targetNumber, contact, account)
             }
         } else {
             val contact = allContacts.find { it.id == contactId }
-            callLauncher.dial(targetNumber, contact)
+            callLauncher.dial(targetNumber, contact, account)
             
             if (cleanNumber.startsWith("*") && cleanNumber.endsWith("#")) {
                 textFieldValue = TextFieldValue("")
@@ -402,8 +405,7 @@ fun DialPadScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(top = 6.dp + headerRoom, bottom = 16.dp + keypadRoom)
                     ) {
-                        itemsIndexed(searchResults) { index, contact ->
-                            val contactNumber = contact.phoneNumbers.firstOrNull()
+                        itemsIndexed(searchResults) { index, (contact, contactNumber) ->
                             val isFirst = index == 0
                             val isLast = index == searchResults.size - 1
 
@@ -444,7 +446,7 @@ fun DialPadScreen(
                                         }
                                         contactNumber?.let { num ->
                                             IconButton(
-                                                onClick = { performCall(num, contact.id) },
+                                                onClick = { performCall(num, contact.id, null) },
                                                 modifier = Modifier.padding(end = 8.dp)
                                             ) {
                                                 Icon(
@@ -625,17 +627,32 @@ fun DialPadScreen(
                                     )
                                 }
 
-                                DialerActionExpressive(
-                                    onClick = { performCall(number, null) },
-                                    icon = Icons.Default.Call,
-                                    contentDescription = stringResource(R.string.action_call),
-                                    containerColor = MaterialTheme.callButtonColors.container,
-                                    contentColor = MaterialTheme.callButtonColors.onContainer,
-                                    modifier = Modifier.width(100.dp).height(if (landscape) 56.dp else 72.dp),
-                                    isLarge = true,
-                                    overGlass = keysOverGlass,
-                                    colouredOverGlass = true
-                                )
+                                val callButtonHeight = if (landscape) 56.dp else 72.dp
+                                if (callLines.size == 2) {
+                                    SimCallButton(
+                                        lines = callLines,
+                                        onCall = { account -> performCall(number, null, account) },
+                                        overGlass = keysOverGlass,
+                                        // Clear of the buttons at its sides, on a screen too narrow for its full width.
+                                        modifier = Modifier
+                                            .padding(horizontal = 72.dp)
+                                            .widthIn(max = SimCallButtonWidth)
+                                            .fillMaxWidth()
+                                            .height(callButtonHeight)
+                                    )
+                                } else {
+                                    DialerActionExpressive(
+                                        onClick = { performCall(number, null, null) },
+                                        icon = Icons.Default.Call,
+                                        contentDescription = stringResource(R.string.action_call),
+                                        containerColor = MaterialTheme.callButtonColors.container,
+                                        contentColor = MaterialTheme.callButtonColors.onContainer,
+                                        modifier = Modifier.width(100.dp).height(callButtonHeight),
+                                        isLarge = true,
+                                        overGlass = keysOverGlass,
+                                        colouredOverGlass = true
+                                    )
+                                }
 
                                 Row(
                                     modifier = Modifier.align(Alignment.CenterEnd),
@@ -709,7 +726,7 @@ fun DialPadScreen(
             title = stringResource(R.string.dialpad_connect_via_social),
             icon = Icons.AutoMirrored.Filled.Chat,
             dismissButton = {
-                TextButton(
+                AukTextButton(
                     onClick = { showSocialDialog = false },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp)

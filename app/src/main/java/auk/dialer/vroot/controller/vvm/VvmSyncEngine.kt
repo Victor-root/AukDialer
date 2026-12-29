@@ -2,7 +2,7 @@ package auk.dialer.vroot.controller.vvm
 
 import auk.dialer.vroot.controller.journal.Journal
 import android.content.Context
-import android.telephony.SubscriptionManager
+import auk.dialer.vroot.controller.util.activeSims
 
 /**
  * Orchestrates a sync run: reads credentials, talks IMAP, persists each fetched
@@ -106,17 +106,9 @@ class VvmSyncEngine(private val context: Context) {
      * Uses SubscriptionInfo.iccId rather than TelephonyManager.getSubscriberId:
      * the latter needs READ_PRIVILEGED_PHONE_STATE, reserved for system apps.
      */
-    private fun lookupPhoneAccountIdForSub(subscriptionId: Int): String? {
-        return try {
-            val sub = context.getSystemService(SubscriptionManager::class.java)
-                ?.activeSubscriptionInfoList
-                ?.firstOrNull { it.subscriptionId == subscriptionId }
-                ?: return subscriptionId.toString()
-            sub.iccId?.takeIf { it.isNotBlank() } ?: subscriptionId.toString()
-        } catch (e: Exception) {
-            Journal.failed(e) { "voicemail" }
-            subscriptionId.toString()
-        }
+    private fun lookupPhoneAccountIdForSub(subscriptionId: Int): String {
+        val sub = activeSims(context).firstOrNull { it.subscriptionId == subscriptionId }
+        return sub?.iccId?.takeIf { it.isNotBlank() } ?: subscriptionId.toString()
     }
 
 }

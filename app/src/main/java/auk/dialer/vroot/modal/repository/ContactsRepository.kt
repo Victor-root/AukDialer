@@ -11,6 +11,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.database.ContentObserver
 import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
@@ -32,6 +33,11 @@ import auk.dialer.vroot.controller.util.CallBackgroundStore
 import auk.dialer.vroot.controller.util.decodeSampledBitmap
 import java.io.File
 import java.util.UUID
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import org.xmlpull.v1.XmlPullParser
 
 class ContactsRepository(
@@ -42,6 +48,20 @@ class ContactsRepository(
     private val contentResolver: ContentResolver = context.contentResolver
     private val preferenceManager = auk.dialer.vroot.controller.util.PreferenceManager(context)
     private val unknownLabel: String get() = context.getString(R.string.label_unknown)
+
+    private val phoneContactChanges = callbackFlow {
+        val observer = object : ContentObserver(null) {
+            override fun onChange(selfChange: Boolean) {
+                trySend(Unit)
+            }
+        }
+        // Refused without access to the contacts, none of which is shown then.
+        runCatching { contentResolver.registerContentObserver(ContactsContract.Contacts.CONTENT_URI, true, observer) }
+            .noted { "contacts: following their changes" }
+        awaitClose { contentResolver.unregisterContentObserver(observer) }
+    }
+
+    override val changes = merge(phoneContactChanges, privateContactDao.watchAll().drop(1).map { })
 
     private companion object {
         const val CONTACT_PHOTO_SIZE = 720
@@ -704,6 +724,10 @@ class ContactsRepository(
         }
         deleteContactInternal(oldId, false)
         CallBackgroundStore.carryBlocking(context, oldId, newId, contact.phoneNumbers)
+        preferenceManager.getContactSim(oldId)?.let {
+            preferenceManager.setContactSim(newId, it)
+            preferenceManager.setContactSim(oldId, null)
+        }
         return ContactSaveResult.SAVED
     }
 

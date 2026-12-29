@@ -12,7 +12,6 @@ import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.em
 import auk.dialer.vroot.GITHUB_URL
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.openLink
+import auk.dialer.vroot.view.components.AukTextButton
 
 @Composable
 internal fun WelcomePage() {
@@ -35,7 +35,7 @@ internal fun WelcomePage() {
         InfoRow(Icons.Outlined.Palette, stringResource(R.string.onboarding_welcome_yours), stringResource(R.string.onboarding_welcome_yours_supporting))
     }
     // A word, not a request: the project is told about, nothing waits on it.
-    TextButton(onClick = { openLink(context, GITHUB_URL) }, modifier = Modifier.fillMaxWidth()) {
+    AukTextButton(onClick = { openLink(context, GITHUB_URL) }, modifier = Modifier.fillMaxWidth()) {
         // The star sits in the text, so it stays against the first word however the line wraps.
         Text(
             text = buildAnnotatedString {
