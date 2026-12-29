@@ -222,6 +222,8 @@
     <string name="contact_create_title">新建聯絡人</string>
     <string name="contact_edit_title">編輯聯絡人</string>
     <string name="contact_edit_account_header">帳戶</string>
+    <string name="contact_photo_choose">選擇照片</string>
+    <string name="contact_photo_remove">移除照片</string>
     <string name="contact_edit_private_storage">私密儲存（僅此應用程式可存取）</string>
     <string name="contact_edit_select_account_title">選擇帳戶</string>
     <string name="contact_edit_private_storage_description">其他應用程式不可見</string>

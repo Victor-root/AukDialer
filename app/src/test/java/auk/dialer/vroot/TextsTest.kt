@@ -76,7 +76,9 @@ class TextsTest {
             "values-es-rES" to """tú|tu|tus|te|ti|contigo|tuy\w+""",
             "values-pl-rPL" to """ty|ci|cię|ciebie|tobie|tobą|tw[oó]j\w*""",
             "values-ru-rRU" to """ты|тебя|тебе|тобой|тво\w+"""
-        ).mapValues { (_, words) -> Regex("""(?<![\p{L}-])(?:$words)(?!\p{L})""", RegexOption.IGNORE_CASE) }
+        ).mapValues { (_, words) -> Regex("""(?<![\p{L}-])(?:$words)(?!\p{L})""", RegexOption.IGNORE_CASE) } +
+            // Written without spaces between the words.
+            listOf("values-zh-rCN", "values-b+zh+Hant").associateWith { Regex("你") }
         assertEquals(emptyList<String>(), faults(written.filterKeys(familiar::containsKey)) { language, _, text -> text.takeIf { familiar.getValue(language).containsMatchIn(it) } })
     }
 
