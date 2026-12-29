@@ -7,11 +7,9 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.SystemClock
 import auk.dialer.vroot.BuildConfig
+import auk.dialer.vroot.controller.util.PhonePosture
 import kotlin.math.abs
-import kotlin.math.acos
-import kotlin.math.atan2
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 /** Whether the phone is held or lies still, to tell what its ear sensor says apart from what happens to it. */
 internal object MotionWatch : SensorEventListener {
@@ -27,8 +25,8 @@ internal object MotionWatch : SensorEventListener {
     private var seenAt = 0L
 
     /** Which way the ground pulls, over the last [PIVOT_MS]: the shaking of a hand is not in it where the phone can tell. */
-    private val held = ArrayDeque<Pair<Long, FloatArray>>()
-    private var noted: FloatArray? = null
+    private val held = ArrayDeque<Pair<Long, PhonePosture>>()
+    private var noted: PhonePosture? = null
     private var fromGravity = false
 
     fun start(context: Context) {
@@ -71,23 +69,14 @@ internal object MotionWatch : SensorEventListener {
         return "phone $side, $moved$stale${posture()?.let { ", $it" }.orEmpty()}"
     }
 
-    /** How the phone is held: 0° from flat with its screen up, 90° upright or on its edge; leaning 0° with its top up. */
     private fun posture(): String? {
         val now = held.lastOrNull()?.second ?: return null
-        val fromFlat = Math.toDegrees(acos((now[2] / length(now)).coerceIn(-1f, 1f)).toDouble()).roundToInt()
-        val leaning = Math.toDegrees(atan2(now[0], now[1]).toDouble()).roundToInt()
-        return "screen $fromFlat° from flat, leaning $leaning°, turned ${held.maxOf { angle(it.second, now) }}° in the last second"
-    }
-
-    private fun length(v: FloatArray) = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).coerceAtLeast(0.01f)
-
-    private fun angle(a: FloatArray, b: FloatArray): Int {
-        val cosine = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (length(a) * length(b))
-        return Math.toDegrees(acos(cosine.coerceIn(-1f, 1f)).toDouble()).roundToInt()
+        val turned = held.maxOf { it.second.angleTo(now) }
+        return "screen ${now.fromFlat.roundToInt()}° from flat, leaning ${now.leaning.roundToInt()}°, turned ${turned.roundToInt()}° in the last second"
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        if (event.sensor.type == Sensor.TYPE_GRAVITY || !fromGravity) onHeld(event.values.copyOf(3))
+        if (event.sensor.type == Sensor.TYPE_GRAVITY || !fromGravity) onHeld(PhonePosture(event.values))
         if (event.sensor.type == Sensor.TYPE_GRAVITY) return
         val before = last
         seenAt = SystemClock.elapsedRealtime()
@@ -95,11 +84,11 @@ internal object MotionWatch : SensorEventListener {
         last = event.values.copyOf(3)
     }
 
-    private fun onHeld(position: FloatArray) {
+    private fun onHeld(position: PhonePosture) {
         val now = SystemClock.elapsedRealtime()
         held.addLast(now to position)
         while (now - held.first().first > PIVOT_MS) held.removeFirst()
-        if (noted?.let { angle(it, position) < NOTED_TURN } == true) return
+        if (noted?.let { it.angleTo(position) < NOTED_TURN } == true) return
         noted = position
         Journal.note { "phone held: ${posture()}" }
     }
