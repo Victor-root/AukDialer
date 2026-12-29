@@ -238,8 +238,7 @@ fun MainScreenContent(
         0.dp
     }
 
-    // The split and glass bars float over the pages, so they run on behind it and keep clear of their
-    // height; while rows are selected, the selection bar takes its place.
+    // The pages scroll under an overlaid bar and reserve its measured height at the end.
     val glass = rememberGlassEnabled()
     val compactHeader = topBarStyle != PreferenceManager.TOP_BAR_ATTACHED
     val overlayBar = (glass || split) && !sideMenu

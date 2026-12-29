@@ -56,13 +56,9 @@ private val FlushGlassHeaderShape = RoundedCornerShape(0.dp)
 private const val StatusBarScrimAlpha = 0.9f
 
 /**
- * A screen's header as the bottom bar's counterpart: a glass panel floating under the status bar,
- * over the content seen through [backdrop], as wide as the cards under it: [sideMargin]. [content] is
- * the header as it is without glass, drawn in the screen's own colours rather than the header's.
- *
- * Behind the status bar alone, the header-coloured band it keeps while edge to edge is off; with it on,
- * the screen's background fading out downwards, so the bar's icons stay readable over what scrolls by.
- * The panel alone slides away with [scrollState], where one is given: see [GlassHeaderScrollConnection].
+ * Float the panel above the list, solid when [backdrop] is null. Only the panel slides away.
+ * Compact styles keep the page colour behind the status icons. Attached glass keeps its band
+ * or, with edge to edge, its scrim.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

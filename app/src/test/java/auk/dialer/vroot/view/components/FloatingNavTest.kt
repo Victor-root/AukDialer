@@ -10,9 +10,9 @@ class FloatingNavTest {
         for (count in 2..5) {
             val needs = List(count) { 56 }
             val width = count * 56
-            assertEquals(needs, tabWidths(width, needs))
-            assertEquals(width + 1, tabWidths(width + 1, needs).sum())
-            val overflow = tabWidths(width - 1, needs)
+            assertEquals(needs, tabWidths(width, needs, 56))
+            assertEquals(width + 1, tabWidths(width + 1, needs, 56).sum())
+            val overflow = tabWidths(width - 1, needs, 56)
             assertTrue(overflow.sum() > width - 1)
             assertTrue((width - 1) % overflow.first() > 0)
         }
@@ -21,11 +21,17 @@ class FloatingNavTest {
     @Test
     fun longAndShortLabelsCanShareTheAvailableSpace() {
         val needs = listOf(130, 56, 64, 80)
-        assertEquals(needs, tabWidths(330, needs))
-        val widths = tabWidths(340, needs)
+        assertEquals(needs, tabWidths(330, needs, 56))
+        val widths = tabWidths(340, needs, 56)
         assertEquals(340, widths.sum())
         assertTrue(widths.zip(needs).all { (width, need) -> width >= need })
-        assertEquals(listOf(95), tabWidths(95, listOf(130)))
+        assertEquals(listOf(95), tabWidths(95, listOf(130), 56))
+    }
+
+    @Test
+    fun evenOversizedLabelsLeaveTheNextTabInSight() {
+        val widths = tabWidths(170, listOf(240, 320, 200), 56)
+        assertTrue(widths.all { it in 56 until 170 })
     }
 
     @Test
@@ -42,7 +48,7 @@ class FloatingNavTest {
     @Test
     fun everyTabCanBeShownInFullOnANarrowScreen() {
         for (viewport in listOf(56, 96, 171, 260, 320)) {
-            val widths = tabWidths(viewport, listOf(180, 56, 56, 104, 70))
+            val widths = tabWidths(viewport, listOf(180, 56, 56, 104, 70), 56)
             assertEquals(5, widths.size)
             for (page in widths.indices) {
                 val start = widths.take(page).sum()

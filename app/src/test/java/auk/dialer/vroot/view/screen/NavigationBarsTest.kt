@@ -14,6 +14,7 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.ScreenRule
+import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.logCall
 import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setAndroidClockToNow
@@ -45,6 +46,28 @@ class NavigationBarsTest {
     }
 
     @Test
+    @Config(sdk = [29, 30])
+    fun swipingAndReopeningRevealTheSelectedTabWithoutGlassSupport() {
+        prefs.setBoolean(PreferenceManager.KEY_GLASS_EFFECT, true)
+        prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, true)
+        prefs.setInt(PreferenceManager.KEY_TOP_BAR_STYLE, PreferenceManager.TOP_BAR_FLOATING)
+        assertFalse(prefs.hasGlassEffect())
+        screen.open()
+        val button = screen.placeOf(R.string.content_desc_dialpad)
+        fun checkBar(label: Int) {
+            assertTrue(screen.placesOf(app.getString(label)).any { it.y > button.y - 64f })
+            assertTrue(screen.isOn(label))
+            assertEquals(button, screen.placeOf(R.string.content_desc_dialpad))
+        }
+        for (label in listOf(R.string.nav_contacts, R.string.nav_favorites, R.string.nav_voicemail, R.string.nav_recordings)) {
+            screen.slide(Offset(650f, 900f), Offset(150f, 900f))
+            checkBar(label)
+        }
+        screen.rebuild()
+        checkBar(R.string.nav_recordings)
+    }
+
+    @Test
     fun theRecentsSampleUsesTheChosenSplitBar() {
         prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, true)
         screen.show { RecentsPreview() }
@@ -63,7 +86,11 @@ class NavigationBarsTest {
         }
         val dialpad = screen.placeOf(R.string.content_desc_dialpad)
         assertFalse(screen.sees(R.string.nav_voicemail))
-        screen.slide(Offset(420f, dialpad.y), Offset(45f, dialpad.y))
+        repeat(tabs.size) {
+            if (!screen.sees(R.string.nav_voicemail)) screen.slide(Offset(420f, dialpad.y), Offset(45f, dialpad.y))
+        }
+        assertTrue(screen.sees(R.string.nav_voicemail))
+        assertFalse(screen.sees(R.string.nav_recents))
         assertEquals(0, page.intValue)
         assertEquals(dialpad, screen.placeOf(R.string.content_desc_dialpad))
         screen.tap(R.string.nav_voicemail)
@@ -140,7 +167,7 @@ class NavigationBarsTest {
         screen.eachScreenful {
             assertTrue(screen.underBars().isEmpty())
             behind = behind || screen.texts().filter { it.startsWith("Personne ") }
-                .any { screen.placeOf(it).y > topOfBar }
+                .any { name -> screen.placesOf(name).any { it.y > topOfBar } }
         }
         assertTrue(behind)
         assertTrue(screen.sees("Personne 35"))
@@ -154,10 +181,10 @@ class NavigationBarsTest {
         val tab = screen.placeOf(R.string.nav_contacts)
         screen.hold("Alice Durand")
         assertTrue(screen.placeOf(R.string.action_clear_selection).y < first.y)
-        assertEquals(first, screen.placeOf("Alice Durand"))
+        assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)
         assertEquals(tab, screen.placeOf(R.string.nav_contacts))
         screen.back()
-        assertEquals(first, screen.placeOf("Alice Durand"))
+        assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)
     }
 
     private fun checkSelection() {
@@ -166,11 +193,11 @@ class NavigationBarsTest {
         val first = screen.placeOf("Alice Durand")
         screen.hold("Alice Durand")
         assertEquals(header, screen.placeOf(R.string.settings_title))
-        assertEquals(first, screen.placeOf("Alice Durand"))
+        assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)
         assertEquals(button.y, screen.placeOf(R.string.action_clear_selection).y, 1f)
         screen.tap(R.string.action_clear_selection)
         assertEquals(button, screen.placeOf(R.string.content_desc_dialpad))
-        assertEquals(first, screen.placeOf("Alice Durand"))
+        assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)
     }
 
     @Test

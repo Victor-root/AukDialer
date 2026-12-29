@@ -315,7 +315,7 @@ internal fun DialpadButton(onClick: () -> Unit) {
 }
 
 // Use the spare space before deciding to scroll. With overflow, leave part of another tab visible.
-internal fun tabWidths(viewport: Int, needs: List<Int>): List<Int> {
+internal fun tabWidths(viewport: Int, needs: List<Int>, minimum: Int): List<Int> {
     if (needs.size <= 1) return needs.map { viewport }
     val spare = viewport - needs.sum()
     if (spare >= 0) {
@@ -324,7 +324,7 @@ internal fun tabWidths(viewport: Int, needs: List<Int>): List<Int> {
         }
     }
     // Even a very long label must leave a hint of the next tab.
-    val widest = needs.max().coerceAtMost(maxOf(needs.min(), viewport * 4 / 5))
+    val widest = needs.max().coerceAtMost(maxOf(minimum, viewport * 4 / 5))
     val whole = ((viewport - widest / 2) / widest).coerceAtLeast(1)
     val slot = maxOf(widest, viewport * 2 / (2 * whole + 1)).coerceAtMost(viewport)
     return List(needs.size) { slot }
@@ -380,16 +380,16 @@ private fun FloatingBottomBar(
                 val measurer = if (iconOnly) null else rememberTextMeasurer()
                 val density = LocalDensity.current
                 val target = LocalMinimumInteractiveComponentSize.current
-                val needs = remember(tabs, style, measurer, density, target) {
-                    // The icon and its two 16 dp margins need at least 56 dp.
-                    val minimum = with(density) { maxOf(56.dp, if (target.isSpecified) target else 0.dp).roundToPx() }
+                // The icon and its two 16 dp margins need at least 56 dp.
+                val minimum = with(density) { maxOf(56.dp, if (target.isSpecified) target else 0.dp).roundToPx() }
+                val needs = remember(tabs, style, measurer, density, minimum) {
                     val margin = with(density) { ceil(GlassLabelSideMargin.toPx()).toInt() }
                     tabs.map { tab ->
                         val label = measurer?.measure(tab.label, style, maxLines = 1, softWrap = false)
                         maxOf(minimum, (label?.size?.width ?: 0) + 2 * margin)
                     }
                 }
-                val widths = remember(viewport, needs) { tabWidths(viewport, needs) }
+                val widths = remember(viewport, needs, minimum) { tabWidths(viewport, needs, minimum) }
                 val scroll = rememberScrollState()
                 val overflow = widths.sum() > viewport
                 // A drag must not trigger this again while the same page is selected.
