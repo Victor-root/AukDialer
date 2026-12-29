@@ -116,7 +116,7 @@
     <string name="onboarding_options_title">更多选项</string>
     <string name="onboarding_options_description">设置拨号键盘、通话录音和可视语音信箱。不确定时可保留默认设置。</string>
     <string name="onboarding_options_recording_supporting">通话时显示录音按钮，通过 Shizuku 录制双方的声音</string>
-    <string name="onboarding_options_recording_asking">正在等待你在 Shizuku 中授权…</string>
+    <string name="onboarding_options_recording_asking">正在等待您在 Shizuku 中授权…</string>
     <string name="onboarding_options_recording_ready">Shizuku 已就绪，录音时将录制通话双方的声音</string>
     <string name="onboarding_options_recording_unavailable">本机未运行 Shizuku，录音仍处于关闭状态。稍后可在“设置 → 通话录音”中开启。</string>
     <string name="onboarding_options_recording_denied">AukDialer 未获得 Shizuku 授权，录音仍处于关闭状态。稍后可在“设置 → 通话录音”中开启。</string>
@@ -128,7 +128,7 @@
     <string name="voicemail_setup_no_answer">运营商暂未响应。稍后可在“设置 → 语音信箱”中重试。</string>
     <string name="voicemail_setup_tab_hidden">“语音信箱”标签页已隐藏。可在“设置 → 界面 → 底部导航”中恢复。</string>
     <string name="onboarding_ready_title">设置完成</string>
-    <string name="onboarding_ready_description">你可以随时在设置中修改这些选项。</string>
+    <string name="onboarding_ready_description">您可以随时在设置中修改这些选项。</string>
     <string name="onboarding_ready_bottom_bar">底部导航栏</string>
     <string name="default_dialer_headline">将 AukDialer 设为默认电话应用</string>
     <string name="default_dialer_description">要使用拨打和接听电话、管理通话记录及拦截骚扰电话等功能，请将 AukDialer 设为默认电话应用。</string>
@@ -209,7 +209,7 @@
     <string name="contact_discard_confirm">放弃</string>
     <string name="contact_discard_keep">继续编辑</string>
     <string name="contact_save_failed_title">未保存联系人</string>
-    <string name="contact_save_failed_message">手机拒绝保存此联系人。已保留你的更改，可以重试。</string>
+    <string name="contact_save_failed_message">手机拒绝保存此联系人。已保留您的更改，可以重试。</string>
     <string name="contact_save_device_refused_message">手机只允许将新联系人保存到默认在线账号，无法保存到本机。请在设置中更改新联系人的默认账号，或在这里选择账号。</string>
     <string name="contact_save_open_settings">打开设置</string>
     <string name="contact_edit_local_memory_unavailable">不可用，手机会将新联系人保存到默认在线账号</string>
@@ -557,7 +557,7 @@
     <string name="about_title">关于</string>
     <string name="about_logo_content_desc">AukDialer 标志</string>
     <string name="about_app_display_name">AukDialer</string>
-    <string name="about_author_title">原作者</string>
+    <string name="about_author_title">作者</string>
     <string name="about_author_repo_supporting">%1$s 代码仓库</string>
     <string name="about_follow_github">在 GitHub 上关注</string>
     <string name="about_source_code">源代码</string>
@@ -732,7 +732,7 @@
     <string name="notif_channel_voicemail">语音信箱</string>
     <string name="voicemail_notif_title">新语音留言</string>
     <plurals name="voicemail_notif_text">
-        <item quantity="other">你有 %1$d 条新语音留言</item>
+        <item quantity="other">您有 %1$d 条新语音留言</item>
     </plurals>
     <string name="video_call_title">视频通话</string>
     <string name="video_call_chooser_with">选择视频通话方式</string>
@@ -833,7 +833,7 @@
     <string name="call_bubble_permission">需要 Android 允许 %1$s 显示在其他应用上层。在打开的页面中选择 %1$s 并开启权限。如果系统拒绝，请打开应用信息页，从菜单中选择“允许受限设置”。</string>
     <string name="call_bubble_description">使用 %1$s 通话</string>
     <string name="fake_call_title">模拟来电</string>
-    <string name="fake_call_supporting">让手机响铃，方便你找个理由离开</string>
+    <string name="fake_call_supporting">让手机响铃，方便您找个理由离开</string>
     <string name="fake_call_caller">来电人</string>
     <string name="fake_call_caller_name">姓名</string>
     <string name="fake_call_caller_number">号码（选填）</string>
