@@ -20,12 +20,13 @@ class HeaderSearchState(expanded: Boolean = false, query: String = "") {
     var query by mutableStateOf(query)
 
     fun open() {
+        query = ""
         expanded = true
     }
 
+    /** What is typed stays until the next [open], so the results are still there to fade out. */
     fun close() {
         expanded = false
-        query = ""
     }
 
     companion object {
