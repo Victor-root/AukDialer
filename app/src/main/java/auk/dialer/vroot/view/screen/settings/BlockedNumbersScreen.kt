@@ -86,13 +86,7 @@ fun BlockedNumbersScreen(
     resultRecipient.onNavResult { result ->
         when (result) {
             is NavResult.Value -> {
-                val csvValue = result.value
-                csvValue.split(",").forEach { num ->
-                    val trimmed = num.trim()
-                    if (trimmed.isNotBlank()) {
-                        BlockedNumbersManager.block(context, trimmed)
-                    }
-                }
+                result.value.lines().filter { it.isNotBlank() }.forEach { BlockedNumbersManager.block(context, it) }
                 refreshKey++
             }
             else -> {}
@@ -176,7 +170,6 @@ fun BlockedNumbersScreen(
                                 navigator.navigate(
                                     ContactSelectionScreenDestination(
                                         title = blockSelectTitle,
-                                        isMultiSelect = true,
                                         actionButtonText = blockAction,
                                         offerNewContact = false,
                                         searchPlaceholder = blockSearchHint
@@ -205,7 +198,7 @@ fun BlockedNumbersScreen(
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Clear, contentDescription = null)
+                                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.action_clear))
                                 }
                             }
                         },

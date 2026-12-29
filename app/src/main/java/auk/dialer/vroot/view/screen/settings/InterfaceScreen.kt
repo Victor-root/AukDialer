@@ -678,7 +678,8 @@ private fun ColumnScope.PaletteExtraOption(label: String, selected: Boolean, onC
             color = MaterialTheme.colorScheme.secondaryContainer,
             selected = selected,
             icon = Icons.Outlined.Palette,
-            onClick = onClick
+            onClick = onClick,
+            name = label
         )
         Text(
             text = label,

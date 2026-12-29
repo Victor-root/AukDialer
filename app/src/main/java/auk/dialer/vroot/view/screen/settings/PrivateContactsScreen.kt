@@ -137,7 +137,6 @@ fun PrivateContactsScreen(
         navigator.navigate(
             ContactSelectionScreenDestination(
                 title = selectContactsTitle,
-                isMultiSelect = true,
                 actionButtonText = makePrivateAction,
                 returnContactId = true
             )
@@ -146,10 +145,7 @@ fun PrivateContactsScreen(
 
     resultRecipient.onNavResult { result ->
         if (result is NavResult.Value) {
-            result.value.split(",").map { it.trim() }.filter { it.isNotBlank() }.forEach { item ->
-                allContacts.find { c -> c.id == item || c.phoneNumbers.any { num -> num == item } }
-                    ?.let { viewModel.makeContactPrivate(it.id) }
-            }
+            result.value.lines().filter { it.isNotBlank() }.forEach(viewModel::makeContactPrivate)
         }
     }
 
@@ -510,13 +506,16 @@ private fun PrivateContactRow(
         onLongClick = onLongClick,
         selected = isSelected,
         isCompact = true,
-        trailingContent = if (isSelecting) null else {
-            {
+        trailingContent = {
+            // The room of the buttons stays, or the rows would move as one is selected.
+            if (isSelecting) {
+                Spacer(Modifier.height(LocalMinimumInteractiveComponentSize.current))
+            } else {
                 if (contact.phoneNumbers.isNotEmpty()) {
                     IconButton(onClick = onCall) {
                         Icon(
                             Icons.Outlined.Call,
-                            contentDescription = stringResource(R.string.content_desc_call_named, contact.name),
+                            contentDescription = stringResource(R.string.content_desc_call_named, privacy.name(contact.name)),
                             tint = MaterialTheme.callButtonColors.icon
                         )
                     }

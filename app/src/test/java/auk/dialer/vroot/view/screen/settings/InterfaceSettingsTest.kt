@@ -78,15 +78,13 @@ class InterfaceSettingsTest {
         screen.tap(R.string.settings_interface_primary_color)
         screen.tap(names[1])
         screen.tap(R.string.settings_interface_primary_color)
-        // The round above the word.
-        screen.tapUnnamed()
+        screen.tap(R.string.settings_interface_material_you)
         assertTrue(screen.sees(R.string.theme_color_change_title))
         screen.tap(R.string.action_cancel)
         assertFalse(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true))
         assertFalse(screen.activity.isFinishing)
         screen.tap(R.string.settings_interface_primary_color)
-        // The round above the word.
-        screen.tapUnnamed()
+        screen.tap(R.string.settings_interface_material_you)
         val shown = screen.activity
         screen.tap(R.string.app_icon_change_confirm)
         assertTrue(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, false))
@@ -120,7 +118,7 @@ class InterfaceSettingsTest {
         screen.tap(names[4])
         assertFalse(prefs.getInt(PreferenceManager.KEY_CALL_BUTTON_COLOR, 0) in listOf(0, picked))
         screen.tap(R.string.settings_interface_call_button_color)
-        screen.tapUnnamed()
+        screen.tap(R.string.number_tag_color_default)
         assertEquals(0, prefs.getInt(PreferenceManager.KEY_CALL_BUTTON_COLOR, -1))
     }
 
@@ -131,7 +129,7 @@ class InterfaceSettingsTest {
         prefs.setInt(KEY_CUSTOM_PRIMARY_COLOR, colors[0])
         screen.openSettings(SettingsPage.Interface)
         screen.tap(R.string.settings_interface_primary_color)
-        screen.tapUnnamed()
+        screen.tap(R.string.settings_interface_material_you)
         val shown = screen.activity
         screen.tap(R.string.app_icon_change_confirm)
         assertTrue(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, false))

@@ -245,6 +245,8 @@
     <string name="contact_create_title">Create contact</string>
     <string name="contact_edit_title">Edit contact</string>
     <string name="contact_edit_account_header">Account</string>
+    <string name="contact_photo_choose">Choose a photo</string>
+    <string name="contact_photo_remove">Remove the photo</string>
     <string name="contact_edit_private_storage">Private storage (app only)</string>
     <string name="contact_edit_select_account_title">Select account</string>
     <string name="contact_edit_private_storage_description">Not visible to other apps</string>
@@ -285,7 +287,7 @@
     <string name="search_contacts_permission_title">Contacts permission required</string>
     <string name="search_contacts_permission_description">To search your contacts and identify incoming calls, AukDialer needs access to your contacts.</string>
     <string name="content_desc_create_new_contact">Create new contact</string>
-    <string name="contact_selection_hero_supporting">%1$d contacts available • Tap to select or enter custom number</string>
+    <string name="contact_selection_hero_supporting">Contacts available: %1$d • Tap to select or enter custom number</string>
     <string name="contact_selection_filter_all">All (%1$d)</string>
     <string name="contact_selection_use_number">Use number: %1$s</string>
     <string name="contact_selection_tap_to_select">Tap to select this custom number</string>
@@ -298,9 +300,9 @@
     <string name="call_status_ended">Call ended</string>
     <string name="call_status_on_hold">On hold</string>
     <string name="call_status_active">In call</string>
-    <string name="call_status_calling">Calling...</string>
+    <string name="call_status_calling">Calling…</string>
     <string name="call_status_incoming">Incoming call</string>
-    <string name="call_status_connecting">Connecting...</string>
+    <string name="call_status_connecting">Connecting…</string>
     <string name="audio_route_handset">Handset</string>
     <string name="audio_route_speaker">Speaker</string>
     <string name="audio_route_headset">Headset</string>
@@ -673,7 +675,7 @@
     <string name="blocked_select_title">Block numbers or contacts</string>
     <string name="blocked_select_or_enter_button">Select contacts or enter number</string>
     <string name="blocked_search_hint">Search contacts or type a number</string>
-    <string name="blocked_search_list_placeholder">Search blocked list...</string>
+    <string name="blocked_search_list_placeholder">Search blocked list…</string>
     <plurals name="blocked_numbers_count">
         <item quantity="one">%1$d number blocked</item>
         <item quantity="other">%1$d numbers blocked</item>

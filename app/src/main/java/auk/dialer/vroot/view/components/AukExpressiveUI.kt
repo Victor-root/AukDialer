@@ -10,6 +10,9 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -457,20 +460,14 @@ fun AukExpressiveButton(
         label = "AukExpressiveButtonCorner"
     )
 
-    val description = contentDescription
-    val hasVisibleLabel = label != null
-
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.semantics(mergeDescendants = true) {
-            if (!hasVisibleLabel && description != null) {
-                this.contentDescription = description
-            }
-        }
+        // The label belongs to the button: it answers the finger, and names it to a screen reader.
+        modifier = modifier
+            .clickable(interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { if (label == null && contentDescription != null) this.contentDescription = contentDescription }
     ) {
         Surface(
-            onClick = onClick,
-            enabled = enabled,
             modifier = Modifier
                 .height(size)
                 .widthIn(max = size * 1.3f)
@@ -478,10 +475,12 @@ fun AukExpressiveButton(
             shape = RoundedCornerShape(cornerRadius),
             color = containerColor,
             contentColor = contentColor,
-            interactionSource = interactionSource,
             shadowElevation = AukElevation.Flat
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.indication(interactionSource, LocalIndication.current),
+                contentAlignment = Alignment.Center
+            ) {
                 if (icon != null) {
                     Icon(
                         imageVector = icon,

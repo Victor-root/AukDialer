@@ -232,6 +232,8 @@
     <string name="contact_create_title">Создать контакт</string>
     <string name="contact_edit_title">Изменить контакт</string>
     <string name="contact_edit_account_header">Аккаунт</string>
+    <string name="contact_photo_choose">Выбрать фото</string>
+    <string name="contact_photo_remove">Удалить фото</string>
     <string name="contact_edit_private_storage">Личное хранилище (только для приложения)</string>
     <string name="contact_edit_select_account_title">Выберите аккаунт</string>
     <string name="contact_edit_private_storage_description">Не виден другим приложениям</string>
@@ -282,7 +284,7 @@
     <string name="call_status_ended">Вызов завершен</string>
     <string name="call_status_on_hold">На удержании</string>
     <string name="call_status_active">Идёт разговор</string>
-    <string name="call_status_calling">Вызов...</string>
+    <string name="call_status_calling">Вызов…</string>
     <string name="call_status_incoming">Входящий вызов</string>
     <string name="call_status_connecting">Подключение…</string>
     <string name="audio_route_handset">Разговорный динамик</string>
@@ -500,7 +502,7 @@
     <string name="settings_blocked_notifications_supporting">Показывать уведомление с низким приоритетом для заблокированных вызовов</string>
     <string name="settings_blocked_system_button">Системный список заблокированных номеров</string>
     <!-- Settings > Backup & Restore -->
-    <string name="settings_backup_title">Резервное копирование и восстановление</string>
+    <string name="settings_backup_title">Резервное копирование</string>
     <string name="settings_backup_contacts_header">Контакты</string>
     <string name="settings_backup_export_contacts">Экспорт контактов</string>
     <string name="settings_backup_export_contacts_supporting">Сохранить контакты в файл VCF</string>
@@ -693,7 +695,7 @@
     <string name="blocked_select_title">Блокировка номеров или контактов</string>
     <string name="blocked_select_or_enter_button">Выбрать контакты или ввести номер</string>
     <string name="blocked_search_hint">Поиск контактов или ввод номера</string>
-    <string name="blocked_search_list_placeholder">Поиск в списке заблокированных...</string>
+    <string name="blocked_search_list_placeholder">Поиск в списке заблокированных…</string>
     <!-- Contact call screen background -->
     <string name="contact_call_background">Фон экрана вызова</string>
     <string name="contact_call_background_set">Выбрано пользовательское изображение</string>

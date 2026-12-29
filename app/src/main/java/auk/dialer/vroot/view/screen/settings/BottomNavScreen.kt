@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -281,7 +282,9 @@ internal fun NavigationTabsCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    val tabLabel = navigationTabLabel(tabId)
                     Switch(
+                        modifier = Modifier.semantics { contentDescription = tabLabel },
                         checked = isVisible,
                         enabled = !isVisible || visibleTabs.size > 1,
                         onCheckedChange = { checked ->

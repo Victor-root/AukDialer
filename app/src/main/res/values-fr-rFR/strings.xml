@@ -238,6 +238,8 @@
     <string name="contact_create_title">Créer un contact</string>
     <string name="contact_edit_title">Modifier le contact</string>
     <string name="contact_edit_account_header">Compte</string>
+    <string name="contact_photo_choose">Choisir une photo</string>
+    <string name="contact_photo_remove">Retirer la photo</string>
     <string name="contact_edit_private_storage">Stockage privé (application uniquement)</string>
     <string name="contact_edit_select_account_title">Choisir un compte</string>
     <string name="contact_edit_private_storage_description">Non visible par les autres applications</string>
@@ -276,11 +278,11 @@
     <string name="search_contacts_permission_title">Autorisation d’accès aux contacts requise</string>
     <string name="search_contacts_permission_description">Pour rechercher dans vos contacts et identifier les appels entrants, AukDialer a besoin d’accéder à vos contacts.</string>
     <string name="content_desc_create_new_contact">Créer un nouveau contact</string>
-    <string name="contact_selection_hero_supporting">%1$d contacts disponibles • Appuyez pour sélectionner ou saisissez un numéro personnalisé</string>
+    <string name="contact_selection_hero_supporting">Contacts disponibles : %1$d • Appuyez pour sélectionner ou saisissez un numéro personnalisé</string>
     <string name="contact_selection_filter_all">Tous (%1$d)</string>
     <string name="contact_selection_use_number">Utiliser le numéro : %1$s</string>
     <string name="contact_selection_tap_to_select">Appuyez pour sélectionner ce numéro personnalisé</string>
-    <string name="contact_selection_more_numbers">%1$s (+%2$d autres)</string>
+    <string name="contact_selection_more_numbers">%1$s (et %2$d de plus)</string>
     <!-- Call screen -->
     <string name="call_screen_sim_label">SIM %1$s</string>
     <string name="call_forwarded">Transféré</string>
@@ -288,9 +290,9 @@
     <string name="call_status_ended">Appel terminé</string>
     <string name="call_status_on_hold">En attente</string>
     <string name="call_status_active">En communication</string>
-    <string name="call_status_calling">Appel en cours...</string>
+    <string name="call_status_calling">Appel en cours…</string>
     <string name="call_status_incoming">Appel entrant</string>
-    <string name="call_status_connecting">Connexion...</string>
+    <string name="call_status_connecting">Connexion…</string>
     <string name="audio_route_handset">Combiné</string>
     <string name="audio_route_speaker">Haut-parleur</string>
     <string name="audio_route_headset">Casque</string>
@@ -428,7 +430,7 @@
     <string name="call_failed_airplane_mode">Impossible de passer un appel en mode avion</string>
     <string name="call_failed_restricted">Échec de l’appel : appel restreint</string>
     <string name="call_failed_generic">Impossible d’effectuer l’appel</string>
-    <string name="settings_manage_standardize_confirm_message">Cette action supprimera les espaces et caractères spéciaux de tous vos contacts. Voulez-vous continuer ?</string>
+    <string name="settings_manage_standardize_confirm_message">Cette action supprimera les espaces et caractères spéciaux des numéros de tous vos contacts. Voulez-vous continuer ?</string>
     <string name="settings_manage_standardize_completed">Numéros de téléphone normalisés</string>
     <string name="action_copy_number">Copier le numéro</string>
     <string name="number_copied_toast">Numéro copié dans le presse-papiers</string>
@@ -686,7 +688,7 @@
     <string name="blocked_select_title">Bloquer des numéros ou des contacts</string>
     <string name="blocked_select_or_enter_button">Sélectionner des contacts ou saisir un numéro</string>
     <string name="blocked_search_hint">Rechercher un contact ou saisir un numéro</string>
-    <string name="blocked_search_list_placeholder">Rechercher un numéro bloqué...</string>
+    <string name="blocked_search_list_placeholder">Rechercher un numéro bloqué…</string>
     <plurals name="blocked_numbers_count">
         <item quantity="one">%1$d numéro bloqué</item>
         <item quantity="many">%1$d numéros bloqués</item>

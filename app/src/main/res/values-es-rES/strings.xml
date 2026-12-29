@@ -227,6 +227,8 @@
     <string name="contact_create_title">Crear contacto</string>
     <string name="contact_edit_title">Editar contacto</string>
     <string name="contact_edit_account_header">Cuenta</string>
+    <string name="contact_photo_choose">Elegir una foto</string>
+    <string name="contact_photo_remove">Quitar la foto</string>
     <string name="contact_edit_private_storage">Almacenamiento privado (solo aplicación)</string>
     <string name="contact_edit_select_account_title">Seleccionar cuenta</string>
     <string name="contact_edit_private_storage_description">No visible para otras aplicaciones</string>
@@ -265,7 +267,7 @@
     <string name="search_contacts_permission_title">Se requiere permiso de Contactos</string>
     <string name="search_contacts_permission_description">Para buscar en sus contactos e identificar las llamadas entrantes, AukDialer necesita acceder a ellos.</string>
     <string name="content_desc_create_new_contact">Crear contacto nuevo</string>
-    <string name="contact_selection_hero_supporting">%1$d contactos disponibles • Toque para seleccionar o introduzca un número</string>
+    <string name="contact_selection_hero_supporting">Contactos disponibles: %1$d • Toque para seleccionar o introduzca un número</string>
     <string name="contact_selection_filter_all">Todos (%1$d)</string>
     <string name="contact_selection_use_number">Usar el número: %1$s</string>
     <string name="contact_selection_tap_to_select">Toque para seleccionar este número</string>
@@ -277,9 +279,9 @@
     <string name="call_status_ended">Llamada finalizada</string>
     <string name="call_status_on_hold">En espera</string>
     <string name="call_status_active">En llamada</string>
-    <string name="call_status_calling">Llamando...</string>
+    <string name="call_status_calling">Llamando…</string>
     <string name="call_status_incoming">Llamada entrante</string>
-    <string name="call_status_connecting">Conectando...</string>
+    <string name="call_status_connecting">Conectando…</string>
     <string name="audio_route_handset">Auricular</string>
     <string name="audio_route_speaker">Altavoz</string>
     <string name="audio_route_headset">Auriculares</string>
@@ -605,7 +607,7 @@
     <string name="blocked_select_title">Bloquear números o contactos</string>
     <string name="blocked_select_or_enter_button">Seleccionar contactos o introducir número</string>
     <string name="blocked_search_hint">Busque contactos o escriba un número</string>
-    <string name="blocked_search_list_placeholder">Buscar en la lista de bloqueados...</string>
+    <string name="blocked_search_list_placeholder">Buscar en la lista de bloqueados…</string>
     <!-- Contact call screen background -->
     <!-- Call waiting -->
     <!-- Call recording -->

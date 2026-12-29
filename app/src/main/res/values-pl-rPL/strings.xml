@@ -93,7 +93,7 @@
     <string name="onboarding_welcome_free_supporting">Kod jest publiczny: każdy może go przeczytać i ulepszyć</string>
     <string name="onboarding_welcome_private">Bez reklam i śledzenia</string>
     <string name="onboarding_welcome_private_supporting">Połączenia i kontakty zostają na telefonie</string>
-    <string name="onboarding_welcome_yours">Dostosowana do Ciebie</string>
+    <string name="onboarding_welcome_yours">Pełna personalizacja</string>
     <string name="onboarding_welcome_yours_supporting">Kolory, nawigacja, ekran połączenia: do ustawienia w kolejnych krokach</string>
     <string name="onboarding_welcome_star">Podoba się AukDialer? Gwiazdka na GitHubie pomaga projektowi</string>
     <string name="onboarding_essentials_title">Najważniejsze</string>
@@ -232,6 +232,8 @@
     <string name="contact_create_title">Utwórz kontakt</string>
     <string name="contact_edit_title">Edytuj kontakt</string>
     <string name="contact_edit_account_header">Konto</string>
+    <string name="contact_photo_choose">Wybierz zdjęcie</string>
+    <string name="contact_photo_remove">Usuń zdjęcie</string>
     <string name="contact_edit_private_storage">Prywatna pamięć (tylko w aplikacji)</string>
     <string name="contact_edit_select_account_title">Wybierz konto</string>
     <string name="contact_edit_private_storage_description">Niewidoczne dla innych aplikacji</string>
@@ -268,7 +270,7 @@
     <string name="settings_search_no_results_hint">Proszę spróbować innego słowa</string>
     <string name="search_results_header">Wyniki wyszukiwania</string>
     <string name="search_contacts_permission_title">Wymagane uprawnienie do kontaktów</string>
-    <string name="search_contacts_permission_description">Aby przeszukiwać kontakty i identyfikować połączenia przychodzące, AukDialer potrzebuje dostępu do Twoich kontaktów.</string>
+    <string name="search_contacts_permission_description">Aby przeszukiwać kontakty i identyfikować połączenia przychodzące, AukDialer potrzebuje dostępu do kontaktów.</string>
     <string name="content_desc_create_new_contact">Utwórz nowy kontakt</string>
     <string name="contact_selection_hero_supporting">Dostępne kontakty: %1$d • Dotknij, aby wybrać, lub wpisz własny numer</string>
     <string name="contact_selection_filter_all">Wszystkie (%1$d)</string>
@@ -282,9 +284,9 @@
     <string name="call_status_ended">Połączenie zakończone</string>
     <string name="call_status_on_hold">Zawieszone</string>
     <string name="call_status_active">W trakcie rozmowy</string>
-    <string name="call_status_calling">Dzwonienie...</string>
+    <string name="call_status_calling">Dzwonienie…</string>
     <string name="call_status_incoming">Połączenie przychodzące</string>
-    <string name="call_status_connecting">Łączenie...</string>
+    <string name="call_status_connecting">Łączenie…</string>
     <string name="audio_route_handset">Słuchawka telefonu</string>
     <string name="audio_route_speaker">Głośnik</string>
     <string name="audio_route_headset">Zestaw słuchawkowy</string>
@@ -617,7 +619,7 @@
     <string name="settings_voicemail_carrier_settings">Ustawienia operatora</string>
     <string name="settings_voicemail_number">Numer poczty głosowej</string>
     <string name="content_desc_auto_detect_sim">Automatyczne wykrywanie z karty SIM</string>
-    <string name="settings_voicemail_number_hint">Numer dostępowy do poczty głosowej Twojego operatora.</string>
+    <string name="settings_voicemail_number_hint">Numer dostępowy do poczty głosowej operatora.</string>
     <string name="settings_voicemail_call_voicemail">Zadzwoń na pocztę głosową</string>
     <string name="settings_voicemail_call_voicemail_supporting">Połącz się bezpośrednio z usługą poczty głosowej</string>
     <string name="settings_voicemail_notifications_header">Powiadomienia</string>
@@ -692,7 +694,7 @@
     <string name="blocked_select_title">Blokuj numery lub kontakty</string>
     <string name="blocked_select_or_enter_button">Wybierz kontakty lub wpisz numer</string>
     <string name="blocked_search_hint">Szukaj kontaktów lub wpisz numer</string>
-    <string name="blocked_search_list_placeholder">Szukaj na liście zablokowanych...</string>
+    <string name="blocked_search_list_placeholder">Szukaj na liście zablokowanych…</string>
     <!-- Contact call screen background -->
     <string name="contact_call_background">Tło ekranu połączenia</string>
     <string name="contact_call_background_set">Wybrano niestandardowe zdjęcie</string>
@@ -787,7 +789,7 @@
         <item quantity="many">Te wiadomości głosowe zostaną trwale usunięte.</item>
         <item quantity="other">Te wiadomości głosowe zostaną trwale usunięte.</item>
     </plurals>
-    <string name="call_recordings_delete_message">To nagranie zostanie trwale usunięte z Twojego urządzenia.</string>
+    <string name="call_recordings_delete_message">To nagranie zostanie trwale usunięte z urządzenia.</string>
     <string name="playback_play">Odtwórz</string>
     <string name="playback_pause">Wstrzymaj</string>
     <string name="voicemail_sync_no_new">Brak nowych wiadomości głosowych</string>

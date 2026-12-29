@@ -451,7 +451,7 @@ fun DialPadScreen(
                                             ) {
                                                 Icon(
                                                     Icons.Rounded.Call,
-                                                    contentDescription = stringResource(R.string.content_desc_call_named, contact.name),
+                                                    contentDescription = stringResource(R.string.content_desc_call_named, LocalPrivacyMask.current.name(contact.name)),
                                                     tint = MaterialTheme.callButtonColors.icon
                                                 )
                                             }

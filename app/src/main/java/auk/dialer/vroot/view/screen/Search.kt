@@ -240,7 +240,7 @@ private fun ContactSearchResults(
                                                 ) {
                                                     Icon(
                                                         Icons.Rounded.Call,
-                                                        null,
+                                                        stringResource(R.string.content_desc_call_named, LocalPrivacyMask.current.name(contact.name)),
                                                         tint = MaterialTheme.callButtonColors.icon
                                                     )
                                                 }

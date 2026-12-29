@@ -73,6 +73,7 @@ class TextsTest {
             "values-fr-rFR" to """tu|te|toi|ton|ta|tes|tien\w*|t’""",
             "values-de-rDE" to """du|dich|dir|dein\w{0,2}|euch|eure\w?""",
             "values-es-rES" to """tú|tu|tus|te|ti|contigo|tuy\w+""",
+            "values-pl-rPL" to """ty|ci|cię|ciebie|tobie|tobą|tw[oó]j\w*""",
             "values-ru-rRU" to """ты|тебя|тебе|тобой|тво\w+"""
         ).mapValues { (_, words) -> Regex("""(?<![\p{L}-])(?:$words)(?!\p{L})""", RegexOption.IGNORE_CASE) }
         assertEquals(emptyList<String>(), faults(written.filterKeys(familiar::containsKey)) { language, _, text -> text.takeIf { familiar.getValue(language).containsMatchIn(it) } })
@@ -83,6 +84,7 @@ class TextsTest {
         assertEquals(emptyList<String>(), faults(written + ("values" to english)) { language, _, text ->
             when {
                 '—' in text -> "a long dash"
+                "..." in text -> "three dots instead of …"
                 text != text.trim() -> "a space at an end"
                 "  " in text -> "two spaces"
                 language != "values" && '\'' in text -> "a straight apostrophe"

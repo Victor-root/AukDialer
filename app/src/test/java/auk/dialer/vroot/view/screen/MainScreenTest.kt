@@ -214,7 +214,7 @@ class MainScreenTest {
         assertTrue(screen.sees(R.string.search_no_results_hint))
         auk.save("Alice Martin", "0476000002")
         screen.type("MAR")
-        screen.waitUntil("both, by name") { screen.texts().filter { "Martin" in it } == listOf("Alice Martin", "Bob Martin") }
+        screen.waitUntil("both, by name") { screen.texts().filter { it.endsWith(" Martin") && !it.startsWith("Appeler") } == listOf("Alice Martin", "Bob Martin") }
         screen.tap("Bob Martin")
         assertTrue("the page of the one tapped", screen.sees("Bob Martin") && screen.sees(R.string.contact_details_video) && !screen.sees("Alice Martin"))
     }
@@ -225,7 +225,7 @@ class MainScreenTest {
         screen.open()
         search("ali")
         screen.waitUntil("one") { screen.sees("Alice Durand") }
-        screen.tapBeside("Alice Durand")
+        screen.tap(app.getString(R.string.content_desc_call_named, "Alice Durand"))
         assertEquals("tel:0612345678", placedCalls.single().first)
         screen.tap("Alice Durand")
         assertTrue(screen.sees(R.string.action_edit))
@@ -239,7 +239,7 @@ class MainScreenTest {
         screen.open()
         search("0476")
         screen.waitUntil("her number") { screen.sees("04 76 00 00 01") }
-        screen.tapBeside("Alice Durand")
+        screen.tap(app.getString(R.string.content_desc_call_named, "Alice Durand"))
         assertEquals("tel:0476000001", placedCalls.single().first)
     }
 

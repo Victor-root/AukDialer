@@ -1,6 +1,8 @@
 package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.controller.journal.Journal
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.OffsetMapping
@@ -204,7 +206,9 @@ fun ContactEditScreen(
                                     }
                                 }
                             },
-                            enabled = form.displayName.isNotBlank() && form.phones.any { it.number.isNotBlank() } && (isNew || loadedContact != null),
+                            // A number is asked of a new contact, not of one that never had any.
+                            enabled = form.displayName.isNotBlank() && (isNew || loadedContact != null) &&
+                                (form.hasNumber || !isNew && !loadedForm.hasNumber),
                             modifier = Modifier.padding(end = 8.dp)
                         ) {
                             Icon(Icons.Default.Check, contentDescription = stringResource(R.string.action_save))
@@ -283,7 +287,7 @@ fun ContactEditScreen(
                                     shape = CircleShape,
                                     modifier = Modifier.size(40.dp)
                                 ) {
-                                    Icon(Icons.Default.Delete, null, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Default.Delete, stringResource(R.string.contact_photo_remove), modifier = Modifier.size(20.dp))
                                 }
                                 Spacer(Modifier.width(8.dp))
                             }
@@ -299,7 +303,7 @@ fun ContactEditScreen(
                                 shape = CircleShape,
                                 modifier = Modifier.size(40.dp)
                             ) {
-                                Icon(Icons.Default.AddAPhoto, null, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.AddAPhoto, stringResource(R.string.contact_photo_choose), modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -530,12 +534,13 @@ fun ContactEditScreen(
             }
 
             item {
-                AukSectionHeader(title = stringResource(R.string.contact_edit_notes_header))
+                val notesLabel = stringResource(R.string.contact_edit_notes_header)
+                AukSectionHeader(title = notesLabel)
                 AukExpressiveCard {
                     ContactTextField(
                         value = form.notes,
                         onValueChange = { form = form.copy(notes = it) },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = notesLabel },
                         leadingIcon = { Icon(Icons.AutoMirrored.Filled.Notes, null) },
                         minLines = 3
                     )
@@ -608,7 +613,7 @@ private fun EventEditField(
             onClick = onPick
         )
         IconButton(onClick = onDelete, modifier = Modifier.padding(start = 8.dp)) {
-            Icon(Icons.Default.RemoveCircleOutline, null, tint = MaterialTheme.colorScheme.error)
+            Icon(Icons.Default.RemoveCircleOutline, stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -754,7 +759,7 @@ fun EditField(
         ) {
             Icon(
                 Icons.Default.RemoveCircleOutline,
-                null,
+                stringResource(R.string.action_delete),
                 tint = MaterialTheme.colorScheme.error
             )
         }
