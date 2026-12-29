@@ -9,7 +9,6 @@ import androidx.compose.material.icons.outlined.VerticalAlignBottom
 import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -25,13 +24,9 @@ import auk.dialer.vroot.view.components.AukScaffold
 import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukSortChip
 import auk.dialer.vroot.view.components.AukTopBarTitle
-import auk.dialer.vroot.view.components.rememberGlassEnabled
 import auk.dialer.vroot.view.components.rememberSettingsListState
-import auk.dialer.vroot.view.screen.onboarding.PhonePreview
-import auk.dialer.vroot.view.screen.onboarding.RecentsPreview
+import auk.dialer.vroot.view.screen.onboarding.RecentsPhonePreview
 import auk.dialer.vroot.view.screen.onboarding.previewScreenWidth
-import auk.dialer.vroot.view.theme.LocalBarBandColor
-import auk.dialer.vroot.view.theme.LocalEdgeToEdge
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
 import auk.dialer.vroot.view.theme.aukScrollContentPadding
@@ -84,28 +79,7 @@ fun NavigationStylesScreen(navigator: DestinationsNavigator) {
         ) {
             item(key = "preview", contentType = "preview") {
                 AukExpressiveCard(title = stringResource(R.string.settings_bottom_nav_preview)) {
-                    val glass = rememberGlassEnabled()
-                    val edge = LocalEdgeToEdge.current
-                    val colors = MaterialTheme.colorScheme
-                    PhonePreview(
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        width = maxOf(190.dp, width * (190f / 412f)),
-                        contentWidth = width,
-                        systemBarsColor = if (style != PreferenceManager.TOP_BAR_ATTACHED || (glass && edge)) colors.background else LocalBarBandColor.current,
-                        navigationBarColor = when {
-                            !edge -> LocalBarBandColor.current
-                            glass || sideMenu || floating -> colors.background
-                            else -> colors.surfaceContainer
-                        }
-                    ) {
-                        RecentsPreview(
-                            showBottomBar = !sideMenu,
-                            topBarStyle = style,
-                            floating = floating,
-                            visibleTabs = tabs,
-                            filters = { PreviewFilters() }
-                        )
-                    }
+                    RecentsPhonePreview(prefs, sideMenu, tabs, width, filters = { PreviewFilters() })
                     if (PreferenceManager.TAB_RECENTS !in tabs) {
                         Text(stringResource(R.string.settings_navigation_styles_sample), style = MaterialTheme.typography.bodyMedium)
                     }

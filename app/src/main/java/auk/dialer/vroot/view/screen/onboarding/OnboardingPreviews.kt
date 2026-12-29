@@ -50,6 +50,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,6 +73,8 @@ import auk.dialer.vroot.view.components.TopBar
 import auk.dialer.vroot.view.components.outOfReach
 import auk.dialer.vroot.view.components.rememberGlassEnabled
 import auk.dialer.vroot.view.components.rememberHeaderSearchState
+import auk.dialer.vroot.view.theme.LocalBarBandColor
+import auk.dialer.vroot.view.theme.LocalEdgeToEdge
 import auk.dialer.vroot.view.theme.LocalHeaderColor
 import auk.dialer.vroot.view.theme.LocalOnHeaderColor
 import auk.dialer.vroot.view.theme.readableOn
@@ -300,12 +304,45 @@ internal fun PreviewList(modifier: Modifier = Modifier, content: @Composable Col
 internal fun samplePhotoUri(): String =
     "android.resource://${LocalContext.current.packageName}/${R.drawable.call_background_sample_photo}"
 
+/** The same frame and system bar colours in the welcome pages and Styles. */
+@Composable
+internal fun RecentsPhonePreview(
+    prefs: PreferenceManager,
+    sideMenu: Boolean,
+    visibleTabs: List<Int>? = null,
+    contentWidth: Dp = PreviewScreenWidth,
+    overlay: (@Composable (WindowInsets) -> Unit)? = null,
+    filters: @Composable () -> Unit = {}
+) {
+    val settings by prefs.settingsChanged.collectAsState()
+    val style = remember(settings) { prefs.topBarStyle() }
+    val floating = remember(settings) { prefs.floatingBottomNav() }
+    val glass = rememberGlassEnabled()
+    val edge = LocalEdgeToEdge.current
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        PhonePreview(
+            width = maxOf(190.dp, contentWidth * (190f / 412f)),
+            contentWidth = contentWidth,
+            systemBarsColor = if (style != PreferenceManager.TOP_BAR_ATTACHED || (glass && edge)) colors.background else LocalBarBandColor.current,
+            navigationBarColor = when {
+                !edge -> LocalBarBandColor.current
+                glass || sideMenu || floating -> colors.background
+                else -> colors.surfaceContainer
+            },
+            overlay = overlay
+        ) {
+            RecentsPreview(!sideMenu, style, floating, visibleTabs, filters)
+        }
+    }
+}
+
 /** The recents tab as the app shows it, header and navigation included, with made-up calls. */
 @Composable
 internal fun RecentsPreview(
     showBottomBar: Boolean = true,
-    topBarStyle: Int = PreferenceManager.TOP_BAR_ATTACHED,
-    floating: Boolean = false,
+    topBarStyle: Int = koinInject<PreferenceManager>().topBarStyle(),
+    floating: Boolean = koinInject<PreferenceManager>().floatingBottomNav(),
     visibleTabs: List<Int>? = null,
     filters: @Composable () -> Unit = {},
 ) {

@@ -19,6 +19,7 @@ import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setAndroidClockToNow
 import auk.dialer.vroot.testing.setUpPhone
 import auk.dialer.vroot.view.components.BottomBarContent
+import auk.dialer.vroot.view.screen.onboarding.RecentsPreview
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,6 +42,14 @@ class NavigationBarsTest {
     fun setUp() {
         setAndroidClockToNow()
         auk.setUpPhone()
+    }
+
+    @Test
+    fun theRecentsSampleUsesTheChosenSplitBar() {
+        prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, true)
+        screen.show { RecentsPreview() }
+        assertTrue(screen.sees(R.string.content_desc_dialpad))
+        assertTrue(screen.placeOf(R.string.content_desc_dialpad).x > screen.placeOf(R.string.nav_contacts).x)
     }
 
     @Test
