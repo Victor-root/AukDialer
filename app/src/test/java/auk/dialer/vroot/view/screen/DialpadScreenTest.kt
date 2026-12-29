@@ -233,6 +233,29 @@ class DialpadScreenTest {
     }
 
     @Test
+    fun aLongNumberIsWrittenSmallerAndMovesNoKey() {
+        open()
+        dial("1")
+        fun written(number: String) = screen.placeOf(number).let { screen.lookOf(it, 780, 90) }.let { look -> (0 until look.width).filter { x -> (0 until look.height).any { y -> look.getPixel(x, y) != look.getPixel(0, 0) } } }
+        val key = screen.placeOf("5")
+        dial("234567890123456789012")
+        assertEquals(key, screen.placesOf("5").maxBy { it.y })
+        val drawn = written("1234567890123456789012")
+        assertTrue("from ${drawn.first()} to ${drawn.last()}", drawn.first() > 4 && drawn.last() < 775)
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h640dp")
+    fun onASmallPhoneTheFirstContactFoundIsWholeAboveTheKeys() {
+        auk.save("Alice Durand", "0612345678")
+        open()
+        dial("0612")
+        screen.waitUntil("her") { screen.sees("Alice Durand") }
+        // The panel's top is well above the number typed.
+        assertTrue("${screen.placeOf("06 12 34 56 78")} ${screen.placeOf("0612")}", screen.placeOf("0612").y - screen.placeOf("06 12 34 56 78").y > 60 * 2)
+    }
+
+    @Test
     fun aContactsSecondNumberTypedIsTheOneCalled() {
         auk.save("Alice Durand", "0612345678", "0476000001")
         open()

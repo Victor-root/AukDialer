@@ -345,9 +345,11 @@ fun getSystemVoicemailNumber(context: Context): String? {
 
 // Not refused in airplane mode: Wi-Fi calling still works there, and the system turns the radio back
 // on for an emergency number. A call that then fails says why once it ends.
-fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle? = null, contactId: String? = null) {
+fun makeCall(context: Context, writtenNumber: String, accountHandle: PhoneAccountHandle? = null, contactId: String? = null) {
     val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-    
+    // Telecom would dial the zero of "+33 (0)6...", which is not to be.
+    val number = if ("(0)" in writtenNumber) withoutSeparators(writtenNumber) else writtenNumber
+
     val uri = if (number.startsWith("voicemail:")) {
         Uri.parse(number)
     } else if (number.contains("#")) {

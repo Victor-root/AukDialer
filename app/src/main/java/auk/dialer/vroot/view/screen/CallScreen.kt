@@ -950,7 +950,7 @@ fun FloatingParticles() {
  * A call screen too short for the full size controls: a small phone, or large text. The controls,
  * keypad and avatar then take their compact sizes, or the timer and the hang up button get crushed.
  */
-private fun isShortCallScreen(configuration: Configuration): Boolean =
+internal fun isShortCallScreen(configuration: Configuration): Boolean =
     configuration.screenHeightDp / configuration.fontScale < 720f
 
 /** The size [HeroFittingAvatar] gives the avatar, where it had to be smaller than the full one. */
