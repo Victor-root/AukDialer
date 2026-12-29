@@ -33,8 +33,9 @@ class TextsTest {
         texts.flatMap { (language, all) -> all.mapNotNull { (name, text) -> wrong(language, name, text)?.let { "$language $name: $it" } } }
 
     @Test
-    fun thereAreFiveLanguagesBesideEnglish() {
-        assertEquals(setOf("values-fr-rFR", "values-de-rDE", "values-es-rES", "values-pl-rPL", "values-ru-rRU"), languages.toSet())
+    fun supportedLanguagesBesideEnglish() {
+        assertEquals(setOf("values-fr-rFR", "values-de-rDE", "values-es-rES", "values-pl-rPL", "values-ru-rRU",
+            "values-zh-rCN", "values-b+zh+Hant"), languages.toSet())
         assertTrue("${english.size}", english.size > 800)
     }
 

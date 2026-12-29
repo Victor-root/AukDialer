@@ -102,6 +102,6 @@ class TextFitTest(private val language: String) {
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun languages() = listOf("en-rUS", "fr-rFR", "de-rDE", "es-rES", "pl-rPL", "ru-rRU")
+        fun languages() = listOf("en-rUS", "fr-rFR", "de-rDE", "es-rES", "pl-rPL", "ru-rRU", "zh-rCN", "b+zh+Hant")
     }
 }
