@@ -13,6 +13,7 @@ import auk.dialer.vroot.controller.util.NumberTagStore
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.vibrator
 import auk.dialer.vroot.modal.data.Contact
+import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.FakeTelecom
 import auk.dialer.vroot.testing.JournalRule
@@ -156,6 +157,19 @@ class CallActivityTest {
         runBlocking { assertTrue(CallBackgroundStore.save(app, id, listOf("0612345678"), picture(Color.RED))) }
         open()
         screen.waitUntil("her own") { pictureTold() == "of its own" }
+    }
+
+    @Test
+    fun aHiddenContactsPictureIsNotShown() {
+        val id = auk.save(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678"), isPrivate = true))
+        runBlocking { assertTrue(CallBackgroundStore.save(app, id, listOf("0612345678"), picture(Color.RED))) }
+        for ((hidden, told) in listOf(false to "of its own", true to "none")) {
+            auk.get<IContactsRepository>().setContactsHidden(listOf(id), hidden)
+            val call = phone.rings("0612345678")
+            open()
+            screen.waitUntil("hidden $hidden, the picture is $told") { runCatching { pictureTold() }.getOrNull() == told }
+            phone.end(call)
+        }
     }
 
     @Test

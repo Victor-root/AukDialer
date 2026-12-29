@@ -279,7 +279,9 @@ class CallActivity : ComponentActivity() {
         LaunchedEffect(number, settingsState) {
             val handle = number.ifEmpty { null }
 
-            val handleResult = CallBackgroundStore.resolveResult(context, handle, null)
+            // Its picture would tell who a hidden contact is.
+            val isHidden = handle != null && withContext(Dispatchers.IO) { runCatching { contactsRepo.isHiddenContact(handle) }.noted { "call screen" }.getOrDefault(false) }
+            val handleResult = CallBackgroundStore.resolveResult(context, handle.takeUnless { isHidden }, null)
             val handleBackground = handleResult.uri
             if (handleBackground != null && handleBackground != identity.backgroundUri) {
                 identity = identity.copy(backgroundUri = handleBackground)

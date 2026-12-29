@@ -998,11 +998,11 @@ fun HeroAvatar(photoUri: String?, isLandscape: Boolean = false) {
     }
 }
 
-/** What the call is doing, or its running time once connected. */
 /** Opens a message to [number], in a task of its own: the call screen removes its own task when the call ends. */
 fun writeMessage(context: Context, number: String) =
     openInAnotherApp(context, Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
+/** What the call is doing, or its running time once connected. */
 @Composable
 fun callStatusText(callState: Int, seconds: Long): String = when (callState) {
     Call.STATE_DISCONNECTED -> stringResource(R.string.call_status_ended)

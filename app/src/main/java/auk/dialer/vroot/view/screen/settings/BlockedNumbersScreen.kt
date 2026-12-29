@@ -26,6 +26,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.controller.BlockedCallWorker
 import auk.dialer.vroot.R
@@ -193,7 +195,7 @@ fun BlockedNumbersScreen(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.blocked_search_list_placeholder)) },
+                        placeholder = { Text(stringResource(R.string.blocked_search_list_placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
@@ -239,6 +241,7 @@ fun BlockedNumbersScreen(
                                 text = if (searchQuery.isBlank()) stringResource(R.string.blocked_list_empty) else stringResource(R.string.blocked_list_no_match),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }

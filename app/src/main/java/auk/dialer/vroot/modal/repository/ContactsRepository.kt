@@ -1257,14 +1257,11 @@ class ContactsRepository(
             )
         }
 
-        privateContactDao.getAll().forEach {
-            val contact = it.toContact()
-            if (contact.phoneNumbers.any { num -> areNumbersEqual(num, number) }) {
-                // A hidden contact's number is shown as an unknown one, even if the address book
-                // also has it.
-                if (contact.isHidden) Journal.note { "contacts: a hidden one is taken for an unknown number" }
-                return contact.takeUnless { it.isHidden }
-            }
+        getPrivateContactByNumber(number)?.let { contact ->
+            // A hidden contact's number is shown as an unknown one, even if the address book
+            // also has it.
+            if (contact.isHidden) Journal.note { "contacts: a hidden one is taken for an unknown number" }
+            return contact.takeUnless { it.isHidden }
         }
 
         val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
@@ -1313,6 +1310,11 @@ class ContactsRepository(
         }
         return null
     }
+
+    private fun getPrivateContactByNumber(number: String): Contact? =
+        privateContactDao.getAll().asSequence().map { it.toContact() }.firstOrNull { contact -> contact.phoneNumbers.any { areNumbersEqual(it, number) } }
+
+    override fun isHiddenContact(number: String): Boolean = getPrivateContactByNumber(number)?.isHidden == true
 
     override fun setCustomRingtone(contactId: String, ringtoneUri: String?) {
         if (contactId.startsWith("p")) {

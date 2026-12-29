@@ -46,6 +46,9 @@ import auk.dialer.vroot.view.theme.LocalAccentBarColor
 import auk.dialer.vroot.view.theme.AukDurations
 
 private const val TopScrimFraction = 0.36f
+
+/** Down to under the name and the number: a picture chosen, sharp and of any colour, would hide them. */
+private const val CustomTopScrimFraction = 0.62f
 private const val BottomScrimFraction = 0.54f
 
 // The gradient style: the accent fades out over the top half, behind the caller's name.
@@ -340,14 +343,23 @@ fun ExpressiveBackground(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(TopScrimFraction)
+                    .fillMaxHeight(if (customVisible) CustomTopScrimFraction else TopScrimFraction)
                     .align(Alignment.TopCenter)
                     .background(
-                        Brush.verticalGradient(
-                            0f to surface.copy(alpha = 0.88f),
-                            0.5f to surface.copy(alpha = 0.60f),
-                            1f to surface.copy(alpha = 0f)
-                        )
+                        if (customVisible) {
+                            Brush.verticalGradient(
+                                0f to surface.copy(alpha = 0.88f),
+                                0.32f to surface.copy(alpha = 0.60f),
+                                0.82f to surface.copy(alpha = 0.60f),
+                                1f to surface.copy(alpha = 0f)
+                            )
+                        } else {
+                            Brush.verticalGradient(
+                                0f to surface.copy(alpha = 0.88f),
+                                0.5f to surface.copy(alpha = 0.60f),
+                                1f to surface.copy(alpha = 0f)
+                            )
+                        }
                     )
             )
 
