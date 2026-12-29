@@ -68,6 +68,14 @@ class NavigationBarsTest {
     }
 
     @Test
+    fun theWelcomeSampleIncludesTheAttachedDialpadAndEnabledFilters() {
+        prefs.setShowHeaderFilters(true)
+        screen.show { RecentsPreview() }
+        assertTrue(screen.sees(R.string.content_desc_dialpad))
+        assertTrue(screen.sees(R.string.call_sort_newest))
+    }
+
+    @Test
     fun theRecentsSampleUsesTheChosenSplitBar() {
         prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, true)
         screen.show { RecentsPreview() }
@@ -194,7 +202,9 @@ class NavigationBarsTest {
         screen.hold("Alice Durand")
         assertEquals(header, screen.placeOf(R.string.settings_title))
         assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)
-        assertEquals(button.y, screen.placeOf(R.string.action_clear_selection).y, 1f)
+        assertFalse(screen.sees(R.string.content_desc_dialpad))
+        assertEquals(button, screen.placeOf(R.string.action_clear_selection))
+        assertTrue(screen.isEnabled(app.getString(R.string.action_clear_selection)))
         screen.tap(R.string.action_clear_selection)
         assertEquals(button, screen.placeOf(R.string.content_desc_dialpad))
         assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)

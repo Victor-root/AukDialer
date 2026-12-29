@@ -10,7 +10,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -271,6 +274,7 @@ private fun NavigationItem(
     itemColors: NavigationItemColors,
     labelFontSize: TextUnit,
     maxLabelWidth: Dp? = null,
+    wrapLabel: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     ShortNavigationBarItem(
@@ -290,8 +294,9 @@ private fun NavigationItem(
                 text = tab.label,
                 modifier = if (maxLabelWidth == null) Modifier else Modifier.widthIn(max = maxLabelWidth),
                 fontSize = labelFontSize,
-                maxLines = 1,
-                softWrap = false,
+                maxLines = if (wrapLabel) 2 else 1,
+                softWrap = wrapLabel,
+                textAlign = if (wrapLabel) TextAlign.Center else TextAlign.Unspecified,
                 overflow = TextOverflow.Ellipsis
             )
         }),
@@ -303,14 +308,18 @@ private val DialpadSize = 56.dp
 private val DialpadGap = 8.dp
 
 @Composable
-internal fun DialpadButton(onClick: () -> Unit) {
+internal fun DialpadButton(onClick: () -> Unit) = DockButton(false, onClick)
+
+@Composable
+private fun DockButton(clear: Boolean, onClick: () -> Unit) {
     AukFloatingActionButton(
         onClick = onClick,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         shape = RoundedCornerShape(20.dp)
     ) {
-        Icon(Icons.Default.Dialpad, stringResource(R.string.content_desc_dialpad))
+        if (clear) Icon(Icons.Default.Close, stringResource(R.string.action_clear_selection))
+        else Icon(Icons.Default.Dialpad, stringResource(R.string.content_desc_dialpad))
     }
 }
 
@@ -323,10 +332,9 @@ internal fun tabWidths(viewport: Int, needs: List<Int>, minimum: Int): List<Int>
             need + spare / needs.size + if (index < spare % needs.size) 1 else 0
         }
     }
-    // Even a very long label must leave a hint of the next tab.
-    val widest = needs.max().coerceAtMost(maxOf(minimum, viewport * 4 / 5))
-    val whole = ((viewport - widest / 2) / widest).coerceAtLeast(1)
-    val slot = maxOf(widest, viewport * 2 / (2 * whole + 1)).coerceAtMost(viewport)
+    // End the viewport at the centre of an icon. A sliver of empty padding gives no cue.
+    val whole = ((2 * viewport / needs.max() - 1) / 2).coerceAtLeast(1)
+    val slot = (viewport * 2 / (2 * whole + 1)).coerceIn(minimum.coerceAtMost(viewport), viewport)
     return List(needs.size) { slot }
 }
 
@@ -348,74 +356,102 @@ private fun FloatingBottomBar(
     onDialpadClick: (() -> Unit)?,
     selection: (@Composable () -> Unit)?
 ) {
+    val panel = if (onDialpadClick == null) SelectionPanel.Floating else SelectionPanel.Split
+    CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
+        BarWithSelection(
+            selection,
+            Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(horizontal = MainPageSideMargin, vertical = GlassBarBottomMargin),
+            panel
+        ) {
+            FloatingBarRow(onDialpadClick, selecting = false) {
+                FloatingTabs(tabs, selected, select, iconOnly, colors)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun FloatingBarRow(onButtonClick: (() -> Unit)?, selecting: Boolean, content: @Composable () -> Unit) {
     val direction = LocalLayoutDirection.current
+    val backdrop = LocalGlassBackdrop.current
     val shape = RoundedCornerShape(GlassBarCorner)
     val panel = if (backdrop == null) {
         Modifier.background(MaterialTheme.colorScheme.surfaceContainer, shape)
     } else {
         Modifier.glass(backdrop, shape, glassBarTint(), GlassNeutralAlpha)
     }
-    val dialpad: @Composable () -> Unit = {
-        if (onDialpadClick != null) {
-            CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
-                Box(Modifier.size(DialpadSize), propagateMinConstraints = true) {
-                    val disabled = selection != null
-                    Box(if (disabled) Modifier.outOfReach().alpha(0.38f) else Modifier) { DialpadButton(onDialpadClick) }
-                    if (disabled) TouchBlocker()
-                }
+    val button: @Composable () -> Unit = {
+        if (onButtonClick != null) {
+            Box(Modifier.size(DialpadSize), propagateMinConstraints = true) {
+                DockButton(selecting, onButtonClick)
             }
         }
     }
     Row(
-        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = MainPageSideMargin, vertical = GlassBarBottomMargin),
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(DialpadGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (direction == LayoutDirection.Rtl) dialpad()
-        BarWithSelection(selection, Modifier.weight(1f).then(panel).clip(shape).padding(horizontal = GlassBarInnerMargin)) {
-            BoxWithConstraints {
-                val viewport = constraints.maxWidth
-                val style = MaterialTheme.typography.labelMedium
-                val measurer = if (iconOnly) null else rememberTextMeasurer()
-                val density = LocalDensity.current
-                val target = LocalMinimumInteractiveComponentSize.current
-                // The icon and its two 16 dp margins need at least 56 dp.
-                val minimum = with(density) { maxOf(56.dp, if (target.isSpecified) target else 0.dp).roundToPx() }
-                val needs = remember(tabs, style, measurer, density, minimum) {
-                    val margin = with(density) { ceil(GlassLabelSideMargin.toPx()).toInt() }
-                    tabs.map { tab ->
-                        val label = measurer?.measure(tab.label, style, maxLines = 1, softWrap = false)
-                        maxOf(minimum, (label?.size?.width ?: 0) + 2 * margin)
-                    }
-                }
-                val widths = remember(viewport, needs, minimum) { tabWidths(viewport, needs, minimum) }
-                val scroll = rememberScrollState()
-                val overflow = widths.sum() > viewport
-                // A drag must not trigger this again while the same page is selected.
-                LaunchedEffect(selected, tabs, widths, viewport, direction) {
-                    if (overflow && selected != null) {
-                        snapshotFlow { scroll.maxValue }.first { it == widths.sum() - viewport }
-                        val offset = tabOffset(widths, viewport, scroll.value, selected.value)
-                        if (offset != scroll.value) scroll.scrollTo(offset)
-                    }
-                }
-                Row(
-                    Modifier.heightIn(min = 64.dp).selectableGroup()
-                        .then(if (overflow) Modifier.horizontalScroll(scroll) else Modifier),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    tabs.forEachIndexed { index, tab ->
-                        val width = with(density) { widths[index].toDp() }
-                        NavigationItem(
-                            tab, tab == selected, select, iconOnly, colors, style.fontSize,
-                            maxLabelWidth = (width - GlassLabelSideMargin * 2).coerceAtLeast(0.dp),
-                            modifier = Modifier.width(width)
-                        )
-                    }
-                }
+        if (direction == LayoutDirection.Rtl) button()
+        Box(
+            Modifier.weight(1f).then(if (selecting) Modifier.fillMaxHeight() else Modifier)
+                .then(panel).clip(shape).pointerInput(Unit) {}.padding(horizontal = GlassBarInnerMargin),
+            contentAlignment = Alignment.Center
+        ) { content() }
+        if (direction == LayoutDirection.Ltr) button()
+    }
+}
+
+@Composable
+private fun FloatingTabs(
+    tabs: List<NavigationTab>,
+    selected: NavigationTab?,
+    select: ((NavigationTab) -> Unit)?,
+    iconOnly: Boolean,
+    colors: NavigationItemColors
+) {
+    val direction = LocalLayoutDirection.current
+    BoxWithConstraints {
+        val viewport = constraints.maxWidth
+        val style = MaterialTheme.typography.labelMedium
+        val measurer = if (iconOnly) null else rememberTextMeasurer()
+        val density = LocalDensity.current
+        val target = LocalMinimumInteractiveComponentSize.current
+        // The icon and its two 16 dp margins need at least 56 dp.
+        val minimum = with(density) { maxOf(56.dp, if (target.isSpecified) target else 0.dp).roundToPx() }
+        val needs = remember(tabs, style, measurer, density, minimum) {
+            val margin = with(density) { ceil(GlassLabelSideMargin.toPx()).toInt() }
+            tabs.map { tab ->
+                val label = measurer?.measure(tab.label, style, maxLines = 1, softWrap = false)
+                maxOf(minimum, (label?.size?.width ?: 0) + 2 * margin)
             }
         }
-        if (direction == LayoutDirection.Ltr) dialpad()
+        val widths = remember(viewport, needs, minimum) { tabWidths(viewport, needs, minimum) }
+        val scroll = rememberScrollState()
+        val overflow = widths.sum() > viewport
+        // A drag must not trigger this again while the same page is selected.
+        LaunchedEffect(selected, tabs, widths, viewport, direction) {
+            if (overflow && selected != null) {
+                snapshotFlow { scroll.maxValue }.first { it == widths.sum() - viewport }
+                val offset = tabOffset(widths, viewport, scroll.value, selected.value)
+                if (offset != scroll.value) scroll.scrollTo(offset)
+            }
+        }
+        Row(
+            Modifier.heightIn(min = 64.dp).selectableGroup()
+                .then(if (overflow) Modifier.horizontalScroll(scroll) else Modifier),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            tabs.forEachIndexed { index, tab ->
+                val width = with(density) { widths[index].toDp() }
+                NavigationItem(
+                    tab, tab == selected, select, iconOnly, colors, style.fontSize,
+                    maxLabelWidth = (width - GlassLabelSideMargin * 2).coerceAtLeast(0.dp),
+                    wrapLabel = needs[index] > widths[index],
+                    modifier = Modifier.width(width)
+                )
+            }
+        }
     }
 }

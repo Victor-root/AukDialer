@@ -41,13 +41,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 
-private val LocalSelectionInPanel = staticCompositionLocalOf { false }
+internal enum class SelectionPanel { Embedded, Floating, Split }
+
+private val LocalSelectionPanel = staticCompositionLocalOf<SelectionPanel?> { null }
 
 /** Measure the normal bar, including filters and scaled labels, but place only the active controls. */
 @Composable
 internal fun BarWithSelection(
     selection: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
+    panel: SelectionPanel = SelectionPanel.Embedded,
     content: @Composable () -> Unit
 ) {
     Box(modifier, contentAlignment = Alignment.Center) {
@@ -59,7 +62,7 @@ internal fun BarWithSelection(
         ) { content() }
         if (selection != null) {
             Box(Modifier.matchParentSize().pointerInput(Unit) {}, contentAlignment = Alignment.Center) {
-                CompositionLocalProvider(LocalSelectionInPanel provides true, content = selection)
+                CompositionLocalProvider(LocalSelectionPanel provides panel, content = selection)
             }
         }
     }
@@ -86,17 +89,23 @@ fun AukSelectionActionBar(
             Icon(Icons.Default.Close, stringResource(R.string.action_clear_selection))
         }
     }
-    if (LocalSelectionInPanel.current) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            close()
-            count(Modifier)
-            Row(
-                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-                content = actions
-            )
+    val panel = LocalSelectionPanel.current
+    if (panel != null) {
+        val split = panel == SelectionPanel.Split
+        val controls: @Composable () -> Unit = {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!split) close()
+                count(Modifier)
+                Row(
+                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = actions
+                )
+            }
         }
+        if (panel == SelectionPanel.Embedded) controls()
+        else FloatingBarRow(if (split) onClearSelection else null, selecting = true, content = controls)
         return
     }
     val inGlassHeader = LocalInGlassHeader.current

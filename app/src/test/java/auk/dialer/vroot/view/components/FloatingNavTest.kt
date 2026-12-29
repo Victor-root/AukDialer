@@ -35,6 +35,19 @@ class FloatingNavTest {
     }
 
     @Test
+    fun overflowShowsPartOfTheIconInsteadOfJustItsMargin() {
+        for (viewport in listOf(112, 168, 170, 224, 280, 320)) {
+            for (needs in listOf(List(5) { 56 }, listOf(320, 56, 64, 80, 56))) {
+                if (needs.sum() <= viewport) continue
+                val slot = tabWidths(viewport, needs, 56).first()
+                val visible = viewport % slot
+                // A 24 dp icon centred in its slot must cross the edge.
+                assertTrue(visible in (slot / 2 - 10)..(slot / 2 + 10))
+            }
+        }
+    }
+
+    @Test
     fun revealMovesOnlyAsFarAsTheHiddenEdge() {
         val widths = listOf(80, 80, 80, 80)
         assertEquals(0, tabOffset(widths, 200, 0, 1))

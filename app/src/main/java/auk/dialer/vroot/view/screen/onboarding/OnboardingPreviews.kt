@@ -63,6 +63,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.lazy.items
+import auk.dialer.vroot.modal.data.CallLogFilter
+import auk.dialer.vroot.modal.data.displayLabel
+import auk.dialer.vroot.view.components.AukAccentFilterBar
+import auk.dialer.vroot.view.components.AukFilterChip
+import auk.dialer.vroot.view.components.AukSortChip
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.CallLogEntry
@@ -311,11 +317,11 @@ internal fun RecentsPhonePreview(
     sideMenu: Boolean,
     visibleTabs: List<Int>? = null,
     contentWidth: Dp = PreviewScreenWidth,
-    overlay: (@Composable (WindowInsets) -> Unit)? = null,
-    filters: @Composable () -> Unit = {}
+    overlay: (@Composable (WindowInsets) -> Unit)? = null
 ) {
     val settings by prefs.settingsChanged.collectAsState()
     val style = remember(settings) { prefs.topBarStyle() }
+    val tabs = visibleTabs ?: remember(settings) { prefs.getVisibleBottomNavTabs() }
     val floating = remember(settings) { prefs.floatingBottomNav() }
     val glass = rememberGlassEnabled()
     val edge = LocalEdgeToEdge.current
@@ -332,7 +338,7 @@ internal fun RecentsPhonePreview(
             },
             overlay = overlay
         ) {
-            RecentsPreview(!sideMenu, style, floating, visibleTabs, filters)
+            RecentsPreview(!sideMenu, style, floating, tabs)
         }
     }
 }
@@ -343,15 +349,14 @@ internal fun RecentsPreview(
     showBottomBar: Boolean = true,
     topBarStyle: Int = koinInject<PreferenceManager>().topBarStyle(),
     floating: Boolean = koinInject<PreferenceManager>().floatingBottomNav(),
-    visibleTabs: List<Int>? = null,
-    filters: @Composable () -> Unit = {},
+    visibleTabs: List<Int> = koinInject<PreferenceManager>().getVisibleBottomNavTabs()
 ) {
     val header: @Composable () -> Unit = {
         TopBar(
             navigator = EmptyDestinationsNavigator,
             title = stringResource(R.string.nav_recents),
             search = rememberHeaderSearchState(),
-            filters = filters,
+            filters = { PreviewFilters() },
             onMenuClick = if (showBottomBar) null else ({}),
             style = topBarStyle
         )
@@ -365,13 +370,29 @@ internal fun RecentsPreview(
             compact = topBarStyle != PreferenceManager.TOP_BAR_ATTACHED,
             flush = topBarStyle == PreferenceManager.TOP_BAR_MINIMAL,
             floating = floating && showBottomBar,
-            showFab = (!showBottomBar || !floating) && visibleTabs?.contains(PreferenceManager.TAB_RECENTS) == true,
+            showFab = (!showBottomBar || !floating) && PreferenceManager.TAB_RECENTS in visibleTabs,
         )
     }
     if (overlayHeader) {
         Column(Modifier.fillMaxSize(), content = body)
     } else {
         PreviewScreen(header = header, content = body)
+    }
+}
+
+@Composable
+private fun PreviewFilters() {
+    AukAccentFilterBar {
+        item { AukSortChip(stringResource(R.string.call_sort_newest)) {} }
+        items(CallLogFilter.entries) { filter ->
+            AukFilterChip(
+                label = filter.displayLabel(),
+                selected = filter == CallLogFilter.All,
+                onClick = {},
+                isAllFilter = filter == CallLogFilter.All,
+                onAccentBar = true
+            )
+        }
     }
 }
 
@@ -419,7 +440,7 @@ private fun ColumnScope.RecentsPreviewBody(
     }
     val glass = rememberGlassEnabled()
     if (glass || floating || compact) {
-        val backdrop = rememberLayerBackdrop().takeIf { glass }
+        val backdrop = if (glass) rememberLayerBackdrop() else null
         // Scaffold measures both bars before the calls and places the button above the real dock.
         Scaffold(
             modifier = Modifier.weight(1f),
