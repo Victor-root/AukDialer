@@ -1,24 +1,41 @@
 package auk.dialer.vroot.controller.util
 
 import auk.dialer.vroot.controller.journal.noted
+import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Event
+import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
 import auk.dialer.vroot.modal.data.AddressEntry
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactEvent
+import auk.dialer.vroot.modal.data.EmailEntry
+import auk.dialer.vroot.modal.data.PhoneNumberEntry
 import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
 
-/** Name, nickname, company, numbers, e-mails, addresses and dates of one card, the parts the imports keep. */
+/** What a card calls each kind of number, e-mail and address, the first of a kind being the one written. */
+internal object VCardKinds {
+    val phones = linkedMapOf(
+        "CELL" to Phone.TYPE_MOBILE, "HOME" to Phone.TYPE_HOME, "WORK" to Phone.TYPE_WORK, "MAIN" to Phone.TYPE_MAIN, "VOICE" to Phone.TYPE_OTHER
+    )
+    val emails = linkedMapOf("HOME" to Email.TYPE_HOME, "WORK" to Email.TYPE_WORK)
+    val addresses = linkedMapOf("HOME" to StructuredPostal.TYPE_HOME, "WORK" to StructuredPostal.TYPE_WORK)
+}
+
+/** Name, nickname, company, numbers, e-mails, addresses, dates and notes of one card, the parts the imports keep. */
 data class VCardEntry(
     val name: String,
-    val phoneNumbers: List<String>,
-    val emails: List<String>,
+    val phones: List<PhoneNumberEntry>,
+    val emailEntries: List<EmailEntry>,
     val nickname: String? = null,
     val company: String? = null,
+    val notes: String? = null,
     val addresses: List<AddressEntry> = emptyList(),
     val events: List<ContactEvent> = emptyList()
 ) {
+    val phoneNumbers: List<String> get() = phones.map { it.number }
+    val emails: List<String> get() = emailEntries.map { it.address }
+
     /** A card without a name goes by its first number. */
     val shownName: String get() = name.ifBlank { phoneNumbers.first() }
 
@@ -39,8 +56,11 @@ data class VCardEntry(
         name = shownName,
         phoneNumbers = phoneNumbers,
         emails = emails,
+        phones = phones,
+        emailEntries = emailEntries,
         nickname = nickname,
         company = company,
+        notes = notes,
         addresses = addresses.map { it.address },
         addressEntries = addresses,
         events = events,
@@ -64,8 +84,9 @@ object VCardReader {
         var structuredName = ""
         var nickname = ""
         var company = ""
-        val numbers = mutableListOf<String>()
-        val emails = mutableListOf<String>()
+        var notes = ""
+        val numbers = mutableListOf<PhoneNumberEntry>()
+        val emails = mutableListOf<EmailEntry>()
         val addresses = mutableListOf<AddressEntry>()
         val events = mutableListOf<ContactEvent>()
 
@@ -85,6 +106,7 @@ object VCardReader {
                     structuredName = ""
                     nickname = ""
                     company = ""
+                    notes = ""
                     numbers.clear()
                     emails.clear()
                     addresses.clear()
@@ -100,6 +122,7 @@ object VCardReader {
                             emails.toList(),
                             nickname = nickname.trim().ifBlank { null },
                             company = company.trim().ifBlank { null },
+                            notes = notes.trim().ifBlank { null },
                             addresses = addresses.toList(),
                             events = events.toList()
                         )
@@ -112,16 +135,17 @@ object VCardReader {
                 "ORG" -> if (inCard) company = splitUnescaped(decode(rawValue, params)).firstOrNull()?.let(::unescape).orEmpty()
                 "TEL" -> if (inCard) {
                     val number = unescape(decode(rawValue, params)).removePrefix("tel:").trim()
-                    if (number.isNotEmpty()) numbers += number
+                    if (number.isNotEmpty()) numbers += PhoneNumberEntry(number, kindOf(params, VCardKinds.phones, Phone.TYPE_MOBILE))
                 }
                 "EMAIL" -> if (inCard) {
                     val email = unescape(decode(rawValue, params)).trim()
-                    if (email.isNotEmpty()) emails += email
+                    if (email.isNotEmpty()) emails += EmailEntry(email, kindOf(params, VCardKinds.emails, Email.TYPE_HOME))
                 }
                 "ADR" -> if (inCard) {
                     val address = addressFromParts(decode(rawValue, params))
-                    if (address.isNotEmpty()) addresses += AddressEntry(address, addressType(params))
+                    if (address.isNotEmpty()) addresses += AddressEntry(address, kindOf(params, VCardKinds.addresses, StructuredPostal.TYPE_OTHER))
                 }
+                "NOTE" -> if (inCard) notes = unescape(decode(rawValue, params))
                 "BDAY" -> if (inCard) eventOf(Event.TYPE_BIRTHDAY, rawValue)?.let(events::add)
                 "ANNIVERSARY", "X-ANNIVERSARY" -> if (inCard) eventOf(Event.TYPE_ANNIVERSARY, rawValue)?.let(events::add)
             }
@@ -189,14 +213,10 @@ object VCardReader {
             .joinToString(", ")
     }
 
-    /** TYPE=HOME, TYPE=WORK, also written "TYPE=home,pref" or the bare "HOME" of vCard 2.1. */
-    private fun addressType(params: List<String>): Int {
+    /** TYPE=HOME, TYPE=WORK, also written "TYPE=home,pref" or the bare "HOME" of vCard 2.1; [unsaid] when there is none. */
+    private fun kindOf(params: List<String>, kinds: Map<String, Int>, unsaid: Int): Int {
         val types = params.flatMap { it.removePrefix("TYPE=").split(',') }
-        return when {
-            "HOME" in types -> StructuredPostal.TYPE_HOME
-            "WORK" in types -> StructuredPostal.TYPE_WORK
-            else -> StructuredPostal.TYPE_OTHER
-        }
+        return kinds.entries.firstOrNull { it.key in types }?.value ?: unsaid
     }
 
     /** A date in any of the forms phones write ("1990-03-12", "19900312", "--0312"), stored the standard way. */

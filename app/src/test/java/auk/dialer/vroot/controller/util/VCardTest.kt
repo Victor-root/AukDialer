@@ -1,10 +1,14 @@
 package auk.dialer.vroot.controller.util
 
+import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Event
+import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
 import auk.dialer.vroot.modal.data.AddressEntry
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactEvent
+import auk.dialer.vroot.modal.data.EmailEntry
+import auk.dialer.vroot.modal.data.PhoneNumberEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -40,6 +44,20 @@ class VCardTest {
     }
 
     @Test
+    fun theKindsOfNumbersAndEmailsAndTheNotesAreKept() {
+        val phones = listOf(Phone.TYPE_WORK, Phone.TYPE_HOME, Phone.TYPE_MOBILE, Phone.TYPE_MAIN, Phone.TYPE_OTHER).mapIndexed { index, type -> PhoneNumberEntry("047600000$index", type) }
+        val emails = listOf(EmailEntry("w@example.org", Email.TYPE_WORK), EmailEntry("h@example.org", Email.TYPE_HOME))
+        val contact = Contact(id = "1", name = "Alice", phones = phones, emailEntries = emails, notes = "Porte 3;\ncode 12")
+        val read = VCardReader.parse(VCardWriter.cards(listOf(contact))).single().toContact()
+        assertEquals(phones, read.phones)
+        assertEquals(phones.map { it.number }, read.phoneNumbers)
+        assertEquals(emails, read.emailEntries)
+        assertEquals(contact.notes, read.notes)
+        // As an iPhone, then an older Samsung, write them.
+        assertEquals(listOf(Phone.TYPE_MOBILE, Phone.TYPE_WORK), readOne("item1.TEL;type=CELL;type=VOICE;type=pref:1", "TEL;WORK;VOICE:2").phones.map { it.type })
+    }
+
+    @Test
     fun severalContactsStayApart() {
         val contacts = listOf(
             Contact(id = "1", name = "Alice", phoneNumbers = listOf("1"), emails = listOf("a@example.org"), nickname = "Al", company = "A", addresses = listOf("Ici")),
@@ -52,9 +70,9 @@ class VCardTest {
 
     @Test
     fun aCardHasTheLinesTheStandardWants() {
-        val card = VCardWriter.card("Alice Durand", null, null, listOf("0612345678", " "), listOf("", "a@example.org"))
+        val card = VCardWriter.card("Alice Durand", null, null, listOf("0612345678", " ").map { PhoneNumberEntry(it) }, listOf("", "a@example.org").map { EmailEntry(it) })
         assertEquals(
-            "BEGIN:VCARD\r\nVERSION:3.0\r\nN:;Alice Durand;;;\r\nFN:Alice Durand\r\nTEL;TYPE=CELL:0612345678\r\nEMAIL;TYPE=INTERNET:a@example.org\r\nEND:VCARD\r\n",
+            "BEGIN:VCARD\r\nVERSION:3.0\r\nN:;Alice Durand;;;\r\nFN:Alice Durand\r\nTEL;TYPE=CELL:0612345678\r\nEMAIL;TYPE=INTERNET;TYPE=HOME:a@example.org\r\nEND:VCARD\r\n",
             card
         )
         assertTrue(VCardWriter.card("Alice Durand", "Alice", "Durand", emptyList(), emptyList()).contains("N:Durand;Alice;;;\r\n"))
@@ -165,7 +183,7 @@ class VCardTest {
         assertTrue(VCardReader.parse("").isEmpty())
         assertTrue(VCardReader.parse("FN:Alice\nTEL:0612345678\nEND:VCARD").isEmpty())
         val card = VCardReader.parse("BEGIN:VCARD\nno colon here\n:nothing\nFN:Alice\nEMAIL: \nEND:VCALENDAR\nTEL:1\nEND:vcard\nTEL:2").single()
-        assertEquals(VCardEntry("Alice", listOf("1"), emptyList()), card)
+        assertEquals(VCardEntry("Alice", listOf(PhoneNumberEntry("1")), emptyList()), card)
         assertNull(card.company)
     }
 
@@ -175,7 +193,7 @@ class VCardTest {
             "FN:Alice", "N:D;A", "NICKNAME:Al", "ORG:Acme", "TEL:1", "EMAIL:a@example.org", "ADR:;;1 rue;;;;", "BDAY:1990-03-12", "END:VCARD",
             "BEGIN:VCARD", "TEL:2"
         )
-        assertEquals(VCardEntry("", listOf("2"), emptyList()), cards[1])
+        assertEquals(VCardEntry("", listOf(PhoneNumberEntry("2")), emptyList()), cards[1])
         assertEquals(2, cards.size)
     }
 

@@ -1,10 +1,11 @@
 package auk.dialer.vroot.controller.util
 
 import android.provider.ContactsContract.CommonDataKinds.Event
-import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
 import auk.dialer.vroot.modal.data.AddressEntry
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactEvent
+import auk.dialer.vroot.modal.data.EmailEntry
+import auk.dialer.vroot.modal.data.PhoneNumberEntry
 
 /**
  * Writes contacts as vCard 3.0, the counterpart of [VCardReader]: every card carries the structured
@@ -17,8 +18,10 @@ object VCardWriter {
         contacts.forEach { contact ->
             append(
                 card(
-                    contact.name, contact.givenName, contact.familyName, contact.phoneNumbers, contact.emails,
-                    nickname = contact.nickname, company = contact.company,
+                    contact.name, contact.givenName, contact.familyName,
+                    phones = contact.phones.ifEmpty { contact.phoneNumbers.map { PhoneNumberEntry(it) } },
+                    emails = contact.emailEntries.ifEmpty { contact.emails.map { EmailEntry(it) } },
+                    nickname = contact.nickname, company = contact.company, notes = contact.notes,
                     addresses = contact.addressEntries.ifEmpty { contact.addresses.map { AddressEntry(it) } },
                     events = contact.events
                 )
@@ -30,10 +33,11 @@ object VCardWriter {
         name: String,
         givenName: String?,
         familyName: String?,
-        phones: List<String>,
-        emails: List<String>,
+        phones: List<PhoneNumberEntry>,
+        emails: List<EmailEntry>,
         nickname: String? = null,
         company: String? = null,
+        notes: String? = null,
         addresses: List<AddressEntry> = emptyList(),
         events: List<ContactEvent> = emptyList()
     ): String = buildString {
@@ -45,16 +49,11 @@ object VCardWriter {
         line("FN:${escape(name)}")
         nickname?.takeIf { it.isNotBlank() }?.let { line("NICKNAME:${escape(it)}") }
         company?.takeIf { it.isNotBlank() }?.let { line("ORG:${escape(it)}") }
-        phones.filter { it.isNotBlank() }.forEach { line("TEL;TYPE=CELL:${escape(it)}") }
-        emails.filter { it.isNotBlank() }.forEach { line("EMAIL;TYPE=INTERNET:${escape(it)}") }
+        phones.filter { it.number.isNotBlank() }.forEach { line("TEL${typeOf(it.type, VCardKinds.phones)}:${escape(it.number)}") }
+        emails.filter { it.address.isNotBlank() }.forEach { line("EMAIL;TYPE=INTERNET${typeOf(it.type, VCardKinds.emails)}:${escape(it.address)}") }
         // The address is kept whole as one line, the street part: it is stored that way on the phone.
         addresses.filter { it.address.isNotBlank() }.forEach { entry ->
-            val type = when (entry.type) {
-                StructuredPostal.TYPE_HOME -> ";TYPE=HOME"
-                StructuredPostal.TYPE_WORK -> ";TYPE=WORK"
-                else -> ""
-            }
-            line("ADR$type:;;${escape(entry.address)};;;;")
+            line("ADR${typeOf(entry.type, VCardKinds.addresses)}:;;${escape(entry.address)};;;;")
         }
         // vCard 3.0 only names the birthday; the wedding anniversary goes the way Apple and Evolution write it.
         events.forEach { event ->
@@ -64,8 +63,12 @@ object VCardWriter {
                 Event.TYPE_ANNIVERSARY -> line("X-ANNIVERSARY:${EventDates.store(day)}")
             }
         }
+        notes?.takeIf { it.isNotBlank() }?.let { line("NOTE:${escape(it)}") }
         line("END:VCARD")
     }
+
+    private fun typeOf(kind: Int, kinds: Map<String, Int>): String =
+        kinds.entries.firstOrNull { it.value == kind }?.let { ";TYPE=${it.key}" }.orEmpty()
 
     private fun StringBuilder.line(text: String) {
         append(text).append("\r\n")

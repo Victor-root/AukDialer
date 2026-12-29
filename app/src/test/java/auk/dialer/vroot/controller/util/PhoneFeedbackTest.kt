@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.modal.data.EmailEntry
+import auk.dialer.vroot.modal.data.PhoneNumberEntry
 import android.app.Activity
 import android.content.Intent
 import android.media.AudioManager
@@ -165,7 +167,7 @@ class PhoneFeedbackTest {
         val pixels = IntArray(400 * 400).also { picture.getPixels(it, 0, 400, 0, 0, 400, 400) }
         val scanned = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(400, 400, pixels)))).text
         val contact = VCardReader.parse(scanned).single()
-        assertEquals(VCardEntry("Hélène Durand", listOf("+33612345678"), listOf("h@example.org")), contact)
+        assertEquals(VCardEntry("Hélène Durand", listOf(PhoneNumberEntry("+33612345678")), listOf(EmailEntry("h@example.org"))), contact)
     }
 
     @Test
