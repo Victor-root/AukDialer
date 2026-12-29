@@ -9,10 +9,8 @@ import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.journal.callName
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.telecom.Call
@@ -87,7 +85,7 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.callerLabel
-import auk.dialer.vroot.controller.util.openInAnotherApp
+import auk.dialer.vroot.controller.util.writeMessage
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.view.components.FittedText
 import androidx.compose.ui.graphics.Shape
@@ -139,7 +137,7 @@ fun ExpressiveCallScreen(
     val context = LocalContext.current
     // A withheld, unknown or payphone caller has no number to text back.
     val canMessageCaller = remember(call) { hiddenCallerLabel(context, call.details) == null }
-    fun openMessageToCaller() = writeMessage(context, phoneNumber)
+    fun openMessageToCaller() = writeMessage(context, phoneNumber, inOwnTask = true)
 
     val preferenceManager = koinInject<PreferenceManager>()
     val contactsRepo = koinInject<IContactsRepository>()
@@ -998,10 +996,6 @@ fun HeroAvatar(photoUri: String?, isLandscape: Boolean = false) {
         }
     }
 }
-
-/** Opens a message to [number], in a task of its own: the call screen removes its own task when the call ends. */
-fun writeMessage(context: Context, number: String) =
-    openInAnotherApp(context, Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
 /** What the call is doing, or its running time once connected. */
 @Composable

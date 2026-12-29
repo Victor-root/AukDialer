@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Telephony
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
@@ -408,6 +409,22 @@ fun openInAnotherApp(context: Context, intent: Intent) {
     } catch (e: Exception) {
         Journal.failed(e) { "opening another app" }
         Toast.makeText(context, R.string.no_app_for_it, Toast.LENGTH_LONG).show()
+    }
+}
+
+/**
+ * Opens a message to [number] in the SMS app chosen in Android. Named rather than left to Android,
+ * where any other app that can write one may come first. [inOwnTask] for a screen that takes its task
+ * with it when it closes.
+ */
+fun writeMessage(context: Context, number: String, inOwnTask: Boolean = false) {
+    val message = Intent(Intent.ACTION_SENDTO, "smsto:$number".toUri())
+    if (inOwnTask) message.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(Intent(message).setPackage(Telephony.Sms.getDefaultSmsPackage(context)))
+    } catch (e: Exception) {
+        Journal.failed(e) { "opening the SMS app" }
+        openInAnotherApp(context, message)
     }
 }
 

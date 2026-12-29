@@ -1,8 +1,5 @@
 package auk.dialer.vroot.view.components
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,30 +34,22 @@ fun rememberMessageLauncher(): MessageLauncher {
     var showNumberPicker by remember { mutableStateOf(false) }
     var pendingContact by remember { mutableStateOf<Contact?>(null) }
 
-    val performFinalMessage = { number: String ->
-        openInAnotherApp(context, Intent(Intent.ACTION_VIEW, Uri.parse("sms:$number")))
-    }
-
-    val initiateMessage = { number: String, contact: Contact? ->
-        performFinalMessage(number)
-    }
-
     val messageLauncher = remember {
         MessageLauncher { number, contact ->
             if (number.isBlank() && contact != null) {
                 if (contact.phoneNumbers.size > 1) {
                     val favNum = prefs.favoriteNumberOf(contact)
                     if (favNum != null) {
-                        initiateMessage(favNum, contact)
+                        writeMessage(context, favNum)
                     } else {
                         pendingContact = contact
                         showNumberPicker = true
                     }
                 } else if (contact.phoneNumbers.isNotEmpty()) {
-                    initiateMessage(contact.phoneNumbers.first(), contact)
+                    writeMessage(context, contact.phoneNumbers.first())
                 }
             } else if (number.isNotBlank()) {
-                initiateMessage(number, contact)
+                writeMessage(context, number)
             }
         }
     }
@@ -76,7 +65,7 @@ fun rememberMessageLauncher(): MessageLauncher {
             items = contact.phoneNumbers,
             itemLabel = { privacy.number(it) },
             onItemSelected = { selectedNumber ->
-                initiateMessage(selectedNumber, contact)
+                writeMessage(context, selectedNumber)
             },
             itemSupporting = { ContactTypeLabels.phoneTypeLabel(context, contact, it) },
             icon = Icons.AutoMirrored.Filled.Message,
