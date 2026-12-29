@@ -207,13 +207,15 @@ fun MainScreenContent(
 
     val selectPage: (Int) -> Unit = { page ->
         val heading = if (tabSwitch?.isActive == true) tabSwitchTarget else pagerState.currentPage
-        if (page != heading) {
+        // Under the results of a search the pages change out of sight, and its closing shows the new one.
+        val searching = headerSearch.expanded
+        if (searching || page != heading) {
             tabSwitch?.cancel()
             tabSwitchTarget = page
             tabSwitch = scope.launch {
-                pagerAlpha.animateTo(0f, AukStaticMotion.tabFadeOut())
+                if (searching) pagerAlpha.snapTo(1f) else pagerAlpha.animateTo(0f, AukStaticMotion.tabFadeOut())
                 pagerState.scrollToPage(page)
-                pagerAlpha.animateTo(1f, AukStaticMotion.tabFadeIn())
+                if (searching) headerSearch.close() else pagerAlpha.animateTo(1f, AukStaticMotion.tabFadeIn())
             }
         }
     }

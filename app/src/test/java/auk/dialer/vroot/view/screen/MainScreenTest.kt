@@ -274,6 +274,22 @@ class MainScreenTest {
     }
 
     @Test
+    fun aTabTappedDuringASearchTakesItsPlace() {
+        for (glass in listOf(false, true)) {
+            prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, glass)
+            prefs.setBoolean(PreferenceManager.KEY_GLASS_EFFECT, glass)
+            screen.open()
+            for (tab in listOf(R.string.nav_contacts, R.string.nav_contacts, R.string.nav_recents)) {
+                search("abc")
+                screen.tap(tab)
+                assertFalse("the search is closed", screen.sees("abc") || screen.sees(R.string.search_no_results_hint))
+                assertEquals(name(tab), name(shownTab()))
+                assertTrue(screen.isOn(tab))
+            }
+        }
+    }
+
+    @Test
     fun turningThePhoneKeepsWhatIsSearched() {
         auk.save("Alice Durand", "0612345678")
         screen.open()
