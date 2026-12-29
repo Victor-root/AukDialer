@@ -3,6 +3,7 @@ package auk.dialer.vroot
 import androidx.room.Room
 import auk.dialer.vroot.modal.db.AukDatabase
 import auk.dialer.vroot.controller.BackupViewModel
+import auk.dialer.vroot.controller.BusyRedial
 import auk.dialer.vroot.controller.CallLogViewModel
 import auk.dialer.vroot.controller.CallRecordingsViewModel
 import auk.dialer.vroot.controller.ContactsViewModel
@@ -54,6 +55,7 @@ val appModule = module {
         LauncherIconManager(androidContext(), get())
     }
     single { CallBubble(androidContext(), get(), get()) }
+    single { BusyRedial(androidContext(), get()) }
     single { FakeCalls(androidContext(), get()) }
     single { FakeCallAudio(androidContext(), get()) }
     viewModel { ContactsViewModel(get(), get(), androidContext().contentResolver) }

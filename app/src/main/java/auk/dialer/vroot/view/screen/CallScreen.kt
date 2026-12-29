@@ -174,7 +174,8 @@ fun ExpressiveCallScreen(
     // A forwarded call says where it was forwarded from, by name when that number is a contact.
     val forwarding = CallService.forwarding.collectAsState().value[call]
     val forwardedNumber = forwarding?.from?.lastOrNull()
-    var forwardedFrom by remember(forwardedNumber, privacy) { mutableStateOf(forwardedNumber?.let { privacy.number(it) }) }
+    // A number too long for the line goes whole to the next.
+    var forwardedFrom by remember(forwardedNumber, privacy) { mutableStateOf(forwardedNumber?.let { privacy.number(it).replace(' ', '\u00A0') }) }
     LaunchedEffect(forwardedNumber, privacy) {
         if (forwardedNumber != null) {
             val contact = runCatching { contactsRepo.getContactByNumber(forwardedNumber) }.noted { "call screen" }.getOrNull()

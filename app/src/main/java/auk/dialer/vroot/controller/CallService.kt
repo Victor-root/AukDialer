@@ -89,6 +89,7 @@ class CallService : InCallService() {
     private val launcherIconManager: LauncherIconManager by inject()
     private val numberTags: NumberTagStore by inject()
     private val callBubble: CallBubble by inject()
+    private val busyRedial: BusyRedial by inject()
 
     // Read once per binding: the service lives for the calls in progress, and the icon colour
     // only changes from the app's settings.
@@ -99,9 +100,6 @@ class CallService : InCallService() {
     private data class CallerInfo(val contact: Contact?, val photo: Bitmap?, val sim: String?, val tag: String?)
     private val callers = NotificationLookup<CallerKey, CallerInfo>(serviceScope)
 
-    private var redialCount = 0
-    // The number being redialled: its new calls are attempts of the same series, not a fresh start.
-    private var redialNumber: String? = null
     private val callStartTimes = mutableMapOf<Call, Long>()
     // Calls that have connected once: resuming one from hold is not a new answer.
     private val connectedCalls = mutableSetOf<Call>()
@@ -401,8 +399,7 @@ class CallService : InCallService() {
             }
             
             if (state == Call.STATE_ACTIVE && connectedCalls.add(call)) {
-                redialCount = 0
-                redialNumber = null
+                busyRedial.reset()
                 if (!FakeCalls.isFakeCall(this@CallService, call.details)) startAutoRecordingIfEnabled(call)
             }
 
@@ -474,35 +471,7 @@ class CallService : InCallService() {
             CallRecorder.stop()
         }
 
-        if (cause?.code == DisconnectCause.BUSY &&
-            preferenceManager.getBoolean(PreferenceManager.KEY_AUTO_REDIAL_BUSY, false)) {
-            
-            val maxAttempts = preferenceManager.getInt(PreferenceManager.KEY_REDIAL_ATTEMPTS, 3)
-            val delayMs = preferenceManager.getInt(PreferenceManager.KEY_REDIAL_DELAY, 3000).toLong()
-            
-            if (redialCount < maxAttempts) {
-                redialCount++
-                redialNumber = number
-                Journal.note { "app: busy, redials in $delayMs ms, attempt $redialCount of $maxAttempts" }
-                val accountHandle = call.details.accountHandle
-                // Placed straight through Telecom, on the same SIM: a service in the background may
-                // not start an activity, which is how this redial used to go.
-                serviceScope.launch {
-                    delay(delayMs)
-                    if (number.isNotBlank()) {
-                        try {
-                            auk.dialer.vroot.controller.util.makeCall(this@CallService, number, accountHandle)
-                        } catch (e: Exception) {
-                            Journal.failed(e) { "app: redialing" }
-                        }
-                    }
-                }
-            } else {
-                // Series over: a later call to that number starts a new one.
-                redialCount = 0
-                redialNumber = null
-            }
-        }
+        if (cause?.code == DisconnectCause.BUSY) busyRedial.onBusy(number, call.details.accountHandle)
 
         val wasNeverConnected = call.details.connectTimeMillis == 0L
         val isIncoming = call.details.callDirection == Call.Details.DIRECTION_INCOMING
@@ -750,10 +719,7 @@ class CallService : InCallService() {
         updateForwarding(call)
 
         val number = call.details.handle?.schemeSpecificPart ?: ""
-        if (number != redialNumber) {
-            redialCount = 0
-            redialNumber = null
-        }
+        busyRedial.onCallAdded(number)
         // Only incoming calls are screened: one the user places to a blocked number is theirs to make.
         // A ringing call is incoming even when Telecom hands it over with no direction, as it does for
         // a call it learns of without the usual notice (seen right after airplane mode was left).

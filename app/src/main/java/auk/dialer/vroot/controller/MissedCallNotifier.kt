@@ -63,7 +63,8 @@ object MissedCallNotifier {
             .setColor(context.getColor(R.color.notification_missed_call))
 
         // Call back or answer by text right from the notification, which then goes away.
-        val notificationId = number.hashCode()
+        // One per caller, those without a number by what stands for it.
+        val notificationId = number.ifEmpty { caller }.hashCode()
         if (number.isNotEmpty()) {
             fun action(intentAction: String, requestOffset: Int): PendingIntent = PendingIntent.getActivity(
                 context,
