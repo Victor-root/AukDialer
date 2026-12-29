@@ -37,7 +37,7 @@ import auk.dialer.vroot.view.theme.rememberStatusBarSampler
  * icons keep readable over what then shows behind them; off, the header-coloured band stays there.
  * [collapsing] off keeps a header still, for content hosted under another screen's collapsing header.
  *
- * With the glass effect on, the header is a [GlassHeader] instead, and the content runs on behind it:
+ * With glass or a compact style, the header is a [GlassHeader], and the content runs on behind it:
  * see [LocalContentBehindHeader]. The header and the floating
  * button look through [glassBackdrop], which the content then records itself, or through the whole
  * content recorded here when none is given. [glassHeaderMargin] is the one the content's cards have.
@@ -57,16 +57,18 @@ fun AukScaffold(
     glassHeaderMargin: Dp = 16.dp,
     // The look of the icon tiles of a settings page; null elsewhere.
     settingsIconStyle: SettingsIconStyle? = null,
+    compactHeader: Boolean = false,
     flushGlassHeader: Boolean = false,
     content: @Composable (PaddingValues) -> Unit
 ) {
     // A header hosted by another screen is that screen's to draw.
     val glass = collapsing && rememberGlassEnabled()
+    val overlayHeader = glass || compactHeader
     val ownBackdrop = rememberLayerBackdrop()
     val backdrop = glassBackdrop ?: ownBackdrop
     val collapses = collapsing && rememberHeaderHidesOnScroll()
     val edgeToEdge = LocalEdgeToEdge.current
-    val samplesStatusBar = collapses && edgeToEdge && !glass
+    val samplesStatusBar = collapses && edgeToEdge && !overlayHeader
     val statusBarSampler = rememberStatusBarSampler(scrollBehavior, enabled = samplesStatusBar)
     val glassHeaderConnection = remember(scrollBehavior) { GlassHeaderScrollConnection(scrollBehavior) }
 
@@ -79,14 +81,17 @@ fun AukScaffold(
                 .then(
                     when {
                         !collapses -> Modifier
-                        glass -> Modifier.nestedScroll(glassHeaderConnection)
+                        overlayHeader -> Modifier.nestedScroll(glassHeaderConnection)
                         else -> Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
                     }
                 )
                 .then(if (samplesStatusBar) Modifier.aukSampleStatusBarContent(statusBarSampler) else Modifier),
             topBar = {
-                if (glass) {
-                    GlassHeader(backdrop, glassHeaderMargin, scrollBehavior.state.takeIf { collapses }, flushGlassHeader, topBar)
+                if (overlayHeader) {
+                    GlassHeader(
+                        backdrop.takeIf { glass }, glassHeaderMargin, scrollBehavior.state.takeIf { collapses },
+                        flush = flushGlassHeader, plainStatus = compactHeader, content = topBar
+                    )
                 } else if (!collapses) {
                     topBar()
                 } else if (edgeToEdge) {
@@ -109,7 +114,7 @@ fun AukScaffold(
             },
             contentWindowInsets = contentWindowInsets
         ) { padding ->
-            if (!glass) {
+            if (!overlayHeader) {
                 content(padding)
                 return@Scaffold
             }
@@ -117,7 +122,7 @@ fun AukScaffold(
                 LocalContentBehindHeader provides true,
                 LocalHeaderInset provides remember(padding) { HeaderInset(padding) }
             ) {
-                if (glassBackdrop != null) {
+                if (!glass || glassBackdrop != null) {
                     content(padding)
                 } else {
                     Box(

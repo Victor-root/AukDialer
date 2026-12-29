@@ -320,19 +320,20 @@ internal fun RecentsPreview(
             style = topBarStyle
         )
     }
-    val glass = rememberGlassEnabled()
+    val overlayHeader = rememberGlassEnabled() || topBarStyle != PreferenceManager.TOP_BAR_ATTACHED
     val body: @Composable ColumnScope.() -> Unit = {
         RecentsPreviewBody(
             showBottomBar = showBottomBar,
             visibleTabs = visibleTabs,
-            glassHeader = if (glass) header else null,
+            glassHeader = if (overlayHeader) header else null,
+            compact = topBarStyle != PreferenceManager.TOP_BAR_ATTACHED,
             flush = topBarStyle == PreferenceManager.TOP_BAR_MINIMAL,
             floating = floating && showBottomBar,
             showFab = (!showBottomBar || !floating) && visibleTabs?.contains(PreferenceManager.TAB_RECENTS) == true,
             onOverflowChange = onOverflowChange
         )
     }
-    if (glass) {
+    if (overlayHeader) {
         Column(Modifier.fillMaxSize(), content = body)
     } else {
         PreviewScreen(header = header, content = body)
@@ -365,6 +366,7 @@ private fun ColumnScope.RecentsPreviewBody(
     showBottomBar: Boolean = true,
     visibleTabs: List<Int>? = null,
     glassHeader: (@Composable () -> Unit)? = null,
+    compact: Boolean = false,
     flush: Boolean = false,
     floating: Boolean = false,
     showFab: Boolean = false,
@@ -382,15 +384,16 @@ private fun ColumnScope.RecentsPreviewBody(
             select = null
         )
     }
-    if (rememberGlassEnabled()) {
-        val backdrop = rememberLayerBackdrop()
+    val glass = rememberGlassEnabled()
+    if (glass || floating || compact) {
+        val backdrop = rememberLayerBackdrop().takeIf { glass }
         // Scaffold measures both bars before the calls and places the button above the real dock.
         Scaffold(
             modifier = Modifier.weight(1f),
             contentWindowInsets = WindowInsets(0),
             topBar = {
                 if (glassHeader != null) Piece(detail = true) {
-                    GlassHeader(backdrop, MainPageSideMargin, flush = flush, content = glassHeader)
+                    GlassHeader(backdrop, MainPageSideMargin, flush = flush, plainStatus = compact, content = glassHeader)
                 }
             },
             bottomBar = { if (showBottomBar) Piece(detail = true) { bottomBar(backdrop) } },
@@ -399,8 +402,9 @@ private fun ColumnScope.RecentsPreviewBody(
             }
         ) { padding ->
             SampleCallList(
-                Modifier.fillMaxSize().layerBackdrop(backdrop)
-                    .background(MaterialTheme.colorScheme.surface).padding(HeaderInset(padding))
+                Modifier.fillMaxSize().then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(if (glass || floating) HeaderInset(padding) else padding)
             )
         }
     } else {

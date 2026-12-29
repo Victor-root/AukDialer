@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.view.theme.readableOn
 import auk.dialer.vroot.view.theme.LocalEdgeToEdge
 import auk.dialer.vroot.view.theme.LocalHeaderColor
 import auk.dialer.vroot.view.theme.LocalBarBandColor
@@ -66,14 +67,17 @@ private const val StatusBarScrimAlpha = 0.9f
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlassHeader(
-    backdrop: Backdrop,
+    backdrop: Backdrop?,
     sideMargin: Dp,
     scrollState: TopAppBarState? = null,
     flush: Boolean = false,
+    plainStatus: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val shape = if (flush) FlushGlassHeaderShape else GlassHeaderShape
     val colors = MaterialTheme.colorScheme
+    val tint = if (flush && backdrop == null) colors.background else glassBarTint()
+    val ink = if (backdrop == null) readableOn(tint) else colors.onSurface
     Box(Modifier.fillMaxWidth()) {
         Box(
             Modifier
@@ -81,7 +85,10 @@ fun GlassHeader(
                 .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
                 .then(if (flush) Modifier else Modifier.padding(horizontal = sideMargin, vertical = 8.dp))
                 .fillMaxWidth()
-                .glass(backdrop, shape, glassBarTint(), GlassNeutralAlpha, rim = !flush)
+                .then(
+                    if (backdrop == null) Modifier.background(tint, shape)
+                    else Modifier.glass(backdrop, shape, tint, GlassNeutralAlpha, rim = !flush)
+                )
                 .clip(shape)
                 // Keeps a touch on the panel itself from reaching the list under it.
                 .pointerInput(Unit) {}
@@ -89,14 +96,16 @@ fun GlassHeader(
             CompositionLocalProvider(
                 LocalInGlassHeader provides true,
                 LocalHeaderColor provides Color.Transparent,
-                LocalOnHeaderColor provides colors.onSurface,
-                LocalContentColor provides colors.onSurface,
-                LocalPlainBars provides true,
+                LocalOnHeaderColor provides ink,
+                LocalContentColor provides ink,
+                LocalPlainBars provides (backdrop != null || flush || LocalPlainBars.current),
                 content = content
             )
         }
         // Over the panel, which slides away behind it.
-        if (LocalEdgeToEdge.current) {
+        if (plainStatus) {
+            StatusBarBand(colors.background)
+        } else if (LocalEdgeToEdge.current) {
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -113,14 +122,14 @@ fun GlassHeader(
     }
 }
 
-/** The band behind the status bar, kept there while edge to edge is off. */
+/** The fixed colour behind the status bar, even while the header slides away. */
 @Composable
-fun StatusBarBand() {
+fun StatusBarBand(color: Color = LocalBarBandColor.current) {
     Box(
         Modifier
             .fillMaxWidth()
             .windowInsetsTopHeight(WindowInsets.statusBars)
-            .background(LocalBarBandColor.current)
+            .background(color)
     )
 }
 

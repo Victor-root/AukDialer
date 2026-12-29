@@ -14,18 +14,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
-import auk.dialer.vroot.view.theme.LocalPlainBars
-import auk.dialer.vroot.view.theme.readableOn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -203,30 +192,7 @@ fun TopBar(
         if (filters != null) HeaderFilters(filtersVisible && !search.expanded, compact, filters)
     }
 
-    if (!compact || inGlassHeader) {
-        Column { header() }
-    } else {
-        val minimal = style == PreferenceManager.TOP_BAR_MINIMAL
-        val colors = MaterialTheme.colorScheme
-        val background = if (minimal) colors.background else glassBarTint()
-        Box(Modifier.background(colors.background)) {
-            StatusBarBand()
-            val panel = if (minimal) Modifier else Modifier
-                .padding(horizontal = MainPageSideMargin, vertical = 8.dp)
-                .clip(RoundedCornerShape(32.dp))
-            Column(
-                Modifier.windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
-                    .then(panel).background(background)
-            ) {
-                CompositionLocalProvider(
-                    LocalHeaderColor provides background,
-                    LocalOnHeaderColor provides if (minimal) colors.onBackground else readableOn(background),
-                    LocalPlainBars provides (minimal || LocalPlainBars.current),
-                    content = header
-                )
-            }
-        }
-    }
+    Column { header() }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

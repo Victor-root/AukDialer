@@ -112,7 +112,8 @@ data class MainTabRequest(val id: String, val tab: Int)
 fun MainScreenContent(
     navController: NavController,
     navigator: DestinationsNavigator,
-    tabRequest: MainTabRequest?
+    tabRequest: MainTabRequest?,
+    onMain: Boolean
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -237,10 +238,13 @@ fun MainScreenContent(
         0.dp
     }
 
-    // The bottom bar floats over the pages as glass, so they run on behind it and keep clear of its
+    // The split and glass bars float over the pages, so they run on behind it and keep clear of their
     // height; while rows are selected, the selection bar takes its place.
     val glass = rememberGlassEnabled()
-    val glassBar = glass && !sideMenu
+    val compactHeader = topBarStyle != PreferenceManager.TOP_BAR_ATTACHED
+    val overlayBar = (glass || split) && !sideMenu
+    val overlayHeader = glass || compactHeader
+    if (onMain && (compactHeader || (sideMenu && drawerState.targetValue == DrawerValue.Open))) AukPlainStatusBar()
     val glassBackdrop = rememberLayerBackdrop()
     // The screen as the side menu sees it, drawn apart: the menu is not part of it.
     val drawerBackdrop = rememberLayerBackdrop()
@@ -253,17 +257,18 @@ fun MainScreenContent(
         }
     }
     val density = LocalDensity.current
-    var glassBarHeight by remember { mutableStateOf(0.dp) }
+    var barHeight by remember { mutableStateOf(0.dp) }
 
     val screen: @Composable () -> Unit = { AukScaffold(
         scrollBehavior = scrollBehavior,
         contentWindowInsets = WindowInsets(0),
         glassBackdrop = glassBackdrop,
         glassHeaderMargin = MainPageSideMargin,
-        flushGlassHeader = topBarStyle == PreferenceManager.TOP_BAR_MINIMAL && (!isSelecting || glassBar),
+        compactHeader = compactHeader,
+        flushGlassHeader = topBarStyle == PreferenceManager.TOP_BAR_MINIMAL,
         topBar = {
             AnimatedContent(
-                targetState = isSelecting && !glassBar,
+                targetState = isSelecting && !overlayBar,
                 transitionSpec = {
                     (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
                 },
@@ -288,7 +293,7 @@ fun MainScreenContent(
             }
         },
         bottomBar = {
-            if (!glassBar) Column {
+            if (!overlayBar) Column {
                 OngoingCallBanner(
                     // Nothing under it holds it clear of the navigation bar the pages run on behind.
                     modifier = if (pagesBehindNavigationBar) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier,
@@ -318,16 +323,16 @@ fun MainScreenContent(
     ) { innerPadding ->
         Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(
-            LocalMainPageBottomInset provides if (glassBar) maxOf(glassBarHeight, pageBottomInset) else pageBottomInset
+            LocalMainPageBottomInset provides if (overlayBar) maxOf(barHeight, pageBottomInset) else pageBottomInset
         ) {
             HeaderSearchContent(
                 headerSearch,
                 navigator,
-                if (glass) {
+                if (overlayHeader) {
                     Modifier
                         .padding(bottom = innerPadding.calculateBottomPadding())
                         .fillMaxSize()
-                        .layerBackdrop(glassBackdrop)
+                        .then(if (glass) Modifier.layerBackdrop(glassBackdrop) else Modifier)
                         .background(MaterialTheme.colorScheme.background)
                 } else {
                     Modifier.padding(innerPadding).fillMaxSize()
@@ -409,15 +414,16 @@ fun MainScreenContent(
                 }
             }
         }
-        if (glassBar) {
+        if (overlayBar) {
             Column(
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .onSizeChanged { glassBarHeight = with(density) { it.height.toDp() } }
+                    .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
             ) {
-                OngoingCallBanner(glassBackdrop = glassBackdrop)
+                val backdrop = glassBackdrop.takeIf { glass }
+                OngoingCallBanner(glassBackdrop = backdrop)
                 if (isSelecting) {
-                    CompositionLocalProvider(LocalGlassBackdrop provides glassBackdrop) { selectionBar() }
+                    CompositionLocalProvider(LocalGlassBackdrop provides backdrop) { selectionBar() }
                 } else {
                     BottomBar(
                         navController = navController,
@@ -428,7 +434,7 @@ fun MainScreenContent(
                         floating = split,
                         onDialpadClick = openDialpad,
                         selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
-                        glassBackdrop = glassBackdrop
+                        glassBackdrop = backdrop
                     )
                 }
             }
@@ -439,7 +445,6 @@ fun MainScreenContent(
     if (sideMenu) {
         // The open menu lies behind both system bars, as VFiles' does: their icons read on it.
         if (drawerState.targetValue == DrawerValue.Open) {
-            AukPlainStatusBar()
             AukPlainNavigationBar()
         }
         BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }

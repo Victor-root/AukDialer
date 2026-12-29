@@ -390,7 +390,7 @@ private fun FloatingBottomBar(
     }
     Column(
         Modifier.windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = MainPageSideMargin).padding(bottom = GlassBarBottomMargin),
+            .padding(horizontal = MainPageSideMargin, vertical = GlassBarBottomMargin),
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(DialpadGap)
     ) {

@@ -111,7 +111,7 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
                         .graphicsLayer { alpha = if (hidden) 0f else 1f }
                         .then(if (onMain) Modifier else Modifier.clearAndSetSemantics {})
                 ) {
-                    MainScreenContent(navController, navigator, tabRequest)
+                    MainScreenContent(navController, navigator, tabRequest, onMain)
                     if (!onMain) TouchBlocker()
                 }
             }

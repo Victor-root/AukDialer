@@ -13,9 +13,7 @@ import androidx.compose.ui.unit.dp
 val MainPageSideMargin = 12.dp
 
 /**
- * The room the main screen's pages keep at their bottom for the navigation bar. Zero, except with
- * the side menu and edge to edge: the pages then run on behind the bar, and their last item and
- * buttons stay this far clear of it.
+ * The space below the last row for an overlaid bar, or for system navigation with the side menu.
  */
 val LocalMainPageBottomInset = compositionLocalOf { 0.dp }
 
@@ -23,7 +21,7 @@ val LocalMainPageBottomInset = compositionLocalOf { 0.dp }
 @Composable
 fun mainPageBottom(bottom: Dp): Dp = bottom + LocalMainPageBottomInset.current
 
-/** The room a screen's content keeps at its top for a glass header, which it runs on behind. None otherwise. */
+/** The room a screen's content keeps at its top for an overlaid header, which it runs on behind. None otherwise. */
 val LocalHeaderInset = compositionLocalOf { PaddingValues() }
 
 /**
