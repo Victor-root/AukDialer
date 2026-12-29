@@ -61,8 +61,6 @@
     <string name="date_today">Dzisiaj</string>
     <string name="date_yesterday">Wczoraj</string>
     <string name="nav_contacts">Kontakty</string>
-    <string name="nav_more">Więcej</string>
-    <string name="nav_show_all_tabs">Pokaż wszystkie karty</string>
     <string name="nav_recents">Ostatnie</string>
     <string name="nav_voicemail">Poczta głosowa</string>
     <string name="nav_recordings">Nagrania</string>
@@ -416,9 +414,8 @@
     <string name="settings_top_bar_style_floating">Pływający</string>
     <string name="settings_top_bar_style_minimal">Minimalistyczny</string>
     <string name="settings_bottom_nav_style_floating">Dzielony pasek pływający</string>
-    <string name="settings_bottom_nav_style_side_menu">Wyłącz menu boczne, aby używać dolnego paska.</string>
+    <string name="settings_bottom_nav_style_side_menu">Aby korzystać z dolnego paska, należy wyłączyć menu boczne.</string>
     <string name="settings_navigation_styles_glass">Efekt szkła sprawia, że nawet zadokowane paski wyglądają jak pływające. Styl pływający zmniejsza górny pasek lub oddziela klawiaturę od kart.</string>
-    <string name="settings_navigation_styles_overflow">Jeśli brakuje miejsca, wybierz Więcej, aby zobaczyć wszystkie karty.</string>
     <string name="settings_navigation_styles_sample">Przykład ostatnich połączeń</string>
 
     <string name="settings_interface_glass_effect">Efekt szkła</string>

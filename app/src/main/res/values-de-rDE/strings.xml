@@ -59,8 +59,6 @@
     <string name="date_today">Heute</string>
     <string name="date_yesterday">Gestern</string>
     <string name="nav_contacts">Kontakte</string>
-    <string name="nav_more">Mehr</string>
-    <string name="nav_show_all_tabs">Alle Tabs anzeigen</string>
     <string name="nav_recents">Zuletzt</string>
     <string name="nav_voicemail">Voicemail</string>
     <string name="nav_recordings">Aufnahmen</string>
@@ -408,9 +406,8 @@
     <string name="settings_top_bar_style_floating">Schwebend</string>
     <string name="settings_top_bar_style_minimal">Minimal</string>
     <string name="settings_bottom_nav_style_floating">Geteilte schwebende Leiste</string>
-    <string name="settings_bottom_nav_style_side_menu">Deaktiviere das Seitenmenü, um die untere Leiste zu verwenden.</string>
+    <string name="settings_bottom_nav_style_side_menu">Deaktivieren Sie das Seitenmenü, um die untere Leiste zu verwenden.</string>
     <string name="settings_navigation_styles_glass">Mit Glaseffekt schweben auch angedockte Leisten. Der schwebende Stil macht die obere Leiste kompakter oder trennt das Tastenfeld von den Tabs.</string>
-    <string name="settings_navigation_styles_overflow">Unter „Mehr“ findest du alle Tabs, wenn der Platz nicht ausreicht.</string>
     <string name="settings_navigation_styles_sample">Beispiel für die Anrufliste</string>
 
     <string name="settings_interface_glass_effect">Glaseffekt</string>

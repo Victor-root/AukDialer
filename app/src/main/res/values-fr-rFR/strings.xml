@@ -59,8 +59,6 @@
     <string name="date_today">Aujourd’hui</string>
     <string name="date_yesterday">Hier</string>
     <string name="nav_contacts">Contacts</string>
-    <string name="nav_more">Plus</string>
-    <string name="nav_show_all_tabs">Afficher tous les onglets</string>
     <string name="nav_recents">Récents</string>
     <string name="nav_voicemail">Messagerie</string>
     <string name="nav_recordings">Enregistrements</string>
@@ -409,7 +407,6 @@
     <string name="settings_bottom_nav_style_floating">Barre flottante divisée</string>
     <string name="settings_bottom_nav_style_side_menu">Désactivez le menu latéral pour utiliser la barre du bas.</string>
     <string name="settings_navigation_styles_glass">Avec l’effet verre, même les barres ancrées flottent. Le style flottant rend la barre du haut plus compacte ou sépare le clavier des onglets.</string>
-    <string name="settings_navigation_styles_overflow">Si la place manque, appuyez sur Plus pour voir tous les onglets.</string>
     <string name="settings_navigation_styles_sample">Exemple d’appels récents</string>
 
     <string name="settings_interface_glass_effect">Effet verre</string>
