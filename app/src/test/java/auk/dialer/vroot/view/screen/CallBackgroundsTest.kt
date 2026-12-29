@@ -1,7 +1,12 @@
 package auk.dialer.vroot.view.screen
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.net.Uri
 import android.provider.Settings
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.testing.AppRule
@@ -18,6 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 
 /** What is behind a call. */
 @RunWith(RobolectricTestRunner::class)
@@ -71,16 +77,16 @@ class CallBackgroundsTest {
         }
     }
 
-    // The page's own colour is laid over the top and the bottom of a picture, for the texts, not over this part.
-    private fun middle(): Color = screen.picture().run { Color(getPixel(width / 2, height * 2 / 5)) }
+    /** The colour in the middle, [down] the screen: by itself, where the page's own colour laid over a picture is thinnest. */
+    private fun middle(down: Float = 0.58f): Color = screen.picture().run { Color(getPixel(width / 2, (height * down).toInt())) }
 
     @Test
     fun aPictureChosenForTheCallTakesTheWholeScreen() {
-        val green = picture(Color(0xFF00C000).toArgb()).toString()
+        val green = picture(Color.Green.toArgb()).toString()
         val red = picture(Color.Red.toArgb()).toString()
         for (style in moving + still + PreferenceManager.CALL_BACKGROUND_PHOTO) {
             show(style, photo = red, picture = green)
-            auk.waitUntil("the picture over style $style") { middle() == Color(0xFF00C000) }
+            auk.waitUntil("the picture over style $style") { middle().run { this.green > 0.95f && this.red < 0.6f } }
         }
     }
 
@@ -96,7 +102,7 @@ class CallBackgroundsTest {
         stopAnimations()
         val red = picture(Color.Red.toArgb()).toString()
         show(PreferenceManager.CALL_BACKGROUND_PHOTO, photo = red)
-        auk.waitUntil("their photo") { middle().run { this.red > 0.95f && green < 0.05f } }
+        auk.waitUntil("their photo") { middle().run { this.red > 0.95f && green < 0.6f } }
         show(PreferenceManager.CALL_BACKGROUND_PHOTO)
         val without = pixels()
         show(PreferenceManager.CALL_BACKGROUND_ANIMATED)
@@ -109,9 +115,36 @@ class CallBackgroundsTest {
         fun reddish(photoBehind: Boolean): Boolean {
             show(PreferenceManager.CALL_BACKGROUND_ANIMATED, photo = red, photoBehind = photoBehind)
             repeat(20) { screen.settle(); Thread.sleep(20) }
-            return middle().run { this.red - blue > 0.25f }
+            return middle().run { this.red - blue > 0.15f }
         }
         assertTrue(reddish(photoBehind = true))
         assertFalse(reddish(photoBehind = false))
+    }
+
+    @Test
+    fun theCallerStaysReadableOverAPhotoOfAnyColour() {
+        stopAnimations()
+        val black = picture(Color.Black.toArgb()).toString()
+        for (style in listOf(PreferenceManager.CALL_BACKGROUND_PHOTO, PreferenceManager.CALL_BACKGROUND_ANIMATED)) {
+            show(style, photo = black)
+            auk.waitUntil("the photo over style $style") { middle().luminance() < 0.5f }
+            for (down in listOf(0.38f, 0.42f, 0.46f, 0.5f)) {
+                assertTrue("style $style at $down: ${middle(down)}", middle(down).luminance() > 0.25f)
+            }
+        }
+    }
+
+    @Test
+    fun thePhotoIsBlurredWhateverTheAndroid() {
+        stopAnimations()
+        val halves = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888).apply {
+            eraseColor(Color.Red.toArgb())
+            Canvas(this).drawRect(100f, 0f, 200f, 200f, Paint().apply { color = Color.Blue.toArgb() })
+        }
+        val file = File(app.cacheDir, "halves.png").apply { outputStream().use { halves.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        show(PreferenceManager.CALL_BACKGROUND_PHOTO, photo = Uri.fromFile(file).toString())
+        auk.waitUntil("the photo") { middle().run { blue - green > 0.1f } }
+        val row = screen.picture().run { List(width) { getPixel(it, (height * 0.58f).toInt()) } }
+        assertTrue("${row.distinct().size} shades from red to blue", row.distinct().size > 20)
     }
 }
