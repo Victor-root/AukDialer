@@ -67,23 +67,39 @@ class ContactsRepository(
     private companion object {
         const val CONTACT_PHOTO_SIZE = 720
         const val MAX_BATCH_OPERATIONS = 400
+        const val SAMSUNG_CONTACTS_PROVIDER = "com.samsung.android.providers.contacts"
         const val SAMSUNG_DEVICE_STORAGE = "vnd.sec.contact.phone"
         // Known to take contacts without saying so, as in Android's own contacts app.
         val EditableAccountTypes = setOf("com.google", "com.android.exchange", "com.google.android.gm.exchange")
     }
 
-    /** Under what type of account some makers file the contacts kept on the phone itself, null elsewhere. */
-    private val deviceStorageType: String? by lazy {
+    /** The account under which some makers file the contacts kept on the phone itself, null elsewhere. */
+    private val deviceStorage: Account? by lazy {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            ContactsContract.RawContacts.getLocalAccountType(context)
+            val type = ContactsContract.RawContacts.getLocalAccountType(context)
+            val name = ContactsContract.RawContacts.getLocalAccountName(context)
+            if (type.isNullOrEmpty() || name.isNullOrEmpty()) null else Account(name, type)
         } else {
-            SAMSUNG_DEVICE_STORAGE
+            // Android does not tell before its version 11: only Samsung is known to do so.
+            context.packageManager.resolveContentProvider(ContactsContract.AUTHORITY, 0)
+                ?.takeIf { it.packageName == SAMSUNG_CONTACTS_PROVIDER }
+                ?.let { Account(SAMSUNG_DEVICE_STORAGE, SAMSUNG_DEVICE_STORAGE) }
         }
     }
 
     /** The account of a contact's entry, as (name, type): nulls when the phone itself keeps it. */
     private fun accountOf(name: String?, type: String?): Pair<String?, String?> =
-        if (type == null || type == deviceStorageType) null to null else name to type
+        if (type == null || type == deviceStorage?.type) null to null else name to type
+
+    /** Files an entry under another account, nulls for the phone itself: there Samsung wants its own account named. */
+    private fun changeAccountOperation(rawContactId: String, name: String?, type: String?): ContentProviderOperation {
+        val account = if (type == null) deviceStorage else null
+        return ContentProviderOperation.newUpdate(ContactsContract.RawContacts.CONTENT_URI)
+            .withSelection("${ContactsContract.RawContacts._ID}=?", arrayOf(rawContactId))
+            .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, account?.type ?: type)
+            .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, account?.name ?: name)
+            .build()
+    }
 
     private fun formatName(rawName: String): String {
         return rawName
@@ -961,13 +977,7 @@ class ContactsRepository(
             val nameRawContactId = getNameRawContactId(contact.id)?.takeIf { it in rawContactIds } ?: primaryRawContactId
 
             if (getAccountInfo(contact.id) != (contact.accountName to contact.accountType)) {
-                ops.add(
-                    ContentProviderOperation.newUpdate(ContactsContract.RawContacts.CONTENT_URI)
-                        .withSelection("${ContactsContract.RawContacts._ID}=?", arrayOf(primaryRawContactId))
-                        .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, contact.accountType)
-                        .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, contact.accountName)
-                        .build()
-                )
+                ops.add(changeAccountOperation(primaryRawContactId, contact.accountName, contact.accountType))
             }
 
             ops.add(structuredNameOperation(nameRawContactId, contact))
@@ -1153,13 +1163,7 @@ class ContactsRepository(
             }
             val rawContactId = getRawContactId(id)
             if (rawContactId != null) {
-                ops.add(
-                    ContentProviderOperation.newUpdate(ContactsContract.RawContacts.CONTENT_URI)
-                        .withSelection("${ContactsContract.RawContacts._ID}=?", arrayOf(rawContactId))
-                        .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, accountType)
-                        .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, accountName)
-                        .build()
-                )
+                ops.add(changeAccountOperation(rawContactId, accountName, accountType))
             } else {
                 Journal.note { "contacts: one not moved, it has no entry in the address book" }
             }
@@ -1193,7 +1197,7 @@ class ContactsRepository(
 
     override fun getAvailableAccounts(): List<Account> {
         return try {
-            val allAccounts = AccountManager.get(context).accounts.filter { it.type != deviceStorageType }
+            val allAccounts = AccountManager.get(context).accounts.filter { it.type != deviceStorage?.type }
             val syncAdapters = ContentResolver.getSyncAdapterTypes()
             val contactAccountTypes = syncAdapters
                 .filter { it.authority == ContactsContract.AUTHORITY }
