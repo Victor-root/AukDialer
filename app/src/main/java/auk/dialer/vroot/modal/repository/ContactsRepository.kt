@@ -67,9 +67,23 @@ class ContactsRepository(
     private companion object {
         const val CONTACT_PHOTO_SIZE = 720
         const val MAX_BATCH_OPERATIONS = 400
+        const val SAMSUNG_DEVICE_STORAGE = "vnd.sec.contact.phone"
         // Known to take contacts without saying so, as in Android's own contacts app.
         val EditableAccountTypes = setOf("com.google", "com.android.exchange", "com.google.android.gm.exchange")
     }
+
+    /** Under what type of account some makers file the contacts kept on the phone itself, null elsewhere. */
+    private val deviceStorageType: String? by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            ContactsContract.RawContacts.getLocalAccountType(context)
+        } else {
+            SAMSUNG_DEVICE_STORAGE
+        }
+    }
+
+    /** The account of a contact's entry, as (name, type): nulls when the phone itself keeps it. */
+    private fun accountOf(name: String?, type: String?): Pair<String?, String?> =
+        if (type == null || type == deviceStorageType) null to null else name to type
 
     private fun formatName(rawName: String): String {
         return rawName
@@ -663,7 +677,7 @@ class ContactsRepository(
             )?.use { cursor ->
                 while (cursor.moveToNext()) {
                     val contactId = cursor.getString(0) ?: continue
-                    accounts.getOrPut(contactId) { cursor.getString(1) to cursor.getString(2) }
+                    accounts.getOrPut(contactId) { accountOf(cursor.getString(1), cursor.getString(2)) }
                 }
             }
         } catch (e: SecurityException) {
@@ -686,7 +700,7 @@ class ContactsRepository(
                     val typeIdx = cursor.getColumnIndex(ContactsContract.RawContacts.ACCOUNT_TYPE)
                     val name = if (nameIdx != -1) cursor.getString(nameIdx) else null
                     val type = if (typeIdx != -1) cursor.getString(typeIdx) else null
-                    return Pair(name, type)
+                    return accountOf(name, type)
                 }
             }
         } catch (e: Exception) {
@@ -1179,7 +1193,7 @@ class ContactsRepository(
 
     override fun getAvailableAccounts(): List<Account> {
         return try {
-            val allAccounts = AccountManager.get(context).accounts.toList()
+            val allAccounts = AccountManager.get(context).accounts.filter { it.type != deviceStorageType }
             val syncAdapters = ContentResolver.getSyncAdapterTypes()
             val contactAccountTypes = syncAdapters
                 .filter { it.authority == ContactsContract.AUTHORITY }

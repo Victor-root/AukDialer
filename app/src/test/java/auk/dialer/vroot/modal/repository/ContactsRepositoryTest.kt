@@ -15,6 +15,7 @@ import auk.dialer.vroot.modal.data.EmailEntry
 import auk.dialer.vroot.modal.data.PhoneNumberEntry
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
+import auk.dialer.vroot.testing.addAccounts
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.isOf
 import auk.dialer.vroot.testing.picture
@@ -330,6 +331,17 @@ class ContactsRepositoryTest {
         val moved = edit(saved.copy(accountName = null, accountType = null))
         assertNull(moved.accountName)
         assertEquals(saved.phones, moved.phones)
+    }
+
+    @Test
+    @Config(sdk = [29])
+    fun whatTheMakerFilesAsAnAccountOfThePhoneIsTheLocalMemory() {
+        val type = "vnd.sec.contact.phone"
+        val saved = add(alice.copy(accountName = type, accountType = type))
+        assertNull(saved.accountType)
+        assertNull(repository.getContacts().single().accountName)
+        addAccounts(android.accounts.Account(type, type))
+        assertEquals(emptyList<Any>(), repository.getAvailableAccounts())
     }
 
     @Test
