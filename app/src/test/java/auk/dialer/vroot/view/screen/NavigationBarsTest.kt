@@ -2,6 +2,7 @@ package auk.dialer.vroot.view.screen
 
 import android.graphics.Insets
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
@@ -19,6 +20,7 @@ import auk.dialer.vroot.testing.logCall
 import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setAndroidClockToNow
 import auk.dialer.vroot.testing.setUpPhone
+import auk.dialer.vroot.view.components.AukSelectionActionBar
 import auk.dialer.vroot.view.components.BottomBarContent
 import auk.dialer.vroot.view.screen.onboarding.RecentsPreview
 import org.junit.Assert.assertEquals
@@ -110,6 +112,31 @@ class NavigationBarsTest {
         screen.settle()
         assertTrue(screen.sees(R.string.nav_voicemail))
         assertEquals(dialpad, screen.placeOf(R.string.content_desc_dialpad))
+    }
+
+    @Test
+    fun aHiddenSelectionActionHasAnEdgeCueUntilScrolledIntoView() {
+        screen.show {
+            Box(Modifier.width(320.dp)) {
+                BottomBarContent(listOf(0, 2), 0, null, true, {}, selection = {
+                    AukSelectionActionBar(1, {}) {
+                        // Blank targets isolate the cue from the artwork on the buttons.
+                        repeat(5) { Box(Modifier.size(48.dp)) }
+                    }
+                }) {}
+            }
+        }
+        val clear = screen.placeOf(R.string.action_clear_selection)
+        fun hasCue(): Boolean {
+            val edge = screen.lookOf(Offset(clear.x - 88f, clear.y), 16, 32)
+            return (0 until edge.width).any { x ->
+                (0 until edge.height).any { y -> edge.getPixel(x, y) != edge.getPixel(0, 0) }
+            }
+        }
+        assertTrue(hasCue())
+        screen.slide(Offset(clear.x - 130f, clear.y), Offset(110f, clear.y))
+        assertFalse(hasCue())
+        assertEquals(clear, screen.placeOf(R.string.action_clear_selection))
     }
 
     @Test

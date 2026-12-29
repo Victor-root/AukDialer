@@ -1,7 +1,6 @@
 package auk.dialer.vroot.view.components
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
@@ -95,9 +94,9 @@ fun AukSelectionActionBar(
         val controls: @Composable () -> Unit = {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (!split) close()
-                count(Modifier)
+                count(Modifier.padding(end = 8.dp))
                 Row(
-                    Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    Modifier.weight(1f).scrollableBar(rememberScrollState()),
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                     content = actions

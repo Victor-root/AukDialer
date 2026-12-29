@@ -1,7 +1,10 @@
 package auk.dialer.vroot.view.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.LaunchedEffect
@@ -11,7 +14,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.Arrangement
@@ -274,8 +276,7 @@ private fun NavigationItem(
     itemColors: NavigationItemColors,
     labelFontSize: TextUnit,
     modifier: Modifier = Modifier,
-    maxLabelWidth: Dp? = null,
-    wrapLabel: Boolean = false
+    maxLabelWidth: Dp? = null
 ) {
     ShortNavigationBarItem(
         modifier = modifier,
@@ -294,9 +295,8 @@ private fun NavigationItem(
                 text = tab.label,
                 modifier = if (maxLabelWidth == null) Modifier else Modifier.widthIn(max = maxLabelWidth),
                 fontSize = labelFontSize,
-                maxLines = if (wrapLabel) 2 else 1,
-                softWrap = wrapLabel,
-                textAlign = if (wrapLabel) TextAlign.Center else TextAlign.Unspecified,
+                maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
         }),
@@ -335,7 +335,25 @@ internal fun tabWidths(viewport: Int, needs: List<Int>, minimum: Int): List<Int>
     // End the viewport at the centre of an icon. A sliver of empty padding gives no cue.
     val whole = ((2 * viewport / needs.max() - 1) / 2).coerceAtLeast(1)
     val slot = (viewport * 2 / (2 * whole + 1)).coerceIn(minimum.coerceAtMost(viewport), viewport)
-    return List(needs.size) { slot }
+    // Keep words that fit intact. For a label wider than the screen, leave the next icon in sight.
+    return needs.map { if (it > viewport) slot else maxOf(slot, it) }
+}
+
+// A viewport can end between two icons. Draw in the gutter, outside the scrolling hit targets.
+@Composable
+internal fun Modifier.scrollableBar(state: ScrollState): Modifier {
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    return drawBehind {
+        fun cue(right: Boolean) {
+            val dx = if (right) 4.dp.toPx() else -4.dp.toPx()
+            val tip = Offset(if (right) size.width + dx * 1.5f else dx * 1.5f, center.y)
+            drawLine(ink, tip, tip - Offset(dx, dx), 1.5.dp.toPx())
+            drawLine(ink, tip, tip - Offset(dx, -dx), 1.5.dp.toPx())
+        }
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        if (state.canScrollForward) cue(!rtl)
+        if (state.canScrollBackward) cue(rtl)
+    }.horizontalScroll(state)
 }
 
 // ScrollState and Row both count from the logical start, including in RTL.
@@ -440,7 +458,7 @@ private fun FloatingTabs(
         }
         Row(
             Modifier.heightIn(min = 64.dp).selectableGroup()
-                .then(if (overflow) Modifier.horizontalScroll(scroll) else Modifier),
+                .then(if (overflow) Modifier.scrollableBar(scroll) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, tab ->
@@ -448,7 +466,6 @@ private fun FloatingTabs(
                 NavigationItem(
                     tab, tab == selected, select, iconOnly, colors, style.fontSize,
                     maxLabelWidth = (width - GlassLabelSideMargin * 2).coerceAtLeast(0.dp),
-                    wrapLabel = needs[index] > widths[index],
                     modifier = Modifier.width(width)
                 )
             }

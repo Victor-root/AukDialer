@@ -29,6 +29,14 @@ class FloatingNavTest {
     }
 
     @Test
+    fun aLongWordKeepsItsMeasuredWidthWhenItFitsInTheViewport() {
+        val widths = tabWidths(184, listOf(86, 94, 105, 144, 147), 56)
+        assertTrue(widths.last() >= 147)
+        assertTrue(widths.all { it <= 184 })
+        assertEquals(widths.sum() - 184, tabOffset(widths, 184, 0, 4))
+    }
+
+    @Test
     fun evenOversizedLabelsLeaveTheNextTabInSight() {
         val widths = tabWidths(170, listOf(240, 320, 200), 56)
         assertTrue(widths.all { it in 56 until 170 })
