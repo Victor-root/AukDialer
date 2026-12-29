@@ -48,7 +48,7 @@ class SettingsIndexTest {
         assertTrue(R.string.settings_top_bar_style_floating in header.keywords)
         assertTrue(R.string.settings_bottom_nav_style_floating in bottom.keywords)
         assertTrue(R.string.content_desc_dialpad in bottom.keywords)
-        assertTrue(R.string.nav_more in bottom.keywords)
+        assertTrue(R.string.dialpad_title in bottom.keywords)
         assertTrue(bottom.requires == null && bottom.shownBy == null)
     }
 

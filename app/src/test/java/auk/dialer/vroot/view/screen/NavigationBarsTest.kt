@@ -3,9 +3,12 @@ package auk.dialer.vroot.view.screen
 import android.graphics.Insets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
@@ -79,6 +82,27 @@ class NavigationBarsTest {
         assertTrue(positions.zipWithNext().all { (left, right) -> left < right })
         screen.slide(Offset(460f, 60f), Offset(50f, 60f))
         assertEquals(positions, icons.map { screen.placeOf(it).x })
+    }
+
+    @Test
+    fun aRestoredRightToLeftBarShowsTheLastPageBesideTheFixedButton() {
+        prefs.setBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, true)
+        val width = mutableIntStateOf(411)
+        screen.show {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.width(width.intValue.dp)) {
+                    BottomBarContent(listOf(0, 2, 1, 4, 3), 4, null, true, {}) {}
+                }
+            }
+        }
+        width.intValue = 280
+        screen.settle()
+        assertTrue(screen.sees(R.string.nav_voicemail))
+        assertFalse(screen.sees(R.string.nav_recents))
+        val last = screen.placeOf(R.string.nav_voicemail)
+        val previous = screen.placeOf(R.string.nav_recordings)
+        assertTrue(last.x < previous.x)
+        assertTrue(previous.x < screen.placeOf(R.string.content_desc_dialpad).x)
     }
 
     private fun openBars(style: Int, glass: Boolean, edge: Boolean) {

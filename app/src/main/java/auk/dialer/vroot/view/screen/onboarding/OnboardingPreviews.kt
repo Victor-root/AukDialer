@@ -148,7 +148,7 @@ internal fun PhonePreview(
             ) {
                 if (systemBarsColor != null) Spacer(Modifier.height(PreviewStatusBarHeight))
                 Box(Modifier.weight(1f)) { Piece(detail = true, content) }
-                if (navigationBarColor != null) Spacer(Modifier.height(PreviewNavigationBarHeight).background(navigationBarColor))
+                if (navigationBarColor != null) Spacer(Modifier.fillMaxWidth().height(PreviewNavigationBarHeight).background(navigationBarColor))
             }
             // Over the whole screen, bars included, as a menu or a dialog lies over the real one.
             if (overlay != null) {
@@ -308,7 +308,6 @@ internal fun RecentsPreview(
     floating: Boolean = false,
     visibleTabs: List<Int>? = null,
     filters: @Composable () -> Unit = {},
-    onOverflowChange: ((Boolean) -> Unit)? = null
 ) {
     val header: @Composable () -> Unit = {
         TopBar(
@@ -330,7 +329,6 @@ internal fun RecentsPreview(
             flush = topBarStyle == PreferenceManager.TOP_BAR_MINIMAL,
             floating = floating && showBottomBar,
             showFab = (!showBottomBar || !floating) && visibleTabs?.contains(PreferenceManager.TAB_RECENTS) == true,
-            onOverflowChange = onOverflowChange
         )
     }
     if (overlayHeader) {
@@ -370,7 +368,6 @@ private fun ColumnScope.RecentsPreviewBody(
     flush: Boolean = false,
     floating: Boolean = false,
     showFab: Boolean = false,
-    onOverflowChange: ((Boolean) -> Unit)? = null
 ) {
     val bottomBar: @Composable (Backdrop?) -> Unit = { backdrop ->
         BottomBarContent(
@@ -380,7 +377,6 @@ private fun ColumnScope.RecentsPreviewBody(
             glassBackdrop = backdrop,
             floating = floating,
             onDialpadClick = {},
-            onOverflowChange = onOverflowChange,
             select = null
         )
     }

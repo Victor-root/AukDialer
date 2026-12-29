@@ -50,7 +50,6 @@ fun NavigationStylesScreen(navigator: DestinationsNavigator) {
     val sideMenu = remember(settings) { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false) }
     val tabs = remember(settings) { prefs.getVisibleBottomNavTabs() }
     val width = previewScreenWidth()
-    var overflow by remember(floating, sideMenu, width) { mutableStateOf(false) }
 
     val attached = stringResource(R.string.settings_bar_style_attached)
     val headers = listOf(
@@ -92,7 +91,7 @@ fun NavigationStylesScreen(navigator: DestinationsNavigator) {
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         width = maxOf(190.dp, width * (190f / 412f)),
                         contentWidth = width,
-                        systemBarsColor = if (glass && edge) colors.background else LocalBarBandColor.current,
+                        systemBarsColor = if (style != PreferenceManager.TOP_BAR_ATTACHED || (glass && edge)) colors.background else LocalBarBandColor.current,
                         navigationBarColor = when {
                             !edge -> LocalBarBandColor.current
                             glass || sideMenu || floating -> colors.background
@@ -104,8 +103,7 @@ fun NavigationStylesScreen(navigator: DestinationsNavigator) {
                             topBarStyle = style,
                             floating = floating,
                             visibleTabs = tabs,
-                            filters = { PreviewFilters() },
-                            onOverflowChange = { overflow = it }
+                            filters = { PreviewFilters() }
                         )
                     }
                     if (PreferenceManager.TAB_RECENTS !in tabs) {
@@ -137,13 +135,6 @@ fun NavigationStylesScreen(navigator: DestinationsNavigator) {
                         enabled = !sideMenu,
                         onValueChange = { prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, it == 1) }
                     )
-                    if (overflow) {
-                        Text(
-                            stringResource(R.string.settings_navigation_styles_overflow),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
             }
             if (PreferenceManager.isGlassPossible) item(key = "glass", contentType = "note") {
