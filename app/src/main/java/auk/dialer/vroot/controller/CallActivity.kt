@@ -13,8 +13,10 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.SystemClock
 import android.telecom.Call
 import android.telecom.CallAudioState
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -80,6 +82,7 @@ class CallActivity : ComponentActivity() {
     private val numberTags: auk.dialer.vroot.controller.util.NumberTagStore by inject()
     private var proximityWakeLock: PowerManager.WakeLock? = null
     private var isFinishingCall = false
+    private var inFrontSince = Long.MAX_VALUE
     private val identityCache = mutableMapOf<String, CachedCallIdentity>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -422,6 +425,32 @@ class CallActivity : ComponentActivity() {
         super.onStop()
         CallService.isActivityVisible.value = false
     }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) inFrontSince = SystemClock.uptimeMillis()
+    }
+
+    /** The event answers the call, or is a part of a press that will: Android is not to change the volume with it. */
+    private fun answersWith(event: KeyEvent): Boolean {
+        if (event.keyCode != KeyEvent.KEYCODE_VOLUME_UP ||
+            !preferenceManager.getBoolean(PreferenceManager.KEY_ANSWER_WITH_VOLUME_UP, false)
+        ) return false
+        // During another call the button is for its volume.
+        val call = CallService.allCalls.value.singleOrNull { it.currentState != Call.STATE_DISCONNECTED }
+        if (call?.currentState != Call.STATE_RINGING) return false
+        // Android mostly keeps the press, to silence the ringing, and only lets the release through. One
+        // begun before the screen was there was not meant for the call.
+        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled && event.downTime >= inFrontSince) {
+            Journal.note { "call screen: volume up pressed" }
+            CallService.answerCall()
+        }
+        return true
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean = answersWith(event) || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean = answersWith(event) || super.onKeyUp(keyCode, event)
 
     private fun acquireProximityLock() {
         if (preferenceManager.getBoolean(PreferenceManager.KEY_PROXIMITY_SENSOR, true)) {

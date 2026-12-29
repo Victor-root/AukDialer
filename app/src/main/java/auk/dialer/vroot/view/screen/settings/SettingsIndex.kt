@@ -135,6 +135,7 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_call_proximity_sensor, R.string.settings_call_proximity_sensor_supporting, Icons.Outlined.Sensors, this))
             add(SettingEntry(R.string.settings_call_auto_speaker, null, Icons.AutoMirrored.Outlined.VolumeUp, this, keywords = listOf(R.string.settings_call_auto_speaker_once_on, R.string.settings_call_auto_speaker_once_on_supporting, R.string.settings_call_auto_speaker_from_start, R.string.settings_call_auto_speaker_from_start_supporting)))
             add(SettingEntry(R.string.settings_call_incoming_ui, R.string.settings_call_incoming_ui_supporting, Icons.Outlined.PhoneInTalk, this, keywords = listOf(R.string.settings_call_incoming_ui_horizontal_swipe, R.string.settings_call_incoming_ui_buttons, R.string.settings_call_incoming_ui_slide_ios, R.string.settings_call_incoming_ui_vertical_swipe)))
+            add(SettingEntry(R.string.settings_call_answer_volume_up, R.string.settings_call_answer_volume_up_supporting, Icons.AutoMirrored.Outlined.VolumeUp, this))
             page(SettingsPage.CallButtons, R.string.settings_call_buttons_supporting, Icons.Outlined.GridView)
             add(SettingEntry(R.string.settings_call_buttons_show_action, R.string.settings_call_buttons_show_action_supporting, Icons.Outlined.TouchApp, SettingsPage.CallButtons))
             add(SettingEntry(R.string.call_bubble_title, R.string.call_bubble_supporting, Icons.Outlined.PictureInPictureAlt, this))

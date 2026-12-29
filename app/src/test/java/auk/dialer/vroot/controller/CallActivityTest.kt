@@ -3,9 +3,11 @@ package auk.dialer.vroot.controller
 import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.Color
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.telecom.Call
 import android.telecom.CallAudioState
+import android.view.KeyEvent
 import android.view.WindowInsetsController
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.CallBackgroundStore
@@ -114,6 +116,54 @@ class CallActivityTest {
         assertTrue("${screen.texts()}", screen.tells("04 76 00 00 02"))
         screen.reopen(Intent(app, CallActivity::class.java))
         assertTrue(window.showWhenLocked)
+    }
+
+    // Volume up
+
+    /** Gives the screen a part of a press of [key], and says whether it kept it. */
+    private fun press(action: Int, key: Int = KeyEvent.KEYCODE_VOLUME_UP, downAt: Long = SystemClock.uptimeMillis(), flags: Int = 0): Boolean =
+        screen.activity.dispatchKeyEvent(KeyEvent(downAt, SystemClock.uptimeMillis(), action, key, 0, 0, 0, 0, flags)).also { screen.settle() }
+
+    private fun ringsInFront(): Call = phone.rings("0476000001").also {
+        open()
+        screen.activity.onWindowFocusChanged(true)
+        screen.settle()
+    }
+
+    @Test
+    fun volumeUpAnswersWhenAskedTo() {
+        prefs.setBoolean(PreferenceManager.KEY_ANSWER_WITH_VOLUME_UP, true)
+        val call = ringsInFront()
+        assertFalse("volume down is Android's", press(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_VOLUME_DOWN))
+        assertTrue(press(KeyEvent.ACTION_DOWN))
+        assertEquals("not before it is let go", emptyList<String>(), phone.asked)
+        assertTrue(press(KeyEvent.ACTION_UP))
+        assertEquals(1, phone.asked.count { it.startsWith("answerCall") })
+        phone.move(call, Call.STATE_ACTIVE)
+        assertFalse("then it is for the volume", press(KeyEvent.ACTION_UP))
+    }
+
+    @Test
+    fun volumeUpDoesNotAnswerByAccident() {
+        val early = SystemClock.uptimeMillis()
+        SystemClock.sleep(100)
+        ringsInFront()
+        press(KeyEvent.ACTION_UP)
+        assertEquals("without the setting", emptyList<String>(), phone.asked)
+        prefs.setBoolean(PreferenceManager.KEY_ANSWER_WITH_VOLUME_UP, true)
+        press(KeyEvent.ACTION_UP, downAt = early)
+        assertEquals("held since before it rang", emptyList<String>(), phone.asked)
+        press(KeyEvent.ACTION_UP, flags = KeyEvent.FLAG_CANCELED)
+        assertEquals("a press given up", emptyList<String>(), phone.asked)
+    }
+
+    @Test
+    fun duringACallVolumeUpIsForItsVolume() {
+        prefs.setBoolean(PreferenceManager.KEY_ANSWER_WITH_VOLUME_UP, true)
+        phone.talksTo("0476000002")
+        ringsInFront()
+        assertFalse(press(KeyEvent.ACTION_UP))
+        assertEquals(emptyList<String>(), phone.asked)
     }
 
     // Felt

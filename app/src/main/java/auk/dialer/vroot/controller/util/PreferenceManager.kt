@@ -420,6 +420,9 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
 
         /** Where the colour the user gives that SIM is stored, absent for the one set in Android. */
         fun simColorKey(simKey: String) = "sim_color_$simKey"
+
+        /** Whether volume up answers a ringing call. */
+        const val KEY_ANSWER_WITH_VOLUME_UP = "answer_with_volume_up"
         const val KEY_CALL_BACKGROUND_STYLE = "call_background_style"
 
         /** Whether [CALL_BACKGROUND_ANIMATED] shows the contact's photo, blurred, behind its circles. */

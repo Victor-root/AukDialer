@@ -462,6 +462,8 @@
     <string name="settings_call_auto_speaker_from_start_supporting">L’appel commence en haut-parleur, puis passe au combiné à l’oreille</string>
     <string name="settings_call_incoming_ui">Interface d’appel entrant</string>
     <string name="settings_call_incoming_ui_supporting">Choisissez comment répondre aux appels entrants</string>
+    <string name="settings_call_answer_volume_up">Répondre avec volume haut</string>
+    <string name="settings_call_answer_volume_up_supporting">Quand l’écran d’appel est affiché. Volume bas coupe toujours la sonnerie</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Glissement horizontal</string>
     <string name="settings_call_incoming_ui_buttons">Boutons</string>
     <string name="settings_call_incoming_ui_slide_ios">Glisser pour répondre (iOS)</string>

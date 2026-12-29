@@ -493,6 +493,8 @@
     <string name="settings_call_auto_speaker_from_start_supporting">The call starts on speaker, then moves to the earpiece at the ear</string>
     <string name="settings_call_incoming_ui">Incoming call UI</string>
     <string name="settings_call_incoming_ui_supporting">Choose how to answer incoming calls</string>
+    <string name="settings_call_answer_volume_up">Answer with volume up</string>
+    <string name="settings_call_answer_volume_up_supporting">While the call screen is shown. Volume down still silences the ringing</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Horizontal swipe</string>
     <string name="settings_call_incoming_ui_buttons">Buttons</string>
     <string name="settings_call_incoming_ui_slide_ios">Slide to answer (iOS)</string>

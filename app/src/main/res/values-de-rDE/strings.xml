@@ -463,6 +463,8 @@
     <string name="settings_call_auto_speaker_from_start_supporting">Der Anruf beginnt mit Lautsprecher und wechselt am Ohr zur Hörmuschel</string>
     <string name="settings_call_incoming_ui">Bildschirm bei eingehendem Anruf</string>
     <string name="settings_call_incoming_ui_supporting">Auswahl der Annahmeform bei Anrufen</string>
+    <string name="settings_call_answer_volume_up">Mit der Lauter-Taste annehmen</string>
+    <string name="settings_call_answer_volume_up_supporting">Solange der Anrufbildschirm zu sehen ist. Die Leiser-Taste schaltet weiterhin den Klingelton stumm</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Horizontales Wischen</string>
     <string name="settings_call_incoming_ui_buttons">Schaltflächen</string>
     <string name="settings_call_incoming_ui_slide_ios">Wischen zur Annahme (iOS)</string>

@@ -465,6 +465,8 @@
     <string name="settings_call_auto_speaker_from_start_supporting">La llamada empieza con el altavoz y pasa al auricular junto al oído</string>
     <string name="settings_call_incoming_ui">Pantalla de llamada entrante</string>
     <string name="settings_call_incoming_ui_supporting">Elija cómo responder a las llamadas entrantes</string>
+    <string name="settings_call_answer_volume_up">Responder con subir volumen</string>
+    <string name="settings_call_answer_volume_up_supporting">Mientras se muestra la pantalla de llamada. Bajar volumen sigue silenciando el tono</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Deslizamiento horizontal</string>
     <string name="settings_call_incoming_ui_buttons">Botones</string>
     <string name="settings_call_incoming_ui_slide_ios">Deslizar para responder (iOS)</string>

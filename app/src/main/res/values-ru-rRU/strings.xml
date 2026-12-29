@@ -471,6 +471,8 @@
     <string name="settings_call_auto_speaker_from_start_supporting">Вызов начинается на громкой связи, а у уха переходит на разговорный динамик</string>
     <string name="settings_call_incoming_ui">Интерфейс входящего вызова</string>
     <string name="settings_call_incoming_ui_supporting">Выберите способ ответа на входящие вызовы</string>
+    <string name="settings_call_answer_volume_up">Ответ кнопкой увеличения громкости</string>
+    <string name="settings_call_answer_volume_up_supporting">Пока показан экран вызова. Кнопка уменьшения громкости по-прежнему отключает звонок</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Горизонтальный свайп</string>
     <string name="settings_call_incoming_ui_buttons">Кнопки</string>
     <string name="settings_call_incoming_ui_slide_ios">Слайдер ответа в стиле iOS</string>

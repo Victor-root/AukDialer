@@ -91,6 +91,7 @@ fun CallAccountsScreen(
     var callBackgroundStyle by remember(settingsState) {
         mutableStateOf(prefs.getInt(PreferenceManager.KEY_CALL_BACKGROUND_STYLE, PreferenceManager.CALL_BACKGROUND_ANIMATED))
     }
+    var answerWithVolumeUp by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ANSWER_WITH_VOLUME_UP, false)) }
     var incomingCallUI by remember(settingsState) { mutableStateOf(prefs.getInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, 0)) }
     var autoRedial by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_AUTO_REDIAL_BUSY, false)) }
     var redialAttempts by remember(settingsState) { mutableStateOf(prefs.getInt(PreferenceManager.KEY_REDIAL_ATTEMPTS, 3)) }
@@ -295,6 +296,17 @@ fun CallAccountsScreen(
                             prefs.setInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, it)
                         },
                         preview = { value -> IncomingCallUiPreview(value) }
+                    )
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    AukSwitchListItem(
+                        headline = stringResource(R.string.settings_call_answer_volume_up),
+                        supporting = stringResource(R.string.settings_call_answer_volume_up_supporting),
+                        leadingIcon = Icons.AutoMirrored.Outlined.VolumeUp,
+                        checked = answerWithVolumeUp,
+                        onCheckedChange = {
+                            answerWithVolumeUp = it
+                            prefs.setBoolean(PreferenceManager.KEY_ANSWER_WITH_VOLUME_UP, it)
+                        }
                     )
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     AukListItem(

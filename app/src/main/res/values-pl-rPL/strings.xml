@@ -471,6 +471,8 @@
     <string name="settings_call_auto_speaker_from_start_supporting">Rozmowa zaczyna się na głośniku, a przy uchu przechodzi na słuchawkę</string>
     <string name="settings_call_incoming_ui">Interfejs połączenia przychodzącego</string>
     <string name="settings_call_incoming_ui_supporting">Wybierz sposób odbierania połączeń przychodzących</string>
+    <string name="settings_call_answer_volume_up">Odbieranie przyciskiem zwiększania głośności</string>
+    <string name="settings_call_answer_volume_up_supporting">Gdy widoczny jest ekran połączenia. Przycisk zmniejszania głośności nadal wycisza dzwonek</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Przesunięcie poziome</string>
     <string name="settings_call_incoming_ui_buttons">Przyciski</string>
     <string name="settings_call_incoming_ui_slide_ios">Przesuń, aby odebrać (iOS)</string>

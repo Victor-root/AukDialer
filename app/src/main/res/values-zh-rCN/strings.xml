@@ -450,6 +450,8 @@
     <string name="settings_call_auto_speaker_from_start_supporting">通话开始时使用免提，靠近耳朵时切换到听筒</string>
     <string name="settings_call_incoming_ui">来电界面</string>
     <string name="settings_call_incoming_ui_supporting">选择接听来电的方式</string>
+    <string name="settings_call_answer_volume_up">按音量加键接听</string>
+    <string name="settings_call_answer_volume_up_supporting">显示来电界面时有效。音量减键仍可静音铃声</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">横向滑动</string>
     <string name="settings_call_incoming_ui_buttons">按钮</string>
     <string name="settings_call_incoming_ui_slide_ios">滑动接听（iOS 风格）</string>
