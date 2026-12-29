@@ -10,7 +10,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.provider.ContactsContract
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
@@ -142,13 +141,23 @@ fun formatPhoneNumber(number: String): String {
 // over and over: formatNumber parses each one in full, and logs it, every time.
 private val formattedNumbers = android.util.LruCache<String, String>(512)
 
-internal fun toNationalFrenchNumber(number: String): String {
-    val stripped = number.filterNot { it.isWhitespace() || it in "()-." }
+/** [number] without what only makes it easier to read. A "(0)" says digits to leave out: only a French number's is known to go. */
+fun withoutSeparators(number: String): String {
+    val french = toNationalFrenchNumber(number)
     return when {
-        stripped.startsWith("+33") -> "0" + stripped.removePrefix("+33")
-        stripped.startsWith("0033") -> "0" + stripped.removePrefix("0033")
+        "(0)" !in number -> strip(number)
+        french != number -> "+33" + french.drop(1)
         else -> number
     }
+}
+
+private fun strip(number: String): String = number.filterNot { it.isWhitespace() || it in "()-./" }
+
+internal fun toNationalFrenchNumber(number: String): String {
+    val stripped = strip(number)
+    val prefix = listOf("+33", "0033").firstOrNull(stripped::startsWith) ?: return number
+    // Some are written "+33 (0)6 12...", with both.
+    return "0" + stripped.removePrefix(prefix).removePrefix("0")
 }
 
 private val DIACRITICS = "\\p{Mn}+".toRegex()
@@ -385,13 +394,6 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context.startActivity(intent)
     }
-}
-
-fun openInContacts(context: Context, contactId: String) {
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        data = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, contactId)
-    }
-    context.startActivity(intent)
 }
 
 /** Hands [intent] to another app, or says that the phone has none for it. */

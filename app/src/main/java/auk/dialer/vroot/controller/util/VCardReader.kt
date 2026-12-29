@@ -4,6 +4,7 @@ import auk.dialer.vroot.controller.journal.noted
 import android.provider.ContactsContract.CommonDataKinds.Event
 import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
 import auk.dialer.vroot.modal.data.AddressEntry
+import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactEvent
 import java.io.ByteArrayOutputStream
 import java.nio.charset.Charset
@@ -17,7 +18,35 @@ data class VCardEntry(
     val company: String? = null,
     val addresses: List<AddressEntry> = emptyList(),
     val events: List<ContactEvent> = emptyList()
-)
+) {
+    /** A card without a name goes by its first number. */
+    val shownName: String get() = name.ifBlank { phoneNumbers.first() }
+
+    /**
+     * Whether one of [contacts] is this card's already: the same name and one of the same numbers or,
+     * for a card without any number, the same e-mails and no number either.
+     */
+    fun isAmong(contacts: List<Contact>): Boolean = contacts.any { contact ->
+        contact.name.equals(shownName, ignoreCase = true) && if (phoneNumbers.isEmpty()) {
+            contact.phoneNumbers.isEmpty() && contact.emails.toSet() == emails.toSet()
+        } else {
+            phoneNumbers.any { number -> contact.phoneNumbers.any { areNumbersEqual(it, number) } }
+        }
+    }
+
+    fun toContact(isPrivate: Boolean = false) = Contact(
+        id = "0",
+        name = shownName,
+        phoneNumbers = phoneNumbers,
+        emails = emails,
+        nickname = nickname,
+        company = company,
+        addresses = addresses.map { it.address },
+        addressEntries = addresses,
+        events = events,
+        isPrivate = isPrivate
+    )
+}
 
 /**
  * Reads the vCard files phones actually export, not only the plain form the app writes itself.
@@ -82,7 +111,7 @@ object VCardReader {
                 // Company;Department;...: the company is the first part.
                 "ORG" -> if (inCard) company = splitUnescaped(decode(rawValue, params)).firstOrNull()?.let(::unescape).orEmpty()
                 "TEL" -> if (inCard) {
-                    val number = decode(rawValue, params).removePrefix("tel:").trim()
+                    val number = unescape(decode(rawValue, params)).removePrefix("tel:").trim()
                     if (number.isNotEmpty()) numbers += number
                 }
                 "EMAIL" -> if (inCard) {
@@ -210,10 +239,10 @@ object VCardReader {
         return fields
     }
 
-    private fun unescape(value: String): String = value
-        .replace("\\n", "\n")
-        .replace("\\N", "\n")
-        .replace("\\,", ",")
-        .replace("\\;", ";")
-        .replace("\\\\", "\\")
+    private fun unescape(value: String): String = ESCAPED.replace(value) { match ->
+        val escaped = match.groupValues[1]
+        if (escaped.equals("n", ignoreCase = true)) "\n" else escaped
+    }
+
+    private val ESCAPED = Regex("""\\([nN,;\\])""")
 }

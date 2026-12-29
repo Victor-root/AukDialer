@@ -1,7 +1,6 @@
 package auk.dialer.vroot.controller
 
 import auk.dialer.vroot.controller.journal.Journal
-import auk.dialer.vroot.controller.util.areNumbersEqual
 import auk.dialer.vroot.controller.util.VCardWriter
 import auk.dialer.vroot.controller.util.VCardReader
 import android.content.Context
@@ -12,7 +11,6 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.modal.`interface`.ICallLogRepository
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.modal.data.CallLogEntry
-import auk.dialer.vroot.modal.data.Contact
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,7 +37,7 @@ class BackupViewModel(
             try {
                 val contacts = contactsRepo.getDeviceContactsWithDetails()
                 val vCard = VCardWriter.cards(contacts)
-                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                context.contentResolver.openOutputStream(uri, "wt")?.use { outputStream ->
                     OutputStreamWriter(outputStream).use { writer ->
                         writer.write(vCard)
                     }
@@ -58,29 +56,9 @@ class BackupViewModel(
             try {
                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
                     val text = BufferedReader(InputStreamReader(inputStream)).use { it.readText() }
-                    // A file imported twice, or holding contacts already on the phone, adds no copies:
-                    // a card with the same name and one of the same numbers as a contact is skipped.
+                    // A file imported twice, or holding contacts already on the phone, adds no copies.
                     val existing = contactsRepo.getDeviceContactsWithDetails()
-                    VCardReader.parse(text).filterNot { entry ->
-                        existing.any { contact ->
-                            contact.name.equals(entry.name, ignoreCase = true) &&
-                                entry.phoneNumbers.any { number -> contact.phoneNumbers.any { areNumbersEqual(it, number) } }
-                        }
-                    }.forEach { entry ->
-                        contactsRepo.saveContact(
-                            Contact(
-                                id = "0",
-                                name = entry.name.ifBlank { entry.phoneNumbers.first() },
-                                phoneNumbers = entry.phoneNumbers,
-                                emails = entry.emails,
-                                nickname = entry.nickname,
-                                company = entry.company,
-                                addresses = entry.addresses.map { it.address },
-                                addressEntries = entry.addresses,
-                                events = entry.events
-                            )
-                        )
-                    }
+                    VCardReader.parse(text).filterNot { it.isAmong(existing) }.forEach { contactsRepo.saveContact(it.toContact()) }
                 }
                 Journal.note { "backup: contacts imported" }
                 _status.value = context.getString(R.string.backup_contacts_import_success)
@@ -96,7 +74,7 @@ class BackupViewModel(
             try {
                 val logs = callLogRepo.getCalls()
                 val jsonString = json.encodeToString(logs)
-                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                context.contentResolver.openOutputStream(uri, "wt")?.use { outputStream ->
                     OutputStreamWriter(outputStream).use { writer ->
                         writer.write(jsonString)
                     }

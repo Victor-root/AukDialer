@@ -33,7 +33,6 @@ class MessageLauncher(
 fun rememberMessageLauncher(): MessageLauncher {
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
-    val mobileLabel = stringResource(R.string.label_mobile)
 
     var showNumberPicker by remember { mutableStateOf(false) }
     var pendingContact by remember { mutableStateOf<Contact?>(null) }
@@ -79,7 +78,7 @@ fun rememberMessageLauncher(): MessageLauncher {
             onItemSelected = { selectedNumber ->
                 initiateMessage(selectedNumber, contact)
             },
-            itemSupporting = { mobileLabel },
+            itemSupporting = { ContactTypeLabels.phoneTypeLabel(context, contact, it) },
             icon = Icons.AutoMirrored.Filled.Message,
             itemIcon = { Icons.AutoMirrored.Filled.Message },
             isSelected = { areNumbersEqual(lastUsed, it) }

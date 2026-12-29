@@ -29,6 +29,7 @@ import auk.dialer.vroot.modal.db.PrivateContactDao
 import auk.dialer.vroot.modal.db.PrivateContactEntity
 import auk.dialer.vroot.controller.util.deduplicateNumbers
 import auk.dialer.vroot.controller.util.areNumbersEqual
+import auk.dialer.vroot.controller.util.withoutSeparators
 import auk.dialer.vroot.controller.util.CallBackgroundStore
 import auk.dialer.vroot.controller.util.decodeSampledBitmap
 import java.io.File
@@ -89,7 +90,9 @@ class ContactsRepository(
             ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY,
             ContactsContract.CommonDataKinds.Phone.PHOTO_URI,
             ContactsContract.CommonDataKinds.Phone.NUMBER,
-            ContactsContract.CommonDataKinds.Phone.STARRED
+            ContactsContract.CommonDataKinds.Phone.STARRED,
+            ContactsContract.CommonDataKinds.Phone.TYPE,
+            ContactsContract.CommonDataKinds.Phone.LABEL
         )
 
         try {
@@ -105,17 +108,21 @@ class ContactsRepository(
                 val photoIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_URI)
                 val numberIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
                 val starredIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.STARRED)
+                val typeIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.TYPE)
+                val labelIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.LABEL)
 
                 while (cursor.moveToNext()) {
                     val id = cursor.getString(idIdx) ?: continue
                     val number = cursor.getString(numberIdx) ?: continue
+                    val phone = PhoneNumberEntry(number, cursor.getInt(typeIdx), cursor.getString(labelIdx))
 
                     val existingContact = contactsMap[id]
                     if (existingContact != null) {
-                        val numbers = existingContact.phoneNumbers.toMutableList()
-                        if (numbers.none { areNumbersEqual(it, number) }) {
-                            numbers.add(number)
-                            contactsMap[id] = existingContact.copy(phoneNumbers = numbers)
+                        if (existingContact.phoneNumbers.none { areNumbersEqual(it, number) }) {
+                            contactsMap[id] = existingContact.copy(
+                                phoneNumbers = existingContact.phoneNumbers + number,
+                                phones = existingContact.phones + phone
+                            )
                         }
                     } else {
                         contactsMap[id] = Contact(
@@ -123,7 +130,8 @@ class ContactsRepository(
                             name = formatName(cursor.getString(nameIdx) ?: unknownLabel),
                             photoUri = cursor.getString(photoIdx),
                             isFavorite = cursor.getInt(starredIdx) == 1,
-                            phoneNumbers = mutableListOf(number)
+                            phoneNumbers = listOf(number),
+                            phones = listOf(phone)
                         )
                     }
                 }
@@ -1330,13 +1338,13 @@ class ContactsRepository(
 
         allContacts.forEachIndexed { index, contact ->
             onProgress?.invoke(index + 1, total)
-            val updatedNumbers = contact.phoneNumbers.map { it.replace(" ", "") }
+            val updatedNumbers = contact.phoneNumbers.map(::withoutSeparators)
             if (updatedNumbers != contact.phoneNumbers) {
                 if (contact.isPrivate) {
                     val id = contact.id.substring(1).toLongOrNull()
                     if (id != null) {
                         privateContactDao.getById(id)?.let {
-                            val phones = it.toContact().phones.map { entry -> entry.copy(number = entry.number.replace(" ", "")) }
+                            val phones = it.toContact().phones.map { entry -> entry.copy(number = withoutSeparators(entry.number)) }
                             privateContactDao.update(it.withPhones(phones))
                         }
                     }
@@ -1393,7 +1401,7 @@ class ContactsRepository(
         val privateContacts = privateContactDao.getAll().map { it.toContact() }
         val vcfContent = VCardWriter.cards(privateContacts)
         try {
-            context.contentResolver.openOutputStream(uri)?.use { 
+            context.contentResolver.openOutputStream(uri, "wt")?.use {
                 it.write(vcfContent.toByteArray())
             }
         } catch (e: Exception) {
@@ -1406,20 +1414,8 @@ class ContactsRepository(
             val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return
             val entries = auk.dialer.vroot.controller.util.VCardReader.parse(content)
             Journal.note { "contacts: ${entries.size} found in the file" }
-            entries.forEach { entry ->
-                saveContact(Contact(
-                    id = "0",
-                    name = entry.name.ifBlank { entry.phoneNumbers.firstOrNull() ?: unknownLabel },
-                    phoneNumbers = entry.phoneNumbers,
-                    emails = entry.emails,
-                    nickname = entry.nickname,
-                    company = entry.company,
-                    addresses = entry.addresses.map { it.address },
-                    addressEntries = entry.addresses,
-                    events = entry.events,
-                    isPrivate = true
-                ))
-            }
+            val existing = privateContactDao.getAll().map { it.toContact() }
+            entries.filterNot { it.isAmong(existing) }.forEach { saveContact(it.toContact(isPrivate = true)) }
         } catch (e: Exception) {
             Journal.failed(e) { "contacts" }
         }

@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.ui.graphics.vector.ImageVector
 import auk.dialer.vroot.R
+import auk.dialer.vroot.modal.data.Contact
 
 object ContactTypeLabels {
 
@@ -72,6 +73,10 @@ object ContactTypeLabels {
             label ?: ""
         }
     }
+
+    /** The kind [contact] gives [number], "" when it is not known. */
+    fun phoneTypeLabel(context: Context, contact: Contact, number: String): String =
+        contact.phones.firstOrNull { areNumbersEqual(it.number, number) }?.let { phoneTypeLabel(context, it.type, it.label) }.orEmpty()
 
     fun emailTypeLabel(context: Context, type: Int, label: String?): String {
         return try {

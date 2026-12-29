@@ -1,5 +1,6 @@
 package auk.dialer.vroot.modal.data
 
+import android.provider.CallLog
 import auk.dialer.vroot.controller.util.areNumbersEqual
 import auk.dialer.vroot.controller.util.numberMatchKey
 import kotlinx.serialization.Serializable
@@ -22,7 +23,9 @@ data class CallLogEntry(
     val types: List<Int> = emptyList(),
     val ids: List<Long> = emptyList(),
     /** A call with a hidden contact: shown under its number alone, or only on the contact's page. */
-    val isHiddenContact: Boolean = false
+    val isHiddenContact: Boolean = false,
+    /** Why there is no number, for a caller who left none: the call log's own values. */
+    val presentation: Int = CallLog.Calls.PRESENTATION_ALLOWED
 ) {
     val count: Int get() = types.size.coerceAtLeast(1)
 }

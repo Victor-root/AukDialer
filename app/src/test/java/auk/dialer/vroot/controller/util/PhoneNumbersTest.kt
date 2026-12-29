@@ -17,7 +17,7 @@ class PhoneNumbersTest {
 
     @Test
     fun aFrenchNumberReadsTheSameHoweverItArrived() {
-        for (written in listOf("0612345678", "+33612345678", "0033612345678", "+33 6 12 34 56 78", "+33-6.12.34(56)78")) {
+        for (written in listOf("0612345678", "+33612345678", "0033612345678", "+33 6 12 34 56 78", "+33-6.12.34(56)78", "+33 (0)6 12 34 56 78")) {
             assertEquals(written, "06 12 34 56 78", formatPhoneNumber(written))
         }
     }
@@ -146,5 +146,12 @@ class PhoneNumbersTest {
         assertEquals("+33476000001", prefs.favoriteNumberOf(contact))
         assertNull(prefs.favoriteNumberOf(contact.copy(phoneNumbers = listOf("0612345678"))))
         assertNull(prefs.favoriteNumberOf(contact.copy(id = "8")))
+    }
+
+    @Test
+    fun whatOnlyHelpsReadingIsLeftOut() {
+        val written = listOf("06.12-34 56/78" to "0612345678", "(202) 555-0143" to "2025550143", "04 76 00 00 01,,12;3" to "0476000001,,12;3", "*#06#" to "*#06#", "+33 (0)6 12 34 56 78" to "+33612345678")
+        for ((number, bare) in written) assertEquals(bare, withoutSeparators(number))
+        assertEquals("whether an Italian zero goes is not known", "+39 (0)6 1234567", withoutSeparators("+39 (0)6 1234567"))
     }
 }
