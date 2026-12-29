@@ -52,7 +52,8 @@ fun AukSelectionActionBar(
                     if (inGlassHeader) {
                         Modifier
                     } else if (glassBackdrop == null) {
-                        Modifier.padding(vertical = 8.dp)
+                        // As tall as a TopAppBar, or as the header it stands in for: the list below stays put.
+                        Modifier.padding(vertical = 4.dp)
                     } else {
                         // Floating: clear of the navigation bar, and of the screen's edges.
                         Modifier
@@ -96,7 +97,7 @@ fun AukSelectionActionBar(
             }
         }
     }
-    if (glassBackdrop == null) AukAccentHeader { bar() } else bar()
+    if (glassBackdrop == null) AukAccentHeader(contentAlignment = Alignment.Center) { bar() } else bar()
 }
 
 /** A selection header whose one action deletes the selected rows, once confirmed. */
