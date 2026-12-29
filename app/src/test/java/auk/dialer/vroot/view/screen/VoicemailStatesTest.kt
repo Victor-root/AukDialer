@@ -144,4 +144,14 @@ class VoicemailStatesTest {
         screen.waitUntil("it is back") { screen.sees("04 76 00 00 01") }
         assertTrue("${screen.texts()}", screen.sees(R.string.voicemail_delete_failed))
     }
+
+    @Test
+    fun anEmptyMailboxCanBeReadAgainToo() {
+        screen.open()
+        screen.waitUntil("it is empty") { screen.sees(R.string.voicemail_empty_title) }
+        mailbox.messages = listOf(message(1, "0476000001"))
+        pullDown()
+        assertEquals(1, mailbox.asked.count { it == "sync" })
+        assertTrue(screen.sees("04 76 00 00 01"))
+    }
 }

@@ -164,4 +164,11 @@ class VoicemailDiagnosticsTest {
         assertTrue("config=OK data=OK" in told(ProvisioningState.READY))
         assertTrue("config=NOT_CONFIGURED data=NO_CONNECTION" in told(ProvisioningState.UNKNOWN))
     }
+
+    @Test
+    fun itTellsARefusedPasswordWithoutSayingWhose() {
+        openMailbox(password = "wrong")
+        assertTrue("FAILED over imap: AuthenticationFailedException" in report)
+        assertNothingPersonal(report)
+    }
 }

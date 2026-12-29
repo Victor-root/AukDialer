@@ -7,6 +7,7 @@ import auk.dialer.vroot.testing.Mailbox
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -196,11 +197,10 @@ class VvmImapClientTest {
     }
 
     @Test
-    fun aMessageGoneFromTheServerIsSaidSo() {
+    fun aMessageGoneFromTheServerIsSaidSoUnlessItWasToGo() {
         mailbox.receive("0612345678@carrier.example")
-        for (result in listOf(client().setSeenFlag(987, true), client().deleteMessage(987))) {
-            assertEquals(FlagUpdateResult.Failed("IllegalStateException", "No message on server with UID 987"), result)
-        }
+        assertEquals(FlagUpdateResult.Failed("IllegalStateException", "No message on server with UID 987"), client().setSeenFlag(987, true))
+        assertEquals(FlagUpdateResult.Success, client().deleteMessage(987))
         assertEquals(1, mailbox.count)
     }
 
@@ -239,5 +239,13 @@ class VvmImapClientTest {
         val shape = seen.newestMessageShape!!
         for (part in listOf("From", "multipart/mixed", "text/plain", "audio/amr", "(2)")) assertTrue("$part in $shape", shape.contains(part, ignoreCase = true))
         for (secret in listOf("0612345678", "carrier.example", "secret-voice", "You have")) assertFalse("$secret in $shape", secret in shape)
+    }
+
+    @Test
+    fun aBadlyWrittenSenderOnlyLosesTheNumber() {
+        mailbox.receiveRaw("From: <@carrier.example>\nContent-Type: audio/amr\n\nAMR\n")
+        val message = read().single()
+        assertEquals("AMR", message.audio?.trim())
+        assertNull(message.fromAddress)
     }
 }

@@ -22,7 +22,8 @@ import java.io.IOException
 class VvmVoicemailWriter(private val context: Context) {
 
     sealed class WriteResult {
-        data class Success(val rowUri: Uri, val audioWritten: Boolean) : WriteResult()
+        /** [isNew] is false for a message known already, whose audio was missing. */
+        data class Success(val rowUri: Uri, val audioWritten: Boolean, val isNew: Boolean) : WriteResult()
         data class Failed(val errorType: String, val errorMessage: String) : WriteResult()
     }
 
@@ -39,6 +40,7 @@ class VvmVoicemailWriter(private val context: Context) {
                 context.contentResolver.update(uri, values, null, null)
                 uri
             } else {
+                values.put(VoicemailContract.Voicemails.IS_READ, 0)
                 context.contentResolver.insert(sourceUri, values)
                     ?: return WriteResult.Failed("InsertFailed", "ContentResolver.insert returned null")
             }
@@ -52,7 +54,7 @@ class VvmVoicemailWriter(private val context: Context) {
                     null,
                 )
             }
-            WriteResult.Success(rowUri, audioWritten)
+            WriteResult.Success(rowUri, audioWritten, isNew = existingRowId == null)
         } catch (e: Exception) {
             Journal.failed(e) { "voicemail" }
             WriteResult.Failed(e.javaClass.simpleName, e.message ?: "<no message>")
@@ -70,7 +72,6 @@ class VvmVoicemailWriter(private val context: Context) {
             put(VoicemailContract.Voicemails.NUMBER, message.fromAddress ?: "")
             put(VoicemailContract.Voicemails.DATE, message.sentDateMs ?: System.currentTimeMillis())
             message.durationSeconds?.let { put(VoicemailContract.Voicemails.DURATION, it.toLong()) }
-            put(VoicemailContract.Voicemails.IS_READ, 0)
             put(VoicemailContract.Voicemails.HAS_CONTENT, 0)
             message.audioContentType?.let { put(VoicemailContract.Voicemails.MIME_TYPE, it) }
         }

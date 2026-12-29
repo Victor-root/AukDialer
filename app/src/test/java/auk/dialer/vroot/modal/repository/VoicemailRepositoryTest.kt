@@ -410,4 +410,25 @@ class VoicemailRepositoryTest {
         assertEquals(ListenableWorker.Result.retry(), readInTheBackground(attempt = 3))
         assertEquals(ListenableWorker.Result.failure(), readInTheBackground(attempt = 4))
     }
+
+    @Test
+    fun aMessageThatCannotBeDeletedAtTheCarrierStays() {
+        openMailbox()
+        mailbox.receive("111@carrier.example")
+        repository.syncNow()
+        val id = repository.getVoicemails().single().id
+        mailbox.close()
+        assertTrue("the carrier still has it", repository.delete(id).isFailure)
+        assertEquals(1, repository.getVoicemails().size)
+    }
+
+    @Test
+    fun aMessageWithoutSoundIsNewOnlyOnce() {
+        openMailbox()
+        mailbox.receive("111@carrier.example", audio = null)
+        assertEquals(1, repository.syncNow().getOrThrow())
+        repository.markAsRead(repository.getVoicemails().single().id, true)
+        assertEquals("no longer new", 0, repository.syncNow().getOrThrow())
+        assertTrue("still read", repository.getVoicemails().single().isRead)
+    }
 }

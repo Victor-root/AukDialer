@@ -350,9 +350,9 @@ class VoicemailRepository(
         val credentials = VvmCredentialsStore(context).load(subId)
             ?.takeIf { it.hasUsableImapCredentials() } ?: return
         val config = VvmCarrierConfig.read(context, subId)
-        VvmNetwork.forCarrier(context, config) { VvmImapClient(credentials, config.sslEnabled).deleteMessage(meta.serverUid) }
+        val result = VvmNetwork.forCarrier(context, config) { VvmImapClient(credentials, config.sslEnabled).deleteMessage(meta.serverUid) }
+        if (result is VvmImapClient.FlagUpdateResult.Failed) throw IllegalStateException(result.errorType)
     }
-
 
     private data class OwnedRowMeta(val serverUid: Long, val phoneAccountId: String?)
 

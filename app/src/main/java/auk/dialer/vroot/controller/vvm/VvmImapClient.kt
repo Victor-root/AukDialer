@@ -1,6 +1,7 @@
 package auk.dialer.vroot.controller.vvm
 
 import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.journal.noted
 import com.sun.mail.imap.IMAPFolder
 import java.io.ByteArrayOutputStream
 import java.util.Properties
@@ -164,8 +165,8 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
 
     /**
      * Walks INBOX, skips every UID [isAlreadyKnown] reports as persisted, and
-     * hands each new message to [onNewMessage], which returns true when the
-     * caller successfully stored it.
+     * hands each other one to [onNewMessage], which returns true when it was
+     * not known before and is now stored.
      */
     fun syncNewMessages(
         isAlreadyKnown: (serverUid: String) -> Boolean,
@@ -235,7 +236,8 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
     }
 
     private fun decodeMessage(message: javax.mail.Message, uid: String): FetchedMessage {
-        val sender = message.from?.firstOrNull()
+        // A badly written address loses the caller, not the message.
+        val sender = runCatching { message.from }.noted { "voicemail" }.getOrNull()?.firstOrNull()
         val from = callerNumber((sender as? InternetAddress)?.address ?: sender?.toString())
         // Carriers populate either sent-date or received-date; fall back to now
         // so the row never lands on the epoch.
@@ -401,12 +403,10 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
         }
     }
 
-    /** Flags [serverUid] \Deleted and expunges on close, so it is really gone. */
+    /** Flags [serverUid] \Deleted and expunges on close, so it is really gone. One already gone is no failure. */
     fun deleteMessage(serverUid: Long): FlagUpdateResult {
         return runImapWriteAction(expungeOnClose = true) { inbox ->
-            val message = inbox.getMessageByUID(serverUid)
-                ?: throw IllegalStateException("No message on server with UID $serverUid")
-            inbox.setFlags(arrayOf(message), Flags(Flags.Flag.DELETED), true)
+            inbox.getMessageByUID(serverUid)?.let { inbox.setFlags(arrayOf(it), Flags(Flags.Flag.DELETED), true) }
         }
     }
 

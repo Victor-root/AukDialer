@@ -63,13 +63,14 @@ object VvmNetwork {
 
         val holder = NetworkHolder()
         val callback = holder.callback
-        return try {
-            connectivityManager.requestNetwork(
-                cellularRequest(subscriptionId, capability),
-                callback,
-                REQUEST_TIMEOUT_MS,
-            )
-            val network = holder.await()
+        try {
+            val network = try {
+                connectivityManager.requestNetwork(cellularRequest(subscriptionId, capability), callback, REQUEST_TIMEOUT_MS)
+                holder.await()
+            } catch (e: Exception) {
+                Journal.failed(e) { "voicemail" }
+                null
+            }
             if (network == null) {
                 Journal.note { "voicemail: no mobile network, goes through the phone's own route" }
                 onRoute(Route.FELL_BACK)
@@ -79,14 +80,10 @@ object VvmNetwork {
             connectivityManager.bindProcessToNetwork(network)
             try {
                 onRoute(Route.PINNED)
-                block()
+                return block()
             } finally {
                 connectivityManager.bindProcessToNetwork(previous)
             }
-        } catch (e: Exception) {
-            Journal.failed(e) { "voicemail" }
-            onRoute(Route.FELL_BACK)
-            block()
         } finally {
             try {
                 connectivityManager.unregisterNetworkCallback(callback)
