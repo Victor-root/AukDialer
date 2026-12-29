@@ -258,7 +258,7 @@ internal fun BottomBarContent(
                 contentColor = MaterialTheme.colorScheme.onSurface
             ) {
                 tabs.forEach { tab ->
-                    NavigationItem(tab, tab == selected, select, iconOnly, itemColors, labelFontSize, maxLabelWidth)
+                    NavigationItem(tab, tab == selected, select, iconOnly, itemColors, labelFontSize, maxLabelWidth = maxLabelWidth)
                 }
             }
         }
@@ -273,9 +273,9 @@ private fun NavigationItem(
     iconOnly: Boolean,
     itemColors: NavigationItemColors,
     labelFontSize: TextUnit,
+    modifier: Modifier = Modifier,
     maxLabelWidth: Dp? = null,
-    wrapLabel: Boolean = false,
-    modifier: Modifier = Modifier
+    wrapLabel: Boolean = false
 ) {
     ShortNavigationBarItem(
         modifier = modifier,
