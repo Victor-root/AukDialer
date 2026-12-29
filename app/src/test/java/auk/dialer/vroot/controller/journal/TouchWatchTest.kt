@@ -154,4 +154,15 @@ class TouchWatchTest {
         assertEquals("held", emptyList<String>(), press(KeyEvent.KEYCODE_VOLUME_DOWN, repeat = 1))
         assertEquals(emptyList<String>(), press(KeyEvent.KEYCODE_A) + press(KeyEvent.KEYCODE_5) + press(KeyEvent.KEYCODE_ENTER))
     }
+
+    @Test
+    fun aMenuSaysWhatIsChosen() {
+        auk.save("Alice Durand", "0612345678")
+        open()
+        screen.tap("Alice Durand")
+        screen.waitUntil("her page") { screen.sees("06 12 34 56 78") }
+        screen.hold("06 12 34 56 78")
+        val chosen = tap(R.string.contact_copy_to_clipboard)
+        assertTrue("$chosen", chosen.single().run { "contact_copy_to_clipboard" in this && endsWith(", menu") })
+    }
 }
