@@ -180,10 +180,11 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         setString(KEY_FAVORITES_ORDER, order.joinToString(","))
     }
 
-    fun topBarStyle(): Int = resolveTopBarStyle(
-        if (prefs.contains(KEY_TOP_BAR_STYLE)) getInt(KEY_TOP_BAR_STYLE, TOP_BAR_ATTACHED) else null,
-        getBoolean(KEY_FLOATING_TOP_BAR, false)
-    )
+    fun topBarStyle(): Int = when (getInt(KEY_TOP_BAR_STYLE, TOP_BAR_ATTACHED)) {
+        TOP_BAR_FLOATING -> TOP_BAR_FLOATING
+        TOP_BAR_MINIMAL -> TOP_BAR_MINIMAL
+        else -> TOP_BAR_ATTACHED
+    }
 
     fun floatingBottomNav(): Boolean = getBoolean(KEY_FLOATING_BOTTOM_NAV, false)
 
@@ -336,18 +337,10 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_GRADIENT_AVATARS = "gradient_avatars"
         const val KEY_SHOW_PICTURE = "show_picture"
         const val KEY_TOP_BAR_STYLE = "top_bar_style"
-        private const val KEY_FLOATING_TOP_BAR = "floating_top_bar"
         const val TOP_BAR_ATTACHED = 0
         const val TOP_BAR_FLOATING = 1
         const val TOP_BAR_MINIMAL = 2
         const val KEY_FLOATING_BOTTOM_NAV = "floating_bottom_nav"
-
-        internal fun resolveTopBarStyle(style: Int?, legacyFloating: Boolean): Int = when (style) {
-            null -> if (legacyFloating) TOP_BAR_FLOATING else TOP_BAR_ATTACHED
-            TOP_BAR_FLOATING -> TOP_BAR_FLOATING
-            TOP_BAR_MINIMAL -> TOP_BAR_MINIMAL
-            else -> TOP_BAR_ATTACHED
-        }
 
         const val KEY_ICON_ONLY_NAV = "icon_only_nav"
         const val KEY_GLASS_EFFECT = "glass_effect"

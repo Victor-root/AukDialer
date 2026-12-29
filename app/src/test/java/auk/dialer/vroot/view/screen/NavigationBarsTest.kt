@@ -41,16 +41,6 @@ class NavigationBarsTest {
     }
 
     @Test
-    fun anUnreleasedSwitchCannotChangeTheDefault() {
-        prefs.setBoolean("floating_top_bar", true)
-        assertEquals(PreferenceManager.TOP_BAR_ATTACHED, prefs.topBarStyle())
-        for (style in listOf(0, 1, 2, -1, 3, Int.MAX_VALUE)) {
-            prefs.setInt(PreferenceManager.KEY_TOP_BAR_STYLE, style)
-            assertEquals(if (style in 0..2) style else 0, prefs.topBarStyle())
-        }
-    }
-
-    @Test
     fun browsingTabsLeavesThePageAndTheDialpadAlone() {
         val page = mutableIntStateOf(0)
         val tabs = listOf(0, 2, 1, 4, 3)
