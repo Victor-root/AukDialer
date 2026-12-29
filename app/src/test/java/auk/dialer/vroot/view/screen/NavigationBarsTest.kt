@@ -105,11 +105,11 @@ class NavigationBarsTest {
         assertTrue(previous.x < screen.placeOf(R.string.content_desc_dialpad).x)
     }
 
-    private fun openBars(style: Int, glass: Boolean, edge: Boolean) {
+    private fun openBars(style: Int, glass: Boolean, edge: Boolean, split: Boolean = true) {
         prefs.setGlassEffect(glass)
         prefs.setInt(PreferenceManager.KEY_BAR_ACCENT, PreferenceManager.BAR_ACCENT_MAX)
         prefs.setInt(PreferenceManager.KEY_TOP_BAR_STYLE, style)
-        prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, true)
+        prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, split)
         prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, edge)
         screen.bars = Insets.of(0, 60, 0, 96)
         auk.save("Alice Durand", "0612345678")
@@ -136,6 +136,19 @@ class NavigationBarsTest {
         assertTrue(behind)
         assertTrue(screen.sees("Personne 35"))
         assertTrue(screen.placeOf("Personne 35").y < topOfBar)
+    }
+
+    @Test
+    fun aFloatingHeaderKeepsTheListStillWithAnAttachedBottomBar() {
+        openBars(PreferenceManager.TOP_BAR_FLOATING, glass = false, edge = false, split = false)
+        val first = screen.placeOf("Alice Durand")
+        val tab = screen.placeOf(R.string.nav_contacts)
+        screen.hold("Alice Durand")
+        assertTrue(screen.placeOf(R.string.action_clear_selection).y < first.y)
+        assertEquals(first, screen.placeOf("Alice Durand"))
+        assertEquals(tab, screen.placeOf(R.string.nav_contacts))
+        screen.back()
+        assertEquals(first, screen.placeOf("Alice Durand"))
     }
 
     private fun checkSelection() {

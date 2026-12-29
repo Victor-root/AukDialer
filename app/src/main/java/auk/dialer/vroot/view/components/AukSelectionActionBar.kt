@@ -1,6 +1,14 @@
 package auk.dialer.vroot.view.components
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
@@ -33,6 +41,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 
+private val LocalSelectionInPanel = staticCompositionLocalOf { false }
+
+/** Measure the normal bar, including filters and scaled labels, but place only the active controls. */
+@Composable
+internal fun BarWithSelection(
+    selection: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Box(
+            if (selection == null) Modifier else Modifier.outOfReach().layout { measurable, constraints ->
+                val bar = measurable.measure(constraints)
+                layout(bar.width, bar.height) {}
+            }
+        ) { content() }
+        if (selection != null) {
+            Box(Modifier.matchParentSize().pointerInput(Unit) {}, contentAlignment = Alignment.Center) {
+                CompositionLocalProvider(LocalSelectionInPanel provides true, content = selection)
+            }
+        }
+    }
+}
+
 /** The header shown while rows are selected: how many, a way out, and [actions] on them. */
 @Composable
 fun AukSelectionActionBar(
@@ -40,6 +72,33 @@ fun AukSelectionActionBar(
     onClearSelection: () -> Unit,
     actions: @Composable RowScope.() -> Unit
 ) {
+    val countDescription = pluralStringResource(R.plurals.selection_count_selected, selectedCount, selectedCount)
+    val count: @Composable (Modifier) -> Unit = { modifier ->
+        Text(
+            text = selectedCount.toString(),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            maxLines = 1,
+            modifier = modifier.padding(start = 8.dp).semantics { contentDescription = countDescription }
+        )
+    }
+    val close: @Composable () -> Unit = {
+        IconButton(onClick = onClearSelection) {
+            Icon(Icons.Default.Close, stringResource(R.string.action_clear_selection))
+        }
+    }
+    if (LocalSelectionInPanel.current) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            close()
+            count(Modifier)
+            Row(
+                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+                content = actions
+            )
+        }
+        return
+    }
     val inGlassHeader = LocalInGlassHeader.current
     val glassBackdrop = LocalGlassBackdrop.current
     val shape = RoundedCornerShape(28.dp)
@@ -77,21 +136,8 @@ fun AukSelectionActionBar(
                     ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onClearSelection) {
-                    Icon(Icons.Default.Close, stringResource(R.string.action_clear_selection))
-                }
-                // The count alone, as large as the close button: the words said nothing the
-                // selected rows do not, and took the room of the actions. Spoken in full.
-                val countDescription = pluralStringResource(R.plurals.selection_count_selected, selectedCount, selectedCount)
-                Text(
-                    text = selectedCount.toString(),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    maxLines = 1,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 8.dp)
-                        .semantics { contentDescription = countDescription }
-                )
+                close()
+                count(Modifier.weight(1f))
                 actions()
             }
         }

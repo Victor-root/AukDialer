@@ -62,7 +62,7 @@ fun AukScaffold(
     content: @Composable (PaddingValues) -> Unit
 ) {
     // A header hosted by another screen is that screen's to draw.
-    val glass = collapsing && rememberGlassEnabled()
+    val glass = (collapsing || compactHeader) && rememberGlassEnabled()
     val overlayHeader = glass || compactHeader
     val ownBackdrop = rememberLayerBackdrop()
     val backdrop = glassBackdrop ?: ownBackdrop

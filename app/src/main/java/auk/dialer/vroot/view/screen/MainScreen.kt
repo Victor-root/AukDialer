@@ -9,7 +9,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import auk.dialer.vroot.view.components.MainPageSideMargin
-import auk.dialer.vroot.view.components.LocalGlassBackdrop
+import auk.dialer.vroot.view.components.BarWithSelection
 import auk.dialer.vroot.view.components.rememberGlassEnabled
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -208,9 +208,9 @@ fun MainScreenContent(
     }
 
     val headerSearch = rememberHeaderSearchState()
-    val openDialpad: (() -> Unit)? = if (split && !isSelecting && !headerSearch.expanded) ({
+    val openDialpad: (() -> Unit)? = if (split && !headerSearch.expanded) ({
         // Main stays composed under the dialpad. Ignore a second tap during the transition.
-        if (navController.currentDestination?.route == MainScreenDestination.route) {
+        if (!isSelecting && navController.currentDestination?.route == MainScreenDestination.route) {
             navigator.navigate(DialPadScreenDestination())
         }
     }) else null
@@ -244,6 +244,7 @@ fun MainScreenContent(
     val compactHeader = topBarStyle != PreferenceManager.TOP_BAR_ATTACHED
     val overlayBar = (glass || split) && !sideMenu
     val overlayHeader = glass || compactHeader
+    val selectingInHeader = isSelecting && !overlayBar
     if (onMain && (compactHeader || (sideMenu && drawerState.targetValue == DrawerValue.Open))) AukPlainStatusBar()
     val glassBackdrop = rememberLayerBackdrop()
     // The screen as the side menu sees it, drawn apart: the menu is not part of it.
@@ -264,31 +265,31 @@ fun MainScreenContent(
         contentWindowInsets = WindowInsets(0),
         glassBackdrop = glassBackdrop,
         glassHeaderMargin = MainPageSideMargin,
+        collapsing = !(compactHeader && selectingInHeader),
         compactHeader = compactHeader,
         flushGlassHeader = topBarStyle == PreferenceManager.TOP_BAR_MINIMAL,
         topBar = {
-            AnimatedContent(
-                targetState = isSelecting && !overlayBar,
-                transitionSpec = {
-                    (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
-                },
-                label = "MainTopBarTransition"
-            ) { selecting ->
-                if (selecting) {
-                    when (currentTab) {
-                        PreferenceManager.TAB_RECENTS, PreferenceManager.TAB_VOICEMAIL,
-                        PreferenceManager.TAB_RECORDINGS, PreferenceManager.TAB_CONTACTS -> selectionBar()
-                        else -> TopBar(navigator, headerTitle, headerSearch, onMenuClick = openMenu)
-                    }
-                } else {
-                    TopBar(
-                        navigator,
-                        headerTitle,
-                        headerSearch,
-                        filters = { TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars) },
-                        onMenuClick = openMenu,
-                        style = topBarStyle
-                    )
+            val header: @Composable () -> Unit = {
+                TopBar(
+                    navigator,
+                    headerTitle,
+                    headerSearch,
+                    filters = { TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars) },
+                    onMenuClick = openMenu,
+                    style = topBarStyle
+                )
+            }
+            if (compactHeader) {
+                BarWithSelection(if (selectingInHeader) selectionBar else null, content = header)
+            } else {
+                AnimatedContent(
+                    targetState = selectingInHeader,
+                    transitionSpec = {
+                        (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
+                    },
+                    label = "MainTopBarTransition"
+                ) { selecting ->
+                    if (selecting && currentTab != PreferenceManager.TAB_FAVORITES) selectionBar() else header()
                 }
             }
         },
@@ -422,21 +423,18 @@ fun MainScreenContent(
             ) {
                 val backdrop = glassBackdrop.takeIf { glass }
                 OngoingCallBanner(glassBackdrop = backdrop)
-                if (isSelecting) {
-                    CompositionLocalProvider(LocalGlassBackdrop provides backdrop) { selectionBar() }
-                } else {
-                    BottomBar(
-                        navController = navController,
-                        navigator = navigator,
-                        pagerState = pagerState,
-                        visibleTabs = visibleTabs,
-                        onPageSelected = selectPage,
-                        floating = split,
-                        onDialpadClick = openDialpad,
-                        selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
-                        glassBackdrop = backdrop
-                    )
-                }
+                BottomBar(
+                    navController = navController,
+                    navigator = navigator,
+                    pagerState = pagerState,
+                    visibleTabs = visibleTabs,
+                    onPageSelected = selectPage,
+                    floating = split,
+                    onDialpadClick = openDialpad,
+                    selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
+                    glassBackdrop = backdrop,
+                    selection = if (isSelecting) selectionBar else null
+                )
             }
         }
         }
