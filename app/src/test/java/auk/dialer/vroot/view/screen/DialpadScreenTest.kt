@@ -382,7 +382,7 @@ class DialpadScreenTest {
         screen.tap(button)
         assertTrue("${screen.texts()}", screen.sees(R.string.sim_picker_title))
         assertEquals(emptyList<Any>(), placedCalls)
-        screen.tap("Free")
+        screen.tap("Boulot")
         assertEquals(listOf("tel:0612345678" to "2"), placedCalls)
         prefs.setContactSim(alice, "1")
         screen.tap(button)

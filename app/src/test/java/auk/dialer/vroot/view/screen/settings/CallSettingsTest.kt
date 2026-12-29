@@ -286,4 +286,18 @@ class CallSettingsTest {
             shadowOf(app.packageManager).removeActivity(ComponentName("com.android.settings", "Page"))
         }
     }
+
+    @Test
+    fun aSimRenamedGoesByItsNewNameEverywhere() {
+        setSubscriptions(subscription(1, 0, "Orange", Color.GREEN), subscription(2, 1, "Free", Color.BLUE))
+        addSim("1", "Orange")
+        addSim("2", "Free")
+        prefs.setString(PreferenceManager.simNameKey("1"), "Boulot")
+        prefs.setInt("default_sim", 1)
+        screen.openSettings(SettingsPage.Calls)
+        assertFalse("${screen.texts()}", screen.sees("Orange"))
+        screen.tap(R.string.settings_call_default_sim)
+        assertFalse("${screen.texts()}", screen.sees("Orange"))
+        assertTrue("${screen.texts()}", screen.sees("Boulot"))
+    }
 }
