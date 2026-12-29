@@ -92,6 +92,7 @@ fun ContactEditScreen(
     contactId: String? = null,
     initialName: String? = null,
     initialPhone: String? = null,
+    initialEmail: String? = null,
     navigator: DestinationsNavigator
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
@@ -113,7 +114,8 @@ fun ContactEditScreen(
                     givenName = givenName,
                     familyName = familyName,
                     isPrivate = isNew && contactsVM.savesNewContactsPrivately,
-                    phones = listOf(PhoneNumberEntry(initialPhone.orEmpty()))
+                    phones = listOf(PhoneNumberEntry(initialPhone.orEmpty())),
+                    emails = listOf(EmailEntry(initialEmail.orEmpty()))
                 )
             }
         )
@@ -146,7 +148,10 @@ fun ContactEditScreen(
             }
         } else {
             val existing = contactsVM.getFullContactById(contactId)
-            if (existing != null && existing != loadedContact) {
+            if (existing == null) {
+                // Asked for by another app, or deleted there meanwhile: nothing to edit.
+                if (loadedContact == null) navigator.navigateUp()
+            } else if (existing != loadedContact) {
                 loadedContact = existing
                 val current = ContactForm.of(existing)
                 // Rewritten only if the contact changed since the form was filled: what is typed stays.

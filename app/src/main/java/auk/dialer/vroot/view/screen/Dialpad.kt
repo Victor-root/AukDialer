@@ -270,6 +270,8 @@ fun DialPadScreen(
     }
 
     LaunchedEffect(number) {
+        // A code runs by itself only once typed: from another app or a web link, it waits for the call button.
+        if (number == initialNumber) return@LaunchedEffect
         val cleanNumber = number.replace(" ", "")
         if (isKnownSecretCode(cleanNumber) && handleSecretCode(cleanNumber)) {
             textFieldValue = TextFieldValue("")

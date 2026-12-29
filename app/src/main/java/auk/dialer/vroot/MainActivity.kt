@@ -230,7 +230,10 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_INSERT -> {
                 val name = intent.getStringExtra(ContactsContract.Intents.Insert.NAME)
                 val phone = intent.getStringExtra(ContactsContract.Intents.Insert.PHONE)
-                navController.navigate(ContactEditScreenDestination(initialName = name, initialPhone = phone).route)
+                val email = intent.getStringExtra(ContactsContract.Intents.Insert.EMAIL)
+                navController.navigate(
+                    ContactEditScreenDestination(initialName = name, initialPhone = phone, initialEmail = email).route
+                )
             }
             Intent.ACTION_EDIT -> {
                 val id = data?.let { resolveContactId(it) }
