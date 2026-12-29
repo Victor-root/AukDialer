@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
+import auk.dialer.vroot.controller.util.unbroken
 import auk.dialer.vroot.controller.util.subtitle
 import auk.dialer.vroot.BuildConfig
 import kotlinx.coroutines.delay
@@ -435,7 +436,7 @@ fun DialPadScreen(
                                                 headline = privacy.name(contact.name, auk.dialer.vroot.controller.util.ContactUtils.formatContactName(contact.name, displayOrder)),
                                                 supporting = buildString {
                                                     contact.subtitle?.let { append("${privacy.text(it)} • ") }
-                                                    contactNumber?.let { append(privacy.number(it)) }
+                                                    contactNumber?.let { append(privacy.number(it).unbroken()) }
                                                 }.ifEmpty { null },
                                                 headlineMaxLines = 2,
                                                 supportingMaxLines = 2,

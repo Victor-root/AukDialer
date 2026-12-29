@@ -137,6 +137,9 @@ fun formatPhoneNumber(number: String): String {
     return formatted
 }
 
+/** A formatted number that goes whole to the next line when it does not fit on this one. */
+fun String.unbroken(): String = replace(' ', '\u00A0')
+
 // Every call log, contact and voicemail row formats its number, and the same few numbers come back
 // over and over: formatNumber parses each one in full, and logs it, every time.
 private val formattedNumbers = android.util.LruCache<String, String>(512)

@@ -2,6 +2,7 @@ package auk.dialer.vroot.view.screen
 
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
+import auk.dialer.vroot.controller.util.unbroken
 import auk.dialer.vroot.controller.util.decline
 import auk.dialer.vroot.controller.util.currentState
 import auk.dialer.vroot.controller.journal.noted
@@ -175,7 +176,7 @@ fun ExpressiveCallScreen(
     val forwarding = CallService.forwarding.collectAsState().value[call]
     val forwardedNumber = forwarding?.from?.lastOrNull()
     // A number too long for the line goes whole to the next.
-    var forwardedFrom by remember(forwardedNumber, privacy) { mutableStateOf(forwardedNumber?.let { privacy.number(it).replace(' ', '\u00A0') }) }
+    var forwardedFrom by remember(forwardedNumber, privacy) { mutableStateOf(forwardedNumber?.let { privacy.number(it).unbroken() }) }
     LaunchedEffect(forwardedNumber, privacy) {
         if (forwardedNumber != null) {
             val contact = runCatching { contactsRepo.getContactByNumber(forwardedNumber) }.noted { "call screen" }.getOrNull()
