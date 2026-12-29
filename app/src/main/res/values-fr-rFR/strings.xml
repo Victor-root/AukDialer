@@ -421,6 +421,7 @@
     <string name="settings_sound_flip_to_silence_supporting">Posez le téléphone face contre la table pour couper la sonnerie d’un appel entrant</string>
     <string name="settings_sound_vibration_intensity">Intensité des vibrations</string>
     <string name="settings_sound_vibration_intensity_supporting">Régler la force de chaque vibration</string>
+    <string name="settings_sound_vibration_intensity_unsupported">Ce téléphone ne permet pas de régler la force de ses vibrations</string>
     <string name="settings_sound_vibration_intensity_all">Toutes les vibrations</string>
     <string name="settings_sound_vibration_intensity_value">%1$d %%</string>
     <string name="settings_sound_missed_call_notifications">Notifications d’appels manqués</string>

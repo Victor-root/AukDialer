@@ -430,6 +430,7 @@
     <string name="settings_sound_flip_to_silence_supporting">Положите телефон экраном вниз, чтобы отключить звук входящего вызова</string>
     <string name="settings_sound_vibration_intensity">Сила вибрации</string>
     <string name="settings_sound_vibration_intensity_supporting">Настройка силы каждой вибрации</string>
+    <string name="settings_sound_vibration_intensity_unsupported">Этот телефон не позволяет настраивать силу вибрации</string>
     <string name="settings_sound_vibration_intensity_all">Все вибрации</string>
     <string name="settings_sound_vibration_intensity_value">%1$d%%</string>
     <string name="settings_sound_missed_call_notifications">Уведомления о пропущенных вызовах</string>

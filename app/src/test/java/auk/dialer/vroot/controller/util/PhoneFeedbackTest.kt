@@ -98,6 +98,19 @@ class PhoneFeedbackTest {
     }
 
     @Test
+    @Config(sdk = [30])
+    fun theStrengthIsOnlySetWhereItCanBe() {
+        vibrator.setSupportedPrimitives(emptyList())
+        vibrator.setHasAmplitudeControl(false)
+        assertFalse(AukHaptics.canVaryStrength(app))
+        vibrator.setHasAmplitudeControl(true)
+        assertTrue(AukHaptics.canVaryStrength(app))
+        vibrator.setHasAmplitudeControl(false)
+        vibrator.setSupportedPrimitives(listOf(VibrationEffect.Composition.PRIMITIVE_TICK))
+        assertTrue(AukHaptics.canVaryStrength(app))
+    }
+
+    @Test
     fun onRecentAndroidTheyFollowThePhonesTouchVibration() {
         AukHaptics.play(app, Vibration.Answer, 100)
         assertTrue(vibrator.isVibrating)

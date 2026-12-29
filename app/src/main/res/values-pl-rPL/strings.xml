@@ -430,6 +430,7 @@
     <string name="settings_sound_flip_to_silence_supporting">Połóż telefon ekranem do dołu, aby wyciszyć połączenie przychodzące</string>
     <string name="settings_sound_vibration_intensity">Siła wibracji</string>
     <string name="settings_sound_vibration_intensity_supporting">Określa, jak silna ma być każda wibracja</string>
+    <string name="settings_sound_vibration_intensity_unsupported">Ten telefon nie pozwala regulować siły wibracji</string>
     <string name="settings_sound_vibration_intensity_all">Wszystkie wibracje</string>
     <string name="settings_sound_vibration_intensity_value">%1$d%%</string>
     <string name="settings_sound_missed_call_notifications">Powiadomienia o nieodebranych połączeniach</string>

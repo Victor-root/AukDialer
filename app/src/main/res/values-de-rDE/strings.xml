@@ -422,6 +422,7 @@
     <string name="settings_sound_flip_to_silence_supporting">Das Telefon mit dem Display nach unten ablegen, um einen eingehenden Anruf stummzuschalten</string>
     <string name="settings_sound_vibration_intensity">Vibrationsstärke</string>
     <string name="settings_sound_vibration_intensity_supporting">Legt fest, wie stark jede Vibration ausfällt</string>
+    <string name="settings_sound_vibration_intensity_unsupported">Auf diesem Telefon lässt sich die Stärke der Vibrationen nicht einstellen</string>
     <string name="settings_sound_vibration_intensity_all">Alle Vibrationen</string>
     <string name="settings_sound_vibration_intensity_value">%1$d%%</string>
     <string name="settings_sound_missed_call_notifications">Benachrichtigung über verpasste Anrufe</string>

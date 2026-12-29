@@ -6,6 +6,7 @@ import auk.dialer.vroot.controller.util.AukHaptics
 import auk.dialer.vroot.controller.util.DialpadTones
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.vibrator
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.ScreenRule
 import auk.dialer.vroot.testing.app
@@ -21,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** The settings of the looks and the sounds that are more than a switch. */
@@ -201,7 +203,17 @@ class InterfaceSettingsTest {
     }
 
     @Test
+    fun aPhoneThatVibratesAtOneStrengthSaysSo() {
+        shadowOf(app.vibrator).setHasAmplitudeControl(false)
+        screen.openSettings(SettingsPage.Sound)
+        screen.scrollTo(R.string.settings_sound_vibration_intensity_unsupported)
+        screen.tap(R.string.settings_sound_vibration_intensity)
+        assertFalse(screen.sees(R.string.action_done))
+    }
+
+    @Test
     fun eachVibrationHasItsStrengthOrAllTheSame() {
+        shadowOf(app.vibrator).setHasAmplitudeControl(true)
         screen.openSettings(SettingsPage.Sound)
         screen.tap(R.string.settings_sound_vibration_intensity)
         val kinds = AukHaptics.Vibration.entries

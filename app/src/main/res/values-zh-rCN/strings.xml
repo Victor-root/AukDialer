@@ -410,6 +410,7 @@
     <string name="settings_sound_flip_to_silence_supporting">来电时将手机屏幕朝下翻转即可静音</string>
     <string name="settings_sound_vibration_intensity">振动强度</string>
     <string name="settings_sound_vibration_intensity_supporting">分别设置各项振动的强度</string>
+    <string name="settings_sound_vibration_intensity_unsupported">此手机不支持调节振动强度</string>
     <string name="settings_sound_vibration_intensity_all">全部振动</string>
     <string name="settings_sound_vibration_intensity_value">%1$d%%</string>
     <string name="settings_sound_missed_call_notifications">未接来电通知</string>

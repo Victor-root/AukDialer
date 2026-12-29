@@ -424,6 +424,7 @@
     <string name="settings_sound_flip_to_silence_supporting">Coloque el teléfono boca abajo para silenciar una llamada entrante</string>
     <string name="settings_sound_vibration_intensity">Intensidad de la vibración</string>
     <string name="settings_sound_vibration_intensity_supporting">Ajustar la intensidad de cada vibración</string>
+    <string name="settings_sound_vibration_intensity_unsupported">Este teléfono no permite ajustar la intensidad de sus vibraciones</string>
     <string name="settings_sound_vibration_intensity_all">Todas las vibraciones</string>
     <string name="settings_sound_vibration_intensity_value">%1$d%%</string>
     <string name="settings_sound_missed_call_notifications">Notificaciones de llamadas perdidas</string>

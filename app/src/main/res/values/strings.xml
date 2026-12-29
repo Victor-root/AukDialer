@@ -450,6 +450,7 @@
     <string name="settings_sound_flip_to_silence_supporting">Turn the phone face down to silence an incoming call</string>
     <string name="settings_sound_vibration_intensity">Vibration strength</string>
     <string name="settings_sound_vibration_intensity_supporting">Set how strong each vibration feels</string>
+    <string name="settings_sound_vibration_intensity_unsupported">This phone’s vibrations cannot be made stronger or weaker</string>
     <string name="settings_sound_vibration_intensity_all">All vibrations</string>
     <string name="settings_sound_vibration_intensity_value">%1$d%%</string>
     <string name="settings_sound_missed_call_notifications">Missed call notifications</string>
