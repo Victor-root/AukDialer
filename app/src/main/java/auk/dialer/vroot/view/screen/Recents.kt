@@ -27,6 +27,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -290,7 +291,7 @@ fun FavoriteCircleItem(
     isDragging: Boolean = false,
     displayOrder: Int = 0,
     onUnfavorite: () -> Unit = {},
-    onLongClick: () -> Unit = {},
+    onLongClick: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -306,12 +307,10 @@ fun FavoriteCircleItem(
                 modifier = Modifier
                     .size(64.dp)
                     .aukWiggle(isEditing && !isDragging)
-                    .combinedClickable(
-                        enabled = true,
-                        onClick = {
-                            if (!isEditing) onClick()
-                        },
-                        onLongClick = onLongClick
+                    // Being edited, a long press is the row's, to carry the favorite elsewhere.
+                    .then(
+                        if (isEditing) Modifier
+                        else Modifier.clip(aukAvatarStyle().shape).combinedClickable(onClick = onClick, onLongClick = onLongClick)
                     )
             )
 
@@ -621,6 +620,8 @@ fun CallLogFullContent(
                                 AnimatedVisibility(visible = !isFavoritesCollapsed) {
                                     LazyRow(
                                         state = favRowState,
+                                        // Scrolling the row would take the finger from the favorite it carries.
+                                        userScrollEnabled = rowDragDropState.draggingItemIndex == null,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(vertical = 8.dp)

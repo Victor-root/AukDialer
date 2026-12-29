@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import androidx.compose.ui.geometry.Offset
 import android.Manifest
 import android.accounts.Account
 import android.provider.ContactsContract
@@ -53,7 +54,7 @@ class ContactsScreenTest {
         screen.waitUntil("the contacts") { listed().isNotEmpty() }
     }
 
-    private fun listed() = screen.texts().filter { text -> people.any { it in text || it.split(' ').reversed().joinToString(", ") in text } }
+    private fun listed() = screen.texts().filter { text -> !text.startsWith("Appeler ") && people.any { it in text || it.split(' ').reversed().joinToString(", ") in text } }
     private fun stored() = contacts.getContacts().map { it.name to it.isPrivate }.toSet()
 
     @Test
@@ -251,6 +252,44 @@ class ContactsScreenTest {
         assertEquals(setOf('A', 'E'), changed())
         screen.touchAt(bar.getValue('A'))
         assertEquals(emptySet<Char>(), changed())
+    }
+
+    @Test
+    fun theBarShowsTheLetterTheListIsAt() {
+        openCrowd()
+        fun onBar(letter: Char) = screen.placesOf("$letter").maxBy { it.x }
+        val bar = ('A'..'F').associateWith(::onBar)
+        fun looks() = bar.mapValues { (_, place) -> screen.lookOf(place, 30, 30) }
+        val atA = looks()
+        fun changed() = looks().filter { (letter, look) -> !look.sameAs(atA[letter]) }.keys
+        val list = Offset(400f, 1200f)
+        repeat(3) { screen.slide(list, list.copy(y = 300f)) }
+        val letter = first().first()
+        assertTrue("$letter", letter > 'A')
+        assertEquals(setOf('A', letter), changed())
+        screen.touchAt(bar.getValue('E'))
+        assertEquals(setOf('A', 'E'), changed())
+        screen.touchAt(bar.getValue('A'))
+        assertEquals(emptySet<Char>(), changed())
+    }
+
+    private fun add(letter: String, numbers: IntRange) = numbers.forEach { save("$letter$letter$letter number${100 + it}", "06000000$it") }
+
+    @Test
+    fun theLetterLitIsTheOneTheListIsAtOnceContactsWereAdded() {
+        add("A", 10..11); add("B", 20..39); add("C", 40..59)
+        screen.open()
+        screen.waitUntil("the list") { screen.sees("AAA number110") }
+        val bar = listOf("A", "B", "C").associateWith { letter -> screen.placesOf(letter).maxBy { place -> place.x } }
+        fun looks() = bar.mapValues { (_, place) -> screen.lookOf(place, 30, 30) }
+        val atA = looks()
+        add("A", 60..79)
+        screen.waitUntil("those added") { screen.sees("AAA number160") }
+        val list = Offset(400f, 1200f)
+        screen.slide(list, list.copy(y = 700f))
+        val first = screen.texts().first { "number" in it }
+        assertTrue(first, first.startsWith("AAA"))
+        assertEquals("the list is still at $first", emptySet<String>(), looks().filter { (letter, look) -> !look.sameAs(atA[letter]) }.keys)
     }
 
     @Test

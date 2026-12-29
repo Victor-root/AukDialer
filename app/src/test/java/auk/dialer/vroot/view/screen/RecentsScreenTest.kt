@@ -342,6 +342,29 @@ class RecentsScreenTest {
     }
 
     @Test
+    fun heldTheyCanBeTakenOffOrPutInAnotherOrder() {
+        listOf("Alice", "Bob", "Chloé").forEachIndexed { index, name -> save(name, "047600000$index", favorite = true) }
+        open("Chloé")
+        assertEquals(listOf("Alice", "Bob", "Chloé"), circles())
+        screen.hold("A")
+        assertFalse("no more added meanwhile", screen.sees(R.string.favorites_add_button))
+        screen.tap("B")
+        assertEquals("they no longer call", emptyList<Any>(), placedCalls)
+        screen.carry(screen.placeOf("A"), screen.placeOf("C").let { it.copy(x = it.x + 40) })
+        assertEquals(listOf("Bob", "Chloé", "Alice"), circles())
+        screen.tap(R.string.content_desc_remove_favorite, 1)
+        screen.waitUntil("one is no longer") { favorites() == setOf("Alice", "Bob") }
+        screen.waitUntil("the row follows") { circles() == listOf("Bob", "Alice") }
+        screen.tap(R.string.action_done)
+        assertTrue(screen.sees(R.string.favorites_add_button))
+        assertFalse(screen.sees(R.string.content_desc_remove_favorite))
+        screen.tap("B")
+        assertEquals("tel:0476000001", placedCalls.single().first)
+        screen.rebuild()
+        screen.waitUntil("the order is kept") { circles() == listOf("Bob", "Alice") }
+    }
+
+    @Test
     fun theLastOneTakenOffTheNextIsNotBeingEdited() {
         val bob = save("Bob", "0476000002", favorite = true)
         logCall("0476000001", now)

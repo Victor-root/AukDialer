@@ -97,7 +97,7 @@ fun AZListScroll(
         listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) jumpedChar = null }
     }
 
-    val scrollingChar by remember {
+    val scrollingChar by remember(alphabetIndices) {
         derivedStateOf {
             val firstVisible = listState.firstVisibleItemIndex
             jumpedChar ?: alphabetIndices.entries
