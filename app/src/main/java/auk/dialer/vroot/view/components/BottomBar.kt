@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -341,8 +344,23 @@ internal fun tabWidths(viewport: Int, needs: List<Int>, minimum: Int): List<Int>
 
 // A viewport can end between two icons. Draw in the gutter, outside the scrolling hit targets.
 @Composable
-internal fun Modifier.scrollableBar(state: ScrollState): Modifier {
+internal fun Modifier.scrollableBar(state: ScrollState, fade: Boolean = false): Modifier {
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    if (fade) return drawWithCache {
+        // Keep the fade in the gutter so a full-width label stays readable, even on glass.
+        val width = GlassBarInnerMargin.toPx()
+        val edge = Size(width, size.height)
+        val shade = ink.copy(alpha = 0.22f)
+        val left = Brush.horizontalGradient(listOf(Color.Transparent, shade), -width, 0f)
+        val right = Brush.horizontalGradient(listOf(shade, Color.Transparent), size.width, size.width + width)
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        onDrawBehind {
+            val moreLeft = if (rtl) state.canScrollForward else state.canScrollBackward
+            val moreRight = if (rtl) state.canScrollBackward else state.canScrollForward
+            if (moreLeft) drawRect(left, Offset(-width, 0f), edge)
+            if (moreRight) drawRect(right, Offset(size.width, 0f), edge)
+        }
+    }.horizontalScroll(state)
     return drawBehind {
         fun cue(right: Boolean) {
             val dx = if (right) 4.dp.toPx() else -4.dp.toPx()
@@ -448,6 +466,7 @@ private fun FloatingTabs(
         val widths = remember(viewport, needs, minimum) { tabWidths(viewport, needs, minimum) }
         val scroll = rememberScrollState()
         val overflow = widths.sum() > viewport
+        val fade = overflow && needs.any { it >= viewport }
         // A drag must not trigger this again while the same page is selected.
         LaunchedEffect(selected, tabs, widths, viewport, direction) {
             if (overflow && selected != null) {
@@ -458,7 +477,7 @@ private fun FloatingTabs(
         }
         Row(
             Modifier.heightIn(min = 64.dp).selectableGroup()
-                .then(if (overflow) Modifier.scrollableBar(scroll) else Modifier),
+                .then(if (overflow) Modifier.scrollableBar(scroll, fade) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, tab ->

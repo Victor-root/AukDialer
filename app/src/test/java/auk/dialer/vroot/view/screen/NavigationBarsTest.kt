@@ -140,6 +140,38 @@ class NavigationBarsTest {
     }
 
     @Test
+    fun fullWidthTabsFadeOnlyAtTheEdgeWithMoreContent() {
+        prefs.setBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, true)
+        val page = mutableIntStateOf(0)
+        val width = mutableIntStateOf(160)
+        screen.show {
+            Box(Modifier.width(width.intValue.dp)) {
+                BottomBarContent(listOf(0, 2), page.intValue, null, true, {}) {}
+            }
+        }
+        // At xhdpi the panel has an 8 dp gutter on each side of the viewport.
+        fun checkEdges() {
+            val button = screen.placeOf(R.string.content_desc_dialpad)
+            val image = screen.picture()
+            fun faded(edge: Int, direction: Int): Boolean {
+                val y = button.y.toInt() - 16
+                return (1..11).map { image.getPixel(edge + direction * it, y) }.distinct().size > 3
+            }
+            assertEquals(page.intValue == 1, faded(40, -1))
+            assertEquals(page.intValue == 0, faded(button.x.toInt() - 88, 1))
+        }
+        // The viewport is exactly one 56 dp target, then slightly narrower.
+        for (dp in listOf(160, 158)) {
+            width.intValue = dp
+            for (index in 0..1) {
+                page.intValue = index
+                screen.settle()
+                checkEdges()
+            }
+        }
+    }
+
+    @Test
     fun iconsFitWithoutTheHiddenRecentsButton() {
         prefs.setBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, true)
         screen.show {

@@ -30,8 +30,9 @@ class FloatingNavTest {
 
     @Test
     fun aLongWordKeepsItsMeasuredWidthWhenItFitsInTheViewport() {
-        val widths = tabWidths(184, listOf(86, 94, 105, 144, 147), 56)
-        assertTrue(widths.last() >= 147)
+        val needs = listOf(86, 94, 105, 144, 147)
+        val widths = tabWidths(184, needs, 56)
+        assertTrue(widths.zip(needs).all { (width, need) -> width >= need })
         assertTrue(widths.all { it <= 184 })
         assertEquals(widths.sum() - 184, tabOffset(widths, 184, 0, 4))
     }
@@ -47,7 +48,13 @@ class FloatingNavTest {
         for (viewport in listOf(112, 168, 170, 224, 280, 320)) {
             for (needs in listOf(List(5) { 56 }, listOf(320, 56, 64, 80, 56))) {
                 if (needs.sum() <= viewport) continue
-                val slot = tabWidths(viewport, needs, 56).first()
+                val widths = tabWidths(viewport, needs, 56)
+                if (needs.first() == viewport) {
+                    assertEquals(viewport, widths.first())
+                    assertEquals(widths[1], tabOffset(widths, viewport, 0, 1))
+                    continue
+                }
+                val slot = widths.first()
                 val visible = viewport % slot
                 // A 24 dp icon centred in its slot must cross the edge.
                 assertTrue(visible in (slot / 2 - 10)..(slot / 2 + 10))
