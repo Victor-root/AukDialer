@@ -604,9 +604,9 @@ object CallBackgroundStore {
 
     private fun decodeScaled(context: Context, source: Uri, maxSize: Int): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        openStream(context, source)?.use {
-            BitmapFactory.decodeStream(it, null, bounds)
-        } ?: return null
+        // Asked for the bounds alone, decodeStream never returns a picture.
+        val measured = openStream(context, source) ?: return null
+        measured.use { BitmapFactory.decodeStream(it, null, bounds) }
 
         val width = bounds.outWidth
         val height = bounds.outHeight
