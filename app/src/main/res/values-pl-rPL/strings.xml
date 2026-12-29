@@ -337,7 +337,7 @@
     <string name="screenshot_mode_contact">Kontakt %1$d</string>
     <string name="settings_about_headline">O aplikacji AukDialer</string>
     <string name="settings_about_supporting">Wersja, autor i kod źródłowy</string>
-    <string name="settings_sim_test_rename_supporting">Testowa karta SIM %1$s · dotknij, aby zmienić nazwę</string>
+    <string name="settings_sim_test_rename_supporting">Testowa karta SIM %1$s · dotknij, aby zmienić nazwę lub kolor</string>
     <!-- Settings > Interface -->
     <string name="settings_interface_title">Interfejs użytkownika</string>
     <string name="settings_group_color">Kolor</string>
@@ -452,11 +452,11 @@
     <string name="settings_call_default_sim">Domyślna karta SIM</string>
     <string name="settings_sim_show_name">Pokazuj nazwy kart SIM</string>
     <string name="settings_sim_show_name_supporting">Obok ikony SIM, podczas połączeń i w poczcie głosowej</string>
-    <string name="settings_sim_rename_supporting">SIM %1$s · dotknij, aby zmienić nazwę</string>
-    <string name="settings_sim_rename_title">Zmień nazwę karty SIM %1$s</string>
+    <string name="settings_sim_rename_supporting">SIM %1$s · dotknij, aby zmienić nazwę lub kolor</string>
     <string name="settings_sim_rename_label">Nazwa</string>
     <string name="settings_sim_rename_hint_android">Pozostaw puste, aby użyć nazwy ustawionej w Androidzie: %1$s</string>
     <string name="settings_sim_rename_hint_none">Pozostaw puste, aby pokazywać numer gniazda</string>
+    <string name="settings_sim_color_android">Kolor ustawiony w Androidzie</string>
     <string name="settings_call_calling_accounts">Konta telefoniczne</string>
     <string name="settings_call_calling_accounts_supporting">Konfiguruj ustawienia operatora (połączenia oczekujące, przekierowania itp.)</string>
     <string name="settings_call_t9_dialing">Wybieranie T9</string>

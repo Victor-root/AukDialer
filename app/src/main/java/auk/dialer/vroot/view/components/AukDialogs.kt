@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -543,12 +544,7 @@ fun AukColorPickerDialog(
         )
     ) {
         contentBeforeGrid?.invoke(this, onDismissRequest)
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(ColorPickerSpacing, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(ColorPickerSpacing),
-            maxItemsInEachRow = ColorPickerColumns
-        ) {
+        AukSwatchGrid {
             colors.forEachIndexed { index, swatch ->
                 key(swatch.value) {
                     AukColorSwatch(
@@ -562,6 +558,18 @@ fun AukColorPickerDialog(
         }
         contentAfterGrid?.invoke(this)
     }
+}
+
+/** Colour swatches, as every dialog lays them out: centred, [ColorPickerColumns] to a row. */
+@Composable
+fun AukSwatchGrid(content: @Composable FlowRowScope.() -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(ColorPickerSpacing, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(ColorPickerSpacing),
+        maxItemsInEachRow = ColorPickerColumns,
+        content = content
+    )
 }
 
 @Composable

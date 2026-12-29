@@ -124,6 +124,10 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         prefs.edit().putInt(key, value).apply()
     }
 
+    fun remove(key: String) {
+        prefs.edit().remove(key).apply()
+    }
+
     /** Whether calls move between the speaker and the earpiece by themselves: one of the AUTO_SPEAKER values. */
     var autoSpeaker: Int
         get() = when {
@@ -413,6 +417,9 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
 
         /** Where the name the user gives the SIM kept under [simKey] is stored. */
         fun simNameKey(simKey: String) = SIM_NAME_PREFIX + simKey
+
+        /** Where the colour the user gives that SIM is stored, absent for the one set in Android. */
+        fun simColorKey(simKey: String) = "sim_color_$simKey"
         const val KEY_CALL_BACKGROUND_STYLE = "call_background_style"
 
         /** Whether [CALL_BACKGROUND_ANIMATED] shows the contact's photo, blurred, behind its circles. */

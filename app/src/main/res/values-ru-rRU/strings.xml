@@ -337,7 +337,7 @@
     <string name="screenshot_mode_contact">Контакт %1$d</string>
     <string name="settings_about_headline">О приложении AukDialer</string>
     <string name="settings_about_supporting">Версия, автор и исходный код</string>
-    <string name="settings_sim_test_rename_supporting">Тестовая SIM %1$s · нажмите, чтобы переименовать</string>
+    <string name="settings_sim_test_rename_supporting">Тестовая SIM %1$s · нажмите, чтобы изменить название или цвет</string>
     <!-- Settings > Interface -->
     <string name="settings_interface_title">Пользовательский интерфейс</string>
     <string name="settings_group_color">Цвет</string>
@@ -452,11 +452,11 @@
     <string name="settings_call_default_sim">SIM-карта по умолчанию</string>
     <string name="settings_sim_show_name">Показывать названия SIM</string>
     <string name="settings_sim_show_name_supporting">Рядом со значком SIM во время вызовов и в голосовой почте</string>
-    <string name="settings_sim_rename_supporting">SIM %1$s · нажмите, чтобы переименовать</string>
-    <string name="settings_sim_rename_title">Переименовать SIM %1$s</string>
+    <string name="settings_sim_rename_supporting">SIM %1$s · нажмите, чтобы изменить название или цвет</string>
     <string name="settings_sim_rename_label">Название</string>
     <string name="settings_sim_rename_hint_android">Оставьте пустым, чтобы использовать название из Android: %1$s</string>
     <string name="settings_sim_rename_hint_none">Оставьте пустым, чтобы показывать номер слота</string>
+    <string name="settings_sim_color_android">Цвет из Android</string>
     <string name="settings_call_calling_accounts">Аккаунты для вызовов</string>
     <string name="settings_call_calling_accounts_supporting">Настройки оператора (ожидание вызова, переадресация и др.)</string>
     <string name="settings_call_t9_dialing">Набор T9</string>

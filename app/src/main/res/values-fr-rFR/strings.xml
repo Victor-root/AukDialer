@@ -342,7 +342,7 @@
     <string name="screenshot_mode_contact">Contact %1$d</string>
     <string name="settings_about_headline">À propos d’AukDialer</string>
     <string name="settings_about_supporting">Version, auteur et code source</string>
-    <string name="settings_sim_test_rename_supporting">SIM de test %1$s · touchez pour renommer</string>
+    <string name="settings_sim_test_rename_supporting">SIM de test %1$s · touchez pour changer son nom ou sa couleur</string>
     <!-- Settings > Interface -->
     <string name="settings_interface_title">Interface utilisateur</string>
     <string name="settings_interface_restart_required">Un redémarrage est nécessaire pour appliquer entièrement les changements de thème.</string>
@@ -443,11 +443,11 @@
     <string name="settings_call_default_sim">SIM par défaut</string>
     <string name="settings_sim_show_name">Afficher le nom des SIM</string>
     <string name="settings_sim_show_name_supporting">À côté de l’icône de la SIM, pendant les appels et dans la messagerie</string>
-    <string name="settings_sim_rename_supporting">SIM %1$s · touchez pour renommer</string>
-    <string name="settings_sim_rename_title">Renommer la SIM %1$s</string>
+    <string name="settings_sim_rename_supporting">SIM %1$s · touchez pour changer son nom ou sa couleur</string>
     <string name="settings_sim_rename_label">Nom</string>
     <string name="settings_sim_rename_hint_android">Laissez vide pour reprendre le nom défini dans Android : %1$s</string>
     <string name="settings_sim_rename_hint_none">Laissez vide pour afficher son numéro d’emplacement</string>
+    <string name="settings_sim_color_android">Couleur définie dans Android</string>
     <string name="settings_call_calling_accounts">Comptes d’appel</string>
     <string name="settings_call_calling_accounts_supporting">Configurer les paramètres opérateur (appel en attente, transfert, etc.)</string>
     <string name="settings_call_t9_dialing">Numérotation T9</string>

@@ -27,7 +27,7 @@ import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.modal.data.SimBadge
 
 /**
- * A SIM as a small plain card in the colour Android's settings give it, its slot number on it.
+ * A SIM as a small plain card in its colour, its slot number on it.
  * [outline] sets it off from a coloured background.
  */
 @Composable

@@ -21,7 +21,6 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.NumberTagDuration
 import auk.dialer.vroot.controller.util.NumberTagColors
 import auk.dialer.vroot.controller.util.LauncherIconManager
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringArrayResource
 import auk.dialer.vroot.modal.db.NumberTagEntity
 import android.text.format.DateUtils
@@ -75,13 +74,7 @@ fun NumberTagDialog(
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        val paletteNames = stringArrayResource(R.array.palette_color_names)
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            maxItemsInEachRow = 5
-        ) {
+        AukSwatchGrid {
             // The theme's own colour first: a tag with none follows the theme.
             AukColorSwatch(
                 color = MaterialTheme.colorScheme.secondaryContainer,
@@ -95,7 +88,7 @@ fun NumberTagDialog(
                     color = rememberTagTones(seed).text,
                     selected = color == seed,
                     onClick = { color = seed },
-                    name = paletteNames.getOrNull(LauncherIconManager.ICONS.indexOfFirst { it.color == seed })
+                    name = paletteColorName(seed)
                 )
             }
         }
@@ -130,6 +123,11 @@ fun NumberTagDialog(
         }
     }
 }
+
+/** What a colour of the app's palette is called, null for any other. */
+@Composable
+fun paletteColorName(seed: Int): String? =
+    stringArrayResource(R.array.palette_color_names).getOrNull(LauncherIconManager.ICONS.indexOfFirst { it.color == seed })
 
 /** "Until" the day a tag ends. */
 @Composable

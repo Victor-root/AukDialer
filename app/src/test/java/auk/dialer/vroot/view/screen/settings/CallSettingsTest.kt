@@ -10,6 +10,8 @@ import android.provider.Settings
 import android.telecom.TelecomManager
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.CallBackgroundStore
+import auk.dialer.vroot.controller.util.LauncherIconManager
+import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.ScreenRule
@@ -285,6 +287,28 @@ class CallSettingsTest {
             shadowApp.checkActivities(false)
             shadowOf(app.packageManager).removeActivity(ComponentName("com.android.settings", "Page"))
         }
+    }
+
+    @Test
+    fun aSimTakesAnotherColourUntilAndroidsIsPickedAgain() {
+        setSubscriptions(subscription(1, 0, "Orange", Color.GREEN), subscription(2, 1, "Free", Color.BLUE))
+        fun color() = SimBadges.all(app, prefs).first().color
+        val amber = 0xFFFFC107.toInt()
+        val amberName = app.resources.getStringArray(R.array.palette_color_names)[LauncherIconManager.ICONS.indexOfFirst { it.color == amber }]
+        screen.openSettings(SettingsPage.Calls)
+        screen.tap("Orange")
+        screen.tap(amberName)
+        screen.tap(R.string.action_cancel)
+        assertEquals("given up", Color.GREEN, color())
+        screen.tap("Orange")
+        screen.tap(amberName)
+        screen.tap(R.string.action_save)
+        assertEquals(amber, color())
+        assertNull("its name is left alone", prefs.getString(PreferenceManager.simNameKey("1"), null))
+        screen.tap("Orange")
+        screen.tap(R.string.settings_sim_color_android)
+        screen.tap(R.string.action_save)
+        assertEquals(Color.GREEN, color())
     }
 
     @Test

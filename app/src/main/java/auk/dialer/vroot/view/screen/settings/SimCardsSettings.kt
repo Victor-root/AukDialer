@@ -19,27 +19,31 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.modal.data.SimBadge
+import auk.dialer.vroot.view.components.AukColorSwatch
 import auk.dialer.vroot.view.components.AukDialog
 import auk.dialer.vroot.view.components.AukDialogAction
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
+import auk.dialer.vroot.view.components.AukSwatchGrid
 import auk.dialer.vroot.view.components.DebugOnlyBadge
 import auk.dialer.vroot.view.components.SimBadgeIcon
+import auk.dialer.vroot.view.components.paletteColorName
 
 /**
  * How the SIMs show on calls and in voicemail: with their name beside their badge or not, and
- * the name each goes by, Android's own until the user gives it another.
+ * the name and colour each goes by, Android's own until the user gives it others.
  */
 @Composable
 fun SimCardsSettings(sims: List<SimBadge>, prefs: PreferenceManager, showName: Boolean) {
-    var renaming by rememberSaveable { mutableStateOf<String?>(null) }
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
 
     AukExpressiveCard {
         AukSwitchListItem(
@@ -62,7 +66,7 @@ fun SimCardsSettings(sims: List<SimBadge>, prefs: PreferenceManager, showName: B
                         SimBadgeIcon(sim, height = 26.dp)
                     }
                 },
-                onClick = { renaming = sim.key },
+                onClick = { editing = sim.key },
                 trailingContent = if (SimBadges.isTestSim(sim)) {
                     { DebugOnlyBadge() }
                 } else {
@@ -72,37 +76,42 @@ fun SimCardsSettings(sims: List<SimBadge>, prefs: PreferenceManager, showName: B
         }
     }
 
-    sims.firstOrNull { it.key == renaming }?.let { sim ->
-        SimRenameDialog(
+    sims.firstOrNull { it.key == editing }?.let { sim ->
+        SimDialog(
             sim = sim,
             currentName = prefs.getString(PreferenceManager.simNameKey(sim.key), null) ?: sim.systemName.orEmpty(),
-            onDismissRequest = { renaming = null },
-            onSave = { name ->
+            onDismissRequest = { editing = null },
+            onSave = { name, color ->
                 // The name Android gives it, or none, is no name of the app's own.
                 val custom = name.trim().takeIf { it.isNotEmpty() && it != sim.systemName }
                 prefs.setString(PreferenceManager.simNameKey(sim.key), custom)
-                renaming = null
+                val colorKey = PreferenceManager.simColorKey(sim.key)
+                if (color == null) prefs.remove(colorKey) else prefs.setInt(colorKey, color)
+                editing = null
             }
         )
     }
 }
 
+/** Its name and colour, on a badge that shows them as they are picked. */
 @Composable
-private fun SimRenameDialog(
+private fun SimDialog(
     sim: SimBadge,
     currentName: String,
     onDismissRequest: () -> Unit,
-    onSave: (String) -> Unit
+    onSave: (String, Int?) -> Unit
 ) {
     var name by rememberSaveable(sim.key) { mutableStateOf(currentName) }
+    // None for Android's own, so that it follows a change made there.
+    var color by rememberSaveable(sim.key) { mutableStateOf(sim.color.takeIf { it != sim.systemColor }) }
     AukDialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(R.string.settings_sim_rename_title, sim.number.toString()),
-        icon = Icons.Outlined.SimCard,
+        title = stringResource(R.string.call_screen_sim_label, sim.number.toString()),
+        header = { SimBadgeIcon(sim.copy(color = color ?: sim.systemColor), height = 56.dp) },
         supportingText = sim.systemName
             ?.let { stringResource(R.string.settings_sim_rename_hint_android, it) }
             ?: stringResource(R.string.settings_sim_rename_hint_none),
-        confirmAction = AukDialogAction(stringResource(R.string.action_save), { onSave(name) }),
+        confirmAction = AukDialogAction(stringResource(R.string.action_save), { onSave(name, color) }),
         dismissAction = AukDialogAction(stringResource(R.string.action_cancel), onDismissRequest)
     ) {
         OutlinedTextField(
@@ -114,5 +123,27 @@ private fun SimRenameDialog(
             singleLine = true,
             shape = RoundedCornerShape(16.dp)
         )
+        Text(
+            text = stringResource(R.string.number_tag_color),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        AukSwatchGrid {
+            AukColorSwatch(
+                color = Color(sim.systemColor),
+                selected = color == null,
+                onClick = { color = null },
+                icon = Icons.Outlined.SimCard,
+                name = stringResource(R.string.settings_sim_color_android)
+            )
+            SimBadges.Colors.forEach { choice ->
+                AukColorSwatch(
+                    color = Color(choice),
+                    selected = color == choice,
+                    onClick = { color = choice },
+                    name = paletteColorName(choice)
+                )
+            }
+        }
     }
 }

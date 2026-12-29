@@ -3,7 +3,6 @@ package auk.dialer.vroot.view.screen.settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -31,10 +30,9 @@ import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.view.components.AukColorSwatch
 import auk.dialer.vroot.view.components.AukDialog
 import auk.dialer.vroot.view.components.AukDialogAction
+import auk.dialer.vroot.view.components.AukSwatchGrid
 import auk.dialer.vroot.view.theme.accentColorFromSeed
 
-private val SwatchSpacing = 12.dp
-private const val SwatchColumns = 5
 private val IconPreviewSize = 96.dp
 private val IconPreviewSpacing = 12.dp
 private val RestartIconSize = 72.dp
@@ -93,12 +91,7 @@ fun IconColorDialog(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SwatchSpacing, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(SwatchSpacing),
-            maxItemsInEachRow = SwatchColumns
-        ) {
+        AukSwatchGrid {
             icons.forEachIndexed { index, icon ->
                 AukColorSwatch(
                     color = swatchColor(icon),

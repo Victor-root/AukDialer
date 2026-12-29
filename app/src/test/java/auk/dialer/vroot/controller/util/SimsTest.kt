@@ -52,6 +52,15 @@ class SimsTest {
     }
 
     @Test
+    fun aSimTakesTheColourGivenToIt() {
+        setSubscriptions(orange, free)
+        prefs.setInt(PreferenceManager.simColorKey("3"), SimBadges.Colors.first())
+        val (first, second) = SimBadges.all(app, prefs)
+        assertEquals(SimBadges.Colors.first() to 0xFFFF9800.toInt(), first.color to first.systemColor)
+        assertEquals("the other keeps its own", second.systemColor, second.color)
+    }
+
+    @Test
     fun anESimWithoutASlotIsNumberedByItsPlace() {
         setSubscriptions(free, subscription(id = 9, slot = -1, name = "eSIM", color = 0))
         assertEquals(listOf(1, 2), SimBadges.all(app, prefs).map { it.number })

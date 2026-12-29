@@ -319,7 +319,7 @@
     <string name="screenshot_mode_contact">聯絡人 %1$d</string>
     <string name="settings_about_headline">關於 AukDialer</string>
     <string name="settings_about_supporting">版本、作者和原始碼</string>
-    <string name="settings_sim_test_rename_supporting">測試 SIM 卡 %1$s · 輕觸重新命名</string>
+    <string name="settings_sim_test_rename_supporting">測試 SIM 卡 %1$s · 輕觸可變更名稱或顏色</string>
     <string name="settings_interface_title">使用者介面</string>
     <string name="settings_group_color">顏色</string>
     <string name="settings_group_avatars">頭像</string>
@@ -431,11 +431,11 @@
     <string name="settings_call_default_sim">預設 SIM 卡</string>
     <string name="settings_sim_show_name">顯示 SIM 卡名稱</string>
     <string name="settings_sim_show_name_supporting">在通話和語音信箱介面的 SIM 卡圖示旁顯示名稱</string>
-    <string name="settings_sim_rename_supporting">SIM 卡 %1$s · 輕觸重新命名</string>
-    <string name="settings_sim_rename_title">重新命名 SIM 卡 %1$s</string>
+    <string name="settings_sim_rename_supporting">SIM 卡 %1$s · 輕觸可變更名稱或顏色</string>
     <string name="settings_sim_rename_label">名稱</string>
     <string name="settings_sim_rename_hint_android">留空則使用 Android 中設定的名稱（%1$s）</string>
     <string name="settings_sim_rename_hint_none">留空則顯示卡槽編號</string>
+    <string name="settings_sim_color_android">Android 中設定的顏色</string>
     <string name="settings_call_calling_accounts">通話帳戶</string>
     <string name="settings_call_calling_accounts_supporting">設定插撥、來電轉接等電信業者服務</string>
     <string name="settings_call_t9_dialing">T9 撥號</string>
