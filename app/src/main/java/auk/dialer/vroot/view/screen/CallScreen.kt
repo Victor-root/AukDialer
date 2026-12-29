@@ -387,7 +387,7 @@ fun ExpressiveCallScreen(
                             }
                         }
                         IconButton(onClick = { oc.disconnect() }) {
-                            Icon(Icons.Default.CallEnd, contentDescription = stringResource(R.string.action_end), tint = MaterialTheme.callColors.decline)
+                            Icon(Icons.Default.CallEnd, contentDescription = stringResource(R.string.action_end), tint = writtenColor(MaterialTheme.callColors.decline))
                         }
                     }
                 }
@@ -571,14 +571,14 @@ fun ExpressiveCallScreen(
                                 Icon(
                                     Icons.Default.FiberManualRecord,
                                     contentDescription = null,
-                                    tint = MaterialTheme.callColors.decline,
+                                    tint = writtenColor(MaterialTheme.callColors.decline),
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = stringResource(R.string.call_recording_in_progress),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.callColors.decline
+                                    color = writtenColor(MaterialTheme.callColors.decline)
                                 )
                             }
                         }
@@ -1021,11 +1021,12 @@ fun formatDuration(seconds: Long): String {
 }
 
 /**
- * The answer or decline colour for a swipe hint. Those colours are made to fill buttons and read too
- * dark as text on the dark theme's call screen, so they are lightened there.
+ * The answer or decline colour for a text or an icon. Those colours are made to fill buttons and read
+ * too dark on the dark theme's call screen, so they are lightened there.
  */
-private fun swipeHintColor(color: Color, isDark: Boolean): Color =
-    if (isDark) lerp(color, Color.White, 0.45f) else color
+@Composable
+private fun writtenColor(color: Color): Color =
+    if (isSystemInDarkTheme()) lerp(color, Color.White, 0.45f) else color
 
 @Composable
 fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
@@ -1125,7 +1126,7 @@ fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     .alpha((1f - (dragProgress.value * -2f).coerceIn(0f, 1f)) * hintAlpha),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = swipeHintColor(declineRed, isDark),
+                color = writtenColor(declineRed),
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1140,7 +1141,7 @@ fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     .alpha((1f - (dragProgress.value * 2f).coerceIn(0f, 1f)) * hintAlpha),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = swipeHintColor(answerGreen, isDark),
+                color = writtenColor(answerGreen),
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1284,14 +1285,14 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                 Icon(
                     Icons.Default.KeyboardArrowUp,
                     contentDescription = null,
-                    tint = swipeHintColor(answerGreen, isDark),
+                    tint = writtenColor(answerGreen),
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
                     stringResource(R.string.action_answer),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = swipeHintColor(answerGreen, isDark)
+                    color = writtenColor(answerGreen)
                 )
             }
 
@@ -1306,12 +1307,12 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     stringResource(R.string.action_decline),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = swipeHintColor(declineRed, isDark)
+                    color = writtenColor(declineRed)
                 )
                 Icon(
                     Icons.Default.KeyboardArrowDown,
                     contentDescription = null,
-                    tint = swipeHintColor(declineRed, isDark),
+                    tint = writtenColor(declineRed),
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -1591,9 +1592,9 @@ fun CallWaitingButtons(
             onClick = onDecline,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
-            Icon(Icons.Default.CallEnd, contentDescription = null, tint = MaterialTheme.callColors.decline, modifier = Modifier.size(20.dp))
+            Icon(Icons.Default.CallEnd, contentDescription = null, tint = writtenColor(MaterialTheme.callColors.decline), modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.action_decline), color = MaterialTheme.callColors.decline, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.action_decline), color = writtenColor(MaterialTheme.callColors.decline), fontWeight = FontWeight.Bold)
         }
     }
 }

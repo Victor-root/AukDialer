@@ -398,6 +398,7 @@ class MainScreenTest {
     fun itSaysHowLongTheCallHasLasted() {
         val call = auk.phone.rings("0476000001")
         screen.open()
+        assertTrue("not under way yet", screen.sees(R.string.call_status_incoming) && !screen.sees(R.string.notif_active_call))
         fun lasted() = screen.texts().firstOrNull { Regex("\\d\\d:\\d\\d").matches(it) }?.split(':')?.let { (minutes, seconds) -> minutes.toInt() * 60 + seconds.toInt() }
         assertEquals("nothing before it is answered", null, lasted())
         auk.phone.move(call, Call.STATE_ACTIVE)
