@@ -88,6 +88,20 @@ class CallActivityTest {
     }
 
     @Test
+    fun backLeavesItWithoutClosingItAsLongAsTheCallLasts() {
+        val call = phone.rings("0476000001")
+        open()
+        for (state in listOf(Call.STATE_RINGING, Call.STATE_ACTIVE, Call.STATE_HOLDING)) {
+            phone.move(call, state)
+            screen.settle()
+            screen.back()
+            assertFalse("$state", screen.activity.isFinishing)
+        }
+        phone.end(call)
+        screen.waitUntil("it closes with the call") { screen.activity.isFinishing }
+    }
+
+    @Test
     fun anotherCallComingAsItClosesKeepsIt() {
         val first = phone.talksTo("0476000001")
         open()

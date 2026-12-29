@@ -134,9 +134,10 @@ class CallActivity : ComponentActivity() {
                 val displayCall = displaySession?.call
                 val callState = session?.state
 
-                // Keep the separate ringing task available for an answer from the notification.
+                // Left for as long as the call lasts, not closed: a call answered from the notification
+                // finds its screen again, and Android's recent apps keep no card of a screen gone.
                 // The keypad and dialogs still consume Back before this handler.
-                BackHandler(enabled = callState == Call.STATE_RINGING) {
+                BackHandler(enabled = callState != null && callState != Call.STATE_DISCONNECTED) {
                     if (!moveTaskToBack(false)) finish()
                 }
 

@@ -456,6 +456,12 @@ class CallServiceTest {
         assertNull(session)
         assertNull(opened)
         assertNull(phone.notification)
+
+        val own = phone.talksTo("111")
+        assertEquals("the phone's call shows alone", listOf(own), CallService.allCalls.value)
+        phone.end(own)
+        assertNull("and theirs does not take its place", session)
+        assertNull(phone.notification)
     }
 
     // Missed calls
