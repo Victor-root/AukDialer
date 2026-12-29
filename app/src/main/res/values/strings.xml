@@ -281,7 +281,7 @@
     <string name="search_no_results_hint">Try a different name or number</string>
     <string name="settings_search_placeholder">Search settings</string>
     <string name="settings_search_title">Search settings</string>
-    <string name="settings_search_hint">Type what you want to change, such as a colour or a vibration</string>
+    <string name="settings_search_hint">Type what you want to change, such as a color or a vibration</string>
     <string name="settings_search_no_results_hint">Try another word</string>
     <string name="search_results_header">Search results</string>
     <string name="search_contacts_permission_title">Contacts permission required</string>
@@ -359,7 +359,7 @@
 
     <!-- Settings > Interface -->
     <string name="settings_interface_title">User interface</string>
-    <string name="settings_group_color">Colour</string>
+    <string name="settings_group_color">Color</string>
     <string name="settings_group_avatars">Avatars</string>
     <string name="app_icon_black">Black</string>
     <string name="app_icon_white">White</string>
@@ -368,24 +368,24 @@
     <string name="app_icon_change_title">Change the app icon?</string>
     <string name="app_icon_change_message">AukDialer will close so your home screen can pick up the new icon. Open it again straight after.</string>
     <string name="app_icon_change_confirm">Change and close</string>
-    <string name="theme_color_change_title">Switch to system colours?</string>
-    <string name="theme_color_change_message">AukDialer will close so it can pick up your wallpaper colours. Open it again straight after.</string>
+    <string name="theme_color_change_title">Switch to system colors?</string>
+    <string name="theme_color_change_message">AukDialer will close so it can pick up your wallpaper colors. Open it again straight after.</string>
     <string name="settings_group_shape_motion">Shape &amp; motion</string>
     <string name="settings_group_navigation">Navigation</string>
     <string name="settings_interface_restart_required">Restart required to apply theme changes fully.</string>
     <string name="settings_interface_restart_action">Restart</string>
     <string name="settings_interface_material_you">Material You</string>
     <string name="settings_interface_primary_color">Primary color</string>
-    <string name="settings_interface_primary_color_supporting">Accent colour used across the app</string>
+    <string name="settings_interface_primary_color_supporting">Accent color used across the app</string>
     <string name="settings_interface_apply_color_to_icon">Also apply to the app icon</string>
-    <string name="settings_interface_app_icon_color">Icon colour</string>
-    <string name="settings_interface_app_icon_color_supporting">Colour of the icon on your home screen</string>
+    <string name="settings_interface_app_icon_color">Icon color</string>
+    <string name="settings_interface_app_icon_color_supporting">Color of the icon on your home screen</string>
     <string name="settings_interface_amoled">Amoled dark mode</string>
     <string name="settings_interface_amoled_supporting">Uses pitch black for UI elements.</string>
-    <string name="settings_interface_vivid_colors">Vivid colours</string>
-    <string name="settings_interface_vivid_colors_supporting">Fills icons, buttons and the selected tab with the full accent colour instead of a pale tint.</string>
+    <string name="settings_interface_vivid_colors">Vivid colors</string>
+    <string name="settings_interface_vivid_colors_supporting">Fills icons, buttons and the selected tab with the full accent color instead of a pale tint.</string>
     <string name="settings_interface_edge_to_edge">Edge to edge</string>
-    <string name="settings_interface_edge_to_edge_supporting">Draw the app behind the status and navigation bars. When off, they stay filled with the accent colour.</string>
+    <string name="settings_interface_edge_to_edge_supporting">Draw the app behind the status and navigation bars. When off, they stay filled with the accent color.</string>
     <string name="settings_interface_side_menu">Side menu</string>
     <string name="settings_interface_side_menu_supporting">Shows the tabs in a menu that opens from the left, instead of the bottom bar.</string>
     <string name="settings_interface_side_menu_swipe">Swipe to open the menu</string>
@@ -423,8 +423,8 @@
     <string name="settings_interface_default_bottom_bar_supporting">Select which tab opens initially</string>
     <string name="settings_interface_icon_only_bar">Icon-only bottom bar</string>
     <string name="settings_interface_icon_only_bar_supporting">Removes text labels from navigation</string>
-    <string name="settings_interface_bar_accent">Bar colour</string>
-    <string name="settings_interface_bar_accent_supporting">How strongly the header and the bars take the accent colour. At 0, they stay neutral.</string>
+    <string name="settings_interface_bar_accent">Bar color</string>
+    <string name="settings_interface_bar_accent_supporting">How strongly the header and the bars take the accent color. At 0, they stay neutral.</string>
     <string name="settings_interface_bar_accent_none">Neutral</string>
     <string name="settings_interface_hide_header">Hide header on scroll</string>
     <string name="settings_interface_hide_header_supporting">The header slides away as you scroll down and comes back as you scroll up. When off, it stays in place.</string>
@@ -834,7 +834,7 @@
     <string name="imei_dialog_title">Device info (IMEI)</string>
     <string name="imei_label">IMEI %1$d</string>
     <string name="imei_copied">Copied to clipboard</string>
-    <!-- Names of the twenty palette colours, in LauncherIconManager.ICONS order, read out by TalkBack. -->
+    <!-- Names of the twenty palette colors, in LauncherIconManager.ICONS order, read out by TalkBack. -->
     <string-array name="palette_color_names">
         <item>Violet</item>
         <item>Red</item>
@@ -854,8 +854,8 @@
         <item>Orange</item>
         <item>Deep orange</item>
         <item>Brown</item>
-        <item>Grey</item>
-        <item>Blue grey</item>
+        <item>Gray</item>
+        <item>Blue gray</item>
     </string-array>
     <string name="sort_group_by">Sort by</string>
     <string name="sort_group_display">Display</string>
@@ -902,16 +902,16 @@
     <string name="number_tag_month">1 month</string>
     <string name="number_tag_until">Until %1$s</string>
     <string name="number_tag_search_header">Tagged numbers</string>
-    <string name="number_tag_color">Colour</string>
-    <string name="number_tag_color_default">Theme colour</string>
-    <string name="settings_interface_settings_icon_colors">Settings icon colours</string>
-    <string name="settings_interface_settings_icon_colors_supporting">The theme\'s colour, or one per section as in Android\'s settings</string>
-    <string name="settings_interface_settings_icon_colors_section">One colour per section</string>
+    <string name="number_tag_color">Color</string>
+    <string name="number_tag_color_default">Theme color</string>
+    <string name="settings_interface_settings_icon_colors">Settings icon colors</string>
+    <string name="settings_interface_settings_icon_colors_supporting">The theme\'s color, or one per section as in Android\'s settings</string>
+    <string name="settings_interface_settings_icon_colors_section">One color per section</string>
     <string name="settings_interface_settings_icon_shape">Settings icon shape</string>
     <string name="settings_interface_settings_icon_shape_supporting">Rounded square, circle or cookie</string>
     <string name="settings_interface_settings_icon_shape_rounded">Rounded square</string>
-    <string name="settings_interface_call_button_color">Call button colour</string>
-    <string name="settings_interface_call_button_color_supporting">Colour of the call buttons in lists and on the dial pad</string>
+    <string name="settings_interface_call_button_color">Call button color</string>
+    <string name="settings_interface_call_button_color_supporting">Color of the call buttons in lists and on the dial pad</string>
     <string name="settings_call_buttons">Call screen buttons</string>
     <string name="settings_call_buttons_supporting">Their places and what they show</string>
     <string name="settings_call_buttons_show_action">Show the action</string>
