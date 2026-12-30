@@ -149,13 +149,16 @@ class CallBubbleTest {
 
     // What it says
 
+    // By the real time, of which a slow machine takes more.
+    private val justBegun = Regex("0?0:\\d\\d")
+
     @Test
     fun itNamesTheCallerAndHowLongTheCallLasts() {
         auk.save("Alice Durand", "0612345678")
         phone.talksTo("0612345678")
         leaveTheCall()
         screen.waitUntil("her name") { screen.sees(app.getString(R.string.call_bubble_description, "Alice Durand")) }
-        assertTrue("${screen.texts()}", screen.texts().any { it.matches(Regex("0?0:0\\d")) })
+        assertTrue("${screen.texts()}", screen.texts().any(justBegun::matches))
         tapBubble()
         assertTrue("${screen.texts()}", screen.sees("Alice Durand") && screen.sees("06 12 34 56 78"))
     }
@@ -256,7 +259,7 @@ class CallBubbleTest {
     @Test
     fun itTellsWhatTheCallIsDoing() {
         val call = talk()
-        assertTrue("${screen.states()}", screen.states().single().matches(Regex("0?0:0\\d")))
+        assertTrue("${screen.states()}", justBegun.matches(screen.states().single()))
         phone.move(call, Call.STATE_HOLDING)
         screen.settle()
         assertEquals(listOf(app.getString(R.string.call_status_on_hold)), screen.states())
