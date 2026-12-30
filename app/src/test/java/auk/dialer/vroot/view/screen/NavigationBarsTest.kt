@@ -154,6 +154,49 @@ class NavigationBarsTest {
     }
 
     @Test
+    @Config(qualifiers = "fr-rFR-w360dp-h791dp-xhdpi")
+    fun theBarOfTheMainScreenScrollsToItsLastTab() {
+        openBars(PreferenceManager.TOP_BAR_FLOATING, glass = false, edge = true)
+        val dialpad = screen.placeOf(R.string.content_desc_dialpad)
+        val before = screen.placesOf(app.getString(R.string.nav_contacts)).last()
+        repeat(3) { screen.slide(Offset(480f, dialpad.y), Offset(100f, dialpad.y)) }
+        // Five tabs of 56 dp in 256.
+        assertEquals("all the way", before.x - 2 * 24, screen.placesOf(app.getString(R.string.nav_contacts)).last().x, 2f)
+        screen.tap(R.string.nav_recordings)
+        assertTrue(screen.isOn(R.string.nav_recordings))
+    }
+
+    @Test
+    @Config(qualifiers = "fr-rFR-w360dp-h791dp-xhdpi")
+    fun aBarStartsToScrollOnceATabIsAdded() {
+        prefs.setHiddenBottomNavTabs(setOf(PreferenceManager.TAB_FAVORITES))
+        openBars(PreferenceManager.TOP_BAR_FLOATING, glass = false, edge = true)
+        val dialpad = screen.placeOf(R.string.content_desc_dialpad)
+        fun contacts() = screen.placesOf(app.getString(R.string.nav_contacts)).last().x
+        prefs.setHiddenBottomNavTabs(emptySet())
+        screen.settle()
+        val before = contacts()
+        fun checkBothEnds(moment: String) {
+            repeat(2) { screen.slide(Offset(480f, dialpad.y), Offset(100f, dialpad.y)) }
+            assertEquals("$moment, all the way", before - 2 * 24, contacts(), 2f)
+            repeat(2) { screen.slide(Offset(100f, dialpad.y), Offset(480f, dialpad.y)) }
+            assertEquals("$moment, and back", before, contacts(), 2f)
+        }
+        checkBothEnds("once added")
+        screen.hold("Alice Durand")
+        screen.tap(R.string.action_clear_selection)
+        checkBothEnds("after a selection")
+        screen.tap(R.string.content_desc_dialpad)
+        screen.back()
+        checkBothEnds("back from the dialpad")
+        prefs.setHiddenBottomNavTabs(setOf(PreferenceManager.TAB_FAVORITES))
+        screen.settle()
+        prefs.setHiddenBottomNavTabs(emptySet())
+        screen.settle()
+        checkBothEnds("once taken off and added again")
+    }
+
+    @Test
     fun theButtonsOfAPageStandInLineOverTheDialpad() {
         for (n in 10..35) logCall("04760000$n", System.currentTimeMillis() - n * 60_000L)
         openBars(PreferenceManager.TOP_BAR_FLOATING, glass = false, edge = true)

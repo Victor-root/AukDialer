@@ -1,10 +1,6 @@
 package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.components.LocalDialpadButtonTop
-import auk.dialer.vroot.view.components.DialpadTop
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.layout.AlignmentLine
-import androidx.compose.ui.layout.layout
 import auk.dialer.vroot.controller.journal.tabName
 import auk.dialer.vroot.controller.journal.Journal
 import androidx.compose.material3.MaterialTheme
@@ -266,7 +262,7 @@ fun MainScreenContent(
     val density = LocalDensity.current
     var barHeight by remember { mutableStateOf(0.dp) }
     var bannerHeight by remember { mutableIntStateOf(0) }
-    var dialpadTop by remember { mutableStateOf<Dp?>(null) }
+    var dialpadTop by remember { mutableIntStateOf(0) }
     var headerHeight by remember { mutableIntStateOf(0) }
 
     val screen: @Composable () -> Unit = { AukScaffold(
@@ -343,7 +339,11 @@ fun MainScreenContent(
         CompositionLocalProvider(
             LocalMainPageBottomInset provides if (overlayBar) maxOf(barHeight, pageBottomInset) else pageBottomInset,
             // A call under way is told between the two.
-            LocalDialpadButtonTop provides dialpadTop.takeIf { split }?.let { if (bannerHeight > 0) barHeight else it }
+            LocalDialpadButtonTop provides when {
+                !split || PreferenceManager.TAB_RECENTS !in visibleTabs -> null
+                bannerHeight > 0 -> barHeight
+                else -> with(density) { dialpadTop.toDp() }
+            }
         ) {
             HeaderSearchContent(
                 headerSearch,
@@ -438,13 +438,7 @@ fun MainScreenContent(
             Column(
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .layout { measurable, constraints ->
-                        val bar = measurable.measure(constraints)
-                        val top = bar[DialpadTop]
-                        barHeight = bar.height.toDp()
-                        dialpadTop = if (top == AlignmentLine.Unspecified) null else (bar.height - top).toDp()
-                        layout(bar.width, bar.height) { bar.place(0, 0) }
-                    }
+                    .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
             ) {
                 val backdrop = glassBackdrop.takeIf { glass }
                 OngoingCallBanner(Modifier.onSizeChanged { bannerHeight = it.height }, glassBackdrop = backdrop)
@@ -456,6 +450,7 @@ fun MainScreenContent(
                     onPageSelected = selectPage,
                     floating = split,
                     onDialpadClick = openDialpad,
+                    onDialpadTop = { dialpadTop = it },
                     selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
                     glassBackdrop = backdrop,
                     selection = if (isSelecting) selectionBar else null
