@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.outlined.*
 import auk.dialer.vroot.view.components.SheetFromBottomIcon
+import auk.dialer.vroot.view.components.PhoneBarsIcon
 import auk.dialer.vroot.view.components.SheetFromTopIcon
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -438,7 +439,7 @@ fun InterfaceScreen(
                         AukListItem(
                             headline = stringResource(R.string.settings_bars),
                             supporting = stringResource(R.string.settings_bars_supporting),
-                            leadingIcon = Icons.Outlined.DashboardCustomize,
+                            leadingIcon = PhoneBarsIcon,
                             onClick = { navigator.navigate(BarsScreenDestination) }
                         )
                         AukDivider(Modifier.padding(horizontal = 16.dp))

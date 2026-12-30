@@ -19,6 +19,10 @@ import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukSliderListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
 import auk.dialer.vroot.view.components.AukTopBarTitle
+import auk.dialer.vroot.view.components.PhoneBarIconsIcon
+import auk.dialer.vroot.view.components.PhoneBottomBarIcon
+import auk.dialer.vroot.view.components.PhoneHeaderHidesIcon
+import auk.dialer.vroot.view.components.PhoneHeaderIcon
 import auk.dialer.vroot.view.components.rememberSettingsListState
 import auk.dialer.vroot.view.screen.onboarding.RecentsPhonePreview
 import auk.dialer.vroot.view.screen.onboarding.previewScreenWidth
@@ -94,7 +98,7 @@ fun BarsScreen(navigator: DestinationsNavigator) {
                     AukSelectListItem(
                         headline = stringResource(R.string.settings_top_bar_style),
                         supporting = headers.first { it.second == headerStyle }.first,
-                        leadingIcon = Icons.Outlined.DashboardCustomize,
+                        leadingIcon = PhoneHeaderIcon,
                         options = headers,
                         selectedValue = headerStyle,
                         onValueChange = { prefs.setInt(PreferenceManager.KEY_TOP_BAR_STYLE, it) }
@@ -103,7 +107,7 @@ fun BarsScreen(navigator: DestinationsNavigator) {
                     AukSwitchListItem(
                         headline = stringResource(R.string.settings_interface_hide_header),
                         supporting = stringResource(R.string.settings_interface_hide_header_supporting),
-                        leadingIcon = Icons.Outlined.VerticalAlignTop,
+                        leadingIcon = PhoneHeaderHidesIcon,
                         checked = hideHeader,
                         onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_HIDE_HEADER_ON_SCROLL, it) }
                     )
@@ -118,7 +122,7 @@ fun BarsScreen(navigator: DestinationsNavigator) {
                         } else {
                             bottomBars[if (split) 1 else 0].first
                         },
-                        leadingIcon = Icons.Outlined.VerticalAlignBottom,
+                        leadingIcon = PhoneBottomBarIcon,
                         options = bottomBars,
                         selectedValue = if (split) 1 else 0,
                         enabled = !sideMenu,
@@ -128,7 +132,7 @@ fun BarsScreen(navigator: DestinationsNavigator) {
                     AukSwitchListItem(
                         headline = stringResource(R.string.settings_interface_icon_only_bar),
                         supporting = stringResource(R.string.settings_interface_icon_only_bar_supporting),
-                        leadingIcon = Icons.Outlined.ViewStream,
+                        leadingIcon = PhoneBarIconsIcon,
                         checked = iconOnly,
                         enabled = !sideMenu,
                         onCheckedChange = { prefs.setBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, it) }

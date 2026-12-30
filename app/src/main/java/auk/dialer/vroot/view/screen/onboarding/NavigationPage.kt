@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.SpaceDashboard
 import androidx.compose.material.icons.outlined.SwipeRight
-import androidx.compose.material.icons.outlined.ViewStream
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +26,7 @@ import auk.dialer.vroot.view.components.AukDivider
 import auk.dialer.vroot.view.components.AukNavigationDrawer
 import auk.dialer.vroot.view.components.AukSelectListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
+import auk.dialer.vroot.view.components.PhoneBarIconsIcon
 import auk.dialer.vroot.view.screen.settings.NavigationTabsCard
 import org.koin.compose.koinInject
 
@@ -92,7 +92,7 @@ internal fun NavigationPage() {
             AukSwitchListItem(
                 headline = stringResource(R.string.settings_interface_icon_only_bar),
                 supporting = stringResource(R.string.settings_interface_icon_only_bar_supporting),
-                leadingIcon = Icons.Outlined.ViewStream,
+                leadingIcon = PhoneBarIconsIcon,
                 checked = iconOnly,
                 onCheckedChange = {
                     iconOnly = it

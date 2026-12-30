@@ -8,6 +8,11 @@ import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import auk.dialer.vroot.R
+import auk.dialer.vroot.view.components.PhoneBarIconsIcon
+import auk.dialer.vroot.view.components.PhoneBarsIcon
+import auk.dialer.vroot.view.components.PhoneBottomBarIcon
+import auk.dialer.vroot.view.components.PhoneHeaderHidesIcon
+import auk.dialer.vroot.view.components.PhoneHeaderIcon
 import auk.dialer.vroot.view.components.SheetFromTopIcon
 import com.ramcosta.composedestinations.generated.destinations.*
 import com.ramcosta.composedestinations.spec.DirectionDestinationSpec
@@ -103,14 +108,14 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_interface_merge_favorites, R.string.settings_interface_merge_favorites_supporting, Icons.Outlined.Star, this))
         }
 
-        page(SettingsPage.Bars, R.string.settings_bars_supporting, Icons.Outlined.DashboardCustomize, R.string.onboarding_navigation_tabs)
+        page(SettingsPage.Bars, R.string.settings_bars_supporting, PhoneBarsIcon, R.string.onboarding_navigation_tabs)
         with(SettingsPage.Bars) {
-            add(SettingEntry(R.string.settings_top_bar_style, null, Icons.Outlined.DashboardCustomize, this,
+            add(SettingEntry(R.string.settings_top_bar_style, null, PhoneHeaderIcon, this,
                 keywords = listOf(R.string.settings_bar_style_attached, R.string.settings_top_bar_style_floating, R.string.settings_top_bar_style_minimal)))
-            add(SettingEntry(R.string.settings_interface_hide_header, R.string.settings_interface_hide_header_supporting, Icons.Outlined.VerticalAlignTop, this))
-            add(SettingEntry(R.string.settings_bottom_nav_style, null, Icons.Outlined.VerticalAlignBottom, this,
+            add(SettingEntry(R.string.settings_interface_hide_header, R.string.settings_interface_hide_header_supporting, PhoneHeaderHidesIcon, this))
+            add(SettingEntry(R.string.settings_bottom_nav_style, null, PhoneBottomBarIcon, this,
                 keywords = listOf(R.string.settings_bar_style_attached, R.string.settings_bottom_nav_style_floating, R.string.content_desc_dialpad, R.string.dialpad_title)))
-            add(SettingEntry(R.string.settings_interface_icon_only_bar, R.string.settings_interface_icon_only_bar_supporting, Icons.Outlined.ViewStream, this))
+            add(SettingEntry(R.string.settings_interface_icon_only_bar, R.string.settings_interface_icon_only_bar_supporting, PhoneBarIconsIcon, this))
             add(SettingEntry(R.string.settings_interface_bar_accent, R.string.settings_interface_bar_accent_supporting, Icons.Outlined.FormatColorFill, this))
             add(SettingEntry(R.string.settings_interface_glass_effect, R.string.settings_interface_glass_effect_supporting, Icons.Outlined.BlurOn, this, requires = SettingRequirement.Glass))
             add(SettingEntry(R.string.settings_interface_edge_to_edge, R.string.settings_interface_edge_to_edge_supporting, Icons.Outlined.Fullscreen, this))

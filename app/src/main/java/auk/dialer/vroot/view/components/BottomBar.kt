@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -222,9 +221,9 @@ internal fun BottomBarContent(
         )
         return
     }
-    BoxWithConstraints(Modifier.clipToBounds()) {
+    BoxWithConstraints {
         val labelFontSize = rememberLabelSize(tabs, maxWidth / tabs.size.coerceAtLeast(1))
-        if (glassBackdrop != null) AttachedGlass(glassBackdrop, GlassPanelEdge.Top)
+        if (glassBackdrop != null) AttachedGlass(glassBackdrop, atTop = false)
         ShortNavigationBar(
             containerColor = glassContainerColor(glassBackdrop, MaterialTheme.colorScheme.surfaceContainer),
             contentColor = MaterialTheme.colorScheme.onSurface

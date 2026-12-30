@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -44,6 +45,7 @@ import auk.dialer.vroot.view.theme.LocalBarBandColor
 import auk.dialer.vroot.view.theme.LocalOnHeaderColor
 import auk.dialer.vroot.view.theme.LocalPlainBars
 import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.shadow.Shadow
 import kotlin.math.roundToInt
 import org.koin.compose.koinInject
 
@@ -52,6 +54,7 @@ val LocalInGlassHeader = staticCompositionLocalOf { false }
 
 private val GlassHeaderShape = RoundedCornerShape(32.dp)
 private const val StatusBarScrimAlpha = 0.9f
+private val ShadowReach = 24.dp
 
 /**
  * Float the panel above the list, solid when [backdrop] is null. Only the panel slides away.
@@ -79,6 +82,7 @@ fun GlassHeader(
     val ink = if (backdrop == null) readableOn(tint) else colors.onSurface
     val clearOfStatus = Modifier.windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
     val behindStatus = attached && edgeToEdge
+    val shadowReach = with(LocalDensity.current) { ShadowReach.toPx() }
     Box(Modifier.fillMaxWidth()) {
         if (behindStatus) StatusBarScrim()
         Box(
@@ -89,11 +93,16 @@ fun GlassHeader(
                 .fillMaxWidth()
                 .then(if (square) Modifier else Modifier.floatingShadow(backdrop, shape))
                 .then(if (attached) Modifier else Modifier.glassOr(backdrop, shape, tint, GlassNeutralAlpha, rim = !flush))
-                .clip(shape)
+                // The shadow of the attached glass falls out of it.
+                .then(if (attached) Modifier else Modifier.clip(shape))
                 // Keeps a touch on the panel itself from reaching the list under it.
                 .pointerInput(Unit) {}
         ) {
-            if (attached && backdrop != null) AttachedGlass(backdrop, GlassPanelEdge.Bottom)
+            if (attached && backdrop != null) {
+                AttachedGlass(backdrop, atTop = true, shadow = remember(scrollState, held, shadowReach) {
+                    { Shadow.Default.copy(alpha = scrollState?.shadowOf(held(), shadowReach) ?: 1f) }
+                })
+            }
             CompositionLocalProvider(
                 LocalInGlassHeader provides true,
                 // Solid, the bar has a colour of its own, which its selected filter is written in.
@@ -115,6 +124,11 @@ fun GlassHeader(
         }
     }
 }
+
+/** The shadow of an attached panel goes with the last of it, rather than stay over the list from outside the screen. */
+@OptIn(ExperimentalMaterial3Api::class)
+private fun TopAppBarState.shadowOf(held: Float, reach: Float): Float =
+    ((heightOffset * (1f - held) - heightOffsetLimit) / reach).coerceIn(0f, 1f)
 
 /** Keeps the status icons readable over what scrolls behind them. */
 @Composable

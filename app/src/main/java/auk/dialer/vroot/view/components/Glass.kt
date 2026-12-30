@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.geometry.Rect
@@ -14,11 +15,13 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import com.kyant.backdrop.highlight.Highlight
+import com.kyant.backdrop.shadow.Shadow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.DisposableEffect
@@ -127,7 +130,8 @@ fun Modifier.glass(
     tintAlpha: Float = GlassColouredAlpha,
     blurRadius: Dp = GlassBlur,
     // Off for a glass that draws its own, on the edges that show: see [GlassPanelBackground].
-    rim: Boolean = true
+    rim: Boolean = true,
+    shadow: () -> Shadow? = DefaultShadow
 ): Modifier = if (backdrop == null) {
     this
 } else {
@@ -135,6 +139,7 @@ fun Modifier.glass(
         backdrop = backdrop,
         shape = { shape },
         highlight = if (rim) DefaultRim else NoRim,
+        shadow = shadow,
         effects = {
             vibrancy()
             blur(blurRadius.toPx())
@@ -149,9 +154,10 @@ fun Modifier.glass(
 
 private val DefaultRim: () -> Highlight? = { Highlight.Default }
 private val NoRim: () -> Highlight? = { null }
+private val DefaultShadow: () -> Shadow? = { Shadow.Default }
 
-/** The side of a panel set against the screen's edges that shows: the side menu's end, the keypad's top, the header's bottom. */
-enum class GlassPanelEdge { Top, Bottom, End }
+/** The side of a panel set against the screen's edges that shows: the side menu's end, the keypad's top. */
+enum class GlassPanelEdge { Top, End }
 
 private val PanelOverflow = 32.dp
 // The lens effect needs a corner-based shape even for a rectangle.
@@ -170,14 +176,13 @@ fun BoxScope.GlassPanelBackground(
     backdrop: Backdrop,
     shape: RoundedCornerShape,
     tint: Color,
-    open: GlassPanelEdge,
-    tintAlpha: Float = GlassPanelAlpha
+    open: GlassPanelEdge
 ) {
     Box(
         Modifier
             .matchParentSize()
-            .overflowingScreen(open)
-            .glass(backdrop, shape, tint, tintAlpha, GlassPanelBlur, rim = false)
+            .overflowingScreen(top = open != GlassPanelEdge.Top, end = open != GlassPanelEdge.End)
+            .glass(backdrop, shape, tint, GlassPanelAlpha, GlassPanelBlur, rim = false)
     )
     Box(
         Modifier
@@ -185,11 +190,8 @@ fun BoxScope.GlassPanelBackground(
             .drawBehind {
                 val rtl = layoutDirection == LayoutDirection.Rtl
                 // Laid out left to right, then turned round for a right to left screen, where the end is on the left.
-                val rect = when (val outline = shape.createOutline(size, LayoutDirection.Ltr, this)) {
-                    is Outline.Rounded -> outline.roundRect
-                    else -> RoundRect(outline.bounds)
-                }
-                val rim = panelRim(rect, open, PanelRimWidth.toPx())
+                val outline = shape.createOutline(size, LayoutDirection.Ltr, this) as? Outline.Rounded ?: return@drawBehind
+                val rim = panelRim(outline.roundRect, open, PanelRimWidth.toPx())
                 withTransform({ if (rtl) scale(-1f, 1f) }) {
                     drawPath(rim, PanelRimColor, style = Stroke(PanelRimWidth.toPx()), blendMode = BlendMode.Plus)
                 }
@@ -231,13 +233,6 @@ private fun panelRim(rect: RoundRect, open: GlassPanelEdge, width: Float): Path 
                 lineTo(w - end, inset)
                 arcTo(corner(w - 2 * end, 0f, end), 270f, 90f, forceMoveTo = false)
             }
-            GlassPanelEdge.Bottom -> {
-                val start = rect.bottomLeftCornerRadius.x
-                val end = rect.bottomRightCornerRadius.x
-                arcTo(corner(w - 2 * end, h - 2 * end, end), 0f, 90f, forceMoveTo = true)
-                lineTo(start, h - inset)
-                arcTo(corner(0f, h - 2 * start, start), 90f, 90f, forceMoveTo = false)
-            }
             GlassPanelEdge.End -> {
                 val top = rect.topRightCornerRadius.x
                 val bottom = rect.bottomRightCornerRadius.x
@@ -249,29 +244,35 @@ private fun panelRim(rect: RoundRect, open: GlassPanelEdge, width: Float): Path 
     }
 }
 
-/** Lays the content out larger by [PanelOverflow] on every side but [open], past the screen's edges. */
-private fun Modifier.overflowingScreen(open: GlassPanelEdge): Modifier = layout { measurable, constraints ->
+/** Lays the content out larger by [PanelOverflow] past the screen's edges: every side but the one told not to. */
+private fun Modifier.overflowingScreen(top: Boolean = true, bottom: Boolean = true, end: Boolean = true): Modifier = layout { measurable, constraints ->
     val edge = PanelOverflow.roundToPx()
-    val (wider, taller) = when (open) {
-        GlassPanelEdge.Top, GlassPanelEdge.Bottom -> 2 * edge to edge
-        GlassPanelEdge.End -> edge to 2 * edge
-    }
+    val wider = if (end) 2 * edge else edge
+    val taller = if (top && bottom) 2 * edge else edge
     val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth + wider, constraints.maxHeight + taller))
     layout(constraints.maxWidth, constraints.maxHeight) {
-        placeable.placeRelative(-edge, if (open == GlassPanelEdge.Top) 0 else -edge)
+        placeable.placeRelative(-edge, if (top) -edge else 0)
     }
 }
 
 /**
- * The glass of a bar set against the screen's edges, the header or the bottom bar, in the tint of the
- * floating ones. From one side of the screen to the other, it lies over whole rows of text: it blurs
- * them as a panel does.
+ * The glass of a bar set against the screen's edges, the header or the bottom bar: that of the
+ * floating ones, which runs on past the screen's edges so that only the side towards the list shows.
  */
 @Composable
-fun BoxScope.AttachedGlass(backdrop: Backdrop, open: GlassPanelEdge) {
+fun BoxScope.AttachedGlass(backdrop: Backdrop, atTop: Boolean, shadow: () -> Shadow? = DefaultShadow) {
     // The blur thins out at the screen's edges, past which there is nothing: the rows under it showed there.
     Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.background))
-    GlassPanelBackground(backdrop, SquareGlassShape, glassBarTint(), open, GlassNeutralAlpha)
+    Box(
+        Modifier
+            .matchParentSize()
+            // Its shadow falls on the list, and nothing shows beside a screen that slides in or out.
+            .drawWithContent {
+                clipRect(top = -size.height, bottom = 2 * size.height) { this@drawWithContent.drawContent() }
+            }
+            .overflowingScreen(top = atTop, bottom = !atTop)
+            .glass(backdrop, SquareGlassShape, glassBarTint(), GlassNeutralAlpha, shadow = shadow)
+    )
 }
 
 /** The tint of the header's and the bottom bar's glass: the surface with the accent the settings give it. */
