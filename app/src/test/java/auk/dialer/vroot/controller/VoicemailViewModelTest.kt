@@ -2,7 +2,6 @@ package auk.dialer.vroot.controller
 
 import android.content.ContentUris
 import android.content.Intent
-import android.os.Looper
 import android.os.SystemClock
 import android.provider.VoicemailContract
 import android.provider.VoicemailContract.Voicemails
@@ -16,6 +15,7 @@ import auk.dialer.vroot.testing.FakeVoicemailProvider
 import auk.dialer.vroot.testing.FakeVoicemails
 import auk.dialer.vroot.testing.SlowReading
 import auk.dialer.vroot.testing.app
+import auk.dialer.vroot.testing.letPass
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,7 +28,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowMediaPlayer
 import org.robolectric.shadows.util.DataSource
-import java.time.Duration
 import java.util.concurrent.CountDownLatch
 
 @RunWith(RobolectricTestRunner::class)
@@ -48,7 +47,7 @@ class VoicemailViewModelTest {
     @After
     fun tearDown() = owner.clear()
 
-    private fun pass(ms: Long = 0) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+    private fun pass(ms: Long = 0) = letPass(ms)
 
     private fun waitUntil(what: String, done: () -> Boolean) {
         val deadline = System.nanoTime() + 10_000_000_000
@@ -108,7 +107,6 @@ class VoicemailViewModelTest {
         model.delete(setOf(1))
         assertEquals(listOf(2L), model.voicemails.value.map { it.id })
         model.fetchVoicemails()
-        Thread.sleep(100)
         pass()
         assertEquals("the phone still has it", listOf(2L), model.voicemails.value.map { it.id })
         mailbox.gate!!.countDown()
@@ -248,7 +246,6 @@ class VoicemailViewModelTest {
         askTheCarrier()
         carrierAnswers(VoicemailStatus.NotProvisioned)
         pass(1000)
-        Thread.sleep(50)
         assertEquals(CarrierSetup.Waiting, model.carrierSetup.value)
         carrierAnswers(VoicemailStatus.Ready)
         waitUntil("it works") { model.carrierSetup.value == CarrierSetup.Working }

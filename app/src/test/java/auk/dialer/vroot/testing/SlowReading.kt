@@ -27,6 +27,6 @@ class SlowReading {
     fun release() {
         released.countDown()
         assertTrue(ended.await(10, TimeUnit.SECONDS))
-        Thread.sleep(300)
+        letPass(0)
     }
 }
