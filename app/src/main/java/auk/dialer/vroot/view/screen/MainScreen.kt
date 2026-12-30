@@ -1,5 +1,10 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.components.LocalDialpadButtonTop
+import auk.dialer.vroot.view.components.DialpadTop
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.layout
 import auk.dialer.vroot.controller.journal.tabName
 import auk.dialer.vroot.controller.journal.Journal
 import androidx.compose.material3.MaterialTheme
@@ -260,6 +265,8 @@ fun MainScreenContent(
     }
     val density = LocalDensity.current
     var barHeight by remember { mutableStateOf(0.dp) }
+    var bannerHeight by remember { mutableIntStateOf(0) }
+    var dialpadTop by remember { mutableStateOf<Dp?>(null) }
     var headerHeight by remember { mutableIntStateOf(0) }
 
     val screen: @Composable () -> Unit = { AukScaffold(
@@ -334,7 +341,9 @@ fun MainScreenContent(
     ) { innerPadding ->
         Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(
-            LocalMainPageBottomInset provides if (overlayBar) maxOf(barHeight, pageBottomInset) else pageBottomInset
+            LocalMainPageBottomInset provides if (overlayBar) maxOf(barHeight, pageBottomInset) else pageBottomInset,
+            // A call under way is told between the two.
+            LocalDialpadButtonTop provides dialpadTop.takeIf { split }?.let { if (bannerHeight > 0) barHeight else it }
         ) {
             HeaderSearchContent(
                 headerSearch,
@@ -429,10 +438,16 @@ fun MainScreenContent(
             Column(
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
+                    .layout { measurable, constraints ->
+                        val bar = measurable.measure(constraints)
+                        val top = bar[DialpadTop]
+                        barHeight = bar.height.toDp()
+                        dialpadTop = if (top == AlignmentLine.Unspecified) null else (bar.height - top).toDp()
+                        layout(bar.width, bar.height) { bar.place(0, 0) }
+                    }
             ) {
                 val backdrop = glassBackdrop.takeIf { glass }
-                OngoingCallBanner(glassBackdrop = backdrop)
+                OngoingCallBanner(Modifier.onSizeChanged { bannerHeight = it.height }, glassBackdrop = backdrop)
                 BottomBar(
                     navController = navController,
                     navigator = navigator,

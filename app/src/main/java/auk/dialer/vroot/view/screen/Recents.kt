@@ -6,7 +6,7 @@ import auk.dialer.vroot.controller.util.tagFor
 import auk.dialer.vroot.view.components.DialpadButton
 import auk.dialer.vroot.view.components.Buttons
 import auk.dialer.vroot.view.components.rememberGlassPage
-import auk.dialer.vroot.view.components.LocalMainPageBottomInset
+import auk.dialer.vroot.view.components.mainPageButtons
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.Manifest
 import android.provider.CallLog
@@ -237,7 +237,7 @@ fun RecentScreenContent(
         floatingActionButton = {
             glassPage.Buttons {
                 Column(
-                    modifier = Modifier.padding(bottom = LocalMainPageBottomInset.current),
+                    modifier = Modifier.mainPageButtons(),
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(ScrollToTopFabGap)
                 ) {

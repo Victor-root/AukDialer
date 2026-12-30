@@ -1,5 +1,7 @@
 package auk.dialer.vroot.view.components
 
+import androidx.compose.ui.layout.HorizontalAlignmentLine
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +26,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.Dialpad
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.NavigationItemColors
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -84,7 +85,6 @@ import com.ramcosta.composedestinations.generated.destinations.RecentScreenDesti
 import com.ramcosta.composedestinations.generated.destinations.VoicemailListScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
-import kotlin.math.ceil
 
 private val LabelMinFontSize = 8.sp
 private val LabelSideMargin = 6.dp
@@ -222,17 +222,7 @@ internal fun BottomBarContent(
         return
     }
     BoxWithConstraints {
-        // Every label takes the size the longest one needs to fit its slot, so they stay alike.
-        val labelStyle = MaterialTheme.typography.labelMedium
-        val textMeasurer = rememberTextMeasurer()
-        val density = LocalDensity.current
-        val slotWidthPx = with(density) { (maxWidth / tabs.size.coerceAtLeast(1) - LabelSideMargin * 2).toPx() }
-        val labelFontSize = remember(tabs, labelStyle, slotWidthPx) {
-            val baseSize = if (labelStyle.fontSize.isSpecified) labelStyle.fontSize else LabelMaxFontSize
-            val widest = tabs.maxOfOrNull { textMeasurer.measure(it.label, labelStyle, maxLines = 1, softWrap = false).size.width } ?: 0
-            val ratio = if (widest > slotWidthPx) slotWidthPx / widest else 1f
-            (baseSize.value * ratio).coerceAtLeast(LabelMinFontSize.value).sp
-        }
+        val labelFontSize = rememberLabelSize(tabs, maxWidth / tabs.size.coerceAtLeast(1))
 
         // The glass bar is narrower than the screen, and its rounded ends keep the outer labels further in.
         val maxLabelWidth = if (glassBackdrop == null) {
@@ -264,6 +254,20 @@ internal fun BottomBarContent(
                 }
             }
         }
+    }
+}
+
+/** Every label takes the size the longest one needs to fit its [slot], so they stay alike. */
+@Composable
+private fun rememberLabelSize(tabs: List<NavigationTab>, slot: Dp): TextUnit {
+    val style = MaterialTheme.typography.labelMedium
+    val measurer = rememberTextMeasurer()
+    val room = with(LocalDensity.current) { (slot - LabelSideMargin * 2).toPx() }
+    return remember(tabs, style, room) {
+        val baseSize = if (style.fontSize.isSpecified) style.fontSize else LabelMaxFontSize
+        val widest = tabs.maxOfOrNull { measurer.measure(it.label, style, maxLines = 1, softWrap = false).size.width } ?: 0
+        val ratio = if (widest > room) room / widest else 1f
+        (baseSize.value * ratio).coerceAtLeast(LabelMinFontSize.value).sp
     }
 }
 
@@ -308,6 +312,17 @@ private val DialpadSize = 56.dp
 private val DialpadGap = 8.dp
 private val DialpadShape = RoundedCornerShape(20.dp)
 
+/** The top of the split bar's button, for what is laid out around the bar to line up with. */
+internal val DialpadTop = HorizontalAlignmentLine(::minOf)
+
+private fun Modifier.dialpadTopLine(): Modifier = layout { measurable, constraints ->
+    val button = measurable.measure(constraints)
+    layout(button.width, button.height, mapOf(DialpadTop to 0)) { button.place(0, 0) }
+}
+
+/** The icon's pill, which has no room to spare in a narrower tab. */
+private val TabMinWidth = 56.dp
+
 /** How much of the next tab shows beside the one selected, past the fade. */
 private val TabPeek = 40.dp
 private val BarFade = 24.dp
@@ -328,22 +343,18 @@ private fun DockButton(clear: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** The spare room shared between the tabs; short of room, each keeps its own width and the bar scrolls. */
-internal fun tabWidths(viewport: Int, needs: List<Int>): List<Int> {
-    val spare = viewport - needs.sum()
-    if (spare < 0) return needs.map { it.coerceAtMost(viewport) }
-    return needs.mapIndexed { index, need -> need + spare / needs.size + if (index < spare % needs.size) 1 else 0 }
-}
+/** The room of each tab, alike for all: the bar scrolls once they would be narrower than [minimum]. */
+internal fun tabSlot(viewport: Int, tabs: Int, minimum: Int): Int = maxOf(viewport / tabs.coerceAtLeast(1), minimum)
 
 /**
  * Where the bar scrolls to for [page] to show whole, with [peek] of the tab on either side, moving no
  * further than it has to. Counted from the reading side, as [ScrollState] does.
  */
-internal fun tabOffset(widths: List<Int>, viewport: Int, current: Int, page: Int, peek: Int): Int {
-    val start = widths.take(page).sum()
-    val end = start + widths[page]
-    val room = minOf(peek, (viewport - widths[page]) / 2)
-    return current.coerceIn(end + room - viewport, start - room).coerceIn(0, (widths.sum() - viewport).coerceAtLeast(0))
+internal fun tabOffset(slot: Int, tabs: Int, viewport: Int, current: Int, page: Int, peek: Int): Int {
+    val start = slot * page
+    val room = peek.coerceIn(0, ((viewport - slot) / 2).coerceAtLeast(0))
+    val furthest = start - room
+    return current.coerceIn(minOf(start + slot + room - viewport, furthest), furthest).coerceIn(0, (slot * tabs - viewport).coerceAtLeast(0))
 }
 
 /** Scrolls sideways what a floating bar has no room for, faded where it is cut. */
@@ -385,7 +396,10 @@ internal fun FloatingBarRow(onButtonClick: (() -> Unit)?, selecting: Boolean, co
     val color = if (backdrop == null) MaterialTheme.colorScheme.surfaceContainerHigh else glassBarTint()
     val button: @Composable () -> Unit = {
         if (onButtonClick != null) {
-            Box(Modifier.size(DialpadSize).floatingShadow(backdrop, DialpadShape), propagateMinConstraints = true) {
+            Box(
+                Modifier.dialpadTopLine().size(DialpadSize).floatingShadow(backdrop, DialpadShape),
+                propagateMinConstraints = true
+            ) {
                 DockButton(selecting, onButtonClick)
             }
         }
@@ -415,30 +429,20 @@ private fun FloatingTabs(
     colors: NavigationItemColors
 ) {
     val direction = LocalLayoutDirection.current
+    val density = LocalDensity.current
     BoxWithConstraints {
         val viewport = constraints.maxWidth
-        val style = MaterialTheme.typography.labelMedium
-        val measurer = if (iconOnly) null else rememberTextMeasurer()
-        val density = LocalDensity.current
-        val target = LocalMinimumInteractiveComponentSize.current
-        // The icon and its two 16 dp margins need at least 56 dp.
-        val minimum = with(density) { maxOf(56.dp, if (target.isSpecified) target else 0.dp).roundToPx() }
-        val needs = remember(tabs, style, measurer, density, minimum) {
-            val margin = with(density) { ceil(LabelSideMargin.toPx()).toInt() }
-            tabs.map { tab ->
-                val label = measurer?.measure(tab.label, style, maxLines = 1, softWrap = false)
-                maxOf(minimum, (label?.size?.width ?: 0) + 2 * margin)
-            }
-        }
-        val widths = remember(viewport, needs) { tabWidths(viewport, needs) }
+        val slot = tabSlot(viewport, tabs.size, with(density) { TabMinWidth.roundToPx() })
+        val slotWidth = with(density) { slot.toDp() }
+        val labelFontSize = rememberLabelSize(tabs, slotWidth)
         val scroll = rememberScrollState()
-        val overflow = widths.sum() > viewport
+        val overflow = slot * tabs.size > viewport
         var placed by remember { mutableStateOf(false) }
         // A drag must not trigger this again while the same page is selected.
-        LaunchedEffect(selected, tabs, widths, viewport, direction) {
+        LaunchedEffect(selected, tabs, slot, viewport, direction) {
             if (overflow && selected != null) {
-                snapshotFlow { scroll.maxValue }.first { it == widths.sum() - viewport }
-                val offset = tabOffset(widths, viewport, scroll.value, selected.value, with(density) { TabPeek.roundToPx() })
+                snapshotFlow { scroll.maxValue }.first { it == slot * tabs.size - viewport }
+                val offset = tabOffset(slot, tabs.size, viewport, scroll.value, selected.value, with(density) { TabPeek.roundToPx() })
                 if (placed) scroll.animateScrollTo(offset) else scroll.scrollTo(offset)
             }
             placed = true
@@ -448,12 +452,11 @@ private fun FloatingTabs(
                 .then(if (overflow) Modifier.scrollableBar(scroll) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            tabs.forEachIndexed { index, tab ->
-                val width = with(density) { widths[index].toDp() }
+            tabs.forEach { tab ->
                 NavigationItem(
-                    tab, tab == selected, select, iconOnly, colors, style.fontSize,
-                    maxLabelWidth = (width - LabelSideMargin * 2).coerceAtLeast(0.dp),
-                    modifier = Modifier.width(width)
+                    tab, tab == selected, select, iconOnly, colors, labelFontSize,
+                    maxLabelWidth = slotWidth - GlassLabelSideMargin * 2,
+                    modifier = Modifier.width(slotWidth)
                 )
             }
         }

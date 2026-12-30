@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen
 
 import android.graphics.Insets
+import android.telecom.Call
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -140,16 +141,43 @@ class NavigationBarsTest {
         assertEquals(clear, screen.placeOf(R.string.action_clear_selection))
     }
 
-    /** How many tabs show whole at once, their names being as wide as in the app. */
     @Test
-    @Config(qualifiers = "fr-rFR-w384dp-h777dp-xhdpi")
-    fun aLongTabNameLeavesTheOthersInSight() {
-        screen.show { BottomBarContent(listOf(0, 2, 1, 4, 3), 0, null, true, {}) {} }
-        for (label in listOf(R.string.nav_recents, R.string.nav_contacts, R.string.nav_favorites)) assertTrue(screen.sees(label))
-        val steps = listOf(R.string.nav_recents, R.string.nav_contacts, R.string.nav_favorites).map { screen.placeOf(it).x }.zipWithNext { a, b -> b - a }
-        val recordings = screen.placesOf(app.getString(R.string.nav_recordings)).firstOrNull()
-        assertTrue("$steps", steps.all { it < 2 * 80f })
-        assertTrue("its own name is the long one", recordings == null || recordings.x > screen.placeOf(R.string.nav_favorites).x)
+    @Config(qualifiers = "fr-rFR-w360dp-h791dp-xhdpi")
+    fun theTabsAreEvenlySpacedWhateverTheirNames() {
+        for (tabs in listOf(listOf(0, 2, 4, 3), listOf(0, 2, 1, 4, 3))) {
+            screen.show { BottomBarContent(tabs, 0, null, true, {}) {} }
+            val names = tabs.map { listOf(R.string.nav_recents, R.string.nav_favorites, R.string.nav_contacts, R.string.nav_voicemail, R.string.nav_recordings)[it] }
+            // The last of five shows in part, its middle out of sight.
+            val steps = names.take(4).map { screen.placeOf(it).x }.zipWithNext { a, b -> b - a }
+            assertTrue("$steps", steps.max() - steps.min() < 2f)
+        }
+    }
+
+    @Test
+    fun theButtonsOfAPageStandInLineOverTheDialpad() {
+        for (n in 10..35) logCall("04760000$n", System.currentTimeMillis() - n * 60_000L)
+        openBars(PreferenceManager.TOP_BAR_FLOATING, glass = false, edge = true)
+        val dialpad = screen.placeOf(R.string.content_desc_dialpad)
+        screen.slide(Offset(400f, 1200f), Offset(400f, 500f))
+        val up = screen.placeOf(R.string.content_desc_scroll_to_top)
+        assertEquals("one over the other", dialpad.x, up.x, 1f)
+        // Half of each and the gap that parts them on the other bar.
+        assertEquals(2f * (28 + 8 + 20), dialpad.y - up.y, 2f)
+        screen.tap(R.string.nav_contacts)
+        assertEquals(dialpad.x, screen.placeOf(R.string.action_add_contact).x, 1f)
+    }
+
+    @Test
+    fun theButtonsOfAPageStayAboveACallUnderWay() {
+        val call = auk.phone.talksTo("0476000001")
+        for (n in 10..35) logCall("04760000$n", System.currentTimeMillis() - n * 60_000L)
+        openBars(PreferenceManager.TOP_BAR_FLOATING, glass = false, edge = true)
+        screen.slide(Offset(400f, 1200f), Offset(400f, 500f))
+        val banner = screen.placeOf(R.string.notif_active_call)
+        assertTrue(screen.placeOf(R.string.content_desc_scroll_to_top).y + 2 * 20 < banner.y)
+        auk.phone.move(call, Call.STATE_DISCONNECTED)
+        screen.settle()
+        assertTrue("back over the dialpad", screen.placeOf(R.string.content_desc_scroll_to_top).y > banner.y - 2 * 20)
     }
 
     @Test
