@@ -43,7 +43,7 @@ class ContactsViewModelTest {
     private lateinit var model: ContactsViewModel
     private lateinit var repository: IContactsRepository
     private lateinit var prefs: PreferenceManager
-    private val screen = CoroutineScope(Dispatchers.Main + Job())
+    private val screen = CoroutineScope(Dispatchers.Main.immediate + Job())
     private val google = Account("a@example.org", "com.google")
     private val work = Account("a@example.org", "com.example.work")
     private var failures = 0
