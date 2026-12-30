@@ -383,9 +383,10 @@ class CallBubbleTest {
 
     @Test
     fun controlsThatCameByThemselvesIgnoreAFingerAlreadyThere() {
+        val touched = SystemClock.uptimeMillis()
         ringInTheBubble()
         val controls = windows.last()
-        val early = MotionEvent.obtain(SystemClock.uptimeMillis() - 5000, SystemClock.uptimeMillis(), MotionEvent.ACTION_DOWN, 10f, 10f, 0)
+        val early = MotionEvent.obtain(touched, SystemClock.uptimeMillis(), MotionEvent.ACTION_DOWN, 10f, 10f, 0)
         assertTrue("kept from its buttons", controls.dispatchTouchEvent(early))
     }
 
