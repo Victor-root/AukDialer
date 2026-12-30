@@ -17,9 +17,15 @@ class JournalRule : ExternalResource() {
     /** What the phone does with a crash, once the journal is done with it. */
     var onCrash: (Thread, Throwable) -> Unit = { _, _ -> }
 
+    private val watcher: Handler get() = ReflectionHelpers.callInstanceMethod(PhoneWatch, "getHandler")
+
     /** The thread the phone is watched on. */
-    val watch: ShadowPausedLooper
-        get() = shadowOf(ReflectionHelpers.callInstanceMethod<Handler>(PhoneWatch, "getHandler").looper) as ShadowPausedLooper
+    val watch: ShadowPausedLooper get() = shadowOf(watcher.looper) as ShadowPausedLooper
+
+    /** Has the phone's state looked at, on that thread as the app does: from another, both could note the same change. */
+    fun look() {
+        watcher.post(PhoneWatch::noteState)
+    }
 
     override fun before() {
         systemsOwn = Thread.getDefaultUncaughtExceptionHandler()

@@ -60,12 +60,12 @@ class PhoneWatchTest {
     @Test
     fun itTellsHowThePhoneStandsAndOnlyWhenThatChanges() {
         assertTrue("phone: screen on, awake, unlocked, app importance foreground, audio mode normal" in news())
-        PhoneWatch.noteState()
+        journal.look()
         assertEquals(emptyList<String>(), news())
         shadowOf(service<KeyguardManager>()).setKeyguardLocked(true)
         shadowOf(service<PowerManager>()).turnScreenOn(false)
         service<AudioManager>().mode = AudioManager.MODE_IN_CALL
-        PhoneWatch.noteState()
+        journal.look()
         assertEquals(listOf("audio: mode now in call"), news().filter { "audio: " in it })
         assertEquals(1, journal.lines.count { it.endsWith("asleep, locked, app importance foreground, audio mode in call") })
     }
