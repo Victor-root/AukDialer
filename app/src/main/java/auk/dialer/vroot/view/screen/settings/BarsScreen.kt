@@ -166,14 +166,6 @@ fun BarsScreen(navigator: DestinationsNavigator) {
                     )
                 }
             }
-            if (PreferenceManager.isGlassPossible) item(key = "glass", contentType = "note") {
-                Text(
-                    stringResource(R.string.settings_bars_glass),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-            }
             item(key = "tabs", contentType = "tabs") {
                 NavigationTabsCard(
                     title = stringResource(R.string.onboarding_navigation_tabs),

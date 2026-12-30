@@ -326,10 +326,11 @@ internal fun RecentsPhonePreview(
         PhonePreview(
             width = maxOf(PreviewWidth, contentWidth * (PreviewWidth / PreviewScreenWidth)),
             contentWidth = contentWidth,
-            systemBarsColor = if (style != PreferenceManager.TOP_BAR_ATTACHED || (glass && edge)) colors.background else LocalBarBandColor.current,
+            systemBarsColor = if (style == PreferenceManager.TOP_BAR_ATTACHED) LocalBarBandColor.current else colors.background,
             navigationBarColor = when {
                 !edge -> LocalBarBandColor.current
-                glass || sideMenu || floating -> colors.background
+                sideMenu || floating -> colors.background
+                glass -> LocalBarBandColor.current
                 else -> colors.surfaceContainer
             },
             overlay = overlay
@@ -422,7 +423,7 @@ private fun ColumnScope.RecentsPreviewBody(
             contentWindowInsets = WindowInsets(0),
             topBar = {
                 if (glassHeader != null) Piece(detail = true) {
-                    GlassHeader(backdrop, MainPageSideMargin, flush = flush, plainStatus = compact, content = glassHeader)
+                    GlassHeader(backdrop, MainPageSideMargin, attached = !compact, flush = flush, plainStatus = compact, content = glassHeader)
                 }
             },
             bottomBar = { if (showBottomBar) Piece(detail = true) { bottomBar(backdrop) } },

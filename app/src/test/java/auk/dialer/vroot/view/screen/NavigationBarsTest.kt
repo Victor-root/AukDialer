@@ -53,6 +53,21 @@ class NavigationBarsTest {
     }
 
     @Test
+    fun glassLeavesTheAttachedBarsWhereTheyAre() {
+        fun places(header: Int, split: Boolean, glass: Boolean): List<Offset> {
+            prefs.setInt(PreferenceManager.KEY_TOP_BAR_STYLE, header)
+            prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, split)
+            prefs.setGlassEffect(glass)
+            screen.open()
+            return listOf(R.string.settings_title, R.string.nav_contacts, R.string.nav_recordings).map(screen::placeOf)
+        }
+        val attached = places(PreferenceManager.TOP_BAR_ATTACHED, split = false, glass = false)
+        assertEquals(attached, places(PreferenceManager.TOP_BAR_ATTACHED, split = false, glass = true))
+        val floating = places(PreferenceManager.TOP_BAR_FLOATING, split = true, glass = true)
+        assertTrue("$attached $floating", attached.zip(floating).none { (one, other) -> one == other })
+    }
+
+    @Test
     @Config(sdk = [29, 30])
     fun swipingAndReopeningRevealTheSelectedTabWithoutGlassSupport() {
         prefs.setBoolean(PreferenceManager.KEY_GLASS_EFFECT, true)

@@ -412,7 +412,6 @@
     <string name="settings_top_bar_style_minimal">Minimal</string>
     <string name="settings_bottom_nav_style_floating">Geteilte schwebende Leiste</string>
     <string name="settings_bottom_nav_style_side_menu">Deaktivieren Sie das Seitenmenü, um die untere Leiste zu verwenden.</string>
-    <string name="settings_bars_glass">Mit Glaseffekt schweben auch angedockte Leisten. Der schwebende Stil macht die obere Leiste kompakter oder trennt das Tastenfeld von den Tabs.</string>
     <string name="settings_bars_sample">Beispiel für die Anrufliste</string>
 
     <string name="settings_interface_glass_effect">Glaseffekt</string>

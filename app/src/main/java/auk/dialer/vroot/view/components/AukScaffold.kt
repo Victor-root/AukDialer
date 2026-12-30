@@ -68,6 +68,7 @@ fun AukScaffold(
     // A header hosted by another screen is that screen's to draw.
     val glass = (collapsing || compactHeader) && rememberGlassEnabled()
     val overlayHeader = glass || compactHeader
+    val attachedGlass = rememberHeaderAttached() && !compactHeader
     val ownBackdrop = rememberLayerBackdrop()
     val backdrop = glassBackdrop ?: ownBackdrop
     val collapses = collapsing && rememberHeaderHidesOnScroll()
@@ -94,7 +95,7 @@ fun AukScaffold(
             topBar = {
                 if (overlayHeader) {
                     GlassHeader(
-                        backdrop.takeIf { glass }, glassHeaderMargin, scrollBehavior.state.takeIf { collapses },
+                        backdrop.takeIf { glass }, glassHeaderMargin, attachedGlass, scrollBehavior.state.takeIf { collapses },
                         flush = flushGlassHeader, plainStatus = compactHeader, held = held::value, content = topBar
                     )
                 } else if (!collapses) {

@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +35,6 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import com.kyant.backdrop.Backdrop
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.Icons
@@ -51,7 +51,6 @@ import androidx.compose.material.icons.outlined.Voicemail
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarDefaults
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.widthIn
@@ -223,36 +222,15 @@ internal fun BottomBarContent(
         )
         return
     }
-    BoxWithConstraints {
+    BoxWithConstraints(Modifier.clipToBounds()) {
         val labelFontSize = rememberLabelSize(tabs, maxWidth / tabs.size.coerceAtLeast(1))
-
-        // The glass bar is narrower than the screen, and its rounded ends keep the outer labels further in.
-        val maxLabelWidth = if (glassBackdrop == null) {
-            null
-        } else {
-            val barWidth = maxWidth - (MainPageSideMargin + GlassBarInnerMargin) * 2
-            barWidth / tabs.size.coerceAtLeast(1) - GlassLabelSideMargin * 2
-        }
-
-        val surface = MaterialTheme.colorScheme.surfaceContainer
-        val glass = if (glassBackdrop == null) {
-            Modifier
-        } else {
-            Modifier
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = MainPageSideMargin)
-                .padding(bottom = GlassBarBottomMargin)
-                .glass(glassBackdrop, RoundedCornerShape(GlassBarCorner), glassBarTint(), GlassNeutralAlpha)
-                .padding(horizontal = GlassBarInnerMargin)
-        }
+        if (glassBackdrop != null) AttachedGlass(glassBackdrop, GlassPanelEdge.Top)
         ShortNavigationBar(
-            modifier = glass,
-            windowInsets = if (glassBackdrop == null) ShortNavigationBarDefaults.windowInsets else WindowInsets(0),
-            containerColor = if (glassBackdrop == null) surface else Color.Transparent,
+            containerColor = glassContainerColor(glassBackdrop, MaterialTheme.colorScheme.surfaceContainer),
             contentColor = MaterialTheme.colorScheme.onSurface
         ) {
             tabs.forEach { tab ->
-                NavigationItem(tab, tab == selected, select, iconOnly, itemColors, labelFontSize, maxLabelWidth = maxLabelWidth)
+                NavigationItem(tab, tab == selected, select, iconOnly, itemColors, labelFontSize)
             }
         }
     }

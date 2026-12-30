@@ -411,7 +411,6 @@
     <string name="settings_top_bar_style_minimal">Minimaliste</string>
     <string name="settings_bottom_nav_style_floating">Barre flottante divisée</string>
     <string name="settings_bottom_nav_style_side_menu">Désactivez le menu latéral pour utiliser la barre du bas.</string>
-    <string name="settings_bars_glass">Avec l’effet verre, même les barres ancrées flottent. Le style flottant rend la barre du haut plus compacte ou sépare le clavier des onglets.</string>
     <string name="settings_bars_sample">Exemple d’appels récents</string>
 
     <string name="settings_interface_glass_effect">Effet verre</string>

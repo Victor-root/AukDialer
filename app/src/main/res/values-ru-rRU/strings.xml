@@ -420,7 +420,6 @@
     <string name="settings_top_bar_style_minimal">Минималистичная</string>
     <string name="settings_bottom_nav_style_floating">Раздельная плавающая панель</string>
     <string name="settings_bottom_nav_style_side_menu">Отключите боковое меню, чтобы использовать нижнюю панель.</string>
-    <string name="settings_bars_glass">С эффектом стекла даже закреплённые панели выглядят плавающими. Плавающий стиль делает верхнюю панель компактнее или отделяет клавиатуру от вкладок.</string>
     <string name="settings_bars_sample">Пример списка недавних вызовов</string>
 
     <string name="settings_interface_glass_effect">Эффект стекла</string>

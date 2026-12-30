@@ -591,7 +591,6 @@
     <string name="settings_top_bar_style_minimal">極簡</string>
     <string name="settings_bottom_nav_style_floating">浮動分離式導覽列</string>
     <string name="settings_bottom_nav_style_side_menu">關閉側邊選單即可使用底部導覽列。</string>
-    <string name="settings_bars_glass">開啟玻璃效果後，固定列也會浮動顯示。選擇浮動樣式可讓頂端列更精簡，或將撥號鍵盤按鈕與分頁分開。</string>
     <string name="settings_bars_sample">最近通話範例</string>
 
     <string name="settings_bottom_nav_preview">預覽</string>

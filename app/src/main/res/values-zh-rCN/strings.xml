@@ -591,7 +591,6 @@
     <string name="settings_top_bar_style_minimal">极简</string>
     <string name="settings_bottom_nav_style_floating">悬浮分体式导航栏</string>
     <string name="settings_bottom_nav_style_side_menu">关闭侧边菜单即可使用底部导航栏。</string>
-    <string name="settings_bars_glass">开启玻璃效果后，固定栏也会悬浮显示。选择悬浮样式可让顶栏更紧凑，或将拨号键盘按钮与标签页分开。</string>
     <string name="settings_bars_sample">最近通话示例</string>
 
     <string name="settings_bottom_nav_preview">预览</string>

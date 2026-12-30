@@ -414,7 +414,6 @@
     <string name="settings_top_bar_style_minimal">Minimalista</string>
     <string name="settings_bottom_nav_style_floating">Barra flotante dividida</string>
     <string name="settings_bottom_nav_style_side_menu">Desactive el menú lateral para usar la barra inferior.</string>
-    <string name="settings_bars_glass">Con el efecto cristal, las barras ancladas ya flotan. El estilo flotante compacta la barra superior o separa el teclado de las pestañas.</string>
     <string name="settings_bars_sample">Ejemplo de llamadas recientes</string>
 
     <string name="settings_interface_glass_effect">Efecto cristal</string>

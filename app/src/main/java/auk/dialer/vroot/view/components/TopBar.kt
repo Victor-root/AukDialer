@@ -98,19 +98,14 @@ fun TopBar(
     val filtersVisible by prefs.showHeaderFilters.collectAsState()
     val hasFilters = filters != null
     // Under the row: the filter row, or the gap it leaves when hidden, or 12dp on a tab without one.
-    val inGlassHeader = LocalInGlassHeader.current
     val compact = style != PreferenceManager.TOP_BAR_ATTACHED
     val actionSize = if (compact) 48.dp else TopBarActionButtonSize
     val rowPadding = if (compact) {
         PaddingValues(start = 12.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
-    } else if (inGlassHeader) {
-        PaddingValues(start = if (onMenuClick == null) 20.dp else 10.dp, end = 10.dp, top = 10.dp, bottom = 10.dp)
     } else {
         PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (hasFilters) 4.dp else 12.dp)
     }
     val rowAlpha by rememberHeaderRowAlpha(search, compact)
-
-    val searchPadding = if (inGlassHeader && !compact) PaddingValues(10.dp) else rowPadding
 
     Column {
         AukAccentHeader {
@@ -182,7 +177,7 @@ fun TopBar(
                 HeaderSearchReveal(
                     search = search,
                     placeholder = stringResource(R.string.search_contacts_placeholder),
-                    padding = searchPadding,
+                    padding = rowPadding,
                     actionSize = actionSize,
                     modifier = Modifier.align(Alignment.TopEnd)
                 )
@@ -303,7 +298,7 @@ private fun HeaderSearchReveal(
  */
 @Composable
 private fun HeaderFilters(visible: Boolean, compact: Boolean, filters: @Composable () -> Unit) {
-    val hiddenGap = if (compact || LocalInGlassHeader.current) 0.dp else HiddenFiltersGap
+    val hiddenGap = if (compact) 0.dp else HiddenFiltersGap
     val gap = with(LocalDensity.current) { hiddenGap.roundToPx() }
     Box(
         modifier = Modifier

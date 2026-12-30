@@ -654,7 +654,6 @@
     <string name="settings_top_bar_style_minimal">Minimal</string>
     <string name="settings_bottom_nav_style_floating">Floating split dock</string>
     <string name="settings_bottom_nav_style_side_menu">Turn off the side menu to use the bottom bar.</string>
-    <string name="settings_bars_glass">Glass effect already makes attached bars float. Floating makes the header more compact or separates the dialpad from the tabs.</string>
     <string name="settings_bars_sample">Recents example</string>
 
     <string name="settings_bottom_nav_preview">Preview</string>
