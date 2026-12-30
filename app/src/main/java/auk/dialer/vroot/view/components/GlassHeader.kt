@@ -81,17 +81,16 @@ fun GlassHeader(
                 .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
                 .then(if (flush) Modifier else Modifier.padding(horizontal = sideMargin, vertical = 8.dp))
                 .fillMaxWidth()
-                .then(
-                    if (backdrop == null) Modifier.background(tint, shape)
-                    else Modifier.glass(backdrop, shape, tint, GlassNeutralAlpha, rim = !flush)
-                )
+                .then(if (flush) Modifier else Modifier.floatingShadow(backdrop, shape))
+                .glassOr(backdrop, shape, tint, GlassNeutralAlpha, rim = !flush)
                 .clip(shape)
                 // Keeps a touch on the panel itself from reaching the list under it.
                 .pointerInput(Unit) {}
         ) {
             CompositionLocalProvider(
                 LocalInGlassHeader provides true,
-                LocalHeaderColor provides Color.Transparent,
+                // Solid, the bar has a colour of its own, which its selected filter is written in.
+                LocalHeaderColor provides if (backdrop == null) tint else Color.Transparent,
                 LocalOnHeaderColor provides ink,
                 LocalContentColor provides ink,
                 LocalPlainBars provides (backdrop != null || flush || LocalPlainBars.current),

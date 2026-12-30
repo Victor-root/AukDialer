@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
@@ -268,8 +269,13 @@ fun Modifier.glassOr(
     backdrop: Backdrop?,
     shape: Shape,
     color: Color,
-    tintAlpha: Float = GlassColouredAlpha
-): Modifier = if (backdrop == null) background(color, shape) else glass(backdrop, shape, color, tintAlpha)
+    tintAlpha: Float = GlassColouredAlpha,
+    rim: Boolean = true
+): Modifier = if (backdrop == null) background(color, shape) else glass(backdrop, shape, color, tintAlpha, rim = rim)
+
+/** The shadow that lifts a solid bar off a list of about its colour. Glass has its own. */
+fun Modifier.floatingShadow(backdrop: Backdrop?, shape: Shape): Modifier =
+    if (backdrop == null) shadow(AukElevation.Floating, shape) else this
 
 /** The container colour a glass element's own surface takes: none, the glass carries the tint. */
 fun glassContainerColor(backdrop: Backdrop?, color: Color): Color =

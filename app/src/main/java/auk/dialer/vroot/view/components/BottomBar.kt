@@ -1,13 +1,10 @@
 package auk.dialer.vroot.view.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.ScrollState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.LaunchedEffect
@@ -309,6 +306,11 @@ private fun NavigationItem(
 
 private val DialpadSize = 56.dp
 private val DialpadGap = 8.dp
+private val DialpadShape = RoundedCornerShape(20.dp)
+
+/** How much of the next tab shows beside the one selected, past the fade. */
+private val TabPeek = 40.dp
+private val BarFade = 24.dp
 
 @Composable
 internal fun DialpadButton(onClick: () -> Unit) = DockButton(false, onClick)
@@ -319,67 +321,35 @@ private fun DockButton(clear: Boolean, onClick: () -> Unit) {
         onClick = onClick,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = RoundedCornerShape(20.dp)
+        shape = DialpadShape
     ) {
         if (clear) Icon(Icons.Default.Close, stringResource(R.string.action_clear_selection))
         else Icon(Icons.Default.Dialpad, stringResource(R.string.content_desc_dialpad))
     }
 }
 
-// Use the spare space before deciding to scroll. With overflow, leave part of another tab visible.
-internal fun tabWidths(viewport: Int, needs: List<Int>, minimum: Int): List<Int> {
-    if (needs.size <= 1) return needs.map { viewport }
+/** The spare room shared between the tabs; short of room, each keeps its own width and the bar scrolls. */
+internal fun tabWidths(viewport: Int, needs: List<Int>): List<Int> {
     val spare = viewport - needs.sum()
-    if (spare >= 0) {
-        return needs.mapIndexed { index, need ->
-            need + spare / needs.size + if (index < spare % needs.size) 1 else 0
-        }
-    }
-    // End the viewport at the centre of an icon. A sliver of empty padding gives no cue.
-    val whole = ((2 * viewport / needs.max() - 1) / 2).coerceAtLeast(1)
-    val slot = (viewport * 2 / (2 * whole + 1)).coerceIn(minimum.coerceAtMost(viewport), viewport)
-    // Keep words that fit intact. For a label wider than the screen, leave the next icon in sight.
-    return needs.map { if (it > viewport) slot else maxOf(slot, it) }
+    if (spare < 0) return needs.map { it.coerceAtMost(viewport) }
+    return needs.mapIndexed { index, need -> need + spare / needs.size + if (index < spare % needs.size) 1 else 0 }
 }
 
-// A viewport can end between two icons. Draw in the gutter, outside the scrolling hit targets.
-@Composable
-internal fun Modifier.scrollableBar(state: ScrollState, fade: Boolean = false): Modifier {
-    val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    if (fade) return drawWithCache {
-        // Keep the fade in the gutter so a full-width label stays readable, even on glass.
-        val width = GlassBarInnerMargin.toPx()
-        val edge = Size(width, size.height)
-        val shade = ink.copy(alpha = 0.22f)
-        val left = Brush.horizontalGradient(listOf(Color.Transparent, shade), -width, 0f)
-        val right = Brush.horizontalGradient(listOf(shade, Color.Transparent), size.width, size.width + width)
-        val rtl = layoutDirection == LayoutDirection.Rtl
-        onDrawBehind {
-            val moreLeft = if (rtl) state.canScrollForward else state.canScrollBackward
-            val moreRight = if (rtl) state.canScrollBackward else state.canScrollForward
-            if (moreLeft) drawRect(left, Offset(-width, 0f), edge)
-            if (moreRight) drawRect(right, Offset(size.width, 0f), edge)
-        }
-    }.horizontalScroll(state)
-    return drawBehind {
-        fun cue(right: Boolean) {
-            val dx = if (right) 4.dp.toPx() else -4.dp.toPx()
-            val tip = Offset(if (right) size.width + dx * 1.5f else dx * 1.5f, center.y)
-            drawLine(ink, tip, tip - Offset(dx, dx), 1.5.dp.toPx())
-            drawLine(ink, tip, tip - Offset(dx, -dx), 1.5.dp.toPx())
-        }
-        val rtl = layoutDirection == LayoutDirection.Rtl
-        if (state.canScrollForward) cue(!rtl)
-        if (state.canScrollBackward) cue(rtl)
-    }.horizontalScroll(state)
-}
-
-// ScrollState and Row both count from the logical start, including in RTL.
-internal fun tabOffset(widths: List<Int>, viewport: Int, current: Int, page: Int): Int {
-    val start = (0 until page).sumOf { widths[it] }
+/**
+ * Where the bar scrolls to for [page] to show whole, with [peek] of the tab on either side, moving no
+ * further than it has to. Counted from the reading side, as [ScrollState] does.
+ */
+internal fun tabOffset(widths: List<Int>, viewport: Int, current: Int, page: Int, peek: Int): Int {
+    val start = widths.take(page).sum()
     val end = start + widths[page]
-    return current.coerceIn(end - viewport, start).coerceIn(0, (widths.sum() - viewport).coerceAtLeast(0))
+    val room = minOf(peek, (viewport - widths[page]) / 2)
+    return current.coerceIn(end + room - viewport, start - room).coerceIn(0, (widths.sum() - viewport).coerceAtLeast(0))
 }
+
+/** Scrolls sideways what a floating bar has no room for, faded where it is cut. */
+@Composable
+internal fun Modifier.scrollableBar(scroll: ScrollState): Modifier =
+    fadingEdges(scroll, BarFade, Orientation.Horizontal).horizontalScroll(scroll)
 
 @Composable
 private fun FloatingBottomBar(
@@ -412,14 +382,10 @@ internal fun FloatingBarRow(onButtonClick: (() -> Unit)?, selecting: Boolean, co
     val direction = LocalLayoutDirection.current
     val backdrop = LocalGlassBackdrop.current
     val shape = RoundedCornerShape(GlassBarCorner)
-    val panel = if (backdrop == null) {
-        Modifier.background(MaterialTheme.colorScheme.surfaceContainer, shape)
-    } else {
-        Modifier.glass(backdrop, shape, glassBarTint(), GlassNeutralAlpha)
-    }
+    val color = if (backdrop == null) MaterialTheme.colorScheme.surfaceContainerHigh else glassBarTint()
     val button: @Composable () -> Unit = {
         if (onButtonClick != null) {
-            Box(Modifier.size(DialpadSize), propagateMinConstraints = true) {
+            Box(Modifier.size(DialpadSize).floatingShadow(backdrop, DialpadShape), propagateMinConstraints = true) {
                 DockButton(selecting, onButtonClick)
             }
         }
@@ -432,7 +398,8 @@ internal fun FloatingBarRow(onButtonClick: (() -> Unit)?, selecting: Boolean, co
         if (direction == LayoutDirection.Rtl) button()
         Box(
             Modifier.weight(1f).then(if (selecting) Modifier.fillMaxHeight() else Modifier)
-                .then(panel).clip(shape).pointerInput(Unit) {}.padding(horizontal = GlassBarInnerMargin),
+                .floatingShadow(backdrop, shape).glassOr(backdrop, shape, color, GlassNeutralAlpha)
+                .clip(shape).pointerInput(Unit) {}.padding(horizontal = GlassBarInnerMargin),
             contentAlignment = Alignment.Center
         ) { content() }
         if (direction == LayoutDirection.Ltr) button()
@@ -457,34 +424,35 @@ private fun FloatingTabs(
         // The icon and its two 16 dp margins need at least 56 dp.
         val minimum = with(density) { maxOf(56.dp, if (target.isSpecified) target else 0.dp).roundToPx() }
         val needs = remember(tabs, style, measurer, density, minimum) {
-            val margin = with(density) { ceil(GlassLabelSideMargin.toPx()).toInt() }
+            val margin = with(density) { ceil(LabelSideMargin.toPx()).toInt() }
             tabs.map { tab ->
                 val label = measurer?.measure(tab.label, style, maxLines = 1, softWrap = false)
                 maxOf(minimum, (label?.size?.width ?: 0) + 2 * margin)
             }
         }
-        val widths = remember(viewport, needs, minimum) { tabWidths(viewport, needs, minimum) }
+        val widths = remember(viewport, needs) { tabWidths(viewport, needs) }
         val scroll = rememberScrollState()
         val overflow = widths.sum() > viewport
-        val fade = overflow && needs.any { it >= viewport }
+        var placed by remember { mutableStateOf(false) }
         // A drag must not trigger this again while the same page is selected.
         LaunchedEffect(selected, tabs, widths, viewport, direction) {
             if (overflow && selected != null) {
                 snapshotFlow { scroll.maxValue }.first { it == widths.sum() - viewport }
-                val offset = tabOffset(widths, viewport, scroll.value, selected.value)
-                if (offset != scroll.value) scroll.scrollTo(offset)
+                val offset = tabOffset(widths, viewport, scroll.value, selected.value, with(density) { TabPeek.roundToPx() })
+                if (placed) scroll.animateScrollTo(offset) else scroll.scrollTo(offset)
             }
+            placed = true
         }
         Row(
             Modifier.heightIn(min = 64.dp).selectableGroup()
-                .then(if (overflow) Modifier.scrollableBar(scroll, fade) else Modifier),
+                .then(if (overflow) Modifier.scrollableBar(scroll) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, tab ->
                 val width = with(density) { widths[index].toDp() }
                 NavigationItem(
                     tab, tab == selected, select, iconOnly, colors, style.fontSize,
-                    maxLabelWidth = (width - GlassLabelSideMargin * 2).coerceAtLeast(0.dp),
+                    maxLabelWidth = (width - LabelSideMargin * 2).coerceAtLeast(0.dp),
                     modifier = Modifier.width(width)
                 )
             }

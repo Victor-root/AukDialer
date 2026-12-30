@@ -9,9 +9,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -74,6 +71,8 @@ fun AukSelectionActionBar(
     onClearSelection: () -> Unit,
     actions: @Composable RowScope.() -> Unit
 ) {
+    // The count alone, as large as the close button: the words said nothing the selected rows do not,
+    // and took the room of the actions. Spoken in full.
     val countDescription = pluralStringResource(R.plurals.selection_count_selected, selectedCount, selectedCount)
     val count: @Composable (Modifier) -> Unit = { modifier ->
         Text(
@@ -108,39 +107,23 @@ fun AukSelectionActionBar(
         return
     }
     val inGlassHeader = LocalInGlassHeader.current
-    val glassBackdrop = LocalGlassBackdrop.current
-    val shape = RoundedCornerShape(28.dp)
-    val container = MaterialTheme.colorScheme.secondaryContainer
-    val bar: @Composable () -> Unit = {
+    AukAccentHeader(contentAlignment = Alignment.Center) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(
-                    if (inGlassHeader) {
-                        Modifier
-                    } else if (glassBackdrop == null) {
-                        // As tall as a TopAppBar, or as the header it stands in for: the list below stays put.
-                        Modifier.padding(vertical = 4.dp)
-                    } else {
-                        // Floating: clear of the navigation bar, and of the screen's edges.
-                        Modifier
-                            .windowInsetsPadding(WindowInsets.navigationBars)
-                            .padding(horizontal = MainPageSideMargin)
-                            .padding(bottom = 8.dp)
-                            .glass(glassBackdrop, shape, container)
-                    }
-                ),
-            shape = shape,
-            color = if (inGlassHeader) Color.Transparent else glassContainerColor(glassBackdrop, container),
+                // As tall as a TopAppBar, or as the header it stands in for: the list below stays put.
+                .then(if (inGlassHeader) Modifier else Modifier.padding(vertical = 4.dp)),
+            shape = RoundedCornerShape(28.dp),
+            color = if (inGlassHeader) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
             contentColor = if (inGlassHeader) LocalContentColor.current else MaterialTheme.colorScheme.onSecondaryContainer
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     // In the accent band the close and action buttons sit where a top bar's would, by the
-                    // screen's edges; in a floating bar the bar's own rounded ends keep them in.
+                    // screen's edges; in a floating header the header's own rounded ends keep them in.
                     .padding(
-                        horizontal = if (glassBackdrop == null && !inGlassHeader) 4.dp else 8.dp,
+                        horizontal = if (inGlassHeader) 8.dp else 4.dp,
                         vertical = if (inGlassHeader) 8.dp else 4.dp
                     ),
                 verticalAlignment = Alignment.CenterVertically
@@ -151,7 +134,6 @@ fun AukSelectionActionBar(
             }
         }
     }
-    if (glassBackdrop == null) AukAccentHeader(contentAlignment = Alignment.Center) { bar() } else bar()
 }
 
 /** A selection header whose one action deletes the selected rows, once confirmed. */

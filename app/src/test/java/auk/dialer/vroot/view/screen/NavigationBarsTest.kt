@@ -1,6 +1,7 @@
 package auk.dialer.vroot.view.screen
 
 import android.graphics.Insets
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -8,9 +9,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.ColorUtils
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.testing.AppRule
@@ -115,60 +119,37 @@ class NavigationBarsTest {
     }
 
     @Test
-    fun aHiddenSelectionActionHasAnEdgeCueUntilScrolledIntoView() {
+    fun aBarFadesWhereMoreIsToCome() {
         screen.show {
             Box(Modifier.width(320.dp)) {
                 BottomBarContent(listOf(0, 2), 0, null, true, {}, selection = {
                     AukSelectionActionBar(1, {}) {
-                        // Blank targets isolate the cue from the artwork on the buttons.
-                        repeat(5) { Box(Modifier.size(48.dp)) }
+                        repeat(6) { Box(Modifier.size(48.dp).background(Color.Red)) }
                     }
                 }) {}
             }
         }
         val clear = screen.placeOf(R.string.action_clear_selection)
-        fun hasCue(): Boolean {
-            val edge = screen.lookOf(Offset(clear.x - 88f, clear.y), 16, 32)
-            return (0 until edge.width).any { x ->
-                (0 until edge.height).any { y -> edge.getPixel(x, y) != edge.getPixel(0, 0) }
-            }
-        }
-        assertTrue(hasCue())
-        screen.slide(Offset(clear.x - 130f, clear.y), Offset(110f, clear.y))
-        assertFalse(hasCue())
+        // At xhdpi: half the button, the gap, the bar's end and the row's.
+        val end = clear.x.toInt() - 2 * (28 + 8 + 8 + 4)
+        fun red(x: Int) = screen.picture().getPixel(x, clear.y.toInt()) == Color.Red.toArgb()
+        assertTrue("whole inside", red(end - 80))
+        assertFalse("faded where it is cut", red(end - 6))
+        screen.slide(Offset(end - 40f, clear.y), Offset(60f, clear.y))
+        assertTrue("nothing more after the last one", red(end - 6))
         assertEquals(clear, screen.placeOf(R.string.action_clear_selection))
     }
 
+    /** How many tabs show whole at once, their names being as wide as in the app. */
     @Test
-    fun fullWidthTabsFadeOnlyAtTheEdgeWithMoreContent() {
-        prefs.setBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, true)
-        val page = mutableIntStateOf(0)
-        val width = mutableIntStateOf(160)
-        screen.show {
-            Box(Modifier.width(width.intValue.dp)) {
-                BottomBarContent(listOf(0, 2), page.intValue, null, true, {}) {}
-            }
-        }
-        // At xhdpi the panel has an 8 dp gutter on each side of the viewport.
-        fun checkEdges() {
-            val button = screen.placeOf(R.string.content_desc_dialpad)
-            val image = screen.picture()
-            fun faded(edge: Int, direction: Int): Boolean {
-                val y = button.y.toInt() - 16
-                return (1..11).map { image.getPixel(edge + direction * it, y) }.distinct().size > 3
-            }
-            assertEquals(page.intValue == 1, faded(40, -1))
-            assertEquals(page.intValue == 0, faded(button.x.toInt() - 88, 1))
-        }
-        // The viewport is exactly one 56 dp target, then slightly narrower.
-        for (dp in listOf(160, 158)) {
-            width.intValue = dp
-            for (index in 0..1) {
-                page.intValue = index
-                screen.settle()
-                checkEdges()
-            }
-        }
+    @Config(qualifiers = "fr-rFR-w384dp-h777dp-xhdpi")
+    fun aLongTabNameLeavesTheOthersInSight() {
+        screen.show { BottomBarContent(listOf(0, 2, 1, 4, 3), 0, null, true, {}) {} }
+        for (label in listOf(R.string.nav_recents, R.string.nav_contacts, R.string.nav_favorites)) assertTrue(screen.sees(label))
+        val steps = listOf(R.string.nav_recents, R.string.nav_contacts, R.string.nav_favorites).map { screen.placeOf(it).x }.zipWithNext { a, b -> b - a }
+        val recordings = screen.placesOf(app.getString(R.string.nav_recordings)).firstOrNull()
+        assertTrue("$steps", steps.all { it < 2 * 80f })
+        assertTrue("its own name is the long one", recordings == null || recordings.x > screen.placeOf(R.string.nav_favorites).x)
     }
 
     @Test
@@ -208,10 +189,14 @@ class NavigationBarsTest {
         assertTrue(previous.x < screen.placeOf(R.string.content_desc_dialpad).x)
     }
 
-    private fun openBars(style: Int, glass: Boolean, edge: Boolean, split: Boolean = true) {
+    private fun setHeader(style: Int, glass: Boolean, accent: Int = PreferenceManager.BAR_ACCENT_MAX) {
         prefs.setGlassEffect(glass)
-        prefs.setInt(PreferenceManager.KEY_BAR_ACCENT, PreferenceManager.BAR_ACCENT_MAX)
+        prefs.setInt(PreferenceManager.KEY_BAR_ACCENT, accent)
         prefs.setInt(PreferenceManager.KEY_TOP_BAR_STYLE, style)
+    }
+
+    private fun openBars(style: Int, glass: Boolean, edge: Boolean, split: Boolean = true) {
+        setHeader(style, glass)
         prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, split)
         prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, edge)
         screen.bars = Insets.of(0, 60, 0, 96)
@@ -267,6 +252,21 @@ class NavigationBarsTest {
         screen.tap(R.string.action_clear_selection)
         assertEquals(button, screen.placeOf(R.string.content_desc_dialpad))
         assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)
+    }
+
+    @Test
+    fun theFilterPickedIsWrittenOnEveryHeader() {
+        prefs.setShowHeaderFilters(true)
+        for (style in listOf(PreferenceManager.TOP_BAR_ATTACHED, PreferenceManager.TOP_BAR_FLOATING, PreferenceManager.TOP_BAR_MINIMAL)) {
+            for (accent in listOf(0, PreferenceManager.BAR_ACCENT_MAX)) for (glass in listOf(false, true)) {
+                setHeader(style, glass, accent)
+                screen.open()
+                val chip = screen.lookOf(screen.placeOf(R.string.filter_all), 40, 24)
+                val looks = (0 until chip.width).flatMap { x -> (0 until chip.height).map { y -> ColorUtils.calculateLuminance(chip.getPixel(x, y)) } }
+                val contrast = (looks.max() + 0.05) / (looks.min() + 0.05)
+                assertTrue("style $style, accent $accent, glass $glass: $contrast", contrast > 3)
+            }
+        }
     }
 
     @Test

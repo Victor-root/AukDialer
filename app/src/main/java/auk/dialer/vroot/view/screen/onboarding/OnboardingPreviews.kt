@@ -94,6 +94,9 @@ import kotlin.math.roundToInt
 /** The width of the phone screen a preview lays its content out for, before shrinking it: a current phone's. */
 private val PreviewScreenWidth = 412.dp
 
+/** The frame such a screen is shrunk into. */
+private val PreviewWidth = 190.dp
+
 /**
  * The status and navigation bars of that screen. Taller than the frame's corners once shrunk, so
  * nothing of the app's own bars reaches into them.
@@ -129,7 +132,7 @@ internal fun previewScreenWidth(): Dp {
 @Composable
 internal fun PhonePreview(
     modifier: Modifier = Modifier,
-    width: Dp = 190.dp,
+    width: Dp = PreviewWidth,
     height: Dp = 400.dp,
     contentWidth: Dp = PreviewScreenWidth,
     systemBarsColor: Color? = LocalHeaderColor.current,
@@ -264,15 +267,10 @@ private fun PreviewSystemBarsContent(color: Color, handle: Color) {
     }
 }
 
-/** A frame centred on the page. */
+/** A [phone] centred on the page. */
 @Composable
-internal fun CenteredPreview(
-    overlay: (@Composable (bars: WindowInsets) -> Unit)? = null,
-    content: @Composable () -> Unit
-) {
-    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        PhonePreview(overlay = overlay, content = content)
-    }
+internal fun CenteredPreview(phone: @Composable () -> Unit) {
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { phone() }
 }
 
 /**
@@ -326,9 +324,9 @@ internal fun RecentsPhonePreview(
     val glass = rememberGlassEnabled()
     val edge = LocalEdgeToEdge.current
     val colors = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    CenteredPreview {
         PhonePreview(
-            width = maxOf(190.dp, contentWidth * (190f / 412f)),
+            width = maxOf(PreviewWidth, contentWidth * (PreviewWidth / PreviewScreenWidth)),
             contentWidth = contentWidth,
             systemBarsColor = if (style != PreferenceManager.TOP_BAR_ATTACHED || (glass && edge)) colors.background else LocalBarBandColor.current,
             navigationBarColor = when {

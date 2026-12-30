@@ -71,7 +71,6 @@ import auk.dialer.vroot.view.theme.LocalOnHeaderColor
 import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import com.ramcosta.composedestinations.navigation.EmptyDestinationsNavigator
 import org.koin.compose.koinInject
 
 private val TopBarActionButtonSize = 44.dp
@@ -98,7 +97,6 @@ fun TopBar(
     val prefs = koinInject<PreferenceManager>()
     val filtersVisible by prefs.showHeaderFilters.collectAsState()
     val hasFilters = filters != null
-    val preview = navigator === EmptyDestinationsNavigator
     // Under the row: the filter row, or the gap it leaves when hidden, or 12dp on a tab without one.
     val inGlassHeader = LocalInGlassHeader.current
     val compact = style != PreferenceManager.TOP_BAR_ATTACHED
@@ -114,7 +112,7 @@ fun TopBar(
 
     val searchPadding = if (inGlassHeader && !compact) PaddingValues(10.dp) else rowPadding
 
-    val header: @Composable () -> Unit = {
+    Column {
         AukAccentHeader {
             Box {
                 HeaderRow(
@@ -141,13 +139,13 @@ fun TopBar(
                         icon = Icons.Default.Search,
                         size = actionSize,
                         contentDescription = stringResource(R.string.top_bar_search_placeholder),
-                        onClick = { if (!preview) search.open() }
+                        onClick = search::open
                     )
 
                     if (hasFilters) {
                         Surface(
                             onClick = {
-                                if (!preview) prefs.setShowHeaderFilters(!filtersVisible)
+                                prefs.setShowHeaderFilters(!filtersVisible)
                             },
                             modifier = Modifier.size(actionSize),
                             shape = CircleShape,
@@ -192,8 +190,6 @@ fun TopBar(
         }
         if (filters != null) HeaderFilters(filtersVisible && !search.expanded, compact, filters)
     }
-
-    Column { header() }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

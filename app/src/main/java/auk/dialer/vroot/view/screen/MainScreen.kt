@@ -290,6 +290,7 @@ fun MainScreenContent(
                     label = "MainTopBarTransition"
                 ) { selecting ->
                     if (selecting) {
+                        // Exactly as tall as the header, filters included: the list stays under the finger.
                         Box(
                             Modifier.height(with(density) { headerHeight.toDp() }).background(LocalHeaderColor.current),
                             propagateMinConstraints = true
