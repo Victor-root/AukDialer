@@ -3,7 +3,7 @@ This description serves as a public history of the project: any reader must be a
 - [ ] I have read the [CONTRIBUTING.md](https://github.com/Victor-root/AukDialer/blob/main/CONTRIBUTING.md).
 - [ ] This PR contains only one change: a fix, a feature, or a cleanup.
 - [ ] I tested the change on a real phone with a SIM card.
-- [ ] If this PR touches the interface, it fits the rest of the app (spacing, alignment, colors).
+- [ ] If this PR touches the interface, I checked it on a narrow screen (360 dp), in light and dark, and it fits the rest of the app (spacing, alignment, colors).
 - [ ] No AI appears as author or co-author of the commits.
 
 ## What it changes

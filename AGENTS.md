@@ -24,9 +24,11 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [TRANSLATING.md](TRANSLATING.md) too
 - Debug tools and logs only behind `BuildConfig.DEBUG_TOOLS` (`BuildConfig.DEBUG` is always false here). Never a name, a number or a message in the journal.
 
 ## Interface
-- The interface matters as much as the code: a change that works but does not look polished is refused.
+- The interface matters as much as the code and has to be premium: a change that works but does not look polished is refused.
 - Before creating a screen or a component, look at how the app already does it, and reuse its components, colors, shapes, spacing and animations.
-- Look at the real result in screenshots, not only at the code: alignment, centering, spacing, cut texts, contrast.
+- Look at the real result in screenshots, at full size, not only at the code: alignment, centering, spacing, cut texts, contrast.
+- Check it on a narrow screen, 360 dp wide (`adb shell wm density 480` on a 1080 px wide emulator, then `adb shell wm density reset`), and in a language with long words (French, German, Russian).
+- Use it for real: scroll, select, go back, change the settings around it. Film what moves, closing included.
 - Check it in light and dark, with and without the glass effect, with a large text size, and in every state (empty, loading, selection, error).
 - A new style is an option: the default look does not change.
 

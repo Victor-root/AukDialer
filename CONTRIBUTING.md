@@ -41,12 +41,16 @@ Pull requests are welcome! 🎉 One pull request = one clear change. Several sma
 
 ## 🎨 The interface
 
-**The interface matters as much as the engine.** I am very demanding about it: a change that works but does not look polished will not be accepted.
+**The interface matters as much as the engine, and it has to be premium: every detail counts.** A change that works but does not look polished will not be accepted.
 
 * 📐 Alignment, spacing, sizes and colors: everything must be clean and consistent with the rest of the app
+* 📱 Check it on a **narrow screen, 360 dp wide**: many phones are, while Pixel emulators are wider (411 dp) and hide problems. On a 1080 px wide emulator: `adb shell wm density 480`, then `adb shell wm density reset`
+* 🌍 Check it in a language with long words, such as French, German or Russian: that is where texts get cut
 * 🌗 Check every screen you touch in light and dark, with and without the glass effect, and with a large text size
-* 🎞️ Animations must be smooth, without jumps or flicker
-* 🖼️ Attach screenshots, or a short video for anything that moves
+* 👆 Use it for real: scroll, select, open, close, go back, change the settings around it
+* 🎞️ Animations must be smooth, without jumps or flicker, when closing as well as when opening
+* 🔍 Look at your own screenshots at full size: uneven spacing, a button out of line, a cut text. If you can see it, it isn't finished
+* 🖼️ Attach these screenshots, or a short video for anything that moves
 
 ---
 
