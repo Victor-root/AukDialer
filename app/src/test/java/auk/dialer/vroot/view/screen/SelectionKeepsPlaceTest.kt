@@ -47,7 +47,7 @@ class SelectionKeepsPlaceTest {
     @Test fun recents() { logCall("0476000001", System.currentTimeMillis()); screen.open(); screen.waitUntil("it") { screen.sees("04 76 00 00 01") }; assertEquals(0f, jump("04 76 00 00 01")) }
     @Test fun recentsWithFilters() { prefs.setShowHeaderFilters(true); recents() }
     @Test fun history() {
-        repeat(5) { logCall("0476000001", System.currentTimeMillis() - it * 60_000) }; screen.open(); screen.waitUntil("it") { screen.sees("04 76 00 00 01 (5)") }
+        repeat(5) { logCall("0476000001", System.currentTimeMillis() - it) }; screen.open(); screen.waitUntil("it") { screen.sees("04 76 00 00 01 (5)") }
         screen.tap("04 76 00 00 01 (5)"); screen.waitUntil("page") { screen.sees(R.string.contact_details_info_title) }
         screen.waitUntil("the calls") { runCatching { screen.scrollTo(R.string.contact_show_full_history) }.isSuccess }
         screen.tap(R.string.contact_show_full_history); screen.settle()
