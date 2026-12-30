@@ -2,16 +2,15 @@ package auk.dialer.vroot.view.screen
 
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
+import auk.dialer.vroot.controller.util.unbroken
 import auk.dialer.vroot.controller.util.decline
 import auk.dialer.vroot.controller.util.currentState
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.controller.journal.callName
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.telecom.Call
@@ -86,7 +85,7 @@ import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.callerLabel
-import auk.dialer.vroot.controller.util.openInAnotherApp
+import auk.dialer.vroot.controller.util.writeMessage
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.view.components.FittedText
 import androidx.compose.ui.graphics.Shape
@@ -138,7 +137,7 @@ fun ExpressiveCallScreen(
     val context = LocalContext.current
     // A withheld, unknown or payphone caller has no number to text back.
     val canMessageCaller = remember(call) { hiddenCallerLabel(context, call.details) == null }
-    fun openMessageToCaller() = writeMessage(context, phoneNumber)
+    fun openMessageToCaller() = writeMessage(context, phoneNumber, inOwnTask = true)
 
     val preferenceManager = koinInject<PreferenceManager>()
     val contactsRepo = koinInject<IContactsRepository>()
@@ -174,7 +173,8 @@ fun ExpressiveCallScreen(
     // A forwarded call says where it was forwarded from, by name when that number is a contact.
     val forwarding = CallService.forwarding.collectAsState().value[call]
     val forwardedNumber = forwarding?.from?.lastOrNull()
-    var forwardedFrom by remember(forwardedNumber, privacy) { mutableStateOf(forwardedNumber?.let { privacy.number(it) }) }
+    // A number too long for the line goes whole to the next.
+    var forwardedFrom by remember(forwardedNumber, privacy) { mutableStateOf(forwardedNumber?.let { privacy.number(it).unbroken() }) }
     LaunchedEffect(forwardedNumber, privacy) {
         if (forwardedNumber != null) {
             val contact = runCatching { contactsRepo.getContactByNumber(forwardedNumber) }.noted { "call screen" }.getOrNull()
@@ -386,7 +386,7 @@ fun ExpressiveCallScreen(
                             }
                         }
                         IconButton(onClick = { oc.disconnect() }) {
-                            Icon(Icons.Default.CallEnd, contentDescription = stringResource(R.string.action_end), tint = MaterialTheme.callColors.decline)
+                            Icon(Icons.Default.CallEnd, contentDescription = stringResource(R.string.action_end), tint = writtenColor(MaterialTheme.callColors.decline))
                         }
                     }
                 }
@@ -570,14 +570,14 @@ fun ExpressiveCallScreen(
                                 Icon(
                                     Icons.Default.FiberManualRecord,
                                     contentDescription = null,
-                                    tint = MaterialTheme.callColors.decline,
+                                    tint = writtenColor(MaterialTheme.callColors.decline),
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = stringResource(R.string.call_recording_in_progress),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.callColors.decline
+                                    color = writtenColor(MaterialTheme.callColors.decline)
                                 )
                             }
                         }
@@ -948,7 +948,7 @@ fun FloatingParticles() {
  * A call screen too short for the full size controls: a small phone, or large text. The controls,
  * keypad and avatar then take their compact sizes, or the timer and the hang up button get crushed.
  */
-private fun isShortCallScreen(configuration: Configuration): Boolean =
+internal fun isShortCallScreen(configuration: Configuration): Boolean =
     configuration.screenHeightDp / configuration.fontScale < 720f
 
 /** The size [HeroFittingAvatar] gives the avatar, where it had to be smaller than the full one. */
@@ -998,10 +998,6 @@ fun HeroAvatar(photoUri: String?, isLandscape: Boolean = false) {
 }
 
 /** What the call is doing, or its running time once connected. */
-/** Opens a message to [number], in a task of its own: the call screen removes its own task when the call ends. */
-fun writeMessage(context: Context, number: String) =
-    openInAnotherApp(context, Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-
 @Composable
 fun callStatusText(callState: Int, seconds: Long): String = when (callState) {
     Call.STATE_DISCONNECTED -> stringResource(R.string.call_status_ended)
@@ -1020,11 +1016,12 @@ fun formatDuration(seconds: Long): String {
 }
 
 /**
- * The answer or decline colour for a swipe hint. Those colours are made to fill buttons and read too
- * dark as text on the dark theme's call screen, so they are lightened there.
+ * The answer or decline colour for a text or an icon. Those colours are made to fill buttons and read
+ * too dark on the dark theme's call screen, so they are lightened there.
  */
-private fun swipeHintColor(color: Color, isDark: Boolean): Color =
-    if (isDark) lerp(color, Color.White, 0.45f) else color
+@Composable
+private fun writtenColor(color: Color): Color =
+    if (isSystemInDarkTheme()) lerp(color, Color.White, 0.45f) else color
 
 @Composable
 fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
@@ -1124,7 +1121,7 @@ fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     .alpha((1f - (dragProgress.value * -2f).coerceIn(0f, 1f)) * hintAlpha),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = swipeHintColor(declineRed, isDark),
+                color = writtenColor(declineRed),
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1139,7 +1136,7 @@ fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     .alpha((1f - (dragProgress.value * 2f).coerceIn(0f, 1f)) * hintAlpha),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = swipeHintColor(answerGreen, isDark),
+                color = writtenColor(answerGreen),
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1283,14 +1280,14 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                 Icon(
                     Icons.Default.KeyboardArrowUp,
                     contentDescription = null,
-                    tint = swipeHintColor(answerGreen, isDark),
+                    tint = writtenColor(answerGreen),
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
                     stringResource(R.string.action_answer),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = swipeHintColor(answerGreen, isDark)
+                    color = writtenColor(answerGreen)
                 )
             }
 
@@ -1305,12 +1302,12 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                     stringResource(R.string.action_decline),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = swipeHintColor(declineRed, isDark)
+                    color = writtenColor(declineRed)
                 )
                 Icon(
                     Icons.Default.KeyboardArrowDown,
                     contentDescription = null,
-                    tint = swipeHintColor(declineRed, isDark),
+                    tint = writtenColor(declineRed),
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -1590,9 +1587,9 @@ fun CallWaitingButtons(
             onClick = onDecline,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
-            Icon(Icons.Default.CallEnd, contentDescription = null, tint = MaterialTheme.callColors.decline, modifier = Modifier.size(20.dp))
+            Icon(Icons.Default.CallEnd, contentDescription = null, tint = writtenColor(MaterialTheme.callColors.decline), modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.action_decline), color = MaterialTheme.callColors.decline, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.action_decline), color = writtenColor(MaterialTheme.callColors.decline), fontWeight = FontWeight.Bold)
         }
     }
 }

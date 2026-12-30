@@ -50,6 +50,7 @@ import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowTelephony
 import org.robolectric.shadows.ShadowToast
 import java.time.LocalDate
 
@@ -171,7 +172,20 @@ class ContactPageTest {
     fun aMessageGoesToTheOnlyNumber() {
         openAlice()
         screen.tap(R.string.action_message)
-        assertEquals("sms:0612345678", sentIntent().dataString)
+        assertEquals("smsto:0612345678", sentIntent().dataString)
+    }
+
+    @Test
+    fun aMessageOpensTheSmsAppChosenInAndroidWhateverOthersThereAre() {
+        ShadowTelephony.ShadowSms.setDefaultSmsPackage("org.example.sms")
+        openAlice()
+        screen.tap(R.string.action_message)
+        assertEquals("org.example.sms", sentIntent().`package`)
+        shadowApp.checkActivities(true)
+        screen.tap(R.string.action_message)
+        assertEquals("it cannot: Android looks for another, then says there is none", app.getString(R.string.no_app_for_it), ShadowToast.getTextOfLatestToast())
+        shadowApp.checkActivities(false)
+        ShadowTelephony.ShadowSms.setDefaultSmsPackage(null)
     }
 
     @Test
@@ -181,10 +195,10 @@ class ContactPageTest {
         assertEquals(emptyList<Intent>(), screen.sent())
         assertTrue(screen.sees(R.string.select_number_title))
         screen.tap("04 76 00 00 01")
-        assertEquals("sms:0476000001", sentIntent().dataString)
+        assertEquals("smsto:0476000001", sentIntent().dataString)
         prefs.setFavoriteNumber(id, "0612345678")
         screen.tap(R.string.action_message)
-        assertEquals("sms:0612345678", sentIntent().dataString)
+        assertEquals("smsto:0612345678", sentIntent().dataString)
     }
 
     @Test

@@ -13,10 +13,8 @@ import auk.dialer.vroot.view.components.BarWithSelection
 import auk.dialer.vroot.view.components.rememberGlassEnabled
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -27,6 +25,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
@@ -79,6 +78,7 @@ import auk.dialer.vroot.view.theme.AukPlainNavigationBar
 import auk.dialer.vroot.view.theme.AukPlainStatusBar
 import auk.dialer.vroot.view.theme.AukStaticMotion
 import auk.dialer.vroot.view.theme.LocalEdgeToEdge
+import auk.dialer.vroot.view.theme.LocalHeaderColor
 import auk.dialer.vroot.view.theme.LocalBarBandColor
 import androidx.compose.material3.MotionScheme
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -218,13 +218,15 @@ fun MainScreenContent(
 
     val selectPage: (Int) -> Unit = { page ->
         val heading = if (tabSwitch?.isActive == true) tabSwitchTarget else pagerState.currentPage
-        if (page != heading) {
+        // Under the results of a search the pages change out of sight, and its closing shows the new one.
+        val searching = headerSearch.expanded
+        if (searching || page != heading) {
             tabSwitch?.cancel()
             tabSwitchTarget = page
             tabSwitch = scope.launch {
-                pagerAlpha.animateTo(0f, AukStaticMotion.tabFadeOut())
+                if (searching) pagerAlpha.snapTo(1f) else pagerAlpha.animateTo(0f, AukStaticMotion.tabFadeOut())
                 pagerState.scrollToPage(page)
-                pagerAlpha.animateTo(1f, AukStaticMotion.tabFadeIn())
+                if (searching) headerSearch.close() else pagerAlpha.animateTo(1f, AukStaticMotion.tabFadeIn())
             }
         }
     }
@@ -258,6 +260,7 @@ fun MainScreenContent(
     }
     val density = LocalDensity.current
     var barHeight by remember { mutableStateOf(0.dp) }
+    var headerHeight by remember { mutableIntStateOf(0) }
 
     val screen: @Composable () -> Unit = { AukScaffold(
         scrollBehavior = scrollBehavior,
@@ -283,12 +286,19 @@ fun MainScreenContent(
             } else {
                 AnimatedContent(
                     targetState = selectingInHeader,
-                    transitionSpec = {
-                        (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
-                    },
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
                     label = "MainTopBarTransition"
                 ) { selecting ->
-                    if (selecting && currentTab != PreferenceManager.TAB_FAVORITES) selectionBar() else header()
+                    if (selecting) {
+                        Box(
+                            Modifier.height(with(density) { headerHeight.toDp() }).background(LocalHeaderColor.current),
+                            propagateMinConstraints = true
+                        ) {
+                            selectionBar()
+                        }
+                    } else {
+                        Box(Modifier.onSizeChanged { headerHeight = it.height }) { header() }
+                    }
                 }
             }
         },

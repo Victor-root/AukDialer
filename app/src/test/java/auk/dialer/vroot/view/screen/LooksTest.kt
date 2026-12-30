@@ -112,6 +112,14 @@ class LooksTest(private val look: String, private val dark: Boolean, private val
         look("keypad")
     }
 
+    @Test
+    fun theCallScreenWithAnotherCall() {
+        auk.phone.talksTo("0476000001")
+        auk.phone.rings("0476000002")
+        screen.open(CallActivity::class.java)
+        look("another call ringing")
+    }
+
     companion object {
         // The mark of the debug tools, absent from what users get.
         private const val DEBUG_ONLY = "\"DEBUG\""

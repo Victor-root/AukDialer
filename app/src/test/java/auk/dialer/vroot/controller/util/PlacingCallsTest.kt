@@ -61,6 +61,12 @@ class PlacingCallsTest {
     }
 
     @Test
+    fun aZeroWrittenInBracketsIsNotDialled() {
+        makeCall(app, "+33 (0)4 76 00 00 01")
+        assertEquals("+33476000001", placed.address.schemeSpecificPart)
+    }
+
+    @Test
     fun aHashReachesTheNetworkRatherThanEndingTheAddress() {
         makeCall(app, "#31#0612345678")
         assertEquals("#31#0612345678", placed.address.schemeSpecificPart)

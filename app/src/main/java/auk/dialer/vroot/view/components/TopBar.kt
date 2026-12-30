@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
@@ -121,7 +122,7 @@ fun TopBar(
                     compact = compact,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .then(if (compact && search.expanded) Modifier.outOfReach() else Modifier)
+                        .then(if (compact && search.expanded) Modifier.outOfReach() else Modifier.behindSearch(search))
                         .graphicsLayer { alpha = rowAlpha }
                         .padding(rowPadding),
                     menu = {
@@ -244,7 +245,7 @@ fun SearchTopAppBar(title: String, search: HeaderSearchState, placeholder: Strin
     val rowAlpha by rememberHeaderRowAlpha(search)
     Box {
         TopAppBar(
-            modifier = Modifier.graphicsLayer { alpha = rowAlpha },
+            modifier = Modifier.behindSearch(search).graphicsLayer { alpha = rowAlpha },
             colors = aukAccentTopAppBarColors(),
             title = { AukTopBarTitle(title) },
             navigationIcon = {
@@ -269,6 +270,9 @@ fun SearchTopAppBar(title: String, search: HeaderSearchState, placeholder: Strin
         )
     }
 }
+
+/** What the open search covers is out of reach of a screen reader too, as [TouchBlocker] keeps it from the finger. */
+private fun Modifier.behindSearch(search: HeaderSearchState): Modifier = if (search.expanded) clearAndSetSemantics { } else this
 
 /** The search field has no surface of its own on glass to cover the header's row with: the row fades instead. */
 @Composable

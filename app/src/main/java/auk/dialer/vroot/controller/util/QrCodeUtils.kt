@@ -1,5 +1,7 @@
 package auk.dialer.vroot.controller.util
 
+import auk.dialer.vroot.modal.data.EmailEntry
+import auk.dialer.vroot.modal.data.PhoneNumberEntry
 import auk.dialer.vroot.controller.journal.Journal
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -33,5 +35,5 @@ object QrCodeUtils {
     }
 
     fun generateVCard(name: String, phone: String?, email: String?): String =
-        VCardWriter.card(name, givenName = null, familyName = null, listOfNotNull(phone), listOfNotNull(email))
+        VCardWriter.card(name, givenName = null, familyName = null, listOfNotNull(phone).map { PhoneNumberEntry(it) }, listOfNotNull(email).map { EmailEntry(it) })
 }

@@ -29,6 +29,7 @@ import auk.dialer.vroot.modal.db.PrivateContactDao
 import auk.dialer.vroot.modal.db.PrivateContactEntity
 import auk.dialer.vroot.controller.util.deduplicateNumbers
 import auk.dialer.vroot.controller.util.areNumbersEqual
+import auk.dialer.vroot.controller.util.withoutSeparators
 import auk.dialer.vroot.controller.util.CallBackgroundStore
 import auk.dialer.vroot.controller.util.decodeSampledBitmap
 import java.io.File
@@ -66,8 +67,38 @@ class ContactsRepository(
     private companion object {
         const val CONTACT_PHOTO_SIZE = 720
         const val MAX_BATCH_OPERATIONS = 400
+        const val SAMSUNG_CONTACTS_PROVIDER = "com.samsung.android.providers.contacts"
+        const val SAMSUNG_DEVICE_STORAGE = "vnd.sec.contact.phone"
         // Known to take contacts without saying so, as in Android's own contacts app.
         val EditableAccountTypes = setOf("com.google", "com.android.exchange", "com.google.android.gm.exchange")
+    }
+
+    /** The account under which some makers file the contacts kept on the phone itself, null elsewhere. */
+    private val deviceStorage: Account? by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val type = ContactsContract.RawContacts.getLocalAccountType(context)
+            val name = ContactsContract.RawContacts.getLocalAccountName(context)
+            if (type.isNullOrEmpty() || name.isNullOrEmpty()) null else Account(name, type)
+        } else {
+            // Android does not tell before its version 11: only Samsung is known to do so.
+            context.packageManager.resolveContentProvider(ContactsContract.AUTHORITY, 0)
+                ?.takeIf { it.packageName == SAMSUNG_CONTACTS_PROVIDER }
+                ?.let { Account(SAMSUNG_DEVICE_STORAGE, SAMSUNG_DEVICE_STORAGE) }
+        }
+    }
+
+    /** The account of a contact's entry, as (name, type): nulls when the phone itself keeps it. */
+    private fun accountOf(name: String?, type: String?): Pair<String?, String?> =
+        if (type == null || type == deviceStorage?.type) null to null else name to type
+
+    /** Files an entry under another account, nulls for the phone itself: there Samsung wants its own account named. */
+    private fun changeAccountOperation(rawContactId: String, name: String?, type: String?): ContentProviderOperation {
+        val account = if (type == null) deviceStorage else null
+        return ContentProviderOperation.newUpdate(ContactsContract.RawContacts.CONTENT_URI)
+            .withSelection("${ContactsContract.RawContacts._ID}=?", arrayOf(rawContactId))
+            .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, account?.type ?: type)
+            .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, account?.name ?: name)
+            .build()
     }
 
     private fun formatName(rawName: String): String {
@@ -89,7 +120,9 @@ class ContactsRepository(
             ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY,
             ContactsContract.CommonDataKinds.Phone.PHOTO_URI,
             ContactsContract.CommonDataKinds.Phone.NUMBER,
-            ContactsContract.CommonDataKinds.Phone.STARRED
+            ContactsContract.CommonDataKinds.Phone.STARRED,
+            ContactsContract.CommonDataKinds.Phone.TYPE,
+            ContactsContract.CommonDataKinds.Phone.LABEL
         )
 
         try {
@@ -105,17 +138,21 @@ class ContactsRepository(
                 val photoIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_URI)
                 val numberIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
                 val starredIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.STARRED)
+                val typeIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.TYPE)
+                val labelIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.LABEL)
 
                 while (cursor.moveToNext()) {
                     val id = cursor.getString(idIdx) ?: continue
                     val number = cursor.getString(numberIdx) ?: continue
+                    val phone = PhoneNumberEntry(number, cursor.getInt(typeIdx), cursor.getString(labelIdx))
 
                     val existingContact = contactsMap[id]
                     if (existingContact != null) {
-                        val numbers = existingContact.phoneNumbers.toMutableList()
-                        if (numbers.none { areNumbersEqual(it, number) }) {
-                            numbers.add(number)
-                            contactsMap[id] = existingContact.copy(phoneNumbers = numbers)
+                        if (existingContact.phoneNumbers.none { areNumbersEqual(it, number) }) {
+                            contactsMap[id] = existingContact.copy(
+                                phoneNumbers = existingContact.phoneNumbers + number,
+                                phones = existingContact.phones + phone
+                            )
                         }
                     } else {
                         contactsMap[id] = Contact(
@@ -123,7 +160,8 @@ class ContactsRepository(
                             name = formatName(cursor.getString(nameIdx) ?: unknownLabel),
                             photoUri = cursor.getString(photoIdx),
                             isFavorite = cursor.getInt(starredIdx) == 1,
-                            phoneNumbers = mutableListOf(number)
+                            phoneNumbers = listOf(number),
+                            phones = listOf(phone)
                         )
                     }
                 }
@@ -655,7 +693,7 @@ class ContactsRepository(
             )?.use { cursor ->
                 while (cursor.moveToNext()) {
                     val contactId = cursor.getString(0) ?: continue
-                    accounts.getOrPut(contactId) { cursor.getString(1) to cursor.getString(2) }
+                    accounts.getOrPut(contactId) { accountOf(cursor.getString(1), cursor.getString(2)) }
                 }
             }
         } catch (e: SecurityException) {
@@ -678,7 +716,7 @@ class ContactsRepository(
                     val typeIdx = cursor.getColumnIndex(ContactsContract.RawContacts.ACCOUNT_TYPE)
                     val name = if (nameIdx != -1) cursor.getString(nameIdx) else null
                     val type = if (typeIdx != -1) cursor.getString(typeIdx) else null
-                    return Pair(name, type)
+                    return accountOf(name, type)
                 }
             }
         } catch (e: Exception) {
@@ -939,13 +977,7 @@ class ContactsRepository(
             val nameRawContactId = getNameRawContactId(contact.id)?.takeIf { it in rawContactIds } ?: primaryRawContactId
 
             if (getAccountInfo(contact.id) != (contact.accountName to contact.accountType)) {
-                ops.add(
-                    ContentProviderOperation.newUpdate(ContactsContract.RawContacts.CONTENT_URI)
-                        .withSelection("${ContactsContract.RawContacts._ID}=?", arrayOf(primaryRawContactId))
-                        .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, contact.accountType)
-                        .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, contact.accountName)
-                        .build()
-                )
+                ops.add(changeAccountOperation(primaryRawContactId, contact.accountName, contact.accountType))
             }
 
             ops.add(structuredNameOperation(nameRawContactId, contact))
@@ -1131,13 +1163,7 @@ class ContactsRepository(
             }
             val rawContactId = getRawContactId(id)
             if (rawContactId != null) {
-                ops.add(
-                    ContentProviderOperation.newUpdate(ContactsContract.RawContacts.CONTENT_URI)
-                        .withSelection("${ContactsContract.RawContacts._ID}=?", arrayOf(rawContactId))
-                        .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, accountType)
-                        .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, accountName)
-                        .build()
-                )
+                ops.add(changeAccountOperation(rawContactId, accountName, accountType))
             } else {
                 Journal.note { "contacts: one not moved, it has no entry in the address book" }
             }
@@ -1171,7 +1197,7 @@ class ContactsRepository(
 
     override fun getAvailableAccounts(): List<Account> {
         return try {
-            val allAccounts = AccountManager.get(context).accounts.toList()
+            val allAccounts = AccountManager.get(context).accounts.filter { it.type != deviceStorage?.type }
             val syncAdapters = ContentResolver.getSyncAdapterTypes()
             val contactAccountTypes = syncAdapters
                 .filter { it.authority == ContactsContract.AUTHORITY }
@@ -1249,14 +1275,11 @@ class ContactsRepository(
             )
         }
 
-        privateContactDao.getAll().forEach {
-            val contact = it.toContact()
-            if (contact.phoneNumbers.any { num -> areNumbersEqual(num, number) }) {
-                // A hidden contact's number is shown as an unknown one, even if the address book
-                // also has it.
-                if (contact.isHidden) Journal.note { "contacts: a hidden one is taken for an unknown number" }
-                return contact.takeUnless { it.isHidden }
-            }
+        getPrivateContactByNumber(number)?.let { contact ->
+            // A hidden contact's number is shown as an unknown one, even if the address book
+            // also has it.
+            if (contact.isHidden) Journal.note { "contacts: a hidden one is taken for an unknown number" }
+            return contact.takeUnless { it.isHidden }
         }
 
         val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
@@ -1306,6 +1329,11 @@ class ContactsRepository(
         return null
     }
 
+    private fun getPrivateContactByNumber(number: String): Contact? =
+        privateContactDao.getAll().asSequence().map { it.toContact() }.firstOrNull { contact -> contact.phoneNumbers.any { areNumbersEqual(it, number) } }
+
+    override fun isHiddenContact(number: String): Boolean = getPrivateContactByNumber(number)?.isHidden == true
+
     override fun setCustomRingtone(contactId: String, ringtoneUri: String?) {
         if (contactId.startsWith("p")) {
             val id = contactId.substring(1).toLongOrNull() ?: return
@@ -1330,13 +1358,13 @@ class ContactsRepository(
 
         allContacts.forEachIndexed { index, contact ->
             onProgress?.invoke(index + 1, total)
-            val updatedNumbers = contact.phoneNumbers.map { it.replace(" ", "") }
+            val updatedNumbers = contact.phoneNumbers.map(::withoutSeparators)
             if (updatedNumbers != contact.phoneNumbers) {
                 if (contact.isPrivate) {
                     val id = contact.id.substring(1).toLongOrNull()
                     if (id != null) {
                         privateContactDao.getById(id)?.let {
-                            val phones = it.toContact().phones.map { entry -> entry.copy(number = entry.number.replace(" ", "")) }
+                            val phones = it.toContact().phones.map { entry -> entry.copy(number = withoutSeparators(entry.number)) }
                             privateContactDao.update(it.withPhones(phones))
                         }
                     }
@@ -1393,7 +1421,7 @@ class ContactsRepository(
         val privateContacts = privateContactDao.getAll().map { it.toContact() }
         val vcfContent = VCardWriter.cards(privateContacts)
         try {
-            context.contentResolver.openOutputStream(uri)?.use { 
+            context.contentResolver.openOutputStream(uri, "wt")?.use {
                 it.write(vcfContent.toByteArray())
             }
         } catch (e: Exception) {
@@ -1406,20 +1434,8 @@ class ContactsRepository(
             val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return
             val entries = auk.dialer.vroot.controller.util.VCardReader.parse(content)
             Journal.note { "contacts: ${entries.size} found in the file" }
-            entries.forEach { entry ->
-                saveContact(Contact(
-                    id = "0",
-                    name = entry.name.ifBlank { entry.phoneNumbers.firstOrNull() ?: unknownLabel },
-                    phoneNumbers = entry.phoneNumbers,
-                    emails = entry.emails,
-                    nickname = entry.nickname,
-                    company = entry.company,
-                    addresses = entry.addresses.map { it.address },
-                    addressEntries = entry.addresses,
-                    events = entry.events,
-                    isPrivate = true
-                ))
-            }
+            val existing = privateContactDao.getAll().map { it.toContact() }
+            entries.filterNot { it.isAmong(existing) }.forEach { saveContact(it.toContact(isPrivate = true)) }
         } catch (e: Exception) {
             Journal.failed(e) { "contacts" }
         }

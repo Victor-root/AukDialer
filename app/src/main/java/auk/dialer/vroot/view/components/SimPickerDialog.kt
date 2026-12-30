@@ -8,11 +8,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.checkPhonePermission
+import org.koin.compose.koinInject
 
 /** The SIMs a call can go out on, in slot order. Empty without the phone permission. */
 @Composable
@@ -32,17 +37,18 @@ fun rememberCallCapablePhoneAccounts(): List<PhoneAccountHandle> {
     }
 }
 
-/** What each of [accounts] is called on screen: its carrier's label, or its slot when it has none. */
+/** What each of [accounts] is called on screen: the name given to it, else its carrier's label, else its slot. */
 @Composable
 fun rememberSimLabels(accounts: List<PhoneAccountHandle>): List<String> {
     val context = LocalContext.current
+    val prefs = koinInject<PreferenceManager>()
+    val settings by prefs.settingsChanged.collectAsState()
     val unknownSimLabel = stringResource(R.string.sim_picker_unknown_sim)
     val unknownSimSlotPattern = stringResource(R.string.sim_slot_unknown_label)
-    return remember(accounts, unknownSimLabel, unknownSimSlotPattern) {
-        val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
+    return remember(accounts, settings, unknownSimLabel, unknownSimSlotPattern) {
+        val names = SimBadges.callLines(context, prefs).associate { it.account to it.sim.name }
         accounts.mapIndexed { index, handle ->
-            telecomManager.getPhoneAccount(handle)?.label?.toString()?.takeIf { it.isNotBlank() }
-                ?: String.format(unknownSimSlotPattern, index + 1, unknownSimLabel)
+            names[handle] ?: String.format(unknownSimSlotPattern, index + 1, unknownSimLabel)
         }
     }
 }

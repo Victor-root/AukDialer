@@ -98,12 +98,12 @@ class OtherSettingsTest {
 
     @Test
     fun numbersAreWrittenAllAlikeOnceConfirmed() {
-        auk.save("Alice Durand", "06 12 34 56 78")
+        auk.save("Alice Durand", "06.12-34 56 78")
         screen.openSettings(SettingsPage.Backup)
         screen.tap(R.string.settings_manage_standardize_numbers)
         screen.tap(R.string.action_cancel)
         screen.settle()
-        assertEquals(listOf("06 12 34 56 78"), contacts.getContacts().single().phoneNumbers)
+        assertEquals(listOf("06.12-34 56 78"), contacts.getContacts().single().phoneNumbers)
         screen.tap(R.string.settings_manage_standardize_numbers)
         screen.tap(R.string.action_confirm)
         screen.waitUntil("the spaces are gone") { contacts.getContacts().single().phoneNumbers == listOf("0612345678") }

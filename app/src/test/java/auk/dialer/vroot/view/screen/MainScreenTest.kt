@@ -214,7 +214,7 @@ class MainScreenTest {
         assertTrue(screen.sees(R.string.search_no_results_hint))
         auk.save("Alice Martin", "0476000002")
         screen.type("MAR")
-        screen.waitUntil("both, by name") { screen.texts().filter { "Martin" in it } == listOf("Alice Martin", "Bob Martin") }
+        screen.waitUntil("both, by name") { screen.texts().filter { it.endsWith(" Martin") && !it.startsWith("Appeler") } == listOf("Alice Martin", "Bob Martin") }
         screen.tap("Bob Martin")
         assertTrue("the page of the one tapped", screen.sees("Bob Martin") && screen.sees(R.string.contact_details_video) && !screen.sees("Alice Martin"))
     }
@@ -225,7 +225,7 @@ class MainScreenTest {
         screen.open()
         search("ali")
         screen.waitUntil("one") { screen.sees("Alice Durand") }
-        screen.tapBeside("Alice Durand")
+        screen.tap(app.getString(R.string.content_desc_call_named, "Alice Durand"))
         assertEquals("tel:0612345678", placedCalls.single().first)
         screen.tap("Alice Durand")
         assertTrue(screen.sees(R.string.action_edit))
@@ -239,7 +239,7 @@ class MainScreenTest {
         screen.open()
         search("0476")
         screen.waitUntil("her number") { screen.sees("04 76 00 00 01") }
-        screen.tapBeside("Alice Durand")
+        screen.tap(app.getString(R.string.content_desc_call_named, "Alice Durand"))
         assertEquals("tel:0476000001", placedCalls.single().first)
     }
 
@@ -271,6 +271,22 @@ class MainScreenTest {
             screen.back()
         }
         assertFalse(screen.activity.isFinishing)
+    }
+
+    @Test
+    fun aTabTappedDuringASearchTakesItsPlace() {
+        for (glass in listOf(false, true)) {
+            prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, glass)
+            prefs.setBoolean(PreferenceManager.KEY_GLASS_EFFECT, glass)
+            screen.open()
+            for (tab in listOf(R.string.nav_contacts, R.string.nav_contacts, R.string.nav_recents)) {
+                search("abc")
+                screen.tap(tab)
+                assertFalse("the search is closed", screen.sees("abc") || screen.sees(R.string.search_no_results_hint))
+                assertEquals(name(tab), name(shownTab()))
+                assertTrue(screen.isOn(tab))
+            }
+        }
     }
 
     @Test
@@ -398,6 +414,7 @@ class MainScreenTest {
     fun itSaysHowLongTheCallHasLasted() {
         val call = auk.phone.rings("0476000001")
         screen.open()
+        assertTrue("not under way yet", screen.sees(R.string.call_status_incoming) && !screen.sees(R.string.notif_active_call))
         fun lasted() = screen.texts().firstOrNull { Regex("\\d\\d:\\d\\d").matches(it) }?.split(':')?.let { (minutes, seconds) -> minutes.toInt() * 60 + seconds.toInt() }
         assertEquals("nothing before it is answered", null, lasted())
         auk.phone.move(call, Call.STATE_ACTIVE)

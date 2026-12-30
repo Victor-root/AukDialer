@@ -382,25 +382,15 @@ class ScreenRule : TestRule {
     fun hold(@StringRes label: Int) = hold(app.getString(label))
 
     /** The buttons that say nothing, an icon alone, from top to bottom. */
-    private fun unnamed(): List<SemanticsNode> {
+    fun unnamed(): List<SemanticsNode> {
         fun SemanticsNode.says(): Boolean = words().any(String::isNotBlank) || !clears() && children.any { it.says() }
         return shown(SemanticsMatcher("a button without a word") { it.isButton() && !it.says() })
     }
 
-    /** Taps the [nth] button that says nothing, from the last one when negative. */
-    fun tapUnnamed(nth: Int = 0) {
-        fun place() = if (nth < 0) unnamed().size + nth else nth
-        waitUntil("$nth buttons without a word") { place() in unnamed().indices }
-        at(unnamed()[place()]).performClick()
-        settle()
-    }
-
-    /** Taps the button that says nothing on the line of [label]. */
-    fun tapBeside(label: String) {
-        val line = find(label)
-        val near = line.above().firstNotNullOf { around -> unnamed().filter { button -> button.above().any { it.id == around.id } }.ifEmpty { null } }
-        val beside = near.minBy { abs(it.boundsInRoot.center.y - line.boundsInRoot.center.y) }
-        at(beside).performClick()
+    /** Taps the [button] on the line of [label]. */
+    fun tapBeside(label: String, button: String) {
+        val line = find(label).boundsInRoot.center.y
+        at(shown(says(button)).filter { icon -> (sequenceOf(icon) + icon.above()).any { it.isButton() } }.minBy { abs(it.boundsInRoot.center.y - line) }).performClick()
         settle()
     }
 

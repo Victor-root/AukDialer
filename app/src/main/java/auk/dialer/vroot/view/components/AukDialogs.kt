@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,6 +62,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -75,7 +78,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -123,6 +128,21 @@ private const val ColorPickerColumns = 5
 private const val ScrimAlpha = 0.32f
 private const val DisabledAlpha = 0.38f
 private const val DialogEnterScale = 0.9f
+
+/** Under this height a dialog needs all its room for what it holds. */
+private val DialogRoomyHeight = 480.dp
+
+/** Whether the keyboard, a small phone or one turned leaves a dialog little height. */
+@Composable
+private fun isDialogCramped(): Boolean {
+    val density = LocalDensity.current
+    val window = LocalWindowInfo.current
+    val keyboard = WindowInsets.ime
+    val cramped by remember(density, window, keyboard) {
+        derivedStateOf { with(density) { (window.containerSize.height - keyboard.getBottom(density)).toDp() < DialogRoomyHeight } }
+    }
+    return cramped
+}
 
 @Composable
 fun AukDialog(
@@ -237,7 +257,7 @@ fun AukDialog(
                         ) {
                             if (header != null) {
                                 header()
-                            } else if (icon != null) {
+                            } else if (icon != null && !isDialogCramped()) {
                                 val headerMorph = rememberAukMorphShape(AukMaterialShapes.Cookie12Sided, AukMaterialShapes.Circle) { scale }
                                 Surface(
                                     modifier = Modifier.size(DialogHeaderTileSize),
@@ -524,12 +544,7 @@ fun AukColorPickerDialog(
         )
     ) {
         contentBeforeGrid?.invoke(this, onDismissRequest)
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(ColorPickerSpacing, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(ColorPickerSpacing),
-            maxItemsInEachRow = ColorPickerColumns
-        ) {
+        AukSwatchGrid {
             colors.forEachIndexed { index, swatch ->
                 key(swatch.value) {
                     AukColorSwatch(
@@ -543,6 +558,18 @@ fun AukColorPickerDialog(
         }
         contentAfterGrid?.invoke(this)
     }
+}
+
+/** Colour swatches, as every dialog lays them out: centred, [ColorPickerColumns] to a row. */
+@Composable
+fun AukSwatchGrid(content: @Composable FlowRowScope.() -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(ColorPickerSpacing, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(ColorPickerSpacing),
+        maxItemsInEachRow = ColorPickerColumns,
+        content = content
+    )
 }
 
 @Composable

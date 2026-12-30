@@ -380,7 +380,6 @@ class VoicemailViewModel(
         }
     }
 
-    /** Deletes [ids], then reads the list again once. */
     /**
      * Takes the messages off the list at once, then deletes them: from the carrier's mailbox first,
      * which goes over the network and can take many seconds. One that could not be deleted comes

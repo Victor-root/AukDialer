@@ -64,7 +64,7 @@ class VvmSyncEngine(private val context: Context) {
                 onNewMessage = { fetched ->
                     val written = writer.writeFetchedMessage(phoneAccountId, fetched)
                     Journal.note { "voicemail: a new message, ${fetched.audioBytes?.size ?: 0} bytes of audio, ${written.javaClass.simpleName}" }
-                    written is VvmVoicemailWriter.WriteResult.Success
+                    written is VvmVoicemailWriter.WriteResult.Success && written.isNew
                 },
             )
         }

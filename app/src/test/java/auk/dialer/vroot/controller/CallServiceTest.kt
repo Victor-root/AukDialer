@@ -20,6 +20,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
+import auk.dialer.vroot.testing.FakeTelecom
 import auk.dialer.vroot.testing.FakeBlockedNumberProvider
 import auk.dialer.vroot.testing.addSensor
 import auk.dialer.vroot.testing.addSim
@@ -456,6 +457,12 @@ class CallServiceTest {
         assertNull(session)
         assertNull(opened)
         assertNull(phone.notification)
+
+        val own = phone.talksTo("111")
+        assertEquals("the phone's call shows alone", listOf(own), CallService.allCalls.value)
+        phone.end(own)
+        assertNull("and theirs does not take its place", session)
+        assertNull(phone.notification)
     }
 
     // Missed calls
@@ -694,6 +701,36 @@ class CallServiceTest {
         busy()
         pass(5100)
         assertEquals("a new series", 3, placed().size)
+    }
+
+    /** As Telecom does two seconds after the last call. */
+    private fun letServiceGo(): FakeTelecom {
+        phone.close()
+        return FakeTelecom()
+    }
+
+    @Test
+    fun aBusyNumberIsRedialledThoughTelecomLetsTheServiceGoInTheMeantime() {
+        prefs.setBoolean(PreferenceManager.KEY_AUTO_REDIAL_BUSY, true)
+        prefs.setInt(PreferenceManager.KEY_REDIAL_ATTEMPTS, 1)
+        fun placed() = shadowOf(telecom).allOutgoingCalls
+        phone.end(phone.add(phone.call(alice, Call.STATE_DIALING)), DisconnectCause.BUSY)
+        val next = letServiceGo()
+        pass(3100)
+        assertEquals(1, placed().size)
+        next.end(next.add(next.call(alice, Call.STATE_DIALING)), DisconnectCause.BUSY)
+        pass(3100)
+        assertEquals("the attempts are still counted", 1, placed().size)
+        next.close()
+    }
+
+    @Test
+    fun anotherCallTakesThePlaceOfTheOneToRedial() {
+        prefs.setBoolean(PreferenceManager.KEY_AUTO_REDIAL_BUSY, true)
+        phone.end(phone.add(phone.call(alice, Call.STATE_DIALING)), DisconnectCause.BUSY)
+        phone.rings("0476000001")
+        pass(10_000)
+        assertTrue(shadowOf(telecom).allOutgoingCalls.isEmpty())
     }
 
     @Test

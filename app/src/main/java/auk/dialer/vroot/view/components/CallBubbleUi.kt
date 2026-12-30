@@ -82,7 +82,7 @@ import auk.dialer.vroot.view.screen.callAudioRouteLabel
 import auk.dialer.vroot.view.screen.callButtonsShowAction
 import auk.dialer.vroot.view.screen.callStatusText
 import auk.dialer.vroot.view.screen.formatDuration
-import auk.dialer.vroot.view.screen.writeMessage
+import auk.dialer.vroot.controller.util.writeMessage
 import auk.dialer.vroot.view.theme.AukDurations
 import auk.dialer.vroot.view.theme.AukEasing
 import auk.dialer.vroot.view.theme.AukMotion
@@ -368,7 +368,7 @@ private fun RingingButtons(call: Call, onOpenCall: () -> Unit, onClose: () -> Un
         PanelButton(
             icon = Icons.AutoMirrored.Filled.Message,
             label = stringResource(R.string.action_message),
-            onClick = { writeMessage(context, call.details.handle?.schemeSpecificPart.orEmpty()) }
+            onClick = { writeMessage(context, call.details.handle?.schemeSpecificPart.orEmpty(), inOwnTask = true) }
         )
     }
     PanelButton(

@@ -397,7 +397,7 @@ object VoicemailDiagnostics {
             appendLine("  steps:\n    $steps")
             if (config.cellularDataRequired) appendMmsRouteCheck(context, subId, credentials, config.sslEnabled)
             if (!inspection.connected) {
-                appendLine("  FAILED over ${inspection.protocol}: ${inspection.error}")
+                appendLine("  FAILED over ${inspection.protocol}: ${inspection.error?.let(::maskNumbers)}")
                 continue
             }
             appendLine("  OK over ${inspection.protocol}")
@@ -505,6 +505,10 @@ object VoicemailDiagnostics {
         }.joinToString("")
     }
 
+    /** Some servers name the line they refuse. */
+    private fun maskNumbers(text: String): String = PHONE_NUMBER.replace(text) { mask(it.value) }
+
+    private val PHONE_NUMBER = Regex("\\d{6,}")
     private const val MAX_ROWS = 25
     private const val STEP_TIMEOUT_MS = 15_000
     // A server that answers does so within a second; this keeps the whole series short.

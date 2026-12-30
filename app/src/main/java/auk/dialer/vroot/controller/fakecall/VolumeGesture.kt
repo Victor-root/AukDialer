@@ -51,6 +51,7 @@ class VolumeGestureDetector(
     private var held = false
     private val presses = mutableListOf<VolumeButton>()
     private var ignored = false
+    private var releasesUntold = false
     private val pressed = mutableSetOf<VolumeButton>()
 
     /** Takes a button going down or up, and says whether to keep it from Android. */
@@ -70,6 +71,7 @@ class VolumeGestureDetector(
         held = false
         presses.clear()
         ignored = false
+        releasesUntold = false
         pressed.clear()
     }
 
@@ -126,19 +128,30 @@ class VolumeGestureDetector(
 
     private fun onPressed(button: VolumeButton, down: Boolean): Boolean {
         if (down) {
-            // A button held repeats its press on some phones.
-            if (!pressed.add(button)) return false
-            presses += button
-            // Held rather than pressed: the volume runs up or down, and this is no part of the gesture.
-            timer.start(PRESS_MS) { ignored = true }
-        } else if (pressed.remove(button) && pressed.isEmpty()) {
-            timer.start(pauseMs) {
-                val asked = !ignored && presses == gesture.presses
-                reset()
-                if (asked) onGesture()
+            if (!pressed.add(button)) {
+                // A button held repeats its press on some phones.
+                if (ignored) return false
+                // Too soon to be one: it was let go. With the screen off, LineageOS does not tell.
+                releasesUntold = true
+                pressed.retainAll(setOf(button))
             }
+            presses += button
+            if (releasesUntold) {
+                timer.start(pauseMs, ::conclude)
+            } else {
+                // Held rather than pressed: the volume runs up or down, and this is no part of the gesture.
+                timer.start(PRESS_MS) { ignored = true }
+            }
+        } else if (pressed.remove(button) && pressed.isEmpty()) {
+            timer.start(pauseMs, ::conclude)
         }
         return false
+    }
+
+    private fun conclude() {
+        val asked = !ignored && presses == gesture.presses
+        reset()
+        if (asked) onGesture()
     }
 
     companion object {

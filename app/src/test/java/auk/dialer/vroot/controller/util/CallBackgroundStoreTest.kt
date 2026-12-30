@@ -2,6 +2,7 @@ package auk.dialer.vroot.controller.util
 
 import android.Manifest
 import android.graphics.Color
+import android.media.ExifInterface
 import android.net.Uri
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -264,5 +265,29 @@ class CallBackgroundStoreTest {
     fun itAllWorksOnAndroid10() {
         save("7", "0612345678")
         assertEquals(Color.RED, colorOf(resolve("0612345678").uri))
+    }
+
+    @Test
+    fun aHugePictureIsBroughtDownToTheScreen() {
+        val metrics = app.resources.displayMetrics
+        val screen = maxOf(metrics.widthPixels, metrics.heightPixels)
+        runBlocking { store.save(app, "7", emptyList(), picture(Color.RED, 3000, 1500)) }
+        read(Uri.parse(store.peek(app, "7", emptyList()))).let { assertEquals(screen to screen / 2, it.width to it.height) }
+    }
+
+    @Test
+    fun aPictureTakenOnItsSideIsTurnedUpright() {
+        fun saved(orientation: Int): Pair<Int, Int> {
+            val file = File(app.cacheDir, "side-$orientation.jpg")
+            file.outputStream().use { read(picture(Color.RED, 60, 30)).compress(android.graphics.Bitmap.CompressFormat.JPEG, 100, it) }
+            ExifInterface(file.path).apply { setAttribute(ExifInterface.TAG_ORIENTATION, "$orientation"); saveAttributes() }
+            runBlocking { store.save(app, "7", emptyList(), Uri.fromFile(file)) }
+            return read(Uri.parse(store.peek(app, "7", emptyList()))).let { it.width to it.height }
+        }
+        assertEquals(60 to 30, saved(ExifInterface.ORIENTATION_NORMAL))
+        assertEquals(30 to 60, saved(ExifInterface.ORIENTATION_ROTATE_90))
+        assertEquals(60 to 30, saved(ExifInterface.ORIENTATION_ROTATE_180))
+        assertEquals(30 to 60, saved(ExifInterface.ORIENTATION_ROTATE_270))
+        assertEquals(60 to 30, saved(ExifInterface.ORIENTATION_FLIP_HORIZONTAL))
     }
 }

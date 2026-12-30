@@ -38,6 +38,10 @@ object AukHaptics {
     fun intensityOf(prefs: PreferenceManager, vibration: Vibration): Int =
         prefs.getInt(vibration.intensityKey, FULL_INTENSITY)
 
+    /** Whether this phone can play a vibration weaker than another: many only switch their vibrator on and off. */
+    fun canVaryStrength(context: Context): Boolean =
+        Vibration.entries.any { meansFor(context.vibrator, it.effect, scale = 0.5f) != Means.Unscaled }
+
     /** Plays [vibration] at the strength set for it. */
     fun play(context: Context, vibration: Vibration, prefs: PreferenceManager) =
         play(context, vibration, intensityOf(prefs, vibration))

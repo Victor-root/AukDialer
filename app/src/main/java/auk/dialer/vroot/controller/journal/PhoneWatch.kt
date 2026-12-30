@@ -298,7 +298,7 @@ internal object PhoneWatch {
         ends.forEach { end ->
             Journal.note {
                 "earlier: the process ${end.processName.substringAfter(':', "of the app")} ended on ${moment(end.timestamp)}: " +
-                    "${exitReason(end.reason)}, importance ${importance(end.importance)}, ${end.description?.let(::plainWords) ?: "nothing more said"}"
+                    "${exitReason(end.reason)}, importance ${importance(end.importance)}, ${end.description?.takeIf(String::isNotBlank)?.let(::plainWords) ?: "nothing more said"}"
             }
             if (end.reason == ApplicationExitInfo.REASON_ANR) mainThreadOf(end)?.let { stack -> Journal.note { "earlier: it was stuck at $stack" } }
         }

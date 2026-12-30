@@ -65,7 +65,7 @@ fun OngoingCallBanner(modifier: Modifier = Modifier, glassBackdrop: Backdrop? = 
     ) {
         val context = LocalContext.current
         val launcherIconManager = koinInject<LauncherIconManager>()
-        val label = stringResource(R.string.notif_active_call)
+        val label = stringResource(if (state == Call.STATE_RINGING) R.string.call_status_incoming else R.string.notif_active_call)
 
         val elapsed = rememberCallSeconds(connectTime)
 

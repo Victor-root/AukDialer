@@ -17,9 +17,9 @@ import android.view.inspector.WindowInspector
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -302,12 +302,11 @@ object TouchWatch {
 }
 
 /** Notes what is tapped in a menu, called [place] in the journal: its window is not one [TouchWatch] can stand in. */
-@Composable
-fun Modifier.notedTouches(place: String): Modifier {
-    if (!BuildConfig.DEBUG_TOOLS) return this
+fun Modifier.notedTouches(place: String): Modifier = if (!BuildConfig.DEBUG_TOOLS) this else composed {
+    // Read from inside the menu: around it, this is the screen's.
     val view = LocalView.current
     val placed = remember { arrayOfNulls<LayoutCoordinates>(1) }
-    return onPlaced { placed[0] = it }.pointerInput(Unit) {
+    onPlaced { placed[0] = it }.pointerInput(Unit) {
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val lifted = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture

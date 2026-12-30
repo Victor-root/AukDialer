@@ -46,6 +46,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -176,6 +181,10 @@ fun AukNavigationDrawer(
                     label = stringResource(R.string.settings_screenshot_mode),
                     iconColor = ScreenshotColor.pick(dark),
                     onClick = { prefs.setBoolean(PreferenceManager.KEY_SCREENSHOT_MODE, !screenshotMode) },
+                    modifier = Modifier.semantics {
+                        role = Role.Switch
+                        toggleableState = ToggleableState(screenshotMode)
+                    },
                     trailing = {
                         // A size down, so it sits within its row as the other entries' text does.
                         Switch(
@@ -247,6 +256,7 @@ private fun DrawerEntry(
     label: String,
     iconColor: Color,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     selected: Boolean = false,
     trailing: (@Composable () -> Unit)? = null
 ) {
@@ -257,7 +267,7 @@ private fun DrawerEntry(
         selected = selected,
         shape = PillShape,
         color = if (selected) accent else Color.Transparent,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(start = 12.dp, end = 12.dp, bottom = 2.dp)
     ) {

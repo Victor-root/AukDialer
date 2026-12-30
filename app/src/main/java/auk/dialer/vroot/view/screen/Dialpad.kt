@@ -11,7 +11,11 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.Backdrop
 import auk.dialer.vroot.view.theme.LocalContentBehindHeader
+import auk.dialer.vroot.view.components.DialKeyCompactHeight
+import auk.dialer.vroot.view.components.DialKeyHeight
 import auk.dialer.vroot.view.components.DialKeySurface
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import auk.dialer.vroot.view.components.rememberContactPageOpener
 import auk.dialer.vroot.view.components.LocalPrivacyMask
 import android.content.Context
@@ -86,6 +90,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
+import auk.dialer.vroot.controller.util.unbroken
 import auk.dialer.vroot.controller.util.subtitle
 import auk.dialer.vroot.BuildConfig
 import kotlinx.coroutines.delay
@@ -265,6 +270,8 @@ fun DialPadScreen(
     }
 
     LaunchedEffect(number) {
+        // A code runs by itself only once typed: from another app or a web link, it waits for the call button.
+        if (number == initialNumber) return@LaunchedEffect
         val cleanNumber = number.replace(" ", "")
         if (isKnownSecretCode(cleanNumber) && handleSecretCode(cleanNumber)) {
             textFieldValue = TextFieldValue("")
@@ -344,7 +351,10 @@ fun DialPadScreen(
         val layoutDirection = LocalLayoutDirection.current
         // Side by side when the phone is turned: stacked, the keypad leaves no room for its last row
         // and the call button.
-        val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val configuration = LocalConfiguration.current
+        val landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        // On a short screen the keypad gives up some height, or it hid the contacts found.
+        val shortScreen = !landscape && isShortCallScreen(configuration)
         val glass = LocalContentBehindHeader.current
         val resultsBackdrop = rememberLayerBackdrop()
         val density = LocalDensity.current
@@ -435,7 +445,7 @@ fun DialPadScreen(
                                                 headline = privacy.name(contact.name, auk.dialer.vroot.controller.util.ContactUtils.formatContactName(contact.name, displayOrder)),
                                                 supporting = buildString {
                                                     contact.subtitle?.let { append("${privacy.text(it)} • ") }
-                                                    contactNumber?.let { append(privacy.number(it)) }
+                                                    contactNumber?.let { append(privacy.number(it).unbroken()) }
                                                 }.ifEmpty { null },
                                                 headlineMaxLines = 2,
                                                 supportingMaxLines = 2,
@@ -451,7 +461,7 @@ fun DialPadScreen(
                                             ) {
                                                 Icon(
                                                     Icons.Rounded.Call,
-                                                    contentDescription = stringResource(R.string.content_desc_call_named, contact.name),
+                                                    contentDescription = stringResource(R.string.content_desc_call_named, LocalPrivacyMask.current.name(contact.name)),
                                                     tint = MaterialTheme.callButtonColors.icon
                                                 )
                                             }
@@ -499,7 +509,7 @@ fun DialPadScreen(
                             .fillMaxWidth()
                             .then(if (landscape) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                             .padding(
-                                top = if (landscape) 6.dp else 24.dp,
+                                top = if (landscape) 6.dp else if (shortScreen) 12.dp else 24.dp,
                                 bottom = innerPadding.calculateBottomPadding(),
                                 end = if (landscape) innerPadding.calculateEndPadding(layoutDirection) else 0.dp
                             ),
@@ -510,47 +520,55 @@ fun DialPadScreen(
                                 awaitCancellation()
                             }
                         ) {
-                            BasicTextField(
-                                value = textFieldValue,
-                                onValueChange = { textFieldValue = it },
-                                textStyle = (if (landscape) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayMedium).copy(
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    textAlign = TextAlign.Center
-                                ),
-                                keyboardOptions = KeyboardOptions(
-                                    showKeyboardOnFocus = false,
-                                    keyboardType = KeyboardType.Number
-                                ),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(Color.Transparent),
-                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                                singleLine = true,
-                                decorationBox = { innerTextField ->
-                                    Box(contentAlignment = Alignment.Center) {
-                                        if (number.isEmpty()) {
-                                            Text(
-                                                "",
-                                                style = MaterialTheme.typography.displayMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                                    alpha = 0.5f
+                            val numberStyle = if (landscape) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayMedium
+                            // As tall at every size of the number, or the keypad would move while typing.
+                            BoxWithConstraints(
+                                modifier = Modifier.padding(horizontal = 16.dp).height(with(density) { numberStyle.lineHeight.toDp() }),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                BasicTextField(
+                                    value = textFieldValue,
+                                    onValueChange = { textFieldValue = it },
+                                    textStyle = numberStyle.copy(
+                                        fontSize = numberStyle.fontSize * rememberNumberScale(number, numberStyle, constraints.maxWidth),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        textAlign = TextAlign.Center
+                                    ),
+                                    keyboardOptions = KeyboardOptions(
+                                        showKeyboardOnFocus = false,
+                                        keyboardType = KeyboardType.Number
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Color.Transparent),
+                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                    singleLine = true,
+                                    decorationBox = { innerTextField ->
+                                        Box(contentAlignment = Alignment.Center) {
+                                            if (number.isEmpty()) {
+                                                Text(
+                                                    "",
+                                                    style = MaterialTheme.typography.displayMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                                        alpha = 0.5f
+                                                    )
                                                 )
-                                            )
+                                            }
+                                            innerTextField()
                                         }
-                                        innerTextField()
                                     }
-                                }
-                            )
+                                )
+                            }
                         }
 
-                        Spacer(modifier = Modifier.height(if (landscape) 4.dp else 16.dp))
+                        Spacer(modifier = Modifier.height(if (landscape) 4.dp else if (shortScreen) 8.dp else 16.dp))
 
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = if (landscape) 4.dp else 8.dp, start = 4.dp, end = 4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(if (landscape) 4.dp else 8.dp)
+                            verticalArrangement = Arrangement.spacedBy(if (landscape) 4.dp else if (shortScreen) 6.dp else 8.dp)
                         ) {
                             val keys = listOf(
                                 listOf("1", "2", "3"),
@@ -574,6 +592,7 @@ fun DialPadScreen(
                                             number = key,
                                             letters = subKeys[key] ?: "",
                                             compact = landscape,
+                                            height = if (landscape) DialKeyCompactHeight else if (shortScreen) DialKeyShortHeight else DialKeyHeight,
                                             overGlass = keysOverGlass,
                                             toneGenerator = toneGenerator,
                                             context = context,
@@ -600,12 +619,12 @@ fun DialPadScreen(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(if (landscape) 4.dp else 8.dp))
+                            Spacer(modifier = Modifier.height(if (landscape) 4.dp else if (shortScreen) 2.dp else 8.dp))
 
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(start = 24.dp, end = 24.dp, bottom = if (landscape) 0.dp else 12.dp),
+                                    .padding(start = 24.dp, end = 24.dp, bottom = if (landscape) 0.dp else if (shortScreen) 6.dp else 12.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Row(
@@ -627,7 +646,7 @@ fun DialPadScreen(
                                     )
                                 }
 
-                                val callButtonHeight = if (landscape) 56.dp else 72.dp
+                                val callButtonHeight = if (landscape) 56.dp else if (shortScreen) 64.dp else 72.dp
                                 if (callLines.size == 2) {
                                     SimCallButton(
                                         lines = callLines,
@@ -778,6 +797,20 @@ fun DialPadScreen(
     }
 }
 
+/** The part of its size a [number] too long for [width] is written at, down to half of it: beyond, it scrolls. */
+@Composable
+private fun rememberNumberScale(number: String, style: TextStyle, width: Int): Float {
+    val measurer = rememberTextMeasurer()
+    return remember(number, style, width) {
+        // The cursor needs a little room too.
+        val needed = measurer.measure(number, style, maxLines = 1, softWrap = false).size.width * 1.03f
+        if (needed <= width) 1f else (width / needed).coerceAtLeast(0.5f)
+    }
+}
+
+/** A key's height on a short screen. */
+private val DialKeyShortHeight = 54.dp
+
 /** The least height the empty dialpad's hint (icon, title and line below) needs to show whole. */
 private val DialpadHintMinHeight = 150.dp
 
@@ -834,6 +867,7 @@ fun DialPadKey(
     onClick: (String) -> Unit,
     onLongClick: ((String) -> Unit)? = null,
     compact: Boolean = false,
+    height: Dp = DialKeyHeight,
     overGlass: Boolean = false
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -842,6 +876,7 @@ fun DialPadKey(
     DialKeySurface(
         interactionSource = interactionSource,
         compact = compact,
+        height = height,
         overGlass = overGlass,
         modifier = Modifier
             .combinedClickable(
@@ -866,7 +901,11 @@ fun DialPadKey(
         ) {
             Text(
                 text = number,
-                style = if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall,
+                style = when {
+                    compact -> MaterialTheme.typography.headlineSmall
+                    height < DialKeyHeight -> MaterialTheme.typography.headlineMedium
+                    else -> MaterialTheme.typography.displaySmall
+                },
                 fontWeight = FontWeight.Bold,
                 color = if (isPressed) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
             )

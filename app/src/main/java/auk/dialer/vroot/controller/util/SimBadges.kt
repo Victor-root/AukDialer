@@ -13,11 +13,17 @@ import auk.dialer.vroot.modal.data.CallLine
 import auk.dialer.vroot.modal.data.SimBadge
 
 /**
- * The SIMs as Android's settings show them: slot number, colour and name, the name one the user
+ * The SIMs as Android's settings show them: slot number, colour and name, the last two the user
  * may replace in the app's settings. Only on a phone with more than one SIM: with a single one,
  * which SIM it was tells nothing.
  */
 object SimBadges {
+
+    /** The colours a SIM can be given: those of the app's palette that tell one carrier from another. */
+    val Colors: List<Int> = listOf(
+        0xFFD32F2F, 0xFFE91E63, 0xFF9C27B0, 0xFF3F51B5, 0xFF2196F3, 0xFF03A9F4, 0xFF009688,
+        0xFF4CAF50, 0xFF8BC34A, 0xFFFFC107, 0xFFFF9800, 0xFFFF5722, 0xFF795548, 0xFF9E9E9E
+    ).map { it.toInt() }
 
     private const val UNKNOWN_SIM_COLOR = 0xFF757575.toInt()
 
@@ -36,7 +42,8 @@ object SimBadges {
     private fun badge(prefs: PreferenceManager, key: String, number: Int, color: Int, systemName: String?) = SimBadge(
         key = key,
         number = number,
-        color = color,
+        color = prefs.getInt(PreferenceManager.simColorKey(key), color),
+        systemColor = color,
         systemName = systemName,
         name = prefs.getString(PreferenceManager.simNameKey(key), null)?.trim()?.takeIf { it.isNotEmpty() } ?: systemName
     )
@@ -57,7 +64,7 @@ object SimBadges {
         }
 
     /**
-     * The SIMs whose name can be changed in the settings. A debug build on a phone with a single
+     * The SIMs whose name and colour can be changed in the settings. A debug build on a phone with a single
      * SIM lists the simulated call's two test SIMs instead, so that the settings can be tried.
      */
     fun all(context: Context, prefs: PreferenceManager): List<SimBadge> {

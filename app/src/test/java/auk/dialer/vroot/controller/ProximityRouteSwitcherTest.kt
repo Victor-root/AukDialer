@@ -2,6 +2,7 @@ package auk.dialer.vroot.controller
 
 import android.hardware.Sensor
 import android.os.Looper
+import android.os.SystemClock
 import android.telecom.CallAudioState
 import android.telecom.CallAudioState.ROUTE_BLUETOOTH
 import android.telecom.CallAudioState.ROUTE_EARPIECE
@@ -11,6 +12,8 @@ import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.reads
 import auk.dialer.vroot.testing.sensors
 import java.time.Duration
+import kotlin.math.cos
+import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -154,6 +157,79 @@ class ProximityRouteSwitcherTest {
         switcher.onAudioStateChange()
         pass(300)
         assertEquals("it has had its switch", emptyList<Int>(), asked())
+    }
+
+    // On a phone that tells how it is held
+
+    private val ground by lazy { addSensor(Sensor.TYPE_GRAVITY) }
+
+    /** The phone held [fromFlat] degrees up from lying, and [leaning] to a side. */
+    private fun held(fromFlat: Int, leaning: Int) {
+        val up = Math.toRadians(fromFlat.toDouble())
+        val side = Math.toRadians(leaning.toDouble())
+        ground.reads((9.8 * sin(up) * sin(side)).toFloat(), (9.8 * sin(up) * cos(side)).toFloat(), (9.8 * cos(up)).toFloat())
+        SystemClock.sleep(100)
+    }
+    private fun raise(side: Int = 1) = listOf(30 to 0, 50 to -20, 70 to -10, 85 to 10, 95 to 35, 95 to 45).forEach { (up, lean) -> held(up, lean * side) }
+    private fun onTheSpeaker() {
+        ground
+        start()
+        route = ROUTE_SPEAKER
+    }
+
+    @Test
+    fun raisedToEitherEarThePhoneLeavesTheSpeakerForIt() {
+        onTheSpeaker()
+        for (side in listOf(1, -1)) {
+            raise(side)
+            bringToTheEar()
+            assertEquals(listOf(ROUTE_EARPIECE), asked())
+            held(60, 0)
+            takeAway()
+            held(30, 0)
+            assertEquals(listOf(ROUTE_SPEAKER), asked())
+        }
+    }
+
+    @Test
+    fun aSensorThatIsWrongOnATableOrInTheHandMovesNothing() {
+        onTheSpeaker()
+        repeat(20) { held(0, 0) }
+        bringToTheEar()
+        assertEquals("on a table", emptyList<Int>(), asked())
+        takeAway()
+        listOf(24 to 10, 12 to 43, 41 to 23, 10 to -135, 46 to -69, 57 to -24, 30 to 0).forEach { (up, lean) ->
+            held(up, lean)
+            bringToTheEar()
+            assertEquals("in the hand, at $up and $lean", emptyList<Int>(), asked())
+        }
+        takeAway()
+        repeat(40) { held(75, 0) }
+        bringToTheEar()
+        assertEquals("held upright, without having moved", emptyList<Int>(), asked())
+    }
+
+    @Test
+    fun theSensorMaySayNearBeforeThePhoneIsUp() {
+        onTheSpeaker()
+        held(30, 0)
+        bringToTheEar()
+        assertEquals(emptyList<Int>(), asked())
+        raise()
+        pass(300)
+        assertEquals(listOf(ROUTE_EARPIECE), asked())
+    }
+
+    @Test
+    fun aPhoneKeptAtTheEarGoesBackThereAfterASensorLost() {
+        onTheSpeaker()
+        raise()
+        bringToTheEar()
+        repeat(60) { held(95, 45) }
+        takeAway()
+        asked()
+        bringToTheEar()
+        assertEquals(listOf(ROUTE_EARPIECE), asked())
     }
 
     @Test

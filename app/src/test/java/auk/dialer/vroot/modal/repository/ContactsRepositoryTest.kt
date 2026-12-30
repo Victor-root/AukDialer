@@ -1,7 +1,9 @@
 package auk.dialer.vroot.modal.repository
 
+import android.content.Context
 import android.graphics.Color
 import android.net.Uri
+import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Event
 import android.provider.ContactsContract.CommonDataKinds.Phone
@@ -15,6 +17,7 @@ import auk.dialer.vroot.modal.data.EmailEntry
 import auk.dialer.vroot.modal.data.PhoneNumberEntry
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.testing.AppRule
+import auk.dialer.vroot.testing.addAccounts
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.isOf
 import auk.dialer.vroot.testing.picture
@@ -30,6 +33,8 @@ import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 
 /** Contacts of the phone's address book, the private ones being tested in [PrivateContactsTest]. */
 @RunWith(RobolectricTestRunner::class)
@@ -330,6 +335,36 @@ class ContactsRepositoryTest {
         val moved = edit(saved.copy(accountName = null, accountType = null))
         assertNull(moved.accountName)
         assertEquals(saved.phones, moved.phones)
+    }
+
+    @Test
+    @Config(shadows = [SamsungStorage::class])
+    fun whatTheMakerFilesAsAnAccountOfThePhoneIsTheLocalMemory() {
+        val saved = add(alice.copy(accountName = SamsungStorage.TYPE, accountType = SamsungStorage.TYPE))
+        assertNull(saved.accountType)
+        assertNull(repository.getContacts().single().accountName)
+        addAccounts(android.accounts.Account(SamsungStorage.TYPE, SamsungStorage.TYPE))
+        assertEquals(emptyList<Any>(), repository.getAvailableAccounts())
+    }
+
+    @Test
+    @Config(shadows = [SamsungStorage::class])
+    fun aContactMovesToTheLocalMemoryUnderTheAccountTheMakerGivesIt() {
+        fun filedUnder() = auk.contacts.query(ContactsContract.RawContacts.CONTENT_URI, arrayOf("account_type", "account_name"), null, null, null)!!
+            .use { rows -> generateSequence { if (rows.moveToNext()) rows.getString(0) to rows.getString(1) else null }.toList() }
+        val saved = add(alice)
+        val other = add(alice)
+        edit(saved.copy(accountName = null, accountType = null))
+        assertTrue(repository.moveContacts(listOf(other.id), null, null))
+        assertEquals(List(2) { SamsungStorage.TYPE to SamsungStorage.TYPE }, filedUnder())
+    }
+
+    /** A phone whose maker gives the contacts kept on it an account of its own. */
+    @Implements(ContactsContract.RawContacts::class)
+    object SamsungStorage {
+        const val TYPE = "vnd.sec.contact.phone"
+        @JvmStatic @Implementation fun getLocalAccountType(@Suppress("UNUSED_PARAMETER") context: Context) = TYPE
+        @JvmStatic @Implementation fun getLocalAccountName(@Suppress("UNUSED_PARAMETER") context: Context) = TYPE
     }
 
     @Test

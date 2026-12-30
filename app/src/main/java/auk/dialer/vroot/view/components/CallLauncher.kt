@@ -43,7 +43,6 @@ class CallLauncher(
 fun rememberCallLauncher(): CallLauncher {
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
-    val mobileLabel = stringResource(R.string.label_mobile)
     val telecomManager = remember { context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager }
 
     var showSimPicker by remember { mutableStateOf(false) }
@@ -135,7 +134,7 @@ fun rememberCallLauncher(): CallLauncher {
             onItemSelected = { selectedNumber ->
                 initiateCall(selectedNumber, contact, pendingAccount)
             },
-            itemSupporting = { mobileLabel },
+            itemSupporting = { ContactTypeLabels.phoneTypeLabel(context, contact, it) },
             icon = Icons.Default.Phone,
             itemIcon = { Icons.Default.Phone },
             isSelected = { areNumbersEqual(lastUsed, it) }

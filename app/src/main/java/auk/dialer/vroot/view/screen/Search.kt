@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
+import auk.dialer.vroot.controller.util.unbroken
 import auk.dialer.vroot.controller.util.subtitle
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.ContactsViewModel
@@ -220,7 +221,7 @@ private fun ContactSearchResults(
                                                     headline = privacy.name(contact.name),
                                                     supporting = buildString {
                                                         contact.subtitle?.let { append("${privacy.text(it)} • ") }
-                                                        number?.let { append(privacy.number(it)) }
+                                                        number?.let { append(privacy.number(it).unbroken()) }
                                                     }.ifEmpty { null },
                                                     headlineMaxLines = 2,
                                                     supportingMaxLines = 2,
@@ -240,7 +241,7 @@ private fun ContactSearchResults(
                                                 ) {
                                                     Icon(
                                                         Icons.Rounded.Call,
-                                                        null,
+                                                        stringResource(R.string.content_desc_call_named, LocalPrivacyMask.current.name(contact.name)),
                                                         tint = MaterialTheme.callButtonColors.icon
                                                     )
                                                 }

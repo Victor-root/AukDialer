@@ -93,7 +93,7 @@
     <string name="onboarding_welcome_free_supporting">Kod jest publiczny: każdy może go przeczytać i ulepszyć</string>
     <string name="onboarding_welcome_private">Bez reklam i śledzenia</string>
     <string name="onboarding_welcome_private_supporting">Połączenia i kontakty zostają na telefonie</string>
-    <string name="onboarding_welcome_yours">Dostosowana do Ciebie</string>
+    <string name="onboarding_welcome_yours">Pełna personalizacja</string>
     <string name="onboarding_welcome_yours_supporting">Kolory, nawigacja, ekran połączenia: do ustawienia w kolejnych krokach</string>
     <string name="onboarding_welcome_star">Podoba się AukDialer? Gwiazdka na GitHubie pomaga projektowi</string>
     <string name="onboarding_essentials_title">Najważniejsze</string>
@@ -232,6 +232,8 @@
     <string name="contact_create_title">Utwórz kontakt</string>
     <string name="contact_edit_title">Edytuj kontakt</string>
     <string name="contact_edit_account_header">Konto</string>
+    <string name="contact_photo_choose">Wybierz zdjęcie</string>
+    <string name="contact_photo_remove">Usuń zdjęcie</string>
     <string name="contact_edit_private_storage">Prywatna pamięć (tylko w aplikacji)</string>
     <string name="contact_edit_select_account_title">Wybierz konto</string>
     <string name="contact_edit_private_storage_description">Niewidoczne dla innych aplikacji</string>
@@ -268,7 +270,7 @@
     <string name="settings_search_no_results_hint">Proszę spróbować innego słowa</string>
     <string name="search_results_header">Wyniki wyszukiwania</string>
     <string name="search_contacts_permission_title">Wymagane uprawnienie do kontaktów</string>
-    <string name="search_contacts_permission_description">Aby przeszukiwać kontakty i identyfikować połączenia przychodzące, AukDialer potrzebuje dostępu do Twoich kontaktów.</string>
+    <string name="search_contacts_permission_description">Aby przeszukiwać kontakty i identyfikować połączenia przychodzące, AukDialer potrzebuje dostępu do kontaktów.</string>
     <string name="content_desc_create_new_contact">Utwórz nowy kontakt</string>
     <string name="contact_selection_hero_supporting">Dostępne kontakty: %1$d • Dotknij, aby wybrać, lub wpisz własny numer</string>
     <string name="contact_selection_filter_all">Wszystkie (%1$d)</string>
@@ -282,9 +284,9 @@
     <string name="call_status_ended">Połączenie zakończone</string>
     <string name="call_status_on_hold">Zawieszone</string>
     <string name="call_status_active">W trakcie rozmowy</string>
-    <string name="call_status_calling">Dzwonienie...</string>
+    <string name="call_status_calling">Dzwonienie…</string>
     <string name="call_status_incoming">Połączenie przychodzące</string>
-    <string name="call_status_connecting">Łączenie...</string>
+    <string name="call_status_connecting">Łączenie…</string>
     <string name="audio_route_handset">Słuchawka telefonu</string>
     <string name="audio_route_speaker">Głośnik</string>
     <string name="audio_route_headset">Zestaw słuchawkowy</string>
@@ -335,7 +337,7 @@
     <string name="screenshot_mode_contact">Kontakt %1$d</string>
     <string name="settings_about_headline">O aplikacji AukDialer</string>
     <string name="settings_about_supporting">Wersja, autor i kod źródłowy</string>
-    <string name="settings_sim_test_rename_supporting">Testowa karta SIM %1$s · dotknij, aby zmienić nazwę</string>
+    <string name="settings_sim_test_rename_supporting">Testowa karta SIM %1$s · dotknij, aby zmienić nazwę lub kolor</string>
     <!-- Settings > Interface -->
     <string name="settings_interface_title">Interfejs użytkownika</string>
     <string name="settings_group_color">Kolor</string>
@@ -439,6 +441,7 @@
     <string name="settings_sound_flip_to_silence_supporting">Połóż telefon ekranem do dołu, aby wyciszyć połączenie przychodzące</string>
     <string name="settings_sound_vibration_intensity">Siła wibracji</string>
     <string name="settings_sound_vibration_intensity_supporting">Określa, jak silna ma być każda wibracja</string>
+    <string name="settings_sound_vibration_intensity_unsupported">Ten telefon nie pozwala regulować siły wibracji</string>
     <string name="settings_sound_vibration_intensity_all">Wszystkie wibracje</string>
     <string name="settings_sound_vibration_intensity_value">%1$d%%</string>
     <string name="settings_sound_missed_call_notifications">Powiadomienia o nieodebranych połączeniach</string>
@@ -460,11 +463,11 @@
     <string name="settings_call_default_sim">Domyślna karta SIM</string>
     <string name="settings_sim_show_name">Pokazuj nazwy kart SIM</string>
     <string name="settings_sim_show_name_supporting">Obok ikony SIM, podczas połączeń i w poczcie głosowej</string>
-    <string name="settings_sim_rename_supporting">SIM %1$s · dotknij, aby zmienić nazwę</string>
-    <string name="settings_sim_rename_title">Zmień nazwę karty SIM %1$s</string>
+    <string name="settings_sim_rename_supporting">SIM %1$s · dotknij, aby zmienić nazwę lub kolor</string>
     <string name="settings_sim_rename_label">Nazwa</string>
     <string name="settings_sim_rename_hint_android">Pozostaw puste, aby użyć nazwy ustawionej w Androidzie: %1$s</string>
     <string name="settings_sim_rename_hint_none">Pozostaw puste, aby pokazywać numer gniazda</string>
+    <string name="settings_sim_color_android">Kolor ustawiony w Androidzie</string>
     <string name="settings_call_calling_accounts">Konta telefoniczne</string>
     <string name="settings_call_calling_accounts_supporting">Konfiguruj ustawienia operatora (połączenia oczekujące, przekierowania itp.)</string>
     <string name="settings_call_t9_dialing">Wybieranie T9</string>
@@ -479,6 +482,8 @@
     <string name="settings_call_auto_speaker_from_start_supporting">Rozmowa zaczyna się na głośniku, a przy uchu przechodzi na słuchawkę</string>
     <string name="settings_call_incoming_ui">Interfejs połączenia przychodzącego</string>
     <string name="settings_call_incoming_ui_supporting">Wybierz sposób odbierania połączeń przychodzących</string>
+    <string name="settings_call_answer_volume_up">Odbieranie przyciskiem zwiększania głośności</string>
+    <string name="settings_call_answer_volume_up_supporting">Gdy widoczny jest ekran połączenia. Przycisk zmniejszania głośności nadal wycisza dzwonek</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Przesunięcie poziome</string>
     <string name="settings_call_incoming_ui_buttons">Przyciski</string>
     <string name="settings_call_incoming_ui_slide_ios">Przesuń, aby odebrać (iOS)</string>
@@ -628,7 +633,7 @@
     <string name="settings_voicemail_carrier_settings">Ustawienia operatora</string>
     <string name="settings_voicemail_number">Numer poczty głosowej</string>
     <string name="content_desc_auto_detect_sim">Automatyczne wykrywanie z karty SIM</string>
-    <string name="settings_voicemail_number_hint">Numer dostępowy do poczty głosowej Twojego operatora.</string>
+    <string name="settings_voicemail_number_hint">Numer dostępowy do poczty głosowej operatora.</string>
     <string name="settings_voicemail_call_voicemail">Zadzwoń na pocztę głosową</string>
     <string name="settings_voicemail_call_voicemail_supporting">Połącz się bezpośrednio z usługą poczty głosowej</string>
     <string name="settings_voicemail_notifications_header">Powiadomienia</string>
@@ -703,7 +708,7 @@
     <string name="blocked_select_title">Blokuj numery lub kontakty</string>
     <string name="blocked_select_or_enter_button">Wybierz kontakty lub wpisz numer</string>
     <string name="blocked_search_hint">Szukaj kontaktów lub wpisz numer</string>
-    <string name="blocked_search_list_placeholder">Szukaj na liście zablokowanych...</string>
+    <string name="blocked_search_list_placeholder">Szukaj na liście zablokowanych…</string>
     <!-- Contact call screen background -->
     <string name="contact_call_background">Tło ekranu połączenia</string>
     <string name="contact_call_background_set">Wybrano niestandardowe zdjęcie</string>
@@ -798,7 +803,7 @@
         <item quantity="many">Te wiadomości głosowe zostaną trwale usunięte.</item>
         <item quantity="other">Te wiadomości głosowe zostaną trwale usunięte.</item>
     </plurals>
-    <string name="call_recordings_delete_message">To nagranie zostanie trwale usunięte z Twojego urządzenia.</string>
+    <string name="call_recordings_delete_message">To nagranie zostanie trwale usunięte z urządzenia.</string>
     <string name="playback_play">Odtwórz</string>
     <string name="playback_pause">Wstrzymaj</string>
     <string name="voicemail_sync_no_new">Brak nowych wiadomości głosowych</string>

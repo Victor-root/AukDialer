@@ -227,6 +227,8 @@
     <string name="contact_create_title">Crear contacto</string>
     <string name="contact_edit_title">Editar contacto</string>
     <string name="contact_edit_account_header">Cuenta</string>
+    <string name="contact_photo_choose">Elegir una foto</string>
+    <string name="contact_photo_remove">Quitar la foto</string>
     <string name="contact_edit_private_storage">Almacenamiento privado (solo aplicación)</string>
     <string name="contact_edit_select_account_title">Seleccionar cuenta</string>
     <string name="contact_edit_private_storage_description">No visible para otras aplicaciones</string>
@@ -265,7 +267,7 @@
     <string name="search_contacts_permission_title">Se requiere permiso de Contactos</string>
     <string name="search_contacts_permission_description">Para buscar en sus contactos e identificar las llamadas entrantes, AukDialer necesita acceder a ellos.</string>
     <string name="content_desc_create_new_contact">Crear contacto nuevo</string>
-    <string name="contact_selection_hero_supporting">%1$d contactos disponibles • Toque para seleccionar o introduzca un número</string>
+    <string name="contact_selection_hero_supporting">Contactos disponibles: %1$d • Toque para seleccionar o introduzca un número</string>
     <string name="contact_selection_filter_all">Todos (%1$d)</string>
     <string name="contact_selection_use_number">Usar el número: %1$s</string>
     <string name="contact_selection_tap_to_select">Toque para seleccionar este número</string>
@@ -277,9 +279,9 @@
     <string name="call_status_ended">Llamada finalizada</string>
     <string name="call_status_on_hold">En espera</string>
     <string name="call_status_active">En llamada</string>
-    <string name="call_status_calling">Llamando...</string>
+    <string name="call_status_calling">Llamando…</string>
     <string name="call_status_incoming">Llamada entrante</string>
-    <string name="call_status_connecting">Conectando...</string>
+    <string name="call_status_connecting">Conectando…</string>
     <string name="audio_route_handset">Auricular</string>
     <string name="audio_route_speaker">Altavoz</string>
     <string name="audio_route_headset">Auriculares</string>
@@ -329,7 +331,7 @@
     <string name="screenshot_mode_contact">Contacto %1$d</string>
     <string name="settings_about_headline">Acerca de AukDialer</string>
     <string name="settings_about_supporting">Versión, autor y código fuente</string>
-    <string name="settings_sim_test_rename_supporting">SIM de prueba %1$s · toque para renombrar</string>
+    <string name="settings_sim_test_rename_supporting">SIM de prueba %1$s · toque para cambiar su nombre o su color</string>
     <!-- Settings > Interface -->
     <string name="settings_interface_title">Interfaz de usuario</string>
     <string name="settings_group_color">Color</string>
@@ -433,6 +435,7 @@
     <string name="settings_sound_flip_to_silence_supporting">Coloque el teléfono boca abajo para silenciar una llamada entrante</string>
     <string name="settings_sound_vibration_intensity">Intensidad de la vibración</string>
     <string name="settings_sound_vibration_intensity_supporting">Ajustar la intensidad de cada vibración</string>
+    <string name="settings_sound_vibration_intensity_unsupported">Este teléfono no permite ajustar la intensidad de sus vibraciones</string>
     <string name="settings_sound_vibration_intensity_all">Todas las vibraciones</string>
     <string name="settings_sound_vibration_intensity_value">%1$d%%</string>
     <string name="settings_sound_missed_call_notifications">Notificaciones de llamadas perdidas</string>
@@ -454,11 +457,11 @@
     <string name="settings_call_default_sim">SIM predeterminada</string>
     <string name="settings_sim_show_name">Mostrar los nombres de las SIM</string>
     <string name="settings_sim_show_name_supporting">Junto al icono de la SIM, durante las llamadas y en el buzón de voz</string>
-    <string name="settings_sim_rename_supporting">SIM %1$s · toque para renombrar</string>
-    <string name="settings_sim_rename_title">Renombrar la SIM %1$s</string>
+    <string name="settings_sim_rename_supporting">SIM %1$s · toque para cambiar su nombre o su color</string>
     <string name="settings_sim_rename_label">Nombre</string>
     <string name="settings_sim_rename_hint_android">Déjelo vacío para usar el nombre definido en Android: %1$s</string>
     <string name="settings_sim_rename_hint_none">Déjelo vacío para mostrar el número de ranura</string>
+    <string name="settings_sim_color_android">Color definido en Android</string>
     <string name="settings_call_calling_accounts">Cuentas de llamada</string>
     <string name="settings_call_calling_accounts_supporting">Configurar los ajustes del operador (llamada en espera, desvío, etc.)</string>
     <string name="settings_call_t9_dialing">Marcado T9</string>
@@ -473,6 +476,8 @@
     <string name="settings_call_auto_speaker_from_start_supporting">La llamada empieza con el altavoz y pasa al auricular junto al oído</string>
     <string name="settings_call_incoming_ui">Pantalla de llamada entrante</string>
     <string name="settings_call_incoming_ui_supporting">Elija cómo responder a las llamadas entrantes</string>
+    <string name="settings_call_answer_volume_up">Responder con subir volumen</string>
+    <string name="settings_call_answer_volume_up_supporting">Mientras se muestra la pantalla de llamada. Bajar volumen sigue silenciando el tono</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Deslizamiento horizontal</string>
     <string name="settings_call_incoming_ui_buttons">Botones</string>
     <string name="settings_call_incoming_ui_slide_ios">Deslizar para responder (iOS)</string>
@@ -616,7 +621,7 @@
     <string name="blocked_select_title">Bloquear números o contactos</string>
     <string name="blocked_select_or_enter_button">Seleccionar contactos o introducir número</string>
     <string name="blocked_search_hint">Busque contactos o escriba un número</string>
-    <string name="blocked_search_list_placeholder">Buscar en la lista de bloqueados...</string>
+    <string name="blocked_search_list_placeholder">Buscar en la lista de bloqueados…</string>
     <!-- Contact call screen background -->
     <!-- Call waiting -->
     <!-- Call recording -->

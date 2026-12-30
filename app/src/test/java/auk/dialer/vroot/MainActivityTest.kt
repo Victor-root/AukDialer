@@ -18,6 +18,7 @@ import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setDefaultDialer
 import auk.dialer.vroot.testing.openSettings
 import auk.dialer.vroot.testing.setUpPhone
+import auk.dialer.vroot.testing.shadowApp
 import auk.dialer.vroot.view.screen.settings.SettingsPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -144,6 +145,20 @@ class MainActivityTest {
     }
 
     @Test
+    fun aCodeFromAnotherAppWaitsForTheCallButton() {
+        val code = "*#*#4636#*#*"
+        screen.open(tel(Intent.ACTION_DIAL, code))
+        screen.settle()
+        assertTrue("${screen.texts()}", screen.sees(code))
+        assertEquals(emptyList<Intent>(), codesRun())
+        screen.tap(R.string.action_call)
+        assertTrue(codesRun().isNotEmpty())
+        assertEquals(emptyList<Any>(), placedCalls)
+    }
+
+    private fun codesRun() = shadowApp.broadcastIntents.filter { it.data?.scheme == "android_secret_code" }
+
+    @Test
     fun beforeItIsThePhoneAppNothingIsCalled() {
         setDefaultDialer(false)
         screen.open(tel(Intent.ACTION_CALL, "0612345678").byTheApp())
@@ -185,10 +200,18 @@ class MainActivityTest {
         screen.open(
             Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
                 .putExtra(ContactsContract.Intents.Insert.NAME, "Alice Durand").putExtra(ContactsContract.Intents.Insert.PHONE, "0612345678")
+                .putExtra(ContactsContract.Intents.Insert.EMAIL, "alice@example.org")
         )
         val told = screen.texts()
         assertTrue("$told", "0612345678" in told || "06 12 34 56 78" in told)
         assertTrue("$told", told.any { "Alice" in it })
+        screen.scrollTo("alice@example.org")
+    }
+
+    @Test
+    fun aContactThatIsNoMoreIsNotEdited() {
+        screen.open(Intent(Intent.ACTION_EDIT, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, "9999")))
+        screen.waitUntil("the calls again") { screen.sees(R.string.recents_empty_call_log) && !screen.sees(R.string.contact_edit_title) }
     }
 
     @Test

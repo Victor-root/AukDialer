@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
@@ -31,9 +30,7 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.matchesSearch
 import auk.dialer.vroot.view.components.AukTopBarTitle
 import auk.dialer.vroot.controller.ContactsViewModel
-import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.view.theme.LocalCardRoundness
-import auk.dialer.vroot.view.components.NumberPickerDialog
 import auk.dialer.vroot.view.components.AukAvatar
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukFilterChip
@@ -52,7 +49,7 @@ import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
 import auk.dialer.vroot.view.theme.aukExceptBottom
 import auk.dialer.vroot.view.theme.aukScrollContentPadding
 import auk.dialer.vroot.view.theme.LocalAccentTextColor
-import auk.dialer.vroot.controller.util.nameCollator
+import auk.dialer.vroot.controller.util.groupedByInitial
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>
@@ -60,9 +57,9 @@ import auk.dialer.vroot.controller.util.nameCollator
 fun ContactSelectionScreen(
     navigator: DestinationsNavigator,
     resultNavigator: ResultBackNavigator<String>,
-    title: String = "Select Contact",
-    isMultiSelect: Boolean = false,
-    actionButtonText: String = "Select",
+    title: String,
+    actionButtonText: String,
+    // Contact ids rather than their numbers: a number typed in is then no answer, and not offered.
     returnContactId: Boolean = false,
     // Off where a new contact makes no sense, as when picking numbers to block.
     offerNewContact: Boolean = true,
@@ -76,8 +73,7 @@ fun ContactSelectionScreen(
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilterTab by remember { mutableIntStateOf(0) }
     var selectedContactIds by remember { mutableStateOf(setOf<String>()) }
-    var selectedPhoneNumbers by remember { mutableStateOf(setOf<String>()) }
-    var pendingMultiNumberContact by remember { mutableStateOf<Contact?>(null) }
+    var typedNumbers by remember { mutableStateOf(setOf<String>()) }
 
     val heroCornerDp = aukCornerDp(AukShapeDefaults.BaseExtraLarge, roundness)
     val itemCornerDp = aukCornerDp(AukShapeDefaults.BaseLarge, roundness)
@@ -96,17 +92,14 @@ fun ContactSelectionScreen(
         if (searchQuery.isNotBlank()) {
             list = list.filter { it.matchesSearch(searchQuery) }
         }
-        list.sortedWith(compareBy(nameCollator()) { it.name })
+        list
     }
 
     val groupedContacts = remember(filteredContacts) {
-        filteredContacts.groupBy { contact ->
-            val first = contact.name.trim().firstOrNull()?.uppercaseChar() ?: '#'
-            if (first in 'A'..'Z') first.toString() else "#"
-        }
+        filteredContacts.groupedByInitial(byLastName = false, { it.name.trim() }, { it.name })
     }
 
-    val totalSelectedCount = maxOf(selectedContactIds.size, selectedPhoneNumbers.size)
+    val totalSelectedCount = selectedContactIds.size + typedNumbers.size
 
     AukScaffold(
         topBar = {
@@ -114,7 +107,7 @@ fun ContactSelectionScreen(
                 colors = aukAccentTopAppBarColors(),
                 title = {
                     AukTopBarTitle(
-                        text = if (isMultiSelect && totalSelectedCount > 0) {
+                        text = if (totalSelectedCount > 0) {
                             pluralStringResource(R.plurals.selection_count_selected, totalSelectedCount, totalSelectedCount)
                         } else {
                             title
@@ -132,10 +125,10 @@ fun ContactSelectionScreen(
                             Icon(Icons.Outlined.PersonAdd, contentDescription = stringResource(R.string.content_desc_create_new_contact))
                         }
                     }
-                    if (isMultiSelect && totalSelectedCount > 0) {
+                    if (totalSelectedCount > 0) {
                         IconButton(onClick = {
                             selectedContactIds = emptySet()
-                            selectedPhoneNumbers = emptySet()
+                            typedNumbers = emptySet()
                         }) {
                             Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.action_cancel))
                         }
@@ -144,17 +137,19 @@ fun ContactSelectionScreen(
             )
         },
         floatingActionButton = {
-            if (isMultiSelect && totalSelectedCount > 0) {
+            if (totalSelectedCount > 0) {
                 ExtendedFloatingActionButton(
                     onClick = {
-                        val csvResult = if (returnContactId) {
-                            selectedContactIds.joinToString(",")
+                        // A comma can be part of a number, as a pause.
+                        val picked = if (returnContactId) {
+                            selectedContactIds
                         } else {
-                            selectedPhoneNumbers.joinToString(",")
+                            allContacts.filter { it.id in selectedContactIds }.flatMap { it.phoneNumbers } + typedNumbers
                         }
-                        resultNavigator.navigateBack(result = csvResult)
+                        resultNavigator.navigateBack(result = picked.joinToString("\n"))
                     },
-                    icon = { Icon(Icons.Default.Check, contentDescription = null) },
+                    // The button leaves its text out for a screen reader: the icon says it.
+                    icon = { Icon(Icons.Default.Check, contentDescription = "$actionButtonText ($totalSelectedCount)") },
                     text = { Text("$actionButtonText ($totalSelectedCount)", fontWeight = FontWeight.Bold) },
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -241,7 +236,7 @@ fun ContactSelectionScreen(
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Clear, contentDescription = null)
+                                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.action_clear))
                                 }
                             }
                         },
@@ -281,26 +276,17 @@ fun ContactSelectionScreen(
                 }
 
                 val cleanQuery = searchQuery.trim()
-                val isPhoneQuery = cleanQuery.any { it.isDigit() } || cleanQuery.startsWith("+")
+                val offersNumber = !returnContactId && (cleanQuery.any { it.isDigit() } || cleanQuery.startsWith("+"))
 
-                if (isPhoneQuery) {
+                if (offersNumber) {
                     item {
-                        val isCustomSelected = selectedPhoneNumbers.contains(cleanQuery)
+                        val isCustomSelected = cleanQuery in typedNumbers
+                        val toggle = { typedNumbers = if (isCustomSelected) typedNumbers - cleanQuery else typedNumbers + cleanQuery }
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(itemCornerDp))
-                                .clickable {
-                                    if (isMultiSelect) {
-                                        selectedPhoneNumbers = if (isCustomSelected) {
-                                            selectedPhoneNumbers - cleanQuery
-                                        } else {
-                                            selectedPhoneNumbers + cleanQuery
-                                        }
-                                    } else {
-                                        resultNavigator.navigateBack(result = cleanQuery)
-                                    }
-                                },
+                                .clickable(onClick = toggle),
                             shape = RoundedCornerShape(itemCornerDp),
                             color = if (isCustomSelected) {
                                 MaterialTheme.softAccentColors.field
@@ -313,19 +299,11 @@ fun ContactSelectionScreen(
                                 modifier = Modifier.padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                if (isMultiSelect) {
-                                    Checkbox(
-                                        checked = isCustomSelected,
-                                        onCheckedChange = { checked ->
-                                            selectedPhoneNumbers = if (checked) {
-                                                selectedPhoneNumbers + cleanQuery
-                                            } else {
-                                                selectedPhoneNumbers - cleanQuery
-                                            }
-                                        },
-                                        modifier = Modifier.padding(end = 8.dp)
-                                    )
-                                }
+                                Checkbox(
+                                    checked = isCustomSelected,
+                                    onCheckedChange = { toggle() },
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
                                 Surface(
                                     modifier = Modifier.size(46.dp),
                                     shape = CircleShape,
@@ -355,7 +333,7 @@ fun ContactSelectionScreen(
                     }
                 }
 
-                if (filteredContacts.isEmpty() && !isPhoneQuery) {
+                if (filteredContacts.isEmpty() && !offersNumber) {
                     item {
                         Surface(
                             modifier = Modifier
@@ -411,11 +389,8 @@ fun ContactSelectionScreen(
 
                         items(contactsInGroup, key = { it.id }) { contact ->
                             val primaryNumber = contact.phoneNumbers.firstOrNull() ?: ""
-                            val isSelected = if (isMultiSelect) {
-                                selectedContactIds.contains(contact.id) || selectedPhoneNumbers.contains(primaryNumber)
-                            } else {
-                                false
-                            }
+                            val isSelected = contact.id in selectedContactIds
+                            val toggle = { selectedContactIds = if (isSelected) selectedContactIds - contact.id else selectedContactIds + contact.id }
 
                             AukExpressiveCard(
                                 modifier = Modifier.clip(RoundedCornerShape(itemCornerDp)),
@@ -428,49 +403,15 @@ fun ContactSelectionScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable {
-                                            if (isMultiSelect) {
-                                                if (isSelected) {
-                                                    selectedContactIds = selectedContactIds - contact.id
-                                                    selectedPhoneNumbers = selectedPhoneNumbers - contact.phoneNumbers.toSet()
-                                                } else {
-                                                    selectedContactIds = selectedContactIds + contact.id
-                                                    if (primaryNumber.isNotBlank()) {
-                                                        selectedPhoneNumbers = selectedPhoneNumbers + primaryNumber
-                                                    }
-                                                }
-                                            } else {
-                                                if (returnContactId) {
-                                                    resultNavigator.navigateBack(result = contact.id)
-                                                } else {
-                                                    if (contact.phoneNumbers.size > 1) {
-                                                        pendingMultiNumberContact = contact
-                                                    } else if (primaryNumber.isNotBlank()) {
-                                                        resultNavigator.navigateBack(result = primaryNumber)
-                                                    }
-                                                }
-                                            }
-                                        }
+                                        .clickable(onClick = toggle)
                                         .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    if (isMultiSelect) {
-                                        Checkbox(
-                                            checked = isSelected,
-                                            onCheckedChange = { checked ->
-                                                if (checked) {
-                                                    selectedContactIds = selectedContactIds + contact.id
-                                                    if (primaryNumber.isNotBlank()) {
-                                                        selectedPhoneNumbers = selectedPhoneNumbers + primaryNumber
-                                                    }
-                                                } else {
-                                                    selectedContactIds = selectedContactIds - contact.id
-                                                    selectedPhoneNumbers = selectedPhoneNumbers - contact.phoneNumbers.toSet()
-                                                }
-                                            },
-                                            modifier = Modifier.padding(end = 8.dp)
-                                        )
-                                    }
+                                    Checkbox(
+                                        checked = isSelected,
+                                        onCheckedChange = { toggle() },
+                                        modifier = Modifier.padding(end = 8.dp)
+                                    )
 
                                     AukAvatar(
                                         name = contact.name,
@@ -510,14 +451,6 @@ fun ContactSelectionScreen(
                                             )
                                         }
                                     }
-
-                                    if (!isMultiSelect && primaryNumber.isNotBlank()) {
-                                        Icon(
-                                            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
                                 }
                             }
                         }
@@ -527,16 +460,5 @@ fun ContactSelectionScreen(
                 item { Spacer(Modifier.height(80.dp)) }
             }
         }
-    }
-
-    pendingMultiNumberContact?.let { contact ->
-        NumberPickerDialog(
-            numbers = contact.phoneNumbers,
-            onDismissRequest = { pendingMultiNumberContact = null },
-            onNumberSelected = { selectedNumber ->
-                pendingMultiNumberContact = null
-                resultNavigator.navigateBack(result = selectedNumber)
-            }
-        )
     }
 }

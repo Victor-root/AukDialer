@@ -71,14 +71,14 @@ internal class OnboardingPageState(val index: Int, locals: CompositionLocalConte
 
     suspend fun assemble(awaitQuiet: suspend () -> Unit) {
         if (isReady) return
-        // A piece may hold others, only counted once it is in.
-        do {
+        // A piece may hold others, only counted once it is in. All are when the user went on before the end.
+        while (piecesIn < Int.MAX_VALUE) {
             if (!isVisible) awaitQuiet()
             withFrameNanos {}
             piecesIn++
             withFrameNanos {}
-        } while (piecesIn < pieces)
-        piecesIn = Int.MAX_VALUE
+            if (piecesIn >= pieces) piecesIn = Int.MAX_VALUE
+        }
         // What moves is drawn otherwise once it has left its place, which the phone prepares for as well.
         delay(DrawnAheadMs)
         isReady = true
@@ -148,7 +148,8 @@ internal fun OnboardingPages(
 
     LaunchedEffect(locals) {
         delay(LocalsSettleMs)
-        pages.forEach {
+        // Pages come and go in between frames.
+        pages.toList().forEach {
             it.locals = locals
             withFrameNanos {}
         }

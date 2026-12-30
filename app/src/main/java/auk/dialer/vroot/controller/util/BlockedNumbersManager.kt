@@ -22,10 +22,13 @@ object BlockedNumbersManager {
         }
     }
 
+    /** The line itself, without the extension dialled once it answers: a call only shows the line. */
+    private fun lineOf(number: String) = number.substringBefore(',').substringBefore(';')
+
     fun isBlocked(context: Context, number: String?): Boolean {
         if (number.isNullOrBlank()) return false
         return try {
-            BlockedNumberContract.isBlocked(context, number)
+            BlockedNumberContract.isBlocked(context, lineOf(number))
         } catch (e: Exception) {
             Journal.failed(e) { "blocked numbers" }
             false
@@ -37,7 +40,7 @@ object BlockedNumbersManager {
         if (isBlocked(context, number)) return true
         return try {
             val values = ContentValues().apply {
-                put(BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER, number)
+                put(BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER, lineOf(number))
             }
             context.contentResolver.insert(
                 BlockedNumberContract.BlockedNumbers.CONTENT_URI,
@@ -55,7 +58,7 @@ object BlockedNumbersManager {
     fun unblock(context: Context, number: String?): Boolean {
         if (number.isNullOrBlank()) return false
         return try {
-            BlockedNumberContract.unblock(context, number)
+            BlockedNumberContract.unblock(context, lineOf(number))
             Journal.note { "blocked numbers: one removed" }
             true
         } catch (e: Exception) {

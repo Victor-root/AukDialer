@@ -37,6 +37,7 @@ class BlockedNumbersScreenTest {
 
     private fun openPage() = screen.openSettings(SettingsPage.Blocked)
     private fun blocked() = BlockedNumbersManager.getAll(app).map { it.originalNumber }
+    private fun confirm(count: Int) = screen.tap(app.getString(R.string.action_block) + " ($count)")
     private fun pick() {
         screen.tap(R.string.blocked_select_or_enter_button)
         screen.waitUntil("the contacts to pick from") { screen.sees(R.string.blocked_select_title) }
@@ -89,7 +90,7 @@ class BlockedNumbersScreenTest {
         assertFalse("nobody is added to be blocked", screen.sees(R.string.contact_create_title))
         listOf("Alice Durand", "Bob Martin", "Chloé Zola", "Alice Durand").forEach(screen::tap)
         assertTrue(screen.sees(app.resources.getQuantityString(R.plurals.selection_count_selected, 2, 2)))
-        screen.tapUnnamed(-1)
+        confirm(2)
         screen.waitUntil("they are blocked") { blocked().toSet() == setOf("0476000001", "0476000002") }
         screen.waitUntil("they are listed") { screen.sees("Bob Martin") && screen.sees("Chloé Zola") }
     }
@@ -114,7 +115,7 @@ class BlockedNumbersScreenTest {
         pick()
         screen.type(R.string.blocked_search_hint, "0899000001")
         screen.tap(app.getString(R.string.contact_selection_use_number, "0899000001"))
-        screen.tapUnnamed(-1)
+        confirm(1)
         screen.waitUntil("it is blocked") { blocked() == listOf("0899000001") }
     }
 
@@ -139,7 +140,7 @@ class BlockedNumbersScreenTest {
             assertFalse(screen.isOn(typed))
         }
         tick(typed)
-        screen.tapUnnamed(-1)
+        confirm(2)
         screen.waitUntil("they are blocked") { blocked().toSet() == setOf("0612345678", "0899000001") }
     }
 
@@ -161,5 +162,28 @@ class BlockedNumbersScreenTest {
         assertEquals(listOf("Alice Durand"), shown())
         screen.type("zzz")
         assertTrue(screen.sees(R.string.search_no_results_title))
+    }
+
+    @Test
+    fun aContactIsBlockedWithAllItsNumbers() {
+        auk.save("Alice Durand", "0612345678", "0476000001,,12")
+        openPage()
+        pick()
+        screen.tap("Alice Durand")
+        confirm(1)
+        screen.waitUntil("blocked, the extension left out") { blocked().toSet() == setOf("0612345678", "0476000001") }
+        assertTrue(BlockedNumbersManager.isBlocked(app, "0476000001,,12"))
+        BlockedNumbersManager.unblock(app, "0476000001,,12")
+        assertEquals(listOf("0612345678"), blocked())
+    }
+
+    @Test
+    fun anAccentedNameIsUnderItsLetter() {
+        auk.save("Émile Zola", "0612345678")
+        auk.save("Zoé", "0612345679")
+        openPage()
+        pick()
+        assertTrue(screen.sees("E") && screen.sees("Z"))
+        assertFalse(screen.sees("#"))
     }
 }

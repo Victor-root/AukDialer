@@ -55,16 +55,16 @@ class AvatarTest {
     @Test
     fun theLettersCanBeReadOnAGradient() {
         set(PreferenceManager.KEY_GRADIENT_AVATARS, true)
-        set(PreferenceManager.KEY_VIVID_COLORS, false)
         val bad = mutableListOf<String>()
-        for (dark in listOf(false, true)) {
+        for (dark in listOf(false, true)) for (vivid in listOf(false, true)) {
+            set(PreferenceManager.KEY_VIVID_COLORS, vivid)
             screen.show(dark) { Column { for (name in names) AukAvatar(name, modifier = Modifier.size(48.dp)) } }
             val picture = screen.picture()
             for ((index, name) in names.withIndex()) {
                 // Its lightest part, above the letters.
                 val behind = Color(picture.getPixel(48, index * 96 + 20))
                 val best = Bitmap.createBitmap(picture, 24, index * 96 + 30, 48, 36).colours().maxOf { contrast(it, behind) }
-                if (best < 2.4f) bad += "$name dark $dark: $best"
+                if (best < 2.4f) bad += "$name dark $dark vivid $vivid: $best"
             }
         }
         assertEquals(emptyList<String>(), bad)

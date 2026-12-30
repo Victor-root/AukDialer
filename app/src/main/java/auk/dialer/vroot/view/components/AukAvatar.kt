@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.graphics.shapes.RoundedPolygon
 import coil.compose.AsyncImage
+import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.theme.AUK_AVATAR_SHAPE_SQUIRCLE
 import auk.dialer.vroot.view.theme.AukMaterialShapes
@@ -315,7 +317,8 @@ fun AukAvatar(
         else -> style.shape
     }
 
-    val colors = aukAvatarColors(name, style.colorful, style.vivid)
+    // A gradient is pale in the light theme and deep in the dark one, whatever the vivid colours.
+    val colors = aukAvatarColors(name, style.colorful, style.vivid && !style.gradient)
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val gradientBrush = if (style.gradient) {
         val colorKey = aukAvatarColorKey(name) ?: name
@@ -390,7 +393,7 @@ fun AukAvatar(
                     tint = colors.content,
                     modifier = Modifier.size(iconSize)
                 )
-            } else if (photoUri == "voicemail://icon" || name.equals("Voicemail", ignoreCase = true) || name.equals("Messagerie vocale", ignoreCase = true) || name.equals("Poczta głosowa", ignoreCase = true)) {
+            } else if (photoUri == "voicemail://icon" || name.equals(stringResource(R.string.settings_voicemail_title), ignoreCase = true)) {
                 Icon(
                     painter = avatarFallbackIcon(Icons.Outlined.Voicemail, iconSize) { it.voicemail },
                     contentDescription = null,

@@ -19,14 +19,16 @@ data class Voicemail(
 }
 
 /**
- * A SIM as Android's settings show it: its slot number, the colour picked for it there and the
- * name given to it ([systemName], null when it has none). [name] is the one the app's settings
- * give it instead, else that one; [key] is what that setting is kept under.
+ * A SIM as Android's settings show it: its slot number, the colour picked for it there
+ * ([systemColor]) and the name given to it ([systemName], null when it has none). [color] and
+ * [name] are those the app's settings give it instead, else the same; [key] is what those settings
+ * are kept under.
  */
 data class SimBadge(
     val key: String,
     val number: Int,
     val color: Int,
+    val systemColor: Int,
     val systemName: String?,
     val name: String?
 )

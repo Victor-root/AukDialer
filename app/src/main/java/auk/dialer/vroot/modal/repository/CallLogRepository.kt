@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.ComponentName
 import android.content.ContentValues
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.callerPresentation
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.modal.`interface`.ICallLogRepository
 import auk.dialer.vroot.modal.data.CallLogEntry
@@ -188,17 +189,11 @@ class CallLogRepository(
     override fun saveCallLog(entry: CallLogEntry): Boolean {
         return try {
             // Restoring the same backup twice would otherwise double every call.
-            val alreadyLogged = contentResolver.query(
-                CallLog.Calls.CONTENT_URI,
-                arrayOf(CallLog.Calls._ID),
-                "${CallLog.Calls.NUMBER} = ? AND ${CallLog.Calls.DATE} = ? AND ${CallLog.Calls.TYPE} = ?",
-                arrayOf(entry.number, entry.date.toString(), entry.type.toString()),
-                null
-            )?.use { it.moveToFirst() } ?: false
-            if (alreadyLogged) return true
+            if (isLogged(entry)) return true
 
             val values = ContentValues().apply {
                 put(CallLog.Calls.NUMBER, entry.number)
+                put(CallLog.Calls.NUMBER_PRESENTATION, entry.presentation)
                 put(CallLog.Calls.TYPE, entry.type)
                 put(CallLog.Calls.DATE, entry.date)
                 put(CallLog.Calls.DURATION, entry.duration)
@@ -210,6 +205,21 @@ class CallLogRepository(
             Journal.failed(e) { "call history" }
             false
         }
+    }
+
+    /** Whether the phone, or the app for a hidden contact, has this call already. A withheld one has no number to compare. */
+    private fun isLogged(entry: CallLogEntry): Boolean {
+        val keptOut = hiddenCallDao.getAll().any { it.number == entry.number && it.date == entry.date && it.type == entry.type }
+        if (keptOut) return true
+        return contentResolver.query(
+            CallLog.Calls.CONTENT_URI,
+            arrayOf(CallLog.Calls.NUMBER),
+            "${CallLog.Calls.DATE} = ? AND ${CallLog.Calls.TYPE} = ?",
+            arrayOf(entry.date.toString(), entry.type.toString()),
+            null
+        )?.use { cursor ->
+            generateSequence { cursor.takeIf { it.moveToNext() } }.any { entry.number.isEmpty() || it.getString(0) == entry.number }
+        } ?: false
     }
 
     private fun contactIdFromLookupUri(lookupUri: String): String? {
@@ -242,7 +252,10 @@ class CallLogRepository(
 
         while (cursor.moveToNext()) {
             val callId = cursor.getLong(idIdx)
-            val presentation = if (presentationIdx != -1) cursor.getInt(presentationIdx) else CallLog.Calls.PRESENTATION_ALLOWED
+            val presentation = callerPresentation(
+                cursor.getString(numberIdx),
+                if (presentationIdx != -1) cursor.getInt(presentationIdx) else CallLog.Calls.PRESENTATION_ALLOWED
+            )
             // A withheld or unknown caller has no number to show, call back, save or block: keep it
             // empty and name the row after the reason instead of leaving it blank.
             val hiddenLabel = hiddenCallerLabel(context, cursor.getString(numberIdx), presentation)
@@ -291,7 +304,8 @@ class CallLogRepository(
                     isBlocked = isBlocked,
                     types = listOf(type),
                     ids = listOf(callId),
-                    isHiddenContact = isHiddenContact
+                    isHiddenContact = isHiddenContact,
+                    presentation = presentation
                 )
             )
         }

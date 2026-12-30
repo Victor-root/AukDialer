@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.view.theme.LocalHeaderColor
@@ -32,6 +33,7 @@ import auk.dialer.vroot.view.theme.LocalOnHeaderColor
 @Composable
 fun AukAccentHeader(
     modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.TopStart,
     content: @Composable BoxScope.() -> Unit
 ) {
     Surface(
@@ -45,6 +47,7 @@ fun AukAccentHeader(
                     .union(WindowInsets.displayCutout)
                     .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
             ),
+            contentAlignment = contentAlignment,
             content = content
         )
     }

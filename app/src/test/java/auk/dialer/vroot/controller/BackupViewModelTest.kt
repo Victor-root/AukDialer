@@ -3,9 +3,11 @@ package auk.dialer.vroot.controller
 import android.net.Uri
 import android.provider.CallLog.Calls
 import auk.dialer.vroot.R
+import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.`interface`.ICallLogRepository
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
+import auk.dialer.vroot.modal.repository.CallLogRepository
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.logCall
@@ -105,6 +107,17 @@ class BackupViewModelTest {
         assertEquals(before, calls.getCalls().map { it.copy(id = 0, ids = emptyList()) })
     }
 
+    @Test
+    fun aFileSavedOverALongerOneKeepsNothingOfIt() {
+        file.writeText("x".repeat(100_000))
+        logCall("0612345678", 100)
+        told { backup.exportCallLogs(app, address) }
+        assertFalse(file.readText().endsWith("x"))
+        file.writeText("x".repeat(100_000))
+        told { backup.exportContacts(app, address) }
+        assertFalse(file.readText().endsWith("x"))
+    }
+
     /** A file made by a later version, or by one before a field existed, still comes back. */
     @Test
     fun aHistoryFileOfAnotherVersionIsRead() {
@@ -134,5 +147,71 @@ class BackupViewModelTest {
         auk.calls.refusesInserts = true
         val said = told { backup.importCallLogs(app, address) }
         assertTrue(said, "2 " in said)
+    }
+
+    /** [contact] saved to a file, taken off the phone, then brought back. */
+    private fun roundTrip(contact: Contact): Contact {
+        contacts.saveContact(contact)
+        told { backup.exportContacts(app, address) }
+        contacts.deleteContacts(contacts.getDeviceContactsWithDetails().map { it.id })
+        told { backup.importContacts(app, address) }
+        return contacts.getDeviceContactsWithDetails().single()
+    }
+
+    @Test
+    fun whatTheFileFormatUsesForItselfComesBackAsItWas() {
+        val extension = "0476000001,,12;3"
+        val back = roundTrip(Contact(id = "", name = "Standard", phoneNumbers = listOf(extension), company = "Acme\\nord"))
+        assertEquals(listOf(extension), back.phoneNumbers)
+        assertEquals("Acme\\nord", back.company)
+    }
+
+    @Test
+    fun aContactWithoutANumberOrANameIsNotAddedTwice() {
+        contacts.saveContact(Contact(id = "", name = "Bob", emails = listOf("b@example.org")))
+        contacts.saveContact(Contact(id = "", name = "Zoé"))
+        told { backup.exportContacts(app, address) }
+        told { backup.importContacts(app, address) }
+        assertEquals(listOf("Bob", "Zoé"), contacts.getDeviceContactsWithDetails().map { it.name })
+        file.writeText("BEGIN:VCARD\nTEL:0711111111\nEND:VCARD\nBEGIN:VCARD\nFN:Bob\nEMAIL:other@example.org\nEND:VCARD")
+        repeat(2) { told { backup.importContacts(app, address) } }
+        assertEquals(listOf("0711111111", "Bob", "Bob", "Zoé"), contacts.getDeviceContactsWithDetails().map { it.name })
+    }
+
+    @Test
+    fun thePrivateContactsOfAFileAreAddedOnce() {
+        contacts.saveContact(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678"), isPrivate = true))
+        contacts.exportPrivateContacts(address)
+        file.appendText("BEGIN:VCARD\nFN:Bob\nTEL:0711111111\nEND:VCARD")
+        repeat(2) { contacts.importPrivateContacts(address) }
+        assertEquals(listOf("Alice", "Bob"), contacts.getContacts().filter { it.isPrivate }.map { it.name })
+    }
+
+    @Test
+    fun callsOfHiddenContactsAreNotAddedTwice() {
+        contacts.saveContact(Contact(id = "", name = "Alice", phoneNumbers = listOf("0612345678"), isPrivate = true))
+        contacts.setContactsHidden(contacts.getContacts().map { it.id }, true)
+        auk.get<PreferenceManager>().setInt(PreferenceManager.KEY_HIDDEN_CONTACT_CALLS, CallLogRepository.HIDDEN_CALLS_KEPT_OUT)
+        logCall("0612345678", 100)
+        assertEquals(1, calls.getCalls().size)
+        assertEquals("kept apart", 0, auk.calls.rows("SELECT * FROM calls").size)
+        told { backup.exportCallLogs(app, address) }
+        told { backup.importCallLogs(app, address) }
+        assertEquals(1, calls.getCalls().size)
+    }
+
+    @Test
+    fun aCallerWhoLeftNoNumberIsStillToldTheSameOnceRestored() {
+        logCall("", 100, presentation = Calls.PRESENTATION_RESTRICTED)
+        logCall("-3", 200)
+        logCall("", 300, presentation = Calls.PRESENTATION_UNKNOWN)
+        val names = listOf(R.string.label_unknown_number, R.string.label_payphone, R.string.label_private_number).map(app::getString)
+        assertEquals(names, calls.getCalls().map { it.name })
+        told { backup.exportCallLogs(app, address) }
+        told { backup.importCallLogs(app, address) }
+        assertEquals("already there", 3, calls.getCalls().size)
+        calls.clearCallLogs()
+        told { backup.importCallLogs(app, address) }
+        assertEquals(names, calls.getCalls().map { it.name })
     }
 }

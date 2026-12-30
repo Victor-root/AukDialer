@@ -157,14 +157,14 @@ class ContactFormTest {
         openEmpty()
         screen.type(R.string.contact_edit_first_name, "Alice")
         screen.type(R.string.contact_edit_phone_field_label, "0612345678")
-        screen.tapUnnamed()
+        screen.tap(R.string.contact_photo_choose)
         screen.answer(screen.sent().last(), Activity.RESULT_OK, Intent().setData(picture(Color.RED)))
         saveIt()
         val id = only().id
         assertTrue("the picture itself", read(Uri.parse(only().photoUri)).isOf(Color.RED))
 
         openOnId(id)
-        screen.tapUnnamed()
+        screen.tap(R.string.contact_photo_remove)
         saveIt()
         assertNull(only().photoUri)
     }
@@ -191,6 +191,8 @@ class ContactFormTest {
         assertEquals(listOf("1 rue de l'Exemple" to Email.TYPE_HOME, "2 rue de l'Exemple" to Email.TYPE_WORK), only().addressEntries.map { it.address to it.type })
     }
 
+    private fun takeOff(line: String) = screen.tapBeside(line, app.getString(R.string.action_delete))
+
     @Test
     fun whatIsTakenOffIsGoneOnceSaved() {
         openOn(
@@ -199,11 +201,10 @@ class ContactFormTest {
                 addressEntries = listOf(AddressEntry("1 rue de l'Exemple")), events = listOf(ContactEvent(Event.TYPE_BIRTHDAY, null, "1990-03-12")), notes = "note"
             )
         )
-        // The first button without a word is for the picture, then come those of each line.
-        screen.tapUnnamed(1)
+        takeOff("06 12 34 56 78".takeIf(screen::sees) ?: "0612345678")
         assertFalse(screen.sees("0612345678"))
         for (line in listOf("a@example.org", "1 rue de l'Exemple", "12 mars 1990")) {
-            screen.tapBeside(line)
+            takeOff(line)
             assertFalse(line, screen.sees(line))
         }
         screen.type("note", "")
@@ -221,17 +222,17 @@ class ContactFormTest {
                 addressEntries = listOf(AddressEntry("1 rue de l'Exemple"), AddressEntry("2 rue de l'Exemple"))
             )
         )
-        screen.tapBeside("a@example.org")
+        takeOff("a@example.org")
         assertTrue(screen.sees("b@example.org"))
         screen.scrollTo("1 rue de l'Exemple")
-        screen.tapBeside("1 rue de l'Exemple")
+        takeOff("1 rue de l'Exemple")
         assertTrue(screen.sees("2 rue de l'Exemple"))
         saveIt()
         assertEquals(listOf("b@example.org"), only().emails)
         assertEquals(listOf("2 rue de l'Exemple"), only().addresses)
 
         openOnId(only().id)
-        screen.tapUnnamed(1)
+        takeOff("06 12 34 56 78".takeIf(screen::sees) ?: "0612345678")
         assertFalse(screen.sees("0612345678"))
         assertTrue("its line stays, to type another", screen.sees(R.string.contact_edit_phone_field_label))
         assertFalse("a contact needs one", screen.isEnabled(save))
@@ -441,5 +442,13 @@ class ContactFormTest {
         screen.sent()
         screen.tap(R.string.contact_save_open_settings)
         assertEquals(ContactsContract.Settings.ACTION_SET_DEFAULT_ACCOUNT, screen.sent().single().action)
+    }
+
+    @Test
+    fun aContactThatNeverHadANumberCanBeSavedWithoutOne() {
+        contacts.saveContact(Contact(id = "", name = "Bob", emails = listOf("b@example.org")))
+        openOnId(auk.contacts.rows("SELECT contact_id FROM raw_contacts").single().single()!!)
+        screen.type("Bob", "Bobby")
+        assertTrue(screen.isEnabled(app.getString(R.string.action_save)))
     }
 }

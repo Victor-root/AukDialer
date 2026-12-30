@@ -93,4 +93,11 @@ class VvmNetworkTest {
         assertEquals(2, VvmNetwork.forCarrier(app, config.copy(cellularDataRequired = true)) { 2 })
         assertEquals(1, FakeMobileData.asked.size)
     }
+
+    @Test
+    fun workThatFailsIsNotDoneTwice() {
+        var done = 0
+        runCatching { onSim { done++; error("failed") } }
+        assertEquals(1, done)
+    }
 }

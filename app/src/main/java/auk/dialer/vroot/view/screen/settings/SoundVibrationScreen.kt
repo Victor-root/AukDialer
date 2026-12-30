@@ -59,6 +59,7 @@ fun SoundVibrationScreen(
     val settingsState by prefs.settingsChanged.collectAsState()
 
     var hapticListScroll by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_HAPTIC_LIST_SCROLL, false)) }
+    val canVaryVibration = remember { AukHaptics.canVaryStrength(context) }
     var showIntensityDialog by rememberSaveable { mutableStateOf(false) }
     var showToneVolumeDialog by rememberSaveable { mutableStateOf(false) }
     var flipToSilence by remember(settingsState) { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_FLIP_TO_SILENCE, false)) }
@@ -157,8 +158,12 @@ fun SoundVibrationScreen(
                     AukDivider(Modifier.padding(horizontal = 16.dp))
                     AukListItem(
                         headline = stringResource(R.string.settings_sound_vibration_intensity),
-                        supporting = stringResource(R.string.settings_sound_vibration_intensity_supporting),
+                        supporting = stringResource(
+                            if (canVaryVibration) R.string.settings_sound_vibration_intensity_supporting
+                            else R.string.settings_sound_vibration_intensity_unsupported
+                        ),
                         leadingIcon = Icons.Outlined.Tune,
+                        enabled = canVaryVibration,
                         onClick = { showIntensityDialog = true }
                     )
                 }

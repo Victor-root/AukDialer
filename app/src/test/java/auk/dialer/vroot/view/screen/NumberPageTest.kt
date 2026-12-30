@@ -75,7 +75,7 @@ class NumberPageTest {
         screen.tap(R.string.label_unknown_number)
         assertEquals(listOf("tel:$number", "tel:$number"), placedCalls.map { it.first })
         screen.tap(R.string.action_message)
-        assertEquals("sms:$number", screen.sent().last().dataString)
+        assertEquals("smsto:$number", screen.sent().last().dataString)
         screen.hold(string(R.string.label_unknown_number))
         screen.tap(R.string.contact_copy_to_clipboard)
         assertEquals(number, copied)

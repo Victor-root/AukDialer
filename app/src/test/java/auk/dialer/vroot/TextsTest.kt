@@ -33,8 +33,9 @@ class TextsTest {
         texts.flatMap { (language, all) -> all.mapNotNull { (name, text) -> wrong(language, name, text)?.let { "$language $name: $it" } } }
 
     @Test
-    fun thereAreFiveLanguagesBesideEnglish() {
-        assertEquals(setOf("values-fr-rFR", "values-de-rDE", "values-es-rES", "values-pl-rPL", "values-ru-rRU"), languages.toSet())
+    fun supportedLanguagesBesideEnglish() {
+        assertEquals(setOf("values-fr-rFR", "values-de-rDE", "values-es-rES", "values-pl-rPL", "values-ru-rRU",
+            "values-zh-rCN", "values-b+zh+Hant"), languages.toSet())
         assertTrue("${english.size}", english.size > 800)
     }
 
@@ -73,8 +74,11 @@ class TextsTest {
             "values-fr-rFR" to """tu|te|toi|ton|ta|tes|tien\w*|t’""",
             "values-de-rDE" to """du|dich|dir|dein\w{0,2}|euch|eure\w?""",
             "values-es-rES" to """tú|tu|tus|te|ti|contigo|tuy\w+""",
+            "values-pl-rPL" to """ty|ci|cię|ciebie|tobie|tobą|tw[oó]j\w*""",
             "values-ru-rRU" to """ты|тебя|тебе|тобой|тво\w+"""
-        ).mapValues { (_, words) -> Regex("""(?<![\p{L}-])(?:$words)(?!\p{L})""", RegexOption.IGNORE_CASE) }
+        ).mapValues { (_, words) -> Regex("""(?<![\p{L}-])(?:$words)(?!\p{L})""", RegexOption.IGNORE_CASE) } +
+            // Written without spaces between the words.
+            listOf("values-zh-rCN", "values-b+zh+Hant").associateWith { Regex("你") }
         assertEquals(emptyList<String>(), faults(written.filterKeys(familiar::containsKey)) { language, _, text -> text.takeIf { familiar.getValue(language).containsMatchIn(it) } })
     }
 
@@ -83,6 +87,7 @@ class TextsTest {
         assertEquals(emptyList<String>(), faults(written + ("values" to english)) { language, _, text ->
             when {
                 '—' in text -> "a long dash"
+                "..." in text -> "three dots instead of …"
                 text != text.trim() -> "a space at an end"
                 "  " in text -> "two spaces"
                 language != "values" && '\'' in text -> "a straight apostrophe"

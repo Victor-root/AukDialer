@@ -89,6 +89,7 @@ class CallService : InCallService() {
     private val launcherIconManager: LauncherIconManager by inject()
     private val numberTags: NumberTagStore by inject()
     private val callBubble: CallBubble by inject()
+    private val busyRedial: BusyRedial by inject()
 
     // Read once per binding: the service lives for the calls in progress, and the icon colour
     // only changes from the app's settings.
@@ -99,9 +100,6 @@ class CallService : InCallService() {
     private data class CallerInfo(val contact: Contact?, val photo: Bitmap?, val sim: String?, val tag: String?)
     private val callers = NotificationLookup<CallerKey, CallerInfo>(serviceScope)
 
-    private var redialCount = 0
-    // The number being redialled: its new calls are attempts of the same series, not a fresh start.
-    private var redialNumber: String? = null
     private val callStartTimes = mutableMapOf<Call, Long>()
     // Calls that have connected once: resuming one from hold is not a new answer.
     private val connectedCalls = mutableSetOf<Call>()
@@ -279,7 +277,7 @@ class CallService : InCallService() {
         }
 
         fun answerRingingCall(endActive: Boolean) {
-            val calls = instance?.getCalls() ?: return
+            val calls = instance?.ownCalls() ?: return
             val ringing = calls.find { it.currentState == Call.STATE_RINGING }
             if (ringing == null) {
                 Journal.note { "app: nothing to answer, no call rings" }
@@ -401,8 +399,7 @@ class CallService : InCallService() {
             }
             
             if (state == Call.STATE_ACTIVE && connectedCalls.add(call)) {
-                redialCount = 0
-                redialNumber = null
+                busyRedial.reset()
                 if (!FakeCalls.isFakeCall(this@CallService, call.details)) startAutoRecordingIfEnabled(call)
             }
 
@@ -410,7 +407,7 @@ class CallService : InCallService() {
                 val cause = call.details.disconnectCause
                 handleDisconnect(call, cause)
 
-                val remaining = getCalls()?.filter { it.currentState != Call.STATE_DISCONNECTED } ?: emptyList()
+                val remaining = ownCalls().filter { it.currentState != Call.STATE_DISCONNECTED }
                 if (remaining.isEmpty()) {
                     removeForeground()
                     cancelNotification()
@@ -470,39 +467,11 @@ class CallService : InCallService() {
         if (call.details.connectTimeMillis != 0L) _connectedCallEnded.tryEmit(Unit)
 
         // Also cancels a recording still starting: it would otherwise carry on after the call.
-        if (getCalls()?.none { it != call && it.currentState == Call.STATE_ACTIVE } != false) {
+        if (ownCalls().none { it != call && it.currentState == Call.STATE_ACTIVE }) {
             CallRecorder.stop()
         }
 
-        if (cause?.code == DisconnectCause.BUSY &&
-            preferenceManager.getBoolean(PreferenceManager.KEY_AUTO_REDIAL_BUSY, false)) {
-            
-            val maxAttempts = preferenceManager.getInt(PreferenceManager.KEY_REDIAL_ATTEMPTS, 3)
-            val delayMs = preferenceManager.getInt(PreferenceManager.KEY_REDIAL_DELAY, 3000).toLong()
-            
-            if (redialCount < maxAttempts) {
-                redialCount++
-                redialNumber = number
-                Journal.note { "app: busy, redials in $delayMs ms, attempt $redialCount of $maxAttempts" }
-                val accountHandle = call.details.accountHandle
-                // Placed straight through Telecom, on the same SIM: a service in the background may
-                // not start an activity, which is how this redial used to go.
-                serviceScope.launch {
-                    delay(delayMs)
-                    if (number.isNotBlank()) {
-                        try {
-                            auk.dialer.vroot.controller.util.makeCall(this@CallService, number, accountHandle)
-                        } catch (e: Exception) {
-                            Journal.failed(e) { "app: redialing" }
-                        }
-                    }
-                }
-            } else {
-                // Series over: a later call to that number starts a new one.
-                redialCount = 0
-                redialNumber = null
-            }
-        }
+        if (cause?.code == DisconnectCause.BUSY) busyRedial.onBusy(number, call.details.accountHandle)
 
         val wasNeverConnected = call.details.connectTimeMillis == 0L
         val isIncoming = call.details.callDirection == Call.Details.DIRECTION_INCOMING
@@ -674,9 +643,20 @@ class CallService : InCallService() {
         MissedCallNotifier.notify(this, number, contactName, contactPhoto, simLabel)
     }
 
+    /**
+     * INCLUDE_SELF_MANAGED_CALLS, needed for the app's own lines (the fake calls' and the debug one),
+     * also hands over every other app's self-managed calls, WhatsApp's or Signal's: those are left to
+     * the app they belong to.
+     */
+    private fun isOtherApps(call: Call): Boolean =
+        call.details.hasProperty(Call.Details.PROPERTY_SELF_MANAGED) && !FakeCalls.isFakeCall(this, call.details) &&
+            call.details.accountHandle?.componentName != ComponentName(this, DebugCallConnectionService::class.java)
+
+    private fun ownCalls(): List<Call> = getCalls().orEmpty().filterNot(::isOtherApps)
+
     private fun updateCallState() {
-        val calls = getCalls() ?: emptyList()
-        _allCalls.value = ArrayList(calls)
+        val calls = ownCalls()
+        _allCalls.value = calls
         updateFlipToSilence(calls)
         updateProximityRouteSwitcher(calls)
 
@@ -728,13 +708,8 @@ class CallService : InCallService() {
         super.onCallAdded(call)
         Journal.note { "${callName(call)}: added, ${callKind(this, preferenceManager, call)}" }
 
-        // INCLUDE_SELF_MANAGED_CALLS (needed for the lines below) also hands us every other app's
-        // self-managed calls, e.g. WhatsApp/Signal VoIP. Only our own lines, the fake calls' and the
-        // debug one, should ever reach CallActivity; anything else is left for its own app to handle.
-        val isSelfManaged = call.details.hasProperty(Call.Details.PROPERTY_SELF_MANAGED)
-        val isOwnDebugAccount = call.details.accountHandle?.componentName == ComponentName(this, DebugCallConnectionService::class.java)
         val isFakeCall = FakeCalls.isFakeCall(this, call.details)
-        if (isSelfManaged && !isOwnDebugAccount && !isFakeCall) {
+        if (isOtherApps(call)) {
             Journal.note { "${callName(call)}: left to the app it belongs to" }
             return
         }
@@ -744,10 +719,7 @@ class CallService : InCallService() {
         updateForwarding(call)
 
         val number = call.details.handle?.schemeSpecificPart ?: ""
-        if (number != redialNumber) {
-            redialCount = 0
-            redialNumber = null
-        }
+        busyRedial.onCallAdded(number)
         // Only incoming calls are screened: one the user places to a blocked number is theirs to make.
         // A ringing call is incoming even when Telecom hands it over with no direction, as it does for
         // a call it learns of without the usual notice (seen right after airplane mode was left).
@@ -862,8 +834,7 @@ class CallService : InCallService() {
         flaggedForwarded.remove(call)
         _forwarding.update { it - call }
         updateCallState()
-        val calls = getCalls() ?: emptyList()
-        if (calls.isEmpty()) {
+        if (ownCalls().isEmpty()) {
             CallRecorder.stop()
             removeForeground()
             cancelNotification()

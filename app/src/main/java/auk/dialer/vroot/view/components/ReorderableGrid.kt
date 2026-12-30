@@ -136,8 +136,10 @@ class RowDragDropState internal constructor(
         get() = state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == draggingItemIndex }
 
     internal fun onDragStart(offset: Offset) {
+        // Items are placed from the end of the row's leading margin, the finger from the row's edge.
+        val x = offset.x.toInt() + state.layoutInfo.viewportStartOffset
         state.layoutInfo.visibleItemsInfo.firstOrNull { item ->
-            offset.x.toInt() in item.offset..(item.offset + item.size)
+            x in item.offset..(item.offset + item.size)
         }?.also {
             draggingItemIndex = it.index
             draggingItemInitialOffset = Offset(it.offset.toFloat(), 0f)

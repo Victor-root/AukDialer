@@ -138,6 +138,37 @@ class VolumeGestureDetectorTest {
     }
 
     @Test
+    fun pressesCountEvenWhenTheirReleaseIsNotTold() {
+        fun askedBy(gesture: VolumeGesture, vararg buttons: VolumeButton): Int {
+            asked = 0
+            val detector = detector(gesture)
+            for (button in buttons) {
+                detector.onButton(button, true)
+                elapse(300)
+            }
+            elapse(1000)
+            return asked
+        }
+        assertEquals(1, askedBy(VolumeGesture.UpTwice, Up, Up))
+        assertEquals(1, askedBy(VolumeGesture.DownThrice, Down, Down, Down))
+        assertEquals(1, askedBy(VolumeGesture.UpDownTwice, Up, Down, Up, Down))
+        assertEquals("one more", 0, askedBy(VolumeGesture.UpTwice, Up, Up, Up))
+        assertEquals("one less", 0, askedBy(VolumeGesture.UpThrice, Up, Up))
+        assertEquals("the other way round", 0, askedBy(VolumeGesture.UpDownTwice, Down, Up, Down, Up))
+    }
+
+    @Test
+    fun aButtonHeldThatRepeatsIsNotPressedAgain() {
+        val detector = detector(VolumeGesture.UpTwice)
+        detector.onButton(Up, true)
+        elapse(400)
+        repeat(10) { detector.onButton(Up, true); elapse(50) }
+        detector.onButton(Up, false)
+        elapse(1000)
+        assertEquals(0, asked)
+    }
+
+    @Test
     fun noGestureKeepsNothing() {
         assertFalse(detector(VolumeGesture.None).onButton(Up, true))
     }

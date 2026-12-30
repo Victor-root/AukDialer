@@ -10,7 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.provider.ContactsContract
+import android.provider.Telephony
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
@@ -138,17 +138,30 @@ fun formatPhoneNumber(number: String): String {
     return formatted
 }
 
+/** A formatted number that goes whole to the next line when it does not fit on this one. */
+fun String.unbroken(): String = replace(' ', '\u00A0')
+
 // Every call log, contact and voicemail row formats its number, and the same few numbers come back
 // over and over: formatNumber parses each one in full, and logs it, every time.
 private val formattedNumbers = android.util.LruCache<String, String>(512)
 
-internal fun toNationalFrenchNumber(number: String): String {
-    val stripped = number.filterNot { it.isWhitespace() || it in "()-." }
+/** [number] without what only makes it easier to read. A "(0)" says digits to leave out: only a French number's is known to go. */
+fun withoutSeparators(number: String): String {
+    val french = toNationalFrenchNumber(number)
     return when {
-        stripped.startsWith("+33") -> "0" + stripped.removePrefix("+33")
-        stripped.startsWith("0033") -> "0" + stripped.removePrefix("0033")
+        "(0)" !in number -> strip(number)
+        french != number -> "+33" + french.drop(1)
         else -> number
     }
+}
+
+private fun strip(number: String): String = number.filterNot { it.isWhitespace() || it in "()-./" }
+
+internal fun toNationalFrenchNumber(number: String): String {
+    val stripped = strip(number)
+    val prefix = listOf("+33", "0033").firstOrNull(stripped::startsWith) ?: return number
+    // Some are written "+33 (0)6 12...", with both.
+    return "0" + stripped.removePrefix(prefix).removePrefix("0")
 }
 
 private val DIACRITICS = "\\p{Mn}+".toRegex()
@@ -333,9 +346,11 @@ fun getSystemVoicemailNumber(context: Context): String? {
 
 // Not refused in airplane mode: Wi-Fi calling still works there, and the system turns the radio back
 // on for an emergency number. A call that then fails says why once it ends.
-fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle? = null, contactId: String? = null) {
+fun makeCall(context: Context, writtenNumber: String, accountHandle: PhoneAccountHandle? = null, contactId: String? = null) {
     val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-    
+    // Telecom would dial the zero of "+33 (0)6...", which is not to be.
+    val number = if ("(0)" in writtenNumber) withoutSeparators(writtenNumber) else writtenNumber
+
     val uri = if (number.startsWith("voicemail:")) {
         Uri.parse(number)
     } else if (number.contains("#")) {
@@ -387,13 +402,6 @@ fun makeCall(context: Context, number: String, accountHandle: PhoneAccountHandle
     }
 }
 
-fun openInContacts(context: Context, contactId: String) {
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        data = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, contactId)
-    }
-    context.startActivity(intent)
-}
-
 /** Hands [intent] to another app, or says that the phone has none for it. */
 fun openInAnotherApp(context: Context, intent: Intent) {
     try {
@@ -401,6 +409,22 @@ fun openInAnotherApp(context: Context, intent: Intent) {
     } catch (e: Exception) {
         Journal.failed(e) { "opening another app" }
         Toast.makeText(context, R.string.no_app_for_it, Toast.LENGTH_LONG).show()
+    }
+}
+
+/**
+ * Opens a message to [number] in the SMS app chosen in Android. Named rather than left to Android,
+ * where any other app that can write one may come first. [inOwnTask] for a screen that takes its task
+ * with it when it closes.
+ */
+fun writeMessage(context: Context, number: String, inOwnTask: Boolean = false) {
+    val message = Intent(Intent.ACTION_SENDTO, "smsto:$number".toUri())
+    if (inOwnTask) message.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(Intent(message).setPackage(Telephony.Sms.getDefaultSmsPackage(context)))
+    } catch (e: Exception) {
+        Journal.failed(e) { "opening the SMS app" }
+        openInAnotherApp(context, message)
     }
 }
 

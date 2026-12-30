@@ -238,6 +238,8 @@
     <string name="contact_create_title">Créer un contact</string>
     <string name="contact_edit_title">Modifier le contact</string>
     <string name="contact_edit_account_header">Compte</string>
+    <string name="contact_photo_choose">Choisir une photo</string>
+    <string name="contact_photo_remove">Retirer la photo</string>
     <string name="contact_edit_private_storage">Stockage privé (application uniquement)</string>
     <string name="contact_edit_select_account_title">Choisir un compte</string>
     <string name="contact_edit_private_storage_description">Non visible par les autres applications</string>
@@ -276,11 +278,11 @@
     <string name="search_contacts_permission_title">Autorisation d’accès aux contacts requise</string>
     <string name="search_contacts_permission_description">Pour rechercher dans vos contacts et identifier les appels entrants, AukDialer a besoin d’accéder à vos contacts.</string>
     <string name="content_desc_create_new_contact">Créer un nouveau contact</string>
-    <string name="contact_selection_hero_supporting">%1$d contacts disponibles • Appuyez pour sélectionner ou saisissez un numéro personnalisé</string>
+    <string name="contact_selection_hero_supporting">Contacts disponibles : %1$d • Appuyez pour sélectionner ou saisissez un numéro personnalisé</string>
     <string name="contact_selection_filter_all">Tous (%1$d)</string>
     <string name="contact_selection_use_number">Utiliser le numéro : %1$s</string>
     <string name="contact_selection_tap_to_select">Appuyez pour sélectionner ce numéro personnalisé</string>
-    <string name="contact_selection_more_numbers">%1$s (+%2$d autres)</string>
+    <string name="contact_selection_more_numbers">%1$s (et %2$d de plus)</string>
     <!-- Call screen -->
     <string name="call_screen_sim_label">SIM %1$s</string>
     <string name="call_forwarded">Transféré</string>
@@ -288,9 +290,9 @@
     <string name="call_status_ended">Appel terminé</string>
     <string name="call_status_on_hold">En attente</string>
     <string name="call_status_active">En communication</string>
-    <string name="call_status_calling">Appel en cours...</string>
+    <string name="call_status_calling">Appel en cours…</string>
     <string name="call_status_incoming">Appel entrant</string>
-    <string name="call_status_connecting">Connexion...</string>
+    <string name="call_status_connecting">Connexion…</string>
     <string name="audio_route_handset">Combiné</string>
     <string name="audio_route_speaker">Haut-parleur</string>
     <string name="audio_route_headset">Casque</string>
@@ -340,7 +342,7 @@
     <string name="screenshot_mode_contact">Contact %1$d</string>
     <string name="settings_about_headline">À propos d’AukDialer</string>
     <string name="settings_about_supporting">Version, auteur et code source</string>
-    <string name="settings_sim_test_rename_supporting">SIM de test %1$s · touchez pour renommer</string>
+    <string name="settings_sim_test_rename_supporting">SIM de test %1$s · touchez pour changer son nom ou sa couleur</string>
     <!-- Settings > Interface -->
     <string name="settings_interface_title">Interface utilisateur</string>
     <string name="settings_interface_restart_required">Un redémarrage est nécessaire pour appliquer entièrement les changements de thème.</string>
@@ -430,6 +432,7 @@
     <string name="settings_sound_flip_to_silence_supporting">Posez le téléphone face contre la table pour couper la sonnerie d’un appel entrant</string>
     <string name="settings_sound_vibration_intensity">Intensité des vibrations</string>
     <string name="settings_sound_vibration_intensity_supporting">Régler la force de chaque vibration</string>
+    <string name="settings_sound_vibration_intensity_unsupported">Ce téléphone ne permet pas de régler la force de ses vibrations</string>
     <string name="settings_sound_vibration_intensity_all">Toutes les vibrations</string>
     <string name="settings_sound_vibration_intensity_value">%1$d %%</string>
     <string name="settings_sound_missed_call_notifications">Notifications d’appels manqués</string>
@@ -439,7 +442,7 @@
     <string name="call_failed_airplane_mode">Impossible de passer un appel en mode avion</string>
     <string name="call_failed_restricted">Échec de l’appel : appel restreint</string>
     <string name="call_failed_generic">Impossible d’effectuer l’appel</string>
-    <string name="settings_manage_standardize_confirm_message">Cette action supprimera les espaces et caractères spéciaux de tous vos contacts. Voulez-vous continuer ?</string>
+    <string name="settings_manage_standardize_confirm_message">Cette action supprimera les espaces et caractères spéciaux des numéros de tous vos contacts. Voulez-vous continuer ?</string>
     <string name="settings_manage_standardize_completed">Numéros de téléphone normalisés</string>
     <string name="action_copy_number">Copier le numéro</string>
     <string name="number_copied_toast">Numéro copié dans le presse-papiers</string>
@@ -451,11 +454,11 @@
     <string name="settings_call_default_sim">SIM par défaut</string>
     <string name="settings_sim_show_name">Afficher le nom des SIM</string>
     <string name="settings_sim_show_name_supporting">À côté de l’icône de la SIM, pendant les appels et dans la messagerie</string>
-    <string name="settings_sim_rename_supporting">SIM %1$s · touchez pour renommer</string>
-    <string name="settings_sim_rename_title">Renommer la SIM %1$s</string>
+    <string name="settings_sim_rename_supporting">SIM %1$s · touchez pour changer son nom ou sa couleur</string>
     <string name="settings_sim_rename_label">Nom</string>
     <string name="settings_sim_rename_hint_android">Laissez vide pour reprendre le nom défini dans Android : %1$s</string>
     <string name="settings_sim_rename_hint_none">Laissez vide pour afficher son numéro d’emplacement</string>
+    <string name="settings_sim_color_android">Couleur définie dans Android</string>
     <string name="settings_call_calling_accounts">Comptes d’appel</string>
     <string name="settings_call_calling_accounts_supporting">Configurer les paramètres opérateur (appel en attente, transfert, etc.)</string>
     <string name="settings_call_t9_dialing">Numérotation T9</string>
@@ -470,6 +473,8 @@
     <string name="settings_call_auto_speaker_from_start_supporting">L’appel commence en haut-parleur, puis passe au combiné à l’oreille</string>
     <string name="settings_call_incoming_ui">Interface d’appel entrant</string>
     <string name="settings_call_incoming_ui_supporting">Choisissez comment répondre aux appels entrants</string>
+    <string name="settings_call_answer_volume_up">Répondre avec volume haut</string>
+    <string name="settings_call_answer_volume_up_supporting">Quand l’écran d’appel est affiché. Volume bas coupe toujours la sonnerie</string>
     <string name="settings_call_incoming_ui_horizontal_swipe">Glissement horizontal</string>
     <string name="settings_call_incoming_ui_buttons">Boutons</string>
     <string name="settings_call_incoming_ui_slide_ios">Glisser pour répondre (iOS)</string>
@@ -697,7 +702,7 @@
     <string name="blocked_select_title">Bloquer des numéros ou des contacts</string>
     <string name="blocked_select_or_enter_button">Sélectionner des contacts ou saisir un numéro</string>
     <string name="blocked_search_hint">Rechercher un contact ou saisir un numéro</string>
-    <string name="blocked_search_list_placeholder">Rechercher un numéro bloqué...</string>
+    <string name="blocked_search_list_placeholder">Rechercher un numéro bloqué…</string>
     <plurals name="blocked_numbers_count">
         <item quantity="one">%1$d numéro bloqué</item>
         <item quantity="many">%1$d numéros bloqués</item>

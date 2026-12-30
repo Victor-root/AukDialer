@@ -6,6 +6,7 @@ import auk.dialer.vroot.controller.util.AukHaptics
 import auk.dialer.vroot.controller.util.DialpadTones
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.controller.util.vibrator
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.ScreenRule
 import auk.dialer.vroot.testing.app
@@ -21,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** The settings of the looks and the sounds that are more than a switch. */
@@ -78,15 +80,13 @@ class InterfaceSettingsTest {
         screen.tap(R.string.settings_interface_primary_color)
         screen.tap(names[1])
         screen.tap(R.string.settings_interface_primary_color)
-        // The round above the word.
-        screen.tapUnnamed()
+        screen.tap(R.string.settings_interface_material_you)
         assertTrue(screen.sees(R.string.theme_color_change_title))
         screen.tap(R.string.action_cancel)
         assertFalse(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, true))
         assertFalse(screen.activity.isFinishing)
         screen.tap(R.string.settings_interface_primary_color)
-        // The round above the word.
-        screen.tapUnnamed()
+        screen.tap(R.string.settings_interface_material_you)
         val shown = screen.activity
         screen.tap(R.string.app_icon_change_confirm)
         assertTrue(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, false))
@@ -120,7 +120,7 @@ class InterfaceSettingsTest {
         screen.tap(names[4])
         assertFalse(prefs.getInt(PreferenceManager.KEY_CALL_BUTTON_COLOR, 0) in listOf(0, picked))
         screen.tap(R.string.settings_interface_call_button_color)
-        screen.tapUnnamed()
+        screen.tap(R.string.number_tag_color_default)
         assertEquals(0, prefs.getInt(PreferenceManager.KEY_CALL_BUTTON_COLOR, -1))
     }
 
@@ -131,7 +131,7 @@ class InterfaceSettingsTest {
         prefs.setInt(KEY_CUSTOM_PRIMARY_COLOR, colors[0])
         screen.openSettings(SettingsPage.Interface)
         screen.tap(R.string.settings_interface_primary_color)
-        screen.tapUnnamed()
+        screen.tap(R.string.settings_interface_material_you)
         val shown = screen.activity
         screen.tap(R.string.app_icon_change_confirm)
         assertTrue(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, false))
@@ -203,7 +203,17 @@ class InterfaceSettingsTest {
     }
 
     @Test
+    fun aPhoneThatVibratesAtOneStrengthSaysSo() {
+        shadowOf(app.vibrator).setHasAmplitudeControl(false)
+        screen.openSettings(SettingsPage.Sound)
+        screen.scrollTo(R.string.settings_sound_vibration_intensity_unsupported)
+        screen.tap(R.string.settings_sound_vibration_intensity)
+        assertFalse(screen.sees(R.string.action_done))
+    }
+
+    @Test
     fun eachVibrationHasItsStrengthOrAllTheSame() {
+        shadowOf(app.vibrator).setHasAmplitudeControl(true)
         screen.openSettings(SettingsPage.Sound)
         screen.tap(R.string.settings_sound_vibration_intensity)
         val kinds = AukHaptics.Vibration.entries

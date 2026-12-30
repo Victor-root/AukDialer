@@ -21,6 +21,7 @@ interface IContactsRepository {
     fun getDeviceContactsWithDetails(): List<Contact>
     /** Null for a hidden contact's number, which is then shown as unknown. */
     fun getContactByNumber(number: String): Contact?
+    fun isHiddenContact(number: String): Boolean
     fun toggleFavorite(contactId: String, isFavorite: Boolean)
     /**
      * Creates or updates [contact]. An existing contact whose isPrivate no longer matches where it is

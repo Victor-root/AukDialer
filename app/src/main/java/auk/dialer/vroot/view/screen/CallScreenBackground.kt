@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -42,10 +41,12 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.view.components.blurredPictureRequest
 import auk.dialer.vroot.view.theme.LocalAccentBarColor
 import auk.dialer.vroot.view.theme.AukDurations
 
-private const val TopScrimFraction = 0.36f
+/** Down to under the name and the number: a picture of any colour would hide them. */
+private const val TopScrimFraction = 0.62f
 private const val BottomScrimFraction = 0.54f
 
 // The gradient style: the accent fades out over the top half, behind the caller's name.
@@ -316,9 +317,9 @@ fun ExpressiveBackground(
 
         if (photoVisible) {
             AsyncImage(
-                model = photoUri,
+                model = remember(photoUri, context) { blurredPictureRequest(context, photoUri) },
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize().blur(56.dp),
+                modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
                 // The photo style shows it in full, the animated one as a hint behind the blobs.
                 alpha = if (style == PreferenceManager.CALL_BACKGROUND_PHOTO) 1f else 0.42f
@@ -345,7 +346,8 @@ fun ExpressiveBackground(
                     .background(
                         Brush.verticalGradient(
                             0f to surface.copy(alpha = 0.88f),
-                            0.5f to surface.copy(alpha = 0.60f),
+                            0.32f to surface.copy(alpha = 0.60f),
+                            0.82f to surface.copy(alpha = 0.60f),
                             1f to surface.copy(alpha = 0f)
                         )
                     )

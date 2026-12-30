@@ -74,8 +74,7 @@ class PrivateContactsScreenTest {
         screen.tap("Bob Martin")
         screen.tap("Chloé Zola")
         screen.tap("Bob Martin")
-        // The button at the bottom, which says nothing to a screen reader.
-        screen.tapUnnamed(-1)
+        screen.tap(app.getString(R.string.private_contacts_make_private_action) + " (2)")
         screen.waitUntil("they are private") { stored().filterValues { it.isPrivate }.keys == setOf("Alice Durand", "Chloé Zola") }
         screen.waitUntil("they are listed") { screen.sees("Alice Durand") && screen.sees("Chloé Zola") }
         assertFalse(screen.sees("Bob Martin"))
@@ -261,5 +260,17 @@ class PrivateContactsScreenTest {
         screen.tap(R.string.private_hidden_calls_kept_out)
         assertEquals(CallLogRepository.HIDDEN_CALLS_KEPT_OUT, prefs.getInt(PreferenceManager.KEY_HIDDEN_CONTACT_CALLS, 0))
         assertTrue(screen.sees(R.string.private_hidden_calls_kept_out))
+    }
+
+    @Test
+    fun aNumberTypedOnlyFindsItsContact() {
+        auk.save("Alice Durand", "0612345678")
+        screen.openSettings(SettingsPage.PrivateContacts)
+        screen.tap(R.string.private_contacts_pick_button)
+        screen.type(R.string.search_contacts_placeholder, "0612345678")
+        assertFalse("nobody's number cannot be made private", screen.sees(app.getString(R.string.contact_selection_use_number, "0612345678")))
+        screen.tap("Alice Durand")
+        screen.tap(app.getString(R.string.private_contacts_make_private_action) + " (1)")
+        screen.waitUntil("she is private") { auk.get<IContactsRepository>().getContacts().single().isPrivate }
     }
 }

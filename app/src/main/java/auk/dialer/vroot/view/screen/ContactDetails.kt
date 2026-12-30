@@ -389,14 +389,13 @@ fun ContactDetailsScreen(
     }
 
     if (showNumberSelectionDialog && fullContact != null) {
-        val mobileLabel = stringResource(R.string.label_mobile)
         AukSelectionDialog(
             onDismissRequest = { showNumberSelectionDialog = false },
             title = selectionTitle,
             items = fullContact!!.phoneNumbers,
             itemLabel = { privacy.number(it) },
             onItemSelected = { pendingSocialAction?.invoke(it) },
-            itemSupporting = { mobileLabel },
+            itemSupporting = { ContactTypeLabels.phoneTypeLabel(context, fullContact!!, it) },
             icon = Icons.Default.Phone,
             itemIcon = { if (areNumbersEqual(favoriteNumber, it)) Icons.Default.Star else Icons.Default.Phone },
             isSelected = { areNumbersEqual(favoriteNumber, it) }

@@ -39,7 +39,7 @@ import auk.dialer.vroot.controller.util.PerfLog
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.isAlreadyDefaultDialer
 import auk.dialer.vroot.controller.util.makeCall
-import auk.dialer.vroot.controller.util.openInAnotherApp
+import auk.dialer.vroot.controller.util.writeMessage
 import auk.dialer.vroot.controller.vvm.VvmNotifier
 import auk.dialer.vroot.view.screen.AppNavigation
 import auk.dialer.vroot.view.screen.onboarding.OnboardingScreen
@@ -203,7 +203,7 @@ class MainActivity : ComponentActivity() {
         when (action) {
             "auk.dialer.vroot.ACTION_VIEW_RECENTS" -> openTab(navController, PreferenceManager.TAB_RECENTS)
             ACTION_MESSAGE_CALLER -> if (ownRequest) data?.schemeSpecificPart?.let { number ->
-                openInAnotherApp(this, Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number")))
+                writeMessage(this, number)
             }
             VvmNotifier.ACTION_VIEW_VOICEMAIL -> openTab(navController, PreferenceManager.TAB_VOICEMAIL)
             Intent.ACTION_DIAL, Intent.ACTION_VIEW, Intent.ACTION_CALL -> {
@@ -230,7 +230,10 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_INSERT -> {
                 val name = intent.getStringExtra(ContactsContract.Intents.Insert.NAME)
                 val phone = intent.getStringExtra(ContactsContract.Intents.Insert.PHONE)
-                navController.navigate(ContactEditScreenDestination(initialName = name, initialPhone = phone).route)
+                val email = intent.getStringExtra(ContactsContract.Intents.Insert.EMAIL)
+                navController.navigate(
+                    ContactEditScreenDestination(initialName = name, initialPhone = phone, initialEmail = email).route
+                )
             }
             Intent.ACTION_EDIT -> {
                 val id = data?.let { resolveContactId(it) }

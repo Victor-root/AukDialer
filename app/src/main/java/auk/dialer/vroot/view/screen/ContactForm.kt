@@ -32,6 +32,8 @@ data class ContactForm(
 ) {
     val displayName: String get() = "${givenName.trim()} ${familyName.trim()}".trim()
 
+    val hasNumber: Boolean get() = phones.any { it.number.isNotBlank() }
+
     /** Null for the phone's own storage, or a private contact. */
     val account: Account? get() = accountOf(accountName, accountType)
 
