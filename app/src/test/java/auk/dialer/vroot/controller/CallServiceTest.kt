@@ -26,6 +26,7 @@ import auk.dialer.vroot.testing.addSensor
 import auk.dialer.vroot.testing.addSim
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.grant
+import auk.dialer.vroot.testing.letPass
 import auk.dialer.vroot.testing.setSubscriptions
 import auk.dialer.vroot.testing.reads
 import auk.dialer.vroot.testing.sensors
@@ -52,7 +53,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowPowerManager
 import org.robolectric.shadows.ShadowToast
-import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-rFR")
@@ -66,7 +66,6 @@ class CallServiceTest {
     private val alice = "+33612345678"
     private val notifications = app.getSystemService(NotificationManager::class.java)
     private val session get() = CallService.currentCallSession.value
-    private val looper get() = shadowOf(android.os.Looper.getMainLooper())
 
     @Before
     fun setUp() {
@@ -81,7 +80,7 @@ class CallServiceTest {
         if (ringtone != null) contacts.setCustomRingtone(contacts.getContactByNumber(number)!!.id, ringtone)
     }
 
-    private fun pass(ms: Long) = looper.idleFor(Duration.ofMillis(ms))
+    private fun pass(ms: Long) = letPass(ms)
     private val Notification?.title get() = this?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
     private val Notification?.text get() = this?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()
     private fun others(channel: String) = notifications.activeNotifications.map { it.notification }.filter { it.channelId == channel }
