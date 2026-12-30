@@ -78,8 +78,9 @@ fun GlassHeader(
     val shape = if (square) SquareGlassShape else GlassHeaderShape
     val edgeToEdge = LocalEdgeToEdge.current
     val colors = MaterialTheme.colorScheme
-    val tint = if (flush && backdrop == null) colors.background else glassBarTint()
-    val ink = if (backdrop == null) readableOn(tint) else colors.onSurface
+    val glass = glassBarColors()
+    val tint = if (flush && backdrop == null) colors.background else glass.tint
+    val ink = if (backdrop == null) readableOn(tint) else glass.ink
     val clearOfStatus = Modifier.windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
     val behindStatus = attached && edgeToEdge
     val shadowReach = with(LocalDensity.current) { ShadowReach.toPx() }
@@ -92,7 +93,7 @@ fun GlassHeader(
                 .then(if (square) Modifier else Modifier.padding(horizontal = sideMargin, vertical = 8.dp))
                 .fillMaxWidth()
                 .then(if (square) Modifier else Modifier.floatingShadow(backdrop, shape))
-                .then(if (attached) Modifier else Modifier.glassOr(backdrop, shape, tint, GlassNeutralAlpha, rim = !flush))
+                .then(if (attached) Modifier else Modifier.glassOr(backdrop, shape, tint, glass.tintAlpha, rim = !flush))
                 // The shadow of the attached glass falls out of it.
                 .then(if (attached) Modifier else Modifier.clip(shape))
                 // Keeps a touch on the panel itself from reaching the list under it.
@@ -109,7 +110,7 @@ fun GlassHeader(
                 LocalHeaderColor provides if (backdrop == null) tint else Color.Transparent,
                 LocalOnHeaderColor provides ink,
                 LocalContentColor provides ink,
-                LocalPlainBars provides (backdrop != null || flush || LocalPlainBars.current)
+                LocalPlainBars provides (if (backdrop != null) glass.plain else flush || LocalPlainBars.current)
             ) {
                 Box(if (behindStatus) clearOfStatus else Modifier) { content() }
             }

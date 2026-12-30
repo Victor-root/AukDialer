@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,10 +44,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.util.lerp
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.theme.LocalAccentBarColor
 import auk.dialer.vroot.view.theme.LocalBarAccent
+import auk.dialer.vroot.view.theme.areBarsPlain
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -103,6 +107,8 @@ fun Modifier.screenBackdrop(screen: ScreenBackdrop?, background: Color): Modifie
 /** How much of its tint a glass element keeps: a coloured one needs enough to carry its content. */
 const val GlassNeutralAlpha = 0.55f
 const val GlassColouredAlpha = 0.8f
+private const val GlassAccentAlpha = 0.9f
+private const val WhiteInkContrast = 3f
 private val GlassBlur = 2.dp
 
 /** Blur for the panels that hold rows of text, a sheet or the side menu, so the list behind does not mix with them. */
@@ -263,6 +269,7 @@ private fun Modifier.overflowingScreen(top: Boolean = true, bottom: Boolean = tr
 fun BoxScope.AttachedGlass(backdrop: Backdrop, atTop: Boolean, shadow: () -> Shadow? = DefaultShadow) {
     // The blur thins out at the screen's edges, past which there is nothing: the rows under it showed there.
     Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.background))
+    val colors = glassBarColors()
     Box(
         Modifier
             .matchParentSize()
@@ -271,24 +278,34 @@ fun BoxScope.AttachedGlass(backdrop: Backdrop, atTop: Boolean, shadow: () -> Sha
                 clipRect(top = -size.height, bottom = 2 * size.height) { this@drawWithContent.drawContent() }
             }
             .overflowingScreen(top = atTop, bottom = !atTop)
-            .glass(backdrop, SquareGlassShape, glassBarTint(), GlassNeutralAlpha, shadow = shadow)
+            .glass(backdrop, SquareGlassShape, colors.tint, colors.tintAlpha, shadow = shadow)
     )
 }
 
-/** The tint of the header's and the bottom bar's glass: the surface with the accent the settings give it. */
-@Composable
-fun glassBarTint(): Color =
-    glassBarTint(MaterialTheme.colorScheme, LocalAccentBarColor.current, LocalBarAccent.current)
-
-private fun glassBarTint(scheme: ColorScheme, accent: Color, accentAmount: Float): Color =
-    lerp(scheme.surfaceContainer, accent, accentAmount)
-
 /**
- * How the header's and the bottom bar's glass looks over the screen's bare background, for the bands
- * that stand for them behind the system bars.
+ * The glass of the header and the bottom bar, from the accent the settings give them: its [tint], more
+ * of it the more accent there is, and its [look] over the screen's bare background, for the bands that
+ * stand for it behind the system bars. [ink] reads on it, and the usual colours do where it is [plain].
  */
-fun glassBarLook(scheme: ColorScheme, accent: Color, accentAmount: Float): Color =
-    glassBarTint(scheme, accent, accentAmount).copy(alpha = GlassNeutralAlpha).compositeOver(scheme.background)
+@Immutable
+class GlassBarColors(val tint: Color, val tintAlpha: Float, val look: Color, val ink: Color, val plain: Boolean)
+
+fun glassBarColors(scheme: ColorScheme, accent: Color, accentAmount: Float): GlassBarColors {
+    val tint = lerp(scheme.surfaceContainer, accent, accentAmount)
+    val alpha = lerp(GlassNeutralAlpha, GlassAccentAlpha, accentAmount)
+    val look = tint.copy(alpha = alpha).compositeOver(scheme.background)
+    // White as soon as it reads: on a coloured glass, black would be mistaken for what is behind.
+    val white = (1.05f / (look.luminance() + 0.05f)) >= WhiteInkContrast
+    return GlassBarColors(tint, alpha, look, if (white) Color.White else Color.Black, areBarsPlain(accentAmount, white))
+}
+
+@Composable
+fun glassBarColors(): GlassBarColors {
+    val scheme = MaterialTheme.colorScheme
+    val accent = LocalAccentBarColor.current
+    val amount = LocalBarAccent.current
+    return remember(scheme, accent, amount) { glassBarColors(scheme, accent, amount) }
+}
 
 /** Glass over [backdrop] where there is one, and [color] filling [shape] where there is not. */
 fun Modifier.glassOr(

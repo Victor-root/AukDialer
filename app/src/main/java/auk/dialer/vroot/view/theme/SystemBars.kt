@@ -76,6 +76,8 @@ val LocalBarAccent: ProvidableCompositionLocal<Float> = staticCompositionLocalOf
  */
 val LocalPlainBars: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
 
+fun areBarsPlain(accentAmount: Float, whiteInk: Boolean): Boolean = accentAmount <= 0.5f || (accentAmount < 1f && !whiteInk)
+
 /**
  * The colour of the headers and of the system bars, and the colour their content needs on it: the
  * accent bar colour, mixed into the screen's background as [LocalBarAccent] says.

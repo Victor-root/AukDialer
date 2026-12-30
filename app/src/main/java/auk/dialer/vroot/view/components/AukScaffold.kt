@@ -19,6 +19,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -27,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.view.theme.LocalCollapsingHeader
 import auk.dialer.vroot.view.theme.LocalEdgeToEdge
+import auk.dialer.vroot.view.theme.LocalStatusBarBackground
 import auk.dialer.vroot.view.theme.aukCollapsingHeader
 import auk.dialer.vroot.view.theme.aukSampleStatusBarContent
 import auk.dialer.vroot.view.theme.rememberStatusBarSampler
@@ -75,6 +79,18 @@ fun AukScaffold(
     val edgeToEdge = LocalEdgeToEdge.current
     val samplesStatusBar = collapses && edgeToEdge && !overlayHeader
     val statusBarSampler = rememberStatusBarSampler(scrollBehavior, enabled = samplesStatusBar && !headerHeld)
+    // Attached glass covers the status bar, whose icons read on it: until it has left.
+    val statusBarBackground = LocalStatusBarBackground.current
+    val background = MaterialTheme.colorScheme.background
+    val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
+    val uncovers = glass && attachedGlass && edgeToEdge && collapses && !headerHeld
+    val isUncovered by remember(scrollBehavior, statusBarHeight, uncovers) {
+        derivedStateOf { uncovers && scrollBehavior.state.run { heightOffset - heightOffsetLimit } < statusBarHeight / 2f }
+    }
+    if (isUncovered) DisposableEffect(statusBarBackground, background) {
+        statusBarBackground.value = background
+        onDispose { statusBarBackground.value = null }
+    }
     val held = animateFloatAsState(if (headerHeld) 1f else 0f, label = "HeaderHeld")
     val glassHeaderConnection = remember(scrollBehavior) { GlassHeaderScrollConnection(scrollBehavior) }
 
@@ -103,7 +119,6 @@ fun AukScaffold(
                 } else if (edgeToEdge) {
                     Box(Modifier.aukCollapsingHeader(scrollBehavior, held = held::value)) { topBar() }
                 } else {
-                    val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
                     Box {
                         Box(Modifier.aukCollapsingHeader(scrollBehavior, keptHeight = statusBarHeight, held = held::value)) { topBar() }
                         StatusBarBand()

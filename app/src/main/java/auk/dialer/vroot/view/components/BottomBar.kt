@@ -61,6 +61,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
@@ -71,12 +73,14 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.ColorUtils
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
+import auk.dialer.vroot.view.theme.readableOn
 import com.ramcosta.composedestinations.generated.destinations.CallRecordingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.FavoritesScreenDestination
@@ -203,13 +207,21 @@ internal fun BottomBarContent(
         )
     }
 
-    val itemColors = ShortNavigationBarItemDefaults.colors(
+    val glass = if (glassBackdrop == null) null else glassBarColors()
+    val itemColors = if (glass != null && !glass.plain) ShortNavigationBarItemDefaults.colors(
+        selectedIconColor = readableOn(glass.look, glass.ink),
+        selectedTextColorTopIconPosition = glass.ink,
+        selectedTextColorStartIconPosition = glass.ink,
+        selectedIndicatorColor = glass.ink,
+        unselectedIconColor = glass.ink,
+        unselectedTextColor = glass.ink
+    ) else ShortNavigationBarItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
+        selectedTextColorTopIconPosition = glass.usual(MaterialTheme.colorScheme.onSurface),
+        selectedTextColorStartIconPosition = glass.usual(MaterialTheme.colorScheme.onSurface),
         selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+        unselectedIconColor = glass.usual(MaterialTheme.colorScheme.onSurfaceVariant),
+        unselectedTextColor = glass.usual(MaterialTheme.colorScheme.onSurfaceVariant)
     )
 
     val selected = if (selectedPage != null) tabs.getOrNull(selectedPage) else tabs.firstOrNull { isCurrentRoute(it.route) }
@@ -234,6 +246,10 @@ internal fun BottomBarContent(
         }
     }
 }
+
+/** [color] as on a solid bar, or the glass's own ink where it would be too pale on it. */
+private fun GlassBarColors?.usual(color: Color): Color =
+    if (this == null || ColorUtils.calculateContrast(color.toArgb(), look.toArgb()) >= 4.5) color else ink
 
 /** Every label takes the size the longest one needs to fit its [slot], so they stay alike. */
 @Composable
@@ -343,7 +359,8 @@ private fun FloatingBottomBar(
     val bar = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val direction = LocalLayoutDirection.current
     val shape = RoundedCornerShape(GlassBarCorner)
-    val color = if (backdrop == null) MaterialTheme.colorScheme.surfaceContainerHigh else glassBarTint()
+    val glass = glassBarColors()
+    val color = if (backdrop == null) MaterialTheme.colorScheme.surfaceContainerHigh else glass.tint
     val dialpad: @Composable () -> Unit = {
         if (onDialpadClick != null) {
             Box(
@@ -376,7 +393,7 @@ private fun FloatingBottomBar(
             Modifier
                 .weight(1f)
                 .floatingShadow(backdrop, shape)
-                .glassOr(backdrop, shape, color, GlassNeutralAlpha)
+                .glassOr(backdrop, shape, color, glass.tintAlpha)
                 .clip(shape)
                 // Keeps a touch on the panel itself from reaching the list under it.
                 .pointerInput(Unit) {}

@@ -1,7 +1,9 @@
 package auk.dialer.vroot.view.components
 
 import auk.dialer.vroot.view.theme.LocalOnHeaderColor
+import auk.dialer.vroot.view.theme.LocalBarBandColor
 import auk.dialer.vroot.view.theme.LocalHeaderColor
+import auk.dialer.vroot.view.theme.readableOn
 import androidx.compose.ui.draw.alpha
 import auk.dialer.vroot.view.theme.LocalPlainBars
 import auk.dialer.vroot.view.theme.softAccentColors
@@ -840,7 +842,8 @@ fun AukFilterChip(
     centeredLabel: Boolean = false
 ) {
     val roundness = LocalCardRoundness.current
-    val accent = LocalHeaderColor.current
+    // A glass header lets its own colour through.
+    val accent = LocalHeaderColor.current.takeUnless { it == Color.Transparent } ?: LocalBarBandColor.current
     val onAccent = LocalOnHeaderColor.current
     // On the accent band the usual colours vanish: the selected chip is filled with primary, which
     // is the band itself. Swapped for the band's own pair instead. Plain bars keep the usual ones.
@@ -850,8 +853,8 @@ fun AukFilterChip(
             labelColor = onAccent,
             iconColor = onAccent,
             selectedContainerColor = onAccent,
-            selectedLabelColor = accent,
-            selectedLeadingIconColor = accent
+            selectedLabelColor = readableOn(accent, onAccent),
+            selectedLeadingIconColor = readableOn(accent, onAccent)
         )
     } else {
         FilterChipDefaults.filterChipColors(

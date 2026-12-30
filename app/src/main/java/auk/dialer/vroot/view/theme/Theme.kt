@@ -54,7 +54,7 @@ import auk.dialer.vroot.view.components.rememberAukSurfaceStyle
 import androidx.compose.ui.res.stringResource
 import auk.dialer.vroot.R
 import auk.dialer.vroot.view.components.LocalPrivacyMask
-import auk.dialer.vroot.view.components.glassBarLook
+import auk.dialer.vroot.view.components.glassBarColors
 import auk.dialer.vroot.controller.util.PrivacyMask
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import org.koin.compose.koinInject
@@ -280,8 +280,10 @@ fun AukTheme(
         1f -> onBarColor
         else -> readableOn(headerColor)
     }
-    val barBandColor = if (glass) glassBarLook(colorScheme, barColor, barAccent) else headerColor
-    val plainBars = barAccent <= 0.5f || (barAccent < 1f && onHeaderColor == Color.Black)
+    val glassBar = remember(colorScheme, barColor, barAccent) { glassBarColors(colorScheme, barColor, barAccent) }
+    val attachedHeader = remember(settingsVersion) { prefs.topBarStyle() == PreferenceManager.TOP_BAR_ATTACHED }
+    val barBandColor = if (glass) glassBar.look else headerColor
+    val plainBars = areBarsPlain(barAccent, whiteInk = onHeaderColor != Color.Black)
 
     val statusBarBackground = remember { mutableStateOf<Color?>(null) }
     val plainStatusBar = remember { mutableStateOf(false) }
@@ -320,12 +322,12 @@ fun AukTheme(
             ) {
                 if (systemBars) {
                     AukSystemBars(
-                        // A glass header leaves the screen's own background behind the status bar, or
-                        // without edge to edge, a band looking as the glass does.
+                        // A floating glass header leaves the screen's own background behind the status
+                        // bar. An attached one covers it, as a band looking like it does without edge to edge.
                         headerIsDark = when {
                             !glass -> onHeaderColor.luminance() > 0.5f
-                            edgeToEdge -> colorScheme.background.luminance() <= 0.5f
-                            else -> barBandColor.luminance() <= 0.5f
+                            edgeToEdge && !attachedHeader -> colorScheme.background.luminance() <= 0.5f
+                            else -> glassBar.ink == Color.White
                         },
                         backgroundIsDark = colorScheme.background.luminance() <= 0.5f,
                         darkTheme = darkTheme,

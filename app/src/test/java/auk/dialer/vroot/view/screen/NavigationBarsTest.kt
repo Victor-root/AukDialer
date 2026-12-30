@@ -37,6 +37,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -50,6 +51,22 @@ class NavigationBarsTest {
     fun setUp() {
         setAndroidClockToNow()
         auk.setUpPhone()
+    }
+
+    @Test
+    fun colouredGlassIsWrittenOnInWhatReads() {
+        prefs.setGlassEffect(true)
+        prefs.setBoolean(PreferenceManager.KEY_SHOW_HEADER_FILTERS, true)
+        for (night in listOf("+notnight", "+night")) {
+            RuntimeEnvironment.setQualifiers(night)
+            for (split in listOf(false, true)) for (accent in 0..PreferenceManager.BAR_ACCENT_MAX) {
+                prefs.setInt(PreferenceManager.KEY_BAR_ACCENT, accent)
+                prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, split)
+                prefs.setInt(PreferenceManager.KEY_TOP_BAR_STYLE, if (split) PreferenceManager.TOP_BAR_FLOATING else PreferenceManager.TOP_BAR_ATTACHED)
+                screen.open()
+                assertEquals("$night, split $split, $accent", emptyList<String>(), screen.faintTexts().filterNot { "\"DEBUG\"" in it })
+            }
+        }
     }
 
     @Test

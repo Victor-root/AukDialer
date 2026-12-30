@@ -77,6 +77,7 @@ import auk.dialer.vroot.view.components.CallLogTile
 import auk.dialer.vroot.view.components.GlassHeader
 import auk.dialer.vroot.view.components.TopBar
 import auk.dialer.vroot.view.components.outOfReach
+import auk.dialer.vroot.view.components.glassBarColors
 import auk.dialer.vroot.view.components.rememberGlassEnabled
 import auk.dialer.vroot.view.components.rememberHeaderSearchState
 import auk.dialer.vroot.view.theme.LocalBarBandColor
@@ -175,15 +176,17 @@ internal fun PhonePreview(
             // Drawn by the system over everything: on the bar's colour when there is one, on the
             // screen's own otherwise, a menu's sheet or a screen drawn behind the bars.
             Piece(detail = true) {
+                val glass = glassBarColors().takeIf { rememberGlassEnabled() }
+                fun inkOn(bar: Color) = if (bar == glass?.look) glass.ink else readableOn(bar)
                 val foreground = when {
                     systemBarsColor == null || overlay != null -> MaterialTheme.colorScheme.onSurface
                     systemBarsColor == LocalHeaderColor.current -> LocalOnHeaderColor.current
-                    else -> readableOn(systemBarsColor)
+                    else -> inkOn(systemBarsColor)
                 }
                 PreviewSystemBarsContent(
                     color = foreground,
                     handle = if (navigationBarColor != null && navigationBarColor != systemBarsColor) {
-                        readableOn(navigationBarColor)
+                        inkOn(navigationBarColor)
                     } else foreground
                 )
             }
