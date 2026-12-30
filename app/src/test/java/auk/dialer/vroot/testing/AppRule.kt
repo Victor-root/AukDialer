@@ -12,7 +12,6 @@ import auk.dialer.vroot.controller.journal.PhoneWatch
 import auk.dialer.vroot.controller.util.CallBackgroundStore
 import auk.dialer.vroot.modal.data.CallLine
 import auk.dialer.vroot.modal.db.AukDatabase
-import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import org.junit.rules.ExternalResource
@@ -73,22 +72,17 @@ class AppRule : ExternalResource(), KoinComponent {
         shadowOf(Looper.getMainLooper()).idle()
         models.clear()
         // What is closed may still be reading: the database is not to go under it.
-        rest()
-        get<AukDatabase>().close()
-        stopKoin()
-        listOf(contacts, calls, voicemails).forEach(ContentProvider::shutdown)
+        try {
+            rest()
+        } finally {
+            get<AukDatabase>().close()
+            stopKoin()
+            listOf(contacts, calls, voicemails).forEach(ContentProvider::shutdown)
+        }
     }
 
     /** Lets the app end what it does in the background, whatever comes of it. */
-    fun rest() {
-        val deadline = System.nanoTime() + 5_000_000_000
-        var quiet = 0
-        while (quiet < 5 && System.nanoTime() < deadline) {
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
-            quiet = if (worksInTheBackground()) 0 else quiet + 1
-            Thread.sleep(1)
-        }
-    }
+    fun rest() = letPass(500)
 
     /** [model], which ends with the test as it does with its screen. */
     fun <T : ViewModel> keep(model: T): T = model.also { models.put("${models.keys().size}", it) }
@@ -99,13 +93,8 @@ class AppRule : ExternalResource(), KoinComponent {
         val deadline = System.nanoTime() + 10_000_000_000
         while (!done()) {
             check(System.nanoTime() < deadline) { "still waiting for: $what" }
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            letPass(100)
             Thread.sleep(2)
         }
     }
-}
-
-/** Whether the app reads or writes something away from its screen just now. */
-fun worksInTheBackground(): Boolean = Thread.getAllStackTraces().any { (thread, stack) ->
-    thread.name.startsWith("DefaultDispatcher-worker") && stack.any { it.className.startsWith("auk.dialer.vroot.") }
 }

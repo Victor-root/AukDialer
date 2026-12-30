@@ -17,7 +17,7 @@ class SlowReading {
         val result = reading()
         if (!first) return result
         read.countDown()
-        released.await(10, TimeUnit.SECONDS)
+        released.holdBack()
         return result.also { ended.countDown() }
     }
 

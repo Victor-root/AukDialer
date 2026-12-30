@@ -27,7 +27,7 @@ class FakeVoicemails : IVoicemailRepository {
         return Result.success(Unit)
     }
     override fun delete(id: Long): Result<Unit> {
-        gate?.await()
+        gate?.holdBack()
         asked += "delete $id"
         if (id in undeletable) return Result.failure(IllegalStateException("no"))
         messages = messages.filterNot { it.id == id }
@@ -37,5 +37,5 @@ class FakeVoicemails : IVoicemailRepository {
     override fun registerSmsFilter(provisionMissing: Boolean): Result<Int> { asked += "filter $provisionMissing"; return Result.success(1) }
     override fun requestProvisioning(): List<VoicemailProbeResult> { asked += "status"; return listOf(VoicemailProbeResult(1, "Un", sent, "")) }
     override fun requestActivation(): List<VoicemailProbeResult> { asked += "activate"; return listOf(VoicemailProbeResult(1, "Un", true, "")) }
-    override fun syncNow(): Result<Int> { gate?.await(); asked += "sync"; return sync }
+    override fun syncNow(): Result<Int> { gate?.holdBack(); asked += "sync"; return sync }
 }

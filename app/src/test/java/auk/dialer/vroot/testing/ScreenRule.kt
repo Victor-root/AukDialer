@@ -140,14 +140,9 @@ class ScreenRule : TestRule {
     /** Lets what was asked end, animations and what is read in the background included. */
     fun settle(seconds: Long = 1) {
         waitForScreens()
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(seconds))
+        letPass(seconds * 1000)
         // The fingers have a clock of their own, by which the next tap would make this one a double tap.
         compose.mainClock.advanceTimeBy(1000)
-        val deadline = System.nanoTime() + 2_000_000_000
-        while (worksInTheBackground() && System.nanoTime() < deadline) {
-            Thread.sleep(1)
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
-        }
         waitForScreens()
     }
 
