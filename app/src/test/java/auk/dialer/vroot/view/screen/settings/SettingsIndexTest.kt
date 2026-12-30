@@ -39,11 +39,11 @@ class SettingsIndexTest {
 
     @Test
     fun styleChoicesLeadToTheirOwnRowsEvenWithTheSideMenu() {
-        val styles = SettingsIndex.filter { it.page == SettingsPage.NavigationStyles }
-        assertEquals(SettingsPage.Interface, SettingsPage.NavigationStyles.parent)
-        assertEquals(R.string.settings_navigation_styles, styles.single { it.isPage }.title)
-        val header = styles.single { it.title == R.string.settings_top_bar_style }
-        val bottom = styles.single { it.title == R.string.onboarding_ready_bottom_bar }
+        val bars = SettingsIndex.filter { it.page == SettingsPage.Bars }
+        assertEquals(SettingsPage.Interface, SettingsPage.Bars.parent)
+        assertEquals(R.string.settings_bars, bars.single { it.isPage }.title)
+        val header = bars.single { it.title == R.string.settings_top_bar_style }
+        val bottom = bars.single { it.title == R.string.settings_bottom_nav_style }
         assertTrue(R.string.settings_top_bar_style_minimal in header.keywords)
         assertTrue(R.string.settings_top_bar_style_floating in header.keywords)
         assertTrue(R.string.settings_bottom_nav_style_floating in bottom.keywords)

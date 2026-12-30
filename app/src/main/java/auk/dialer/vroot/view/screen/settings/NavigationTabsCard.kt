@@ -18,15 +18,9 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.zIndex
-import auk.dialer.vroot.view.components.rememberSettingsListState
-import auk.dialer.vroot.view.components.AukScaffold
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.ViewStream
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,126 +29,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
-import auk.dialer.vroot.view.components.AukTopBarTitle
-import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.AukDivider
 import auk.dialer.vroot.view.components.aukSwitchColors
 import auk.dialer.vroot.view.components.AukExpressiveCard
-import auk.dialer.vroot.view.components.AukSwitchListItem
 import auk.dialer.vroot.view.components.navigationTabIcon
 import auk.dialer.vroot.view.components.navigationTabLabel
-import auk.dialer.vroot.view.screen.onboarding.BottomBarPreview
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import org.koin.compose.koinInject
-import auk.dialer.vroot.view.theme.aukAccentTopAppBarColors
-import auk.dialer.vroot.view.theme.aukExceptBottom
-import auk.dialer.vroot.view.theme.aukScrollContentPadding
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Destination<RootGraph>
-@Composable
-fun BottomNavScreen(
-    navigator: DestinationsNavigator
-) {
-    val prefs = koinInject<PreferenceManager>()
-
-    var order by remember { mutableStateOf(prefs.getBottomNavOrder()) }
-    var hidden by remember { mutableStateOf(prefs.getHiddenBottomNavTabs()) }
-    var iconOnly by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, false)) }
-    val sideMenu = remember { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false) }
-
-    val visibleTabs = order.filter { !hidden.contains(it) }
-
-    fun persist(newOrder: List<Int>, newHidden: Set<Int>) {
-        order = newOrder
-        hidden = newHidden
-        prefs.setBottomNavOrder(newOrder)
-        prefs.setHiddenBottomNavTabs(newHidden)
-    }
-
-    AukScaffold(
-        settingsIconStyle = rememberSettingsIconStyle(SettingsPage.NavigationBar),
-        topBar = {
-            TopAppBar(
-                colors = aukAccentTopAppBarColors(),
-                title = { AukTopBarTitle(stringResource(R.string.settings_bottom_nav_title)) },
-                navigationIcon = {
-                    IconButton(onClick = { navigator.navigateUp() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        LazyColumn(
-            state = rememberSettingsListState(SettingsPage.NavigationBar),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding.aukExceptBottom()),
-            contentPadding = aukScrollContentPadding(16.dp, padding),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
-            item {
-                Text(
-                    text = stringResource(R.string.settings_bottom_nav_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-            }
-
-            item {
-                AukExpressiveCard(title = stringResource(R.string.settings_bottom_nav_preview)) {
-                    BottomBarPreview(visibleTabs)
-                }
-            }
-
-            item {
-                AukExpressiveCard {
-                    AukSwitchListItem(
-                        headline = stringResource(R.string.settings_interface_icon_only_bar),
-                        supporting = stringResource(R.string.settings_interface_icon_only_bar_supporting),
-                        leadingIcon = Icons.Outlined.ViewStream,
-                        checked = iconOnly,
-                        // Only the bottom bar has labels to remove.
-                        enabled = !sideMenu,
-                        onCheckedChange = {
-                            iconOnly = it
-                            prefs.setBoolean(PreferenceManager.KEY_ICON_ONLY_NAV, it)
-                        }
-                    )
-                }
-            }
-
-            item {
-                NavigationTabsCard(
-                    title = stringResource(R.string.settings_bottom_nav_buttons),
-                    order = order,
-                    hidden = hidden,
-                    onChange = ::persist
-                )
-            }
-
-            item {
-                OutlinedButton(
-                    onClick = {
-                        prefs.resetBottomNavLayout()
-                        order = prefs.getBottomNavOrder()
-                        hidden = prefs.getHiddenBottomNavTabs()
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large
-                ) {
-                    Icon(Icons.Outlined.Restore, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_bottom_nav_reset))
-                }
-            }
-        }
-    }
-}
 
 /**
  * The tabs, each with its place and whether it shows, in the bottom bar or the side menu alike: a

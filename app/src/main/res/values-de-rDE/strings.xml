@@ -394,26 +394,29 @@
     <string name="settings_interface_card_roundness_value">%1$d dp</string>
     <string name="settings_interface_default_bottom_bar">Standardbildschirm</string>
     <string name="settings_interface_default_bottom_bar_supporting">Auswahl des Start-Tabs</string>
-    <string name="settings_interface_icon_only_bar">Untere Leiste: nur Icons</string>
+    <string name="settings_interface_icon_only_bar">Nur Icons</string>
     <string name="settings_interface_icon_only_bar_supporting">Entfernt Text-Labels</string>
     <string name="settings_interface_bar_accent">Farbe der Leisten</string>
-    <string name="settings_interface_bar_accent_supporting">Wie stark Kopfzeile und Leisten die Akzentfarbe annehmen. Bei 0 bleiben sie neutral.</string>
+    <string name="settings_interface_bar_accent_supporting">Wie stark die Leisten die Akzentfarbe annehmen. Bei 0 bleiben sie neutral.</string>
     <string name="settings_interface_bar_accent_none">Neutral</string>
-    <string name="settings_interface_hide_header">Kopfzeile beim Scrollen ausblenden</string>
-    <string name="settings_interface_hide_header_supporting">Die Kopfzeile verschwindet beim Herunterscrollen und erscheint beim Hochscrollen wieder. Deaktiviert bleibt sie stehen.</string>
-    <string name="settings_navigation_styles">Stile</string>
-    <string name="settings_navigation_styles_summary">Stile für die obere und die untere Leiste</string>
-    <string name="settings_top_bar_style">Obere Leiste</string>
+    <string name="settings_interface_hide_header">Beim Scrollen ausblenden</string>
+    <string name="settings_interface_hide_header_supporting">Die obere Leiste verschwindet beim Herunterscrollen und erscheint beim Hochscrollen wieder. Deaktiviert bleibt sie stehen.</string>
+    <string name="settings_bars">Obere und untere Leiste</string>
+    <string name="settings_bars_supporting">Stil, Farbe und Tabs</string>
+    <string name="settings_bars_both">Beide Leisten</string>
+    <string name="settings_bottom_nav_style">Stil der unteren Leiste</string>
+    <string name="settings_top_bar_title">Obere Leiste</string>
+    <string name="settings_top_bar_style">Stil der oberen Leiste</string>
     <string name="settings_bar_style_attached">Angedockt</string>
     <string name="settings_top_bar_style_floating">Schwebend</string>
     <string name="settings_top_bar_style_minimal">Minimal</string>
     <string name="settings_bottom_nav_style_floating">Geteilte schwebende Leiste</string>
     <string name="settings_bottom_nav_style_side_menu">Deaktivieren Sie das Seitenmenü, um die untere Leiste zu verwenden.</string>
-    <string name="settings_navigation_styles_glass">Mit Glaseffekt schweben auch angedockte Leisten. Der schwebende Stil macht die obere Leiste kompakter oder trennt das Tastenfeld von den Tabs.</string>
-    <string name="settings_navigation_styles_sample">Beispiel für die Anrufliste</string>
+    <string name="settings_bars_glass">Mit Glaseffekt schweben auch angedockte Leisten. Der schwebende Stil macht die obere Leiste kompakter oder trennt das Tastenfeld von den Tabs.</string>
+    <string name="settings_bars_sample">Beispiel für die Anrufliste</string>
 
     <string name="settings_interface_glass_effect">Glaseffekt</string>
-    <string name="settings_interface_glass_effect_supporting">Kopfzeile, untere Leiste, Menüs, schwebende Schaltflächen und Anrufbildschirm aus Glas, über dem, was dahinter liegt</string>
+    <string name="settings_interface_glass_effect_supporting">Leisten, Menüs, schwebende Schaltflächen und Anrufbildschirm aus Glas, über dem, was dahinter liegt</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Töne &amp; Vibration</string>
     <string name="settings_sound_dtmf_tone">DTMF-Ton</string>
@@ -658,11 +661,7 @@
     <string name="favorites_collapse">Favoriten einklappen</string>
     <string name="favorites_expand">Favoriten ausklappen</string>
     <!-- Bottom navigation layout -->
-    <string name="settings_bottom_nav_title">Untere Leiste: Tabs anordnen</string>
-    <string name="settings_bottom_nav_supporting">Schaltflächen anordnen, anzeigen oder verbergen</string>
-    <string name="settings_bottom_nav_description">Anordnung und Sichtbarkeit der Schaltflächen der unteren Leiste. Zumindest eine Schaltfläche muss sichtbar bleiben.</string>
     <string name="settings_bottom_nav_preview">Vorschau</string>
-    <string name="settings_bottom_nav_buttons">Schaltflächen</string>
     <string name="settings_bottom_nav_position">Position %1$d</string>
     <string name="settings_bottom_nav_hidden">Verborgen</string>
     <string name="settings_bottom_nav_move_up">Hochschieben</string>

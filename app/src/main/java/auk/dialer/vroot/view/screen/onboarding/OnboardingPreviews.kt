@@ -110,8 +110,6 @@ private val PreviewStatusBarSideMargin = 28.dp
 /** The frame's corners, about a phone screen's for its size. */
 private val PreviewCornerRadius = 18.dp
 
-private val BottomBarPreviewHeight = 176.dp
-
 /** The space left to main after AukTheme has kept both sides clear. */
 @Composable
 internal fun previewScreenWidth(): Dp {
@@ -394,36 +392,15 @@ private fun PreviewFilters() {
     }
 }
 
-/** The tab editor shows just the bottom of the same sample, at the app's width. */
-@Composable
-internal fun BottomBarPreview(visibleTabs: List<Int>) {
-    val screenWidth = previewScreenWidth()
-    val prefs = koinInject<PreferenceManager>()
-    val floating = remember(prefs) { prefs.floatingBottomNav() }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(BottomBarPreviewHeight)
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .outOfReach()
-    ) {
-        Column(Modifier.fillMaxSize().shrunkFrom(screenWidth).consumeWindowInsets(WindowInsets.systemBars)) {
-            RecentsPreviewBody(visibleTabs = visibleTabs, floating = floating)
-        }
-        PreviewTouchShield()
-    }
-}
-
 @Composable
 private fun ColumnScope.RecentsPreviewBody(
-    showBottomBar: Boolean = true,
-    visibleTabs: List<Int>? = null,
-    glassHeader: (@Composable () -> Unit)? = null,
-    compact: Boolean = false,
-    flush: Boolean = false,
-    floating: Boolean = false,
-    showFab: Boolean = false,
+    showBottomBar: Boolean,
+    visibleTabs: List<Int>,
+    glassHeader: (@Composable () -> Unit)?,
+    compact: Boolean,
+    flush: Boolean,
+    floating: Boolean,
+    showFab: Boolean
 ) {
     val bottomBar: @Composable (Backdrop?) -> Unit = { backdrop ->
         BottomBarContent(

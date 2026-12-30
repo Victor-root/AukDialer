@@ -396,26 +396,29 @@
     <string name="settings_interface_card_roundness_value">%1$d dp</string>
     <string name="settings_interface_default_bottom_bar">Pantalla predeterminada</string>
     <string name="settings_interface_default_bottom_bar_supporting">Seleccione la pestaña que se abre al inicio</string>
-    <string name="settings_interface_icon_only_bar">Barra inferior de solo iconos</string>
+    <string name="settings_interface_icon_only_bar">Solo iconos</string>
     <string name="settings_interface_icon_only_bar_supporting">Quitar etiquetas de texto en la navegación</string>
     <string name="settings_interface_bar_accent">Color de las barras</string>
-    <string name="settings_interface_bar_accent_supporting">Intensidad del color de acento en el encabezado y las barras. En 0 permanecen neutras.</string>
+    <string name="settings_interface_bar_accent_supporting">Intensidad del color de acento en las barras. En 0 permanecen neutras.</string>
     <string name="settings_interface_bar_accent_none">Neutro</string>
-    <string name="settings_interface_hide_header">Ocultar el encabezado al desplazarse</string>
-    <string name="settings_interface_hide_header_supporting">El encabezado desaparece al bajar por una lista y vuelve al subir. Si se desactiva, permanece fijo.</string>
-    <string name="settings_navigation_styles">Estilos</string>
-    <string name="settings_navigation_styles_summary">Estilos de las barras superior e inferior</string>
-    <string name="settings_top_bar_style">Barra superior</string>
+    <string name="settings_interface_hide_header">Ocultar al desplazarse</string>
+    <string name="settings_interface_hide_header_supporting">La barra superior desaparece al bajar por una lista y vuelve al subir. Si se desactiva, permanece fija.</string>
+    <string name="settings_bars">Barras superior e inferior</string>
+    <string name="settings_bars_supporting">Estilo, color y pestañas</string>
+    <string name="settings_bars_both">Ambas barras</string>
+    <string name="settings_bottom_nav_style">Estilo de la barra inferior</string>
+    <string name="settings_top_bar_title">Barra superior</string>
+    <string name="settings_top_bar_style">Estilo de la barra superior</string>
     <string name="settings_bar_style_attached">Anclada</string>
     <string name="settings_top_bar_style_floating">Flotante</string>
     <string name="settings_top_bar_style_minimal">Minimalista</string>
     <string name="settings_bottom_nav_style_floating">Barra flotante dividida</string>
     <string name="settings_bottom_nav_style_side_menu">Desactive el menú lateral para usar la barra inferior.</string>
-    <string name="settings_navigation_styles_glass">Con el efecto cristal, las barras ancladas ya flotan. El estilo flotante compacta la barra superior o separa el teclado de las pestañas.</string>
-    <string name="settings_navigation_styles_sample">Ejemplo de llamadas recientes</string>
+    <string name="settings_bars_glass">Con el efecto cristal, las barras ancladas ya flotan. El estilo flotante compacta la barra superior o separa el teclado de las pestañas.</string>
+    <string name="settings_bars_sample">Ejemplo de llamadas recientes</string>
 
     <string name="settings_interface_glass_effect">Efecto cristal</string>
-    <string name="settings_interface_glass_effect_supporting">Encabezado, barra inferior, menús, botones flotantes y pantalla de llamada en cristal, sobre lo que hay detrás</string>
+    <string name="settings_interface_glass_effect_supporting">Barras, menús, botones flotantes y pantalla de llamada en cristal, sobre lo que hay detrás</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Sonido y vibración</string>
     <string name="settings_sound_dtmf_tone">Tonos DTMF</string>
@@ -585,12 +588,8 @@
     <string name="favorites_add_button">Añadir a favoritos</string>
     <string name="favorites_collapse">Colapsar favoritos</string>
     <string name="favorites_expand">Expandir favoritos</string>
-    <string name="settings_bottom_nav_title">Navegación inferior</string>
-    <string name="settings_bottom_nav_supporting">Reordenar, mostrar u ocultar los botones de navegación</string>
     <!-- Bottom navigation layout -->
-    <string name="settings_bottom_nav_description">Arrastre para cambiar el orden y la visibilidad de los botones de la parte inferior de la aplicación. Al menos un botón debe permanecer visible.</string>
     <string name="settings_bottom_nav_preview">Vista previa</string>
-    <string name="settings_bottom_nav_buttons">Botones</string>
     <string name="settings_bottom_nav_position">Posición %1$d</string>
     <string name="settings_bottom_nav_hidden">Oculto</string>
     <string name="settings_bottom_nav_move_up">Mover arriba</string>

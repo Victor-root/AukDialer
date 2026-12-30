@@ -402,26 +402,29 @@
     <string name="settings_interface_card_roundness_value">%1$d dp</string>
     <string name="settings_interface_default_bottom_bar">Экран по умолчанию</string>
     <string name="settings_interface_default_bottom_bar_supporting">Какая вкладка открывается первой</string>
-    <string name="settings_interface_icon_only_bar">Иконки без подписей</string>
+    <string name="settings_interface_icon_only_bar">Только иконки</string>
     <string name="settings_interface_icon_only_bar_supporting">Скрывает подписи на панели навигации</string>
     <string name="settings_interface_bar_accent">Цвет панелей</string>
-    <string name="settings_interface_bar_accent_supporting">Насыщенность акцентного цвета на заголовке и панелях. При 0 они остаются нейтральными.</string>
+    <string name="settings_interface_bar_accent_supporting">Насыщенность акцентного цвета на панелях. При 0 они остаются нейтральными.</string>
     <string name="settings_interface_bar_accent_none">Нейтральный</string>
-    <string name="settings_interface_hide_header">Скрывать заголовок при прокрутке</string>
-    <string name="settings_interface_hide_header_supporting">Заголовок исчезает при прокрутке вниз и возвращается при прокрутке вверх. Если выключено, он остаётся на месте.</string>
-    <string name="settings_navigation_styles">Стили</string>
-    <string name="settings_navigation_styles_summary">Стили верхней и нижней панелей</string>
-    <string name="settings_top_bar_style">Верхняя панель</string>
+    <string name="settings_interface_hide_header">Скрывать при прокрутке</string>
+    <string name="settings_interface_hide_header_supporting">Верхняя панель исчезает при прокрутке вниз и возвращается при прокрутке вверх. Если выключено, она остаётся на месте.</string>
+    <string name="settings_bars">Верхняя и нижняя панели</string>
+    <string name="settings_bars_supporting">Стиль, цвет и вкладки</string>
+    <string name="settings_bars_both">Обе панели</string>
+    <string name="settings_bottom_nav_style">Стиль нижней панели</string>
+    <string name="settings_top_bar_title">Верхняя панель</string>
+    <string name="settings_top_bar_style">Стиль верхней панели</string>
     <string name="settings_bar_style_attached">Закреплённая</string>
     <string name="settings_top_bar_style_floating">Плавающая</string>
     <string name="settings_top_bar_style_minimal">Минималистичная</string>
     <string name="settings_bottom_nav_style_floating">Раздельная плавающая панель</string>
     <string name="settings_bottom_nav_style_side_menu">Отключите боковое меню, чтобы использовать нижнюю панель.</string>
-    <string name="settings_navigation_styles_glass">С эффектом стекла даже закреплённые панели выглядят плавающими. Плавающий стиль делает верхнюю панель компактнее или отделяет клавиатуру от вкладок.</string>
-    <string name="settings_navigation_styles_sample">Пример списка недавних вызовов</string>
+    <string name="settings_bars_glass">С эффектом стекла даже закреплённые панели выглядят плавающими. Плавающий стиль делает верхнюю панель компактнее или отделяет клавиатуру от вкладок.</string>
+    <string name="settings_bars_sample">Пример списка недавних вызовов</string>
 
     <string name="settings_interface_glass_effect">Эффект стекла</string>
-    <string name="settings_interface_glass_effect_supporting">Заголовок, нижняя панель, меню, плавающие кнопки и экран вызова в виде стекла поверх того, что за ними</string>
+    <string name="settings_interface_glass_effect_supporting">Панели, меню, плавающие кнопки и экран вызова в виде стекла поверх того, что за ними</string>
     <!-- Settings > Sound & Vibration -->
     <string name="settings_sound_title">Звук и вибрация</string>
     <string name="settings_sound_dtmf_tone">Тоновый набор (DTMF)</string>
@@ -673,11 +676,7 @@
     <string name="favorites_collapse">Скрыть избранные</string>
     <string name="favorites_expand">Показать избранные</string>
     <!-- Bottom navigation layout -->
-    <string name="settings_bottom_nav_title">Панель навигации снизу</string>
-    <string name="settings_bottom_nav_supporting">Порядок, отображение и скрытие кнопок навигации</string>
-    <string name="settings_bottom_nav_description">Порядок и видимость кнопок в нижней части приложения. По крайней мере одна кнопка должна оставаться видимой.</string>
     <string name="settings_bottom_nav_preview">Предпросмотр</string>
-    <string name="settings_bottom_nav_buttons">Кнопки</string>
     <string name="settings_bottom_nav_position">Расположение %1$d</string>
     <string name="settings_bottom_nav_hidden">Скрыто</string>
     <string name="settings_bottom_nav_move_up">Переместить вверх</string>

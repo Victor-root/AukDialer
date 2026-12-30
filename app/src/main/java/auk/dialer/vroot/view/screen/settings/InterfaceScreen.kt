@@ -44,7 +44,6 @@ import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukListItem
 import auk.dialer.vroot.view.components.AukListItemDefaults
 import auk.dialer.vroot.view.components.AukSelectListItem
-import auk.dialer.vroot.view.components.AukSliderListItem
 import auk.dialer.vroot.view.components.AukSwitchListItem
 import auk.dialer.vroot.view.components.ScrollToTopButton
 import auk.dialer.vroot.view.components.scrollBackToTop
@@ -54,8 +53,7 @@ import auk.dialer.vroot.view.theme.accentColorFromSeed
 import auk.dialer.vroot.view.theme.KEY_CUSTOM_PRIMARY_COLOR
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.BottomNavScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.NavigationStylesScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.BarsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -88,12 +86,8 @@ fun InterfaceScreen(
     var dynamicColors by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_DYNAMIC_COLORS, PreferenceManager.DEFAULT_DYNAMIC_COLORS)) }
     var amoledMode by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_AMOLED_MODE, false)) }
     var vividColors by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_VIVID_COLORS, true)) }
-    var edgeToEdge by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, false)) }
-    var hideHeader by remember { mutableStateOf(prefs.hidesHeaderOnScroll()) }
-    var barAccent by remember { mutableIntStateOf(prefs.barAccent()) }
     var defaultBottomBar by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)) }
     var mergeFavorites by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_MERGE_FAVORITES_RECENTS, true)) }
-    var glassEffect by remember { mutableStateOf(prefs.hasGlassEffect()) }
     var sideMenu by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false)) }
     var sideMenuSwipe by remember { mutableStateOf(prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false)) }
     var transitionStyle by remember { mutableStateOf(prefs.getInt(PreferenceManager.KEY_TRANSITION_STYLE, 0)) }
@@ -367,50 +361,6 @@ fun InterfaceScreen(
                                 prefs.setBoolean(PreferenceManager.KEY_AMOLED_MODE, it)
                             }
                         )
-
-                        AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukSwitchListItem(
-                            headline = stringResource(R.string.settings_interface_edge_to_edge),
-                            supporting = stringResource(R.string.settings_interface_edge_to_edge_supporting),
-                            leadingIcon = Icons.Outlined.Fullscreen,
-                            checked = edgeToEdge,
-                            onCheckedChange = {
-                                edgeToEdge = it
-                                prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, it)
-                                // Follows edge to edge until it is set on its own.
-                                hideHeader = prefs.hidesHeaderOnScroll()
-                            }
-                        )
-
-                        AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukSwitchListItem(
-                            headline = stringResource(R.string.settings_interface_hide_header),
-                            supporting = stringResource(R.string.settings_interface_hide_header_supporting),
-                            leadingIcon = Icons.Outlined.VerticalAlignTop,
-                            checked = hideHeader,
-                            onCheckedChange = {
-                                hideHeader = it
-                                prefs.setBoolean(PreferenceManager.KEY_HIDE_HEADER_ON_SCROLL, it)
-                            }
-                        )
-
-                        AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukSliderListItem(
-                            headline = stringResource(R.string.settings_interface_bar_accent),
-                            supporting = stringResource(R.string.settings_interface_bar_accent_supporting),
-                            leadingIcon = Icons.Outlined.FormatColorFill,
-                            value = barAccent,
-                            max = PreferenceManager.BAR_ACCENT_MAX,
-                            valueLabel = if (barAccent == 0) {
-                                stringResource(R.string.settings_interface_bar_accent_none)
-                            } else {
-                                barAccent.toString()
-                            },
-                            onValueChange = {
-                                barAccent = it
-                                prefs.setInt(PreferenceManager.KEY_BAR_ACCENT, it)
-                            }
-                        )
                     }
                 }
 
@@ -485,6 +435,13 @@ fun InterfaceScreen(
 
                 item {
                     AukExpressiveCard(title = stringResource(R.string.settings_group_navigation)) {
+                        AukListItem(
+                            headline = stringResource(R.string.settings_bars),
+                            supporting = stringResource(R.string.settings_bars_supporting),
+                            leadingIcon = Icons.Outlined.DashboardCustomize,
+                            onClick = { navigator.navigate(BarsScreenDestination) }
+                        )
+                        AukDivider(Modifier.padding(horizontal = 16.dp))
                         AukSwitchListItem(
                             headline = stringResource(R.string.settings_interface_side_menu),
                             supporting = stringResource(R.string.settings_interface_side_menu_supporting),
@@ -521,34 +478,6 @@ fun InterfaceScreen(
                             preview = { value -> OptionIconPreview(defaultTabIcon(value)) }
                         )
                         AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukListItem(
-                            headline = stringResource(R.string.settings_bottom_nav_title),
-                            supporting = stringResource(R.string.settings_bottom_nav_supporting),
-                            leadingIcon = Icons.Outlined.SwapHoriz,
-                            onClick = { navigator.navigate(BottomNavScreenDestination) }
-                        )
-                        AukDivider(Modifier.padding(horizontal = 16.dp))
-                        AukListItem(
-                            headline = stringResource(R.string.settings_navigation_styles),
-                            supporting = stringResource(R.string.settings_navigation_styles_summary),
-                            leadingIcon = Icons.Outlined.DashboardCustomize,
-                            onClick = { navigator.navigate(NavigationStylesScreenDestination) }
-                        )
-                        AukDivider(Modifier.padding(horizontal = 16.dp))
-                        if (PreferenceManager.isGlassPossible) {
-                            AukSwitchListItem(
-                                headline = stringResource(R.string.settings_interface_glass_effect),
-                                supporting = stringResource(R.string.settings_interface_glass_effect_supporting),
-                                leadingIcon = Icons.Outlined.BlurOn,
-                                checked = glassEffect,
-                                onCheckedChange = {
-                                    glassEffect = it
-                                    prefs.setGlassEffect(it)
-                                    barAccent = prefs.barAccent()
-                                }
-                            )
-                            AukDivider(Modifier.padding(horizontal = 16.dp))
-                        }
                         AukSwitchListItem(
                             headline = stringResource(R.string.settings_interface_merge_favorites),
                             supporting = stringResource(R.string.settings_interface_merge_favorites_supporting),

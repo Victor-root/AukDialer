@@ -421,12 +421,12 @@
     <string name="settings_interface_card_roundness_value">%1$d dp</string>
     <string name="settings_interface_default_bottom_bar">Default screen</string>
     <string name="settings_interface_default_bottom_bar_supporting">Select which tab opens initially</string>
-    <string name="settings_interface_icon_only_bar">Icon-only bottom bar</string>
+    <string name="settings_interface_icon_only_bar">Icons only</string>
     <string name="settings_interface_icon_only_bar_supporting">Removes text labels from navigation</string>
     <string name="settings_interface_bar_accent">Bar color</string>
     <string name="settings_interface_bar_accent_supporting">How strongly the header and the bars take the accent color. At 0, they stay neutral.</string>
     <string name="settings_interface_bar_accent_none">Neutral</string>
-    <string name="settings_interface_hide_header">Hide header on scroll</string>
+    <string name="settings_interface_hide_header">Hide on scroll</string>
     <string name="settings_interface_hide_header_supporting">The header slides away as you scroll down and comes back as you scroll up. When off, it stays in place.</string>
     <string name="settings_interface_glass_effect">Glass effect</string>
     <string name="settings_interface_glass_effect_supporting">Header, bottom bar, menus, floating buttons and call screen in glass, over what is behind them</string>
@@ -643,22 +643,21 @@
     <string name="favorites_expand">Expand favorites</string>
 
     <!-- Bottom navigation layout -->
-    <string name="settings_navigation_styles">Styles</string>
-    <string name="settings_navigation_styles_summary">Header and bottom bar styles</string>
-    <string name="settings_top_bar_style">Header</string>
+    <string name="settings_bars">Header and bottom bar</string>
+    <string name="settings_bars_supporting">Style, color and tabs</string>
+    <string name="settings_bars_both">Both bars</string>
+    <string name="settings_bottom_nav_style">Bottom bar style</string>
+    <string name="settings_top_bar_title">Header</string>
+    <string name="settings_top_bar_style">Header style</string>
     <string name="settings_bar_style_attached">Attached</string>
     <string name="settings_top_bar_style_floating">Floating</string>
     <string name="settings_top_bar_style_minimal">Minimal</string>
     <string name="settings_bottom_nav_style_floating">Floating split dock</string>
     <string name="settings_bottom_nav_style_side_menu">Turn off the side menu to use the bottom bar.</string>
-    <string name="settings_navigation_styles_glass">Glass effect already makes attached bars float. Floating makes the header more compact or separates the dialpad from the tabs.</string>
-    <string name="settings_navigation_styles_sample">Recents example</string>
+    <string name="settings_bars_glass">Glass effect already makes attached bars float. Floating makes the header more compact or separates the dialpad from the tabs.</string>
+    <string name="settings_bars_sample">Recents example</string>
 
-    <string name="settings_bottom_nav_title">Bottom navigation</string>
-    <string name="settings_bottom_nav_supporting">Reorder, show or hide the navigation buttons</string>
-    <string name="settings_bottom_nav_description">Drag order and visibility of the buttons at the bottom of the app. At least one button has to stay visible.</string>
     <string name="settings_bottom_nav_preview">Preview</string>
-    <string name="settings_bottom_nav_buttons">Buttons</string>
     <string name="settings_bottom_nav_position">Position %1$d</string>
     <string name="settings_bottom_nav_hidden">Hidden</string>
     <string name="settings_bottom_nav_move_up">Move up</string>

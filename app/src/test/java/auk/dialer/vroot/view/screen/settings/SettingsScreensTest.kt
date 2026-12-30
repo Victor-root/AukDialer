@@ -161,13 +161,19 @@ class SettingsScreensTest {
         SettingsPage.Interface,
         Switch(R.string.settings_interface_vivid_colors, PreferenceManager.KEY_VIVID_COLORS, true),
         Switch(R.string.settings_interface_amoled, PreferenceManager.KEY_AMOLED_MODE, false),
-        Switch(R.string.settings_interface_edge_to_edge, PreferenceManager.KEY_EDGE_TO_EDGE, false),
-        Switch(R.string.settings_interface_hide_header, PreferenceManager.KEY_HIDE_HEADER_ON_SCROLL, true),
         Switch(R.string.settings_interface_show_picture, PreferenceManager.KEY_SHOW_PICTURE, true),
         Switch(R.string.settings_interface_colorful_avatars, PreferenceManager.KEY_COLORFUL_AVATARS, true),
         Switch(R.string.settings_interface_gradient_avatars, PreferenceManager.KEY_GRADIENT_AVATARS, false),
         Switch(R.string.settings_interface_side_menu, PreferenceManager.KEY_SIDE_MENU, false),
         Switch(R.string.settings_interface_merge_favorites, PreferenceManager.KEY_MERGE_FAVORITES_RECENTS, true)
+    )
+
+    @Test
+    fun theSwitchesOfTheBars() = check(
+        SettingsPage.Bars,
+        Switch(R.string.settings_interface_hide_header, PreferenceManager.KEY_HIDE_HEADER_ON_SCROLL, false),
+        Switch(R.string.settings_interface_icon_only_bar, PreferenceManager.KEY_ICON_ONLY_NAV, false),
+        Switch(R.string.settings_interface_edge_to_edge, PreferenceManager.KEY_EDGE_TO_EDGE, false)
     )
 
     @Test
@@ -198,7 +204,6 @@ class SettingsScreensTest {
     @Test
     fun theSwitchesOfTheOtherPages() {
         check(SettingsPage.CallButtons, Switch(R.string.settings_call_buttons_show_action, "call_buttons_show_action", false))
-        check(SettingsPage.NavigationBar, Switch(R.string.settings_interface_icon_only_bar, PreferenceManager.KEY_ICON_ONLY_NAV, false))
         check(SettingsPage.SpeedDial, Switch(R.string.settings_speed_dial_enable, PreferenceManager.KEY_SPEED_DIAL, true))
         check(SettingsPage.Voicemail, Switch(R.string.settings_voicemail_vibration, PreferenceManager.KEY_VOICEMAIL_VIBRATION, true))
         check(SettingsPage.Blocked, Switch(R.string.settings_blocked_notifications, PreferenceManager.KEY_BLOCK_NOTIFICATION, true))
@@ -251,6 +256,22 @@ class SettingsScreensTest {
             R.string.settings_interface_avatar_shape_pill to 6, R.string.settings_interface_avatar_shape_gem to 7, R.string.settings_interface_avatar_shape_sunny to 8,
             R.string.settings_interface_avatar_shape_heart to 9, R.string.settings_interface_avatar_shape_burst to 10
         )
+    }
+
+    @Test
+    fun theChoicesOfTheBars() {
+        screen.openSettings(SettingsPage.Bars)
+        choices(
+            R.string.settings_top_bar_style, PreferenceManager.KEY_TOP_BAR_STYLE,
+            R.string.settings_bar_style_attached to PreferenceManager.TOP_BAR_ATTACHED, R.string.settings_top_bar_style_floating to PreferenceManager.TOP_BAR_FLOATING, R.string.settings_top_bar_style_minimal to PreferenceManager.TOP_BAR_MINIMAL
+        )
+        screen.tap(R.string.settings_bottom_nav_style)
+        screen.tap(R.string.settings_bottom_nav_style_floating)
+        assertTrue(prefs.floatingBottomNav())
+        prefs.setBoolean(PreferenceManager.KEY_SIDE_MENU, true)
+        screen.settle()
+        assertTrue("${screen.texts()}", screen.sees(R.string.settings_bottom_nav_style_side_menu))
+        assertFalse("there is no bottom bar", screen.isEnabled(string(R.string.settings_interface_icon_only_bar)))
     }
 
     @Test

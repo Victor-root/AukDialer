@@ -19,8 +19,7 @@ import com.ramcosta.composedestinations.spec.DirectionDestinationSpec
 enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?, private val ownIconSeed: Int? = null) {
     Main(R.string.settings_title, null, 0xFFE91E63.toInt()),
     Interface(R.string.settings_interface_headline, Main, 0xFF673AB7.toInt()),
-    NavigationBar(R.string.settings_bottom_nav_title, Interface),
-    NavigationStyles(R.string.settings_navigation_styles, Interface),
+    Bars(R.string.settings_bars, Interface),
     Sound(R.string.settings_sound_vibration_headline, Main, 0xFFFF9800.toInt()),
     Calls(R.string.settings_call_settings_headline, Main, 0xFF4CAF50.toInt()),
     SpeedDial(R.string.settings_call_speed_dial, Calls),
@@ -41,8 +40,7 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
         get() = when (this) {
             Main -> null
             Interface -> InterfaceScreenDestination
-            NavigationBar -> BottomNavScreenDestination
-            NavigationStyles -> NavigationStylesScreenDestination
+            Bars -> BarsScreenDestination
             Sound -> SoundVibrationScreenDestination
             Calls -> CallAccountsScreenDestination
             SpeedDial -> SpeedDialScreenDestination
@@ -91,9 +89,6 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_interface_settings_icon_colors, R.string.settings_interface_settings_icon_colors_supporting, Icons.Outlined.FormatPaint, this, keywords = listOf(R.string.number_tag_color_default, R.string.settings_interface_settings_icon_colors_section)))
             add(SettingEntry(R.string.settings_interface_call_button_color, R.string.settings_interface_call_button_color_supporting, Icons.Outlined.Call, this, keywords = listOf(R.string.number_tag_color_default)))
             add(SettingEntry(R.string.settings_interface_amoled, R.string.settings_interface_amoled_supporting, Icons.Outlined.DarkMode, this))
-            add(SettingEntry(R.string.settings_interface_edge_to_edge, R.string.settings_interface_edge_to_edge_supporting, Icons.Outlined.Fullscreen, this))
-            add(SettingEntry(R.string.settings_interface_hide_header, R.string.settings_interface_hide_header_supporting, Icons.Outlined.VerticalAlignTop, this))
-            add(SettingEntry(R.string.settings_interface_bar_accent, R.string.settings_interface_bar_accent_supporting, Icons.Outlined.FormatColorFill, this))
             add(SettingEntry(R.string.settings_interface_avatar_shape, R.string.settings_interface_avatar_shape_supporting, Icons.Outlined.AccountBox, this))
             add(SettingEntry(R.string.settings_interface_show_picture, R.string.settings_interface_show_picture_supporting, Icons.Outlined.AccountCircle, this))
             add(SettingEntry(R.string.settings_interface_colorful_avatars, R.string.settings_interface_colorful_avatars_supporting, Icons.Outlined.Palette, this))
@@ -105,15 +100,20 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_interface_side_menu, R.string.settings_interface_side_menu_supporting, Icons.Outlined.Menu, this))
             add(SettingEntry(R.string.settings_interface_side_menu_swipe, R.string.settings_interface_side_menu_swipe_supporting, Icons.Outlined.SwipeRight, this))
             add(SettingEntry(R.string.settings_interface_default_bottom_bar, R.string.settings_interface_default_bottom_bar_supporting, Icons.Outlined.SpaceDashboard, this))
-            page(SettingsPage.NavigationBar, R.string.settings_bottom_nav_supporting, Icons.Outlined.SwapHoriz)
-            add(SettingEntry(R.string.settings_interface_icon_only_bar, R.string.settings_interface_icon_only_bar_supporting, Icons.Outlined.ViewStream, SettingsPage.NavigationBar))
-            page(SettingsPage.NavigationStyles, R.string.settings_navigation_styles_summary, Icons.Outlined.DashboardCustomize)
-            add(SettingEntry(R.string.settings_top_bar_style, null, Icons.Outlined.VerticalAlignTop, SettingsPage.NavigationStyles,
-                keywords = listOf(R.string.settings_bar_style_attached, R.string.settings_top_bar_style_floating, R.string.settings_top_bar_style_minimal)))
-            add(SettingEntry(R.string.onboarding_ready_bottom_bar, null, Icons.Outlined.VerticalAlignBottom, SettingsPage.NavigationStyles,
-                keywords = listOf(R.string.settings_bar_style_attached, R.string.settings_bottom_nav_style_floating, R.string.content_desc_dialpad, R.string.dialpad_title)))
-            add(SettingEntry(R.string.settings_interface_glass_effect, R.string.settings_interface_glass_effect_supporting, Icons.Outlined.BlurOn, this, requires = SettingRequirement.Glass))
             add(SettingEntry(R.string.settings_interface_merge_favorites, R.string.settings_interface_merge_favorites_supporting, Icons.Outlined.Star, this))
+        }
+
+        page(SettingsPage.Bars, R.string.settings_bars_supporting, Icons.Outlined.DashboardCustomize, R.string.onboarding_navigation_tabs)
+        with(SettingsPage.Bars) {
+            add(SettingEntry(R.string.settings_top_bar_style, null, Icons.Outlined.DashboardCustomize, this,
+                keywords = listOf(R.string.settings_bar_style_attached, R.string.settings_top_bar_style_floating, R.string.settings_top_bar_style_minimal)))
+            add(SettingEntry(R.string.settings_interface_hide_header, R.string.settings_interface_hide_header_supporting, Icons.Outlined.VerticalAlignTop, this))
+            add(SettingEntry(R.string.settings_bottom_nav_style, null, Icons.Outlined.VerticalAlignBottom, this,
+                keywords = listOf(R.string.settings_bar_style_attached, R.string.settings_bottom_nav_style_floating, R.string.content_desc_dialpad, R.string.dialpad_title)))
+            add(SettingEntry(R.string.settings_interface_icon_only_bar, R.string.settings_interface_icon_only_bar_supporting, Icons.Outlined.ViewStream, this))
+            add(SettingEntry(R.string.settings_interface_bar_accent, R.string.settings_interface_bar_accent_supporting, Icons.Outlined.FormatColorFill, this))
+            add(SettingEntry(R.string.settings_interface_glass_effect, R.string.settings_interface_glass_effect_supporting, Icons.Outlined.BlurOn, this, requires = SettingRequirement.Glass))
+            add(SettingEntry(R.string.settings_interface_edge_to_edge, R.string.settings_interface_edge_to_edge_supporting, Icons.Outlined.Fullscreen, this))
         }
 
         page(SettingsPage.Sound, R.string.settings_sound_vibration_supporting, Icons.AutoMirrored.Outlined.VolumeUp)

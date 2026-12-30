@@ -141,13 +141,14 @@ class InterfaceSettingsTest {
     @Test
     fun glassTakesTheColourOffTheBarsAndGivesItBack() {
         prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, true)
-        screen.openSettings(SettingsPage.Interface)
+        screen.openSettings(SettingsPage.Bars)
         val none = R.string.settings_interface_bar_accent_none
         screen.scrollTo(R.string.settings_interface_bar_accent)
         screen.slideTo(6f)
         assertEquals(6, prefs.barAccent())
         screen.tap(R.string.settings_interface_glass_effect)
         assertTrue(prefs.hasGlassEffect() && prefs.barAccent() == 0)
+        assertTrue("the page stays where it was: ${screen.texts()}", screen.sees(R.string.settings_interface_glass_effect))
         screen.scrollTo(R.string.settings_interface_bar_accent)
         assertTrue(screen.sees(none))
         screen.tap(R.string.settings_interface_glass_effect)
@@ -251,7 +252,8 @@ class InterfaceSettingsTest {
 
     @Test
     fun theTabsAreHiddenButTheLast() {
-        screen.openSettings(SettingsPage.NavigationBar)
+        screen.openSettings(SettingsPage.Bars)
+        screen.scrollTo(R.string.settings_bottom_nav_reset)
         assertEquals(ids, prefs.getBottomNavOrder())
         for (tab in tabs) screen.tap(app.getString(tab), nth = screen.placesOf(app.getString(tab)).size - 1)
         assertEquals("one always shows", 1, prefs.getVisibleBottomNavTabs().size)
@@ -261,7 +263,7 @@ class InterfaceSettingsTest {
 
     @Test
     fun theTabsAreMovedByTheirHandleOrByAScreenReader() {
-        screen.openSettings(SettingsPage.NavigationBar)
+        screen.openSettings(SettingsPage.Bars)
         screen.scrollTo(R.string.settings_bottom_nav_reset)
         val handles = screen.placesOf(app.getString(R.string.settings_bottom_nav_drag))
         assertEquals(tabs.size, handles.size)
