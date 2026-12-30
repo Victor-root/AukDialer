@@ -184,6 +184,14 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         setString(KEY_FAVORITES_ORDER, order.joinToString(","))
     }
 
+    fun topBarStyle(): Int = when (getInt(KEY_TOP_BAR_STYLE, TOP_BAR_ATTACHED)) {
+        TOP_BAR_FLOATING -> TOP_BAR_FLOATING
+        TOP_BAR_MINIMAL -> TOP_BAR_MINIMAL
+        else -> TOP_BAR_ATTACHED
+    }
+
+    fun floatingBottomNav(): Boolean = getBoolean(KEY_FLOATING_BOTTOM_NAV, false)
+
     fun getBottomNavOrder(): List<Int> {
         val stored = getString(KEY_BOTTOM_NAV_ORDER, null)
         val parsed = stored
@@ -332,6 +340,12 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_COLORFUL_AVATARS = "colorful_avatars"
         const val KEY_GRADIENT_AVATARS = "gradient_avatars"
         const val KEY_SHOW_PICTURE = "show_picture"
+        const val KEY_TOP_BAR_STYLE = "top_bar_style"
+        const val TOP_BAR_ATTACHED = 0
+        const val TOP_BAR_FLOATING = 1
+        const val TOP_BAR_MINIMAL = 2
+        const val KEY_FLOATING_BOTTOM_NAV = "floating_bottom_nav"
+
         const val KEY_ICON_ONLY_NAV = "icon_only_nav"
         const val KEY_GLASS_EFFECT = "glass_effect"
 

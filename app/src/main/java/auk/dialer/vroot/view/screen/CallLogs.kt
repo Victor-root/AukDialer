@@ -100,6 +100,7 @@ fun CallLogFullScreen(
     }
 
     AukScaffold(
+        headerHeld = selectedEntries.isNotEmpty(),
         topBar = {
             Column {
                 AnimatedContent(

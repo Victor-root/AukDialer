@@ -20,6 +20,7 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
     Main(R.string.settings_title, null, 0xFFE91E63.toInt()),
     Interface(R.string.settings_interface_headline, Main, 0xFF673AB7.toInt()),
     NavigationBar(R.string.settings_bottom_nav_title, Interface),
+    NavigationStyles(R.string.settings_navigation_styles, Interface),
     Sound(R.string.settings_sound_vibration_headline, Main, 0xFFFF9800.toInt()),
     Calls(R.string.settings_call_settings_headline, Main, 0xFF4CAF50.toInt()),
     SpeedDial(R.string.settings_call_speed_dial, Calls),
@@ -41,6 +42,7 @@ enum class SettingsPage(@get:StringRes val title: Int, val parent: SettingsPage?
             Main -> null
             Interface -> InterfaceScreenDestination
             NavigationBar -> BottomNavScreenDestination
+            NavigationStyles -> NavigationStylesScreenDestination
             Sound -> SoundVibrationScreenDestination
             Calls -> CallAccountsScreenDestination
             SpeedDial -> SpeedDialScreenDestination
@@ -105,6 +107,11 @@ val SettingsIndex: List<SettingEntry> by lazy {
             add(SettingEntry(R.string.settings_interface_default_bottom_bar, R.string.settings_interface_default_bottom_bar_supporting, Icons.Outlined.SpaceDashboard, this))
             page(SettingsPage.NavigationBar, R.string.settings_bottom_nav_supporting, Icons.Outlined.SwapHoriz)
             add(SettingEntry(R.string.settings_interface_icon_only_bar, R.string.settings_interface_icon_only_bar_supporting, Icons.Outlined.ViewStream, SettingsPage.NavigationBar))
+            page(SettingsPage.NavigationStyles, R.string.settings_navigation_styles_summary, Icons.Outlined.DashboardCustomize)
+            add(SettingEntry(R.string.settings_top_bar_style, null, Icons.Outlined.VerticalAlignTop, SettingsPage.NavigationStyles,
+                keywords = listOf(R.string.settings_bar_style_attached, R.string.settings_top_bar_style_floating, R.string.settings_top_bar_style_minimal)))
+            add(SettingEntry(R.string.onboarding_ready_bottom_bar, null, Icons.Outlined.VerticalAlignBottom, SettingsPage.NavigationStyles,
+                keywords = listOf(R.string.settings_bar_style_attached, R.string.settings_bottom_nav_style_floating, R.string.content_desc_dialpad, R.string.dialpad_title)))
             add(SettingEntry(R.string.settings_interface_glass_effect, R.string.settings_interface_glass_effect_supporting, Icons.Outlined.BlurOn, this, requires = SettingRequirement.Glass))
             add(SettingEntry(R.string.settings_interface_merge_favorites, R.string.settings_interface_merge_favorites_supporting, Icons.Outlined.Star, this))
         }

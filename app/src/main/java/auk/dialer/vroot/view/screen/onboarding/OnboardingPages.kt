@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -27,11 +26,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.zIndex
+import auk.dialer.vroot.view.components.outOfReach
 import kotlin.math.abs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -181,12 +179,6 @@ internal fun OnboardingPages(
         }
     }
 }
-
-/** Neither read out nor reached with a keyboard. */
-private fun Modifier.outOfReach(): Modifier = this
-    .clearAndSetSemantics {}
-    .focusProperties { onEnter = { cancelFocusChange() } }
-    .focusGroup()
 
 private val PageSlide = spring<Float>(stiffness = Spring.StiffnessMediumLow)
 private const val SlideShare = 0.25f

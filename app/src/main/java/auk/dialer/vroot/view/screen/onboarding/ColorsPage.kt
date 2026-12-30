@@ -50,7 +50,7 @@ internal fun ColorsPage(dynamicAtStart: Boolean) {
     val palette = remember { LauncherIconManager.ICONS.map { (seed, _) -> seed to accentColorFromSeed(seed) } }
     val names = stringArrayResource(R.array.palette_color_names)
 
-    CenteredPreview { RecentsPreview() }
+    RecentsPhonePreview(prefs, sideMenu = prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false))
     PageCard(title = stringResource(R.string.settings_interface_primary_color), icon = Icons.Outlined.ColorLens) {
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(16.dp),

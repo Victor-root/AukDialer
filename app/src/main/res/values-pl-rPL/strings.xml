@@ -409,6 +409,17 @@
     <string name="settings_interface_bar_accent_none">Neutralny</string>
     <string name="settings_interface_hide_header">Ukrywaj nagłówek podczas przewijania</string>
     <string name="settings_interface_hide_header_supporting">Nagłówek znika podczas przewijania w dół i wraca podczas przewijania w górę. Po wyłączeniu pozostaje na miejscu.</string>
+    <string name="settings_navigation_styles">Style</string>
+    <string name="settings_navigation_styles_summary">Style górnego i dolnego paska</string>
+    <string name="settings_top_bar_style">Górny pasek</string>
+    <string name="settings_bar_style_attached">Dokowany</string>
+    <string name="settings_top_bar_style_floating">Pływający</string>
+    <string name="settings_top_bar_style_minimal">Minimalistyczny</string>
+    <string name="settings_bottom_nav_style_floating">Dzielony pasek pływający</string>
+    <string name="settings_bottom_nav_style_side_menu">Aby korzystać z dolnego paska, należy wyłączyć menu boczne.</string>
+    <string name="settings_navigation_styles_glass">Efekt szkła sprawia, że nawet zadokowane paski wyglądają jak pływające. Styl pływający zmniejsza górny pasek lub oddziela klawiaturę od kart.</string>
+    <string name="settings_navigation_styles_sample">Przykład ostatnich połączeń</string>
+
     <string name="settings_interface_glass_effect">Efekt szkła</string>
     <string name="settings_interface_glass_effect_supporting">Nagłówek, dolny pasek, menu, pływające przyciski i ekran połączenia ze szkła, nad tym, co jest za nimi</string>
     <!-- Settings > Sound & Vibration -->

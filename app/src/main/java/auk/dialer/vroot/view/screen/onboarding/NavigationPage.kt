@@ -49,7 +49,8 @@ internal fun NavigationPage() {
         stringResource(R.string.nav_recordings) to PreferenceManager.TAB_RECORDINGS
     ).filter { (_, tab) -> tab in tabs }
 
-    CenteredPreview(
+    RecentsPhonePreview(
+        prefs, sideMenu,
         // The menu as it opens over the page, bars included, the page dimmed behind it.
         overlay = if (sideMenu) { bars ->
             Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)))
@@ -63,9 +64,7 @@ internal fun NavigationPage() {
                 windowInsets = bars.add(WindowInsets(top = 16.dp))
             )
         } else null
-    ) {
-        RecentsPreview(showBottomBar = !sideMenu)
-    }
+    )
     PageCard {
         AukSwitchListItem(
             headline = stringResource(R.string.settings_interface_side_menu),

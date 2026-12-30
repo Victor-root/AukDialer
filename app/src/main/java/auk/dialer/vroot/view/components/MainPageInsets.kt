@@ -1,5 +1,8 @@
 package auk.dialer.vroot.view.components
 
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -13,9 +16,7 @@ import androidx.compose.ui.unit.dp
 val MainPageSideMargin = 12.dp
 
 /**
- * The room the main screen's pages keep at their bottom for the navigation bar. Zero, except with
- * the side menu and edge to edge: the pages then run on behind the bar, and their last item and
- * buttons stay this far clear of it.
+ * The space below the last row for an overlaid bar, or for system navigation with the side menu.
  */
 val LocalMainPageBottomInset = compositionLocalOf { 0.dp }
 
@@ -23,7 +24,23 @@ val LocalMainPageBottomInset = compositionLocalOf { 0.dp }
 @Composable
 fun mainPageBottom(bottom: Dp): Dp = bottom + LocalMainPageBottomInset.current
 
-/** The room a screen's content keeps at its top for a glass header, which it runs on behind. None otherwise. */
+/** From the bottom of the main screen to the top of the split bar's dialpad button, where it has one. */
+val LocalDialpadButtonTop = compositionLocalOf<Dp?> { null }
+
+// Where a Scaffold sets its floating buttons, from the screen's edges.
+private val FabMargin = 16.dp
+
+/**
+ * For the floating buttons of a main page: clear of what lies at its bottom, and in line with the
+ * split bar's dialpad button where there is one, as if they were stacked over it.
+ */
+@Composable
+fun Modifier.mainPageButtons(): Modifier {
+    val dialpadTop = LocalDialpadButtonTop.current ?: return padding(bottom = LocalMainPageBottomInset.current)
+    return offset(x = FabMargin - MainPageSideMargin, y = FabMargin - ScrollToTopFabGap).padding(bottom = dialpadTop)
+}
+
+/** The room a screen's content keeps at its top for an overlaid header, which it runs on behind. None otherwise. */
 val LocalHeaderInset = compositionLocalOf { PaddingValues() }
 
 /**

@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.view.components.LocalDialpadButtonTop
 import auk.dialer.vroot.controller.journal.tabName
 import auk.dialer.vroot.controller.journal.Journal
 import androidx.compose.material3.MaterialTheme
@@ -9,7 +10,6 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import auk.dialer.vroot.view.components.MainPageSideMargin
-import auk.dialer.vroot.view.components.LocalGlassBackdrop
 import auk.dialer.vroot.view.components.rememberGlassEnabled
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -83,9 +83,12 @@ import auk.dialer.vroot.view.theme.LocalBarBandColor
 import androidx.compose.material3.MotionScheme
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlin.math.abs
 import kotlinx.coroutines.Job
@@ -110,7 +113,8 @@ data class MainTabRequest(val id: String, val tab: Int)
 fun MainScreenContent(
     navController: NavController,
     navigator: DestinationsNavigator,
-    tabRequest: MainTabRequest?
+    tabRequest: MainTabRequest?,
+    onMain: Boolean
 ) {
     val prefs = koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -120,6 +124,8 @@ fun MainScreenContent(
         prefs.getInt(PreferenceManager.KEY_DEFAULT_BOTTOM_NAV, PreferenceManager.TAB_RECENTS)
     }
     val sideMenu = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU, false) }
+    val topBarStyle = remember(settingsState) { prefs.topBarStyle() }
+    val split = !sideMenu && remember(settingsState) { prefs.floatingBottomNav() }
     val sideMenuSwipe = remember(settingsState) { prefs.getBoolean(PreferenceManager.KEY_SIDE_MENU_SWIPE, false) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val swipeOpensMenu = sideMenu && sideMenuSwipe
@@ -203,6 +209,12 @@ fun MainScreenContent(
     }
 
     val headerSearch = rememberHeaderSearchState()
+    val openDialpad: (() -> Unit)? = if (split && !headerSearch.expanded) ({
+        // Main stays composed under the dialpad. Ignore a second tap during the transition.
+        if (navController.currentDestination?.route == MainScreenDestination.route) {
+            navigator.navigate(DialPadScreenDestination())
+        }
+    }) else null
     val headerTitle = navigationTabLabel(currentTab ?: defaultTab)
 
     val selectPage: (Int) -> Unit = { page ->
@@ -229,10 +241,12 @@ fun MainScreenContent(
         0.dp
     }
 
-    // The bottom bar floats over the pages as glass, so they run on behind it and keep clear of its
-    // height; while rows are selected, the selection bar takes its place.
+    // The pages scroll under an overlaid bar and reserve its measured height at the end.
     val glass = rememberGlassEnabled()
-    val glassBar = glass && !sideMenu
+    val compactHeader = topBarStyle != PreferenceManager.TOP_BAR_ATTACHED
+    val overlayBar = (glass || split) && !sideMenu
+    val overlayHeader = glass || compactHeader
+    if (onMain && (compactHeader || (sideMenu && drawerState.targetValue == DrawerValue.Open))) AukPlainStatusBar()
     val glassBackdrop = rememberLayerBackdrop()
     // The screen as the side menu sees it, drawn apart: the menu is not part of it.
     val drawerBackdrop = rememberLayerBackdrop()
@@ -245,7 +259,9 @@ fun MainScreenContent(
         }
     }
     val density = LocalDensity.current
-    var glassBarHeight by remember { mutableStateOf(0.dp) }
+    var barHeight by remember { mutableStateOf(0.dp) }
+    var bannerHeight by remember { mutableIntStateOf(0) }
+    var dialpadTop by remember { mutableIntStateOf(0) }
     var headerHeight by remember { mutableIntStateOf(0) }
 
     val screen: @Composable () -> Unit = { AukScaffold(
@@ -253,16 +269,22 @@ fun MainScreenContent(
         contentWindowInsets = WindowInsets(0),
         glassBackdrop = glassBackdrop,
         glassHeaderMargin = MainPageSideMargin,
+        headerHeld = isSelecting,
+        compactHeader = compactHeader,
+        flushGlassHeader = topBarStyle == PreferenceManager.TOP_BAR_MINIMAL,
         topBar = {
             AnimatedContent(
-                targetState = isSelecting && !glassBar,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                targetState = isSelecting,
+                // The header's own colour, which stays while what is on it changes.
+                modifier = Modifier.background(LocalHeaderColor.current),
+                // The one leaving goes at once: a selection just cleared would show its actions on nothing.
+                transitionSpec = { fadeIn() togetherWith fadeOut(snap()) },
                 label = "MainTopBarTransition"
             ) { selecting ->
                 if (selecting) {
                     // Exactly as tall as the header, filters included: the list stays under the finger.
                     Box(
-                        Modifier.height(with(density) { headerHeight.toDp() }).background(LocalHeaderColor.current),
+                        Modifier.height(with(density) { headerHeight.toDp() }),
                         propagateMinConstraints = true
                     ) {
                         selectionBar()
@@ -274,14 +296,15 @@ fun MainScreenContent(
                             headerTitle,
                             headerSearch,
                             filters = { TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars) },
-                            onMenuClick = openMenu
+                            onMenuClick = openMenu,
+                            style = topBarStyle
                         )
                     }
                 }
             }
         },
         bottomBar = {
-            if (!glassBar) Column {
+            if (!overlayBar) Column {
                 OngoingCallBanner(
                     // Nothing under it holds it clear of the navigation bar the pages run on behind.
                     modifier = if (pagesBehindNavigationBar) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier,
@@ -299,6 +322,8 @@ fun MainScreenContent(
                         pagerState = pagerState,
                         visibleTabs = visibleTabs,
                         onPageSelected = selectPage,
+                        floating = split,
+                        onDialpadClick = openDialpad,
                         // The tab picked shows as soon as it is tapped, not halfway through the switch
                         // when the pager gets there.
                         selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null
@@ -309,16 +334,22 @@ fun MainScreenContent(
     ) { innerPadding ->
         Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(
-            LocalMainPageBottomInset provides if (glassBar) maxOf(glassBarHeight, pageBottomInset) else pageBottomInset
+            LocalMainPageBottomInset provides if (overlayBar) maxOf(barHeight, pageBottomInset) else pageBottomInset,
+            // A call under way is told between the two.
+            LocalDialpadButtonTop provides when {
+                !split || PreferenceManager.TAB_RECENTS !in visibleTabs -> null
+                bannerHeight > 0 -> barHeight
+                else -> with(density) { dialpadTop.toDp() }
+            }
         ) {
             HeaderSearchContent(
                 headerSearch,
                 navigator,
-                if (glass) {
+                if (overlayHeader) {
                     Modifier
                         .padding(bottom = innerPadding.calculateBottomPadding())
                         .fillMaxSize()
-                        .layerBackdrop(glassBackdrop)
+                        .then(if (glass) Modifier.layerBackdrop(glassBackdrop) else Modifier)
                         .background(MaterialTheme.colorScheme.background)
                 } else {
                     Modifier.padding(innerPadding).fillMaxSize()
@@ -352,6 +383,7 @@ fun MainScreenContent(
                         LaunchedEffect(Unit) { PerfLog.d("page $page built") }
                         when (visibleTabs.getOrNull(page)) {
                             PreferenceManager.TAB_RECENTS -> RecentScreenContent(
+                                showDialpad = !split,
                                 navController = navController,
                                 navigator = navigator,
                                 onSelectionStateChange = { selecting, actionBar ->
@@ -399,26 +431,26 @@ fun MainScreenContent(
                 }
             }
         }
-        if (glassBar) {
+        if (overlayBar) {
             Column(
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .onSizeChanged { glassBarHeight = with(density) { it.height.toDp() } }
+                    .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
             ) {
-                OngoingCallBanner(glassBackdrop = glassBackdrop)
-                if (isSelecting) {
-                    CompositionLocalProvider(LocalGlassBackdrop provides glassBackdrop) { selectionBar() }
-                } else {
-                    BottomBar(
-                        navController = navController,
-                        navigator = navigator,
-                        pagerState = pagerState,
-                        visibleTabs = visibleTabs,
-                        onPageSelected = selectPage,
-                        selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
-                        glassBackdrop = glassBackdrop
-                    )
-                }
+                val backdrop = glassBackdrop.takeIf { glass }
+                OngoingCallBanner(Modifier.onSizeChanged { bannerHeight = it.height }, glassBackdrop = backdrop)
+                BottomBar(
+                    navController = navController,
+                    navigator = navigator,
+                    pagerState = pagerState,
+                    visibleTabs = visibleTabs,
+                    onPageSelected = selectPage,
+                    floating = split,
+                    onDialpadClick = openDialpad,
+                    onDialpadTop = { dialpadTop = it },
+                    selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
+                    glassBackdrop = backdrop
+                )
             }
         }
         }
@@ -427,7 +459,6 @@ fun MainScreenContent(
     if (sideMenu) {
         // The open menu lies behind both system bars, as VFiles' does: their icons read on it.
         if (drawerState.targetValue == DrawerValue.Open) {
-            AukPlainStatusBar()
             AukPlainNavigationBar()
         }
         BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }

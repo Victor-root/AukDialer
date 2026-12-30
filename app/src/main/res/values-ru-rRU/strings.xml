@@ -409,6 +409,17 @@
     <string name="settings_interface_bar_accent_none">Нейтральный</string>
     <string name="settings_interface_hide_header">Скрывать заголовок при прокрутке</string>
     <string name="settings_interface_hide_header_supporting">Заголовок исчезает при прокрутке вниз и возвращается при прокрутке вверх. Если выключено, он остаётся на месте.</string>
+    <string name="settings_navigation_styles">Стили</string>
+    <string name="settings_navigation_styles_summary">Стили верхней и нижней панелей</string>
+    <string name="settings_top_bar_style">Верхняя панель</string>
+    <string name="settings_bar_style_attached">Закреплённая</string>
+    <string name="settings_top_bar_style_floating">Плавающая</string>
+    <string name="settings_top_bar_style_minimal">Минималистичная</string>
+    <string name="settings_bottom_nav_style_floating">Раздельная плавающая панель</string>
+    <string name="settings_bottom_nav_style_side_menu">Отключите боковое меню, чтобы использовать нижнюю панель.</string>
+    <string name="settings_navigation_styles_glass">С эффектом стекла даже закреплённые панели выглядят плавающими. Плавающий стиль делает верхнюю панель компактнее или отделяет клавиатуру от вкладок.</string>
+    <string name="settings_navigation_styles_sample">Пример списка недавних вызовов</string>
+
     <string name="settings_interface_glass_effect">Эффект стекла</string>
     <string name="settings_interface_glass_effect_supporting">Заголовок, нижняя панель, меню, плавающие кнопки и экран вызова в виде стекла поверх того, что за ними</string>
     <!-- Settings > Sound & Vibration -->

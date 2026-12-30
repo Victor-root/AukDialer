@@ -2,7 +2,7 @@ package auk.dialer.vroot.view.screen
 
 import auk.dialer.vroot.view.components.MainPageSideMargin
 import auk.dialer.vroot.view.components.mainPagePadding
-import auk.dialer.vroot.view.components.LocalMainPageBottomInset
+import auk.dialer.vroot.view.components.mainPageButtons
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import auk.dialer.vroot.view.components.rememberVoicemailDiagnosticsCopy
@@ -258,7 +258,7 @@ fun VoicemailScreenContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         // Debug builds only: the release source set makes this an empty function.
         floatingActionButton = {
-            Box(modifier = Modifier.padding(bottom = LocalMainPageBottomInset.current)) {
+            Box(modifier = Modifier.mainPageButtons()) {
                 VoicemailDebugMenu(onChanged = { viewModel.fetchVoicemails() })
             }
         },

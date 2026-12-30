@@ -401,6 +401,17 @@
     <string name="settings_interface_bar_accent_none">Neutral</string>
     <string name="settings_interface_hide_header">Kopfzeile beim Scrollen ausblenden</string>
     <string name="settings_interface_hide_header_supporting">Die Kopfzeile verschwindet beim Herunterscrollen und erscheint beim Hochscrollen wieder. Deaktiviert bleibt sie stehen.</string>
+    <string name="settings_navigation_styles">Stile</string>
+    <string name="settings_navigation_styles_summary">Stile für die obere und die untere Leiste</string>
+    <string name="settings_top_bar_style">Obere Leiste</string>
+    <string name="settings_bar_style_attached">Angedockt</string>
+    <string name="settings_top_bar_style_floating">Schwebend</string>
+    <string name="settings_top_bar_style_minimal">Minimal</string>
+    <string name="settings_bottom_nav_style_floating">Geteilte schwebende Leiste</string>
+    <string name="settings_bottom_nav_style_side_menu">Deaktivieren Sie das Seitenmenü, um die untere Leiste zu verwenden.</string>
+    <string name="settings_navigation_styles_glass">Mit Glaseffekt schweben auch angedockte Leisten. Der schwebende Stil macht die obere Leiste kompakter oder trennt das Tastenfeld von den Tabs.</string>
+    <string name="settings_navigation_styles_sample">Beispiel für die Anrufliste</string>
+
     <string name="settings_interface_glass_effect">Glaseffekt</string>
     <string name="settings_interface_glass_effect_supporting">Kopfzeile, untere Leiste, Menüs, schwebende Schaltflächen und Anrufbildschirm aus Glas, über dem, was dahinter liegt</string>
     <!-- Settings > Sound & Vibration -->

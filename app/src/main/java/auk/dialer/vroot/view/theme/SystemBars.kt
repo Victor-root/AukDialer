@@ -212,15 +212,19 @@ val LocalCollapsingHeader: ProvidableCompositionLocal<TopAppBarScrollBehavior?> 
  * It reports a height that shrinks with the scroll offset, so the Scaffold slides the body up into
  * the space freed, and moves itself by the same amount, so the header leaves and the content reaches
  * the status bar together. It stops [keptHeight] short of the top, the status bar's height where an
- * opaque band stays there.
+ * opaque band stays there. [held], from 0 to 1, brings it back over the body, which stays put.
  */
-fun Modifier.aukCollapsingHeader(scrollBehavior: TopAppBarScrollBehavior, keptHeight: Int = 0): Modifier =
+fun Modifier.aukCollapsingHeader(
+    scrollBehavior: TopAppBarScrollBehavior,
+    keptHeight: Int = 0,
+    held: () -> Float = { 0f }
+): Modifier =
     layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
         scrollBehavior.state.heightOffsetLimit = -(placeable.height - keptHeight).coerceAtLeast(0).toFloat()
         val offsetY = scrollBehavior.state.heightOffset.roundToInt()
         layout(placeable.width, (placeable.height + offsetY).coerceAtLeast(0)) {
-            placeable.place(0, offsetY)
+            placeable.place(0, (offsetY * (1f - held())).roundToInt())
         }
     }
 

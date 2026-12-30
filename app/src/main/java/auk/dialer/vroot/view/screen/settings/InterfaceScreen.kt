@@ -55,6 +55,7 @@ import auk.dialer.vroot.view.theme.KEY_CUSTOM_PRIMARY_COLOR
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.BottomNavScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.NavigationStylesScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -525,6 +526,13 @@ fun InterfaceScreen(
                             supporting = stringResource(R.string.settings_bottom_nav_supporting),
                             leadingIcon = Icons.Outlined.SwapHoriz,
                             onClick = { navigator.navigate(BottomNavScreenDestination) }
+                        )
+                        AukDivider(Modifier.padding(horizontal = 16.dp))
+                        AukListItem(
+                            headline = stringResource(R.string.settings_navigation_styles),
+                            supporting = stringResource(R.string.settings_navigation_styles_summary),
+                            leadingIcon = Icons.Outlined.DashboardCustomize,
+                            onClick = { navigator.navigate(NavigationStylesScreenDestination) }
                         )
                         AukDivider(Modifier.padding(horizontal = 16.dp))
                         if (PreferenceManager.isGlassPossible) {

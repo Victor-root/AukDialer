@@ -1,5 +1,6 @@
 package auk.dialer.vroot.view.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.LayerBackdrop
@@ -36,8 +37,10 @@ import auk.dialer.vroot.view.theme.rememberStatusBarSampler
  * down, and a scroll to top button brings it back with the list. With edge to edge on, the status bar
  * icons keep readable over what then shows behind them; off, the header-coloured band stays there.
  * [collapsing] off keeps a header still, for content hosted under another screen's collapsing header.
+ * [headerHeld] brings a collapsed one back over the content for as long as it is needed, as the
+ * actions on a selection are.
  *
- * With the glass effect on, the header is a [GlassHeader] instead, and the content runs on behind it:
+ * With glass or a compact style, the header is a [GlassHeader], and the content runs on behind it:
  * see [LocalContentBehindHeader]. The header and the floating
  * button look through [glassBackdrop], which the content then records itself, or through the whole
  * content recorded here when none is given. [glassHeaderMargin] is the one the content's cards have.
@@ -53,20 +56,25 @@ fun AukScaffold(
     contentWindowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
     scrollBehavior: TopAppBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(),
     collapsing: Boolean = true,
+    headerHeld: Boolean = false,
     glassBackdrop: LayerBackdrop? = null,
     glassHeaderMargin: Dp = 16.dp,
     // The look of the icon tiles of a settings page; null elsewhere.
     settingsIconStyle: SettingsIconStyle? = null,
+    compactHeader: Boolean = false,
+    flushGlassHeader: Boolean = false,
     content: @Composable (PaddingValues) -> Unit
 ) {
     // A header hosted by another screen is that screen's to draw.
-    val glass = collapsing && rememberGlassEnabled()
+    val glass = (collapsing || compactHeader) && rememberGlassEnabled()
+    val overlayHeader = glass || compactHeader
     val ownBackdrop = rememberLayerBackdrop()
     val backdrop = glassBackdrop ?: ownBackdrop
     val collapses = collapsing && rememberHeaderHidesOnScroll()
     val edgeToEdge = LocalEdgeToEdge.current
-    val samplesStatusBar = collapses && edgeToEdge && !glass
-    val statusBarSampler = rememberStatusBarSampler(scrollBehavior, enabled = samplesStatusBar)
+    val samplesStatusBar = collapses && edgeToEdge && !overlayHeader
+    val statusBarSampler = rememberStatusBarSampler(scrollBehavior, enabled = samplesStatusBar && !headerHeld)
+    val held = animateFloatAsState(if (headerHeld) 1f else 0f, label = "HeaderHeld")
     val glassHeaderConnection = remember(scrollBehavior) { GlassHeaderScrollConnection(scrollBehavior) }
 
     CompositionLocalProvider(
@@ -78,22 +86,25 @@ fun AukScaffold(
                 .then(
                     when {
                         !collapses -> Modifier
-                        glass -> Modifier.nestedScroll(glassHeaderConnection)
+                        overlayHeader -> Modifier.nestedScroll(glassHeaderConnection)
                         else -> Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
                     }
                 )
                 .then(if (samplesStatusBar) Modifier.aukSampleStatusBarContent(statusBarSampler) else Modifier),
             topBar = {
-                if (glass) {
-                    GlassHeader(backdrop, glassHeaderMargin, scrollBehavior.state.takeIf { collapses }, topBar)
+                if (overlayHeader) {
+                    GlassHeader(
+                        backdrop.takeIf { glass }, glassHeaderMargin, scrollBehavior.state.takeIf { collapses },
+                        flush = flushGlassHeader, plainStatus = compactHeader, held = held::value, content = topBar
+                    )
                 } else if (!collapses) {
                     topBar()
                 } else if (edgeToEdge) {
-                    Box(Modifier.aukCollapsingHeader(scrollBehavior)) { topBar() }
+                    Box(Modifier.aukCollapsingHeader(scrollBehavior, held = held::value)) { topBar() }
                 } else {
                     val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
                     Box {
-                        Box(Modifier.aukCollapsingHeader(scrollBehavior, keptHeight = statusBarHeight)) { topBar() }
+                        Box(Modifier.aukCollapsingHeader(scrollBehavior, keptHeight = statusBarHeight, held = held::value)) { topBar() }
                         StatusBarBand()
                     }
                 }
@@ -108,7 +119,7 @@ fun AukScaffold(
             },
             contentWindowInsets = contentWindowInsets
         ) { padding ->
-            if (!glass) {
+            if (!overlayHeader) {
                 content(padding)
                 return@Scaffold
             }
@@ -116,7 +127,7 @@ fun AukScaffold(
                 LocalContentBehindHeader provides true,
                 LocalHeaderInset provides remember(padding) { HeaderInset(padding) }
             ) {
-                if (glassBackdrop != null) {
+                if (!glass || glassBackdrop != null) {
                     content(padding)
                 } else {
                     Box(

@@ -2,14 +2,6 @@ package auk.dialer.vroot.view.screen.onboarding
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Call
@@ -66,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
+import auk.dialer.vroot.view.components.fadingEdges
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.view.components.AukExpressiveCard
 import auk.dialer.vroot.view.components.AukLeadingIconTile
@@ -312,7 +305,7 @@ private fun StepIndicator(current: Int, count: Int, modifier: Modifier = Modifie
  */
 @Composable
 private fun OnboardingPage(step: OnboardingStep, scroll: ScrollState, onSkip: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().fadingEdges(scroll)) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().fadingEdges(scroll, PageFadeHeight)) {
         val viewport = constraints.maxHeight
         Layout(
             contents = listOf(
@@ -346,33 +339,6 @@ private fun OnboardingPage(step: OnboardingStep, scroll: ScrollState, onSkip: ((
         }
     }
 }
-
-/**
- * Fades the page out where it is cut, at the top once scrolled and at the bottom above the
- * buttons while there is more below, rather than slicing through what it shows. Read while
- * drawing, so scrolling only redraws it.
- */
-private fun Modifier.fadingEdges(scroll: ScrollState): Modifier = this
-    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-    .drawWithContent {
-        drawContent()
-        val fade = PageFadeHeight.toPx()
-        if (scroll.canScrollBackward) {
-            drawRect(
-                brush = Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = fade),
-                size = Size(size.width, fade),
-                blendMode = BlendMode.DstIn
-            )
-        }
-        if (scroll.canScrollForward) {
-            drawRect(
-                brush = Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent, startY = size.height - fade, endY = size.height),
-                topLeft = Offset(0f, size.height - fade),
-                size = Size(size.width, fade),
-                blendMode = BlendMode.DstIn
-            )
-        }
-    }
 
 private val PageFadeHeight = 32.dp
 

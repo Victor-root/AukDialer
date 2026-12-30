@@ -38,6 +38,21 @@ class SettingsIndexTest {
     }
 
     @Test
+    fun styleChoicesLeadToTheirOwnRowsEvenWithTheSideMenu() {
+        val styles = SettingsIndex.filter { it.page == SettingsPage.NavigationStyles }
+        assertEquals(SettingsPage.Interface, SettingsPage.NavigationStyles.parent)
+        assertEquals(R.string.settings_navigation_styles, styles.single { it.isPage }.title)
+        val header = styles.single { it.title == R.string.settings_top_bar_style }
+        val bottom = styles.single { it.title == R.string.onboarding_ready_bottom_bar }
+        assertTrue(R.string.settings_top_bar_style_minimal in header.keywords)
+        assertTrue(R.string.settings_top_bar_style_floating in header.keywords)
+        assertTrue(R.string.settings_bottom_nav_style_floating in bottom.keywords)
+        assertTrue(R.string.content_desc_dialpad in bottom.keywords)
+        assertTrue(R.string.dialpad_title in bottom.keywords)
+        assertTrue(bottom.requires == null && bottom.shownBy == null)
+    }
+
+    @Test
     fun noSettingIsListedTwice() {
         assertEquals(emptyList<Int>(), SettingsIndex.groupBy { it.title to it.isPage }.filterValues { it.size > 1 }.keys.map { it.first })
     }

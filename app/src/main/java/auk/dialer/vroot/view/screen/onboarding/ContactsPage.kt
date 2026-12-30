@@ -21,7 +21,7 @@ import com.ramcosta.composedestinations.navigation.EmptyDestinationsNavigator
 /** How contacts' avatars look, shown on a contact list. */
 @Composable
 internal fun ContactsPage() {
-    CenteredPreview { ContactsPreview() }
+    CenteredPreview { PhonePreview { ContactsPreview() } }
     Piece { AvatarSettingsCard() }
 }
 
