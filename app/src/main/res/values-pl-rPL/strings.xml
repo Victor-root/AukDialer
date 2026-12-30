@@ -680,7 +680,7 @@
     <string name="settings_bottom_nav_hidden">Ukryte</string>
     <string name="settings_bottom_nav_move_up">Przesuń w górę</string>
     <string name="settings_bottom_nav_move_down">Przesuń w dół</string>
-    <string name="settings_bottom_nav_drag">Przeciągnij, aby przenieść</string>
+    <string name="settings_bottom_nav_drag">Przytrzymaj, aby przenieść</string>
     <string name="settings_bottom_nav_reset">Przywróć domyślne</string>
     <string name="settings_interface_merge_favorites">Pokaż ulubione w ostatnich</string>
     <string name="settings_interface_merge_favorites_supporting">Pozostaw wiersz ulubionych na górze listy ostatnich połączeń</string>

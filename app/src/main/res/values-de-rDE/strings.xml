@@ -666,7 +666,7 @@
     <string name="settings_bottom_nav_hidden">Verborgen</string>
     <string name="settings_bottom_nav_move_up">Hochschieben</string>
     <string name="settings_bottom_nav_move_down">Herunterschieben</string>
-    <string name="settings_bottom_nav_drag">Zum Verschieben ziehen</string>
+    <string name="settings_bottom_nav_drag">Gedrückt halten zum Verschieben</string>
     <string name="settings_bottom_nav_reset">Auf Standard zurücksetzen</string>
     <string name="settings_interface_merge_favorites">Favoriten unter \"Zuletzt\" anzeigen</string>
     <string name="settings_interface_merge_favorites_supporting">Favoriten-Bereich oben unter \"Zuletzt\" weiter anzeigen</string>

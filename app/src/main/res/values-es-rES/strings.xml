@@ -594,7 +594,7 @@
     <string name="settings_bottom_nav_hidden">Oculto</string>
     <string name="settings_bottom_nav_move_up">Mover arriba</string>
     <string name="settings_bottom_nav_move_down">Mover abajo</string>
-    <string name="settings_bottom_nav_drag">Arrastre para mover</string>
+    <string name="settings_bottom_nav_drag">Mantener pulsado para mover</string>
     <string name="settings_bottom_nav_reset">Restablecer a valores predeterminados</string>
     <string name="settings_interface_merge_favorites">Mostrar favoritos en Recientes</string>
     <string name="settings_interface_merge_favorites_supporting">Mantener la fila de favoritos en la parte superior de la lista de llamadas recientes</string>

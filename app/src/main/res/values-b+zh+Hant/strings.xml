@@ -599,7 +599,7 @@
     <string name="settings_bottom_nav_hidden">已隱藏</string>
     <string name="settings_bottom_nav_move_up">上移</string>
     <string name="settings_bottom_nav_move_down">下移</string>
-    <string name="settings_bottom_nav_drag">拖曳調整位置</string>
+    <string name="settings_bottom_nav_drag">長按移動</string>
     <string name="settings_bottom_nav_reset">恢復預設值</string>
     <string name="settings_interface_merge_favorites">在最近通話中顯示收藏</string>
     <string name="settings_interface_merge_favorites_supporting">在最近通話清單頂部顯示收藏欄</string>

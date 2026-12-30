@@ -681,7 +681,7 @@
     <string name="settings_bottom_nav_hidden">Скрыто</string>
     <string name="settings_bottom_nav_move_up">Переместить вверх</string>
     <string name="settings_bottom_nav_move_down">Переместить вниз</string>
-    <string name="settings_bottom_nav_drag">Перетащите, чтобы переместить</string>
+    <string name="settings_bottom_nav_drag">Удерживайте, чтобы переместить</string>
     <string name="settings_bottom_nav_reset">Сбросить по умолчанию</string>
     <string name="settings_interface_merge_favorites">Показывать избранное в недавних</string>
     <string name="settings_interface_merge_favorites_supporting">Показывать избранные контакты сверху в истории вызовов</string>

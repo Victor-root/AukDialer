@@ -1,7 +1,7 @@
 package auk.dialer.vroot.view.screen.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -12,12 +12,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.zIndex
+import android.view.HapticFeedbackConstants
+import androidx.core.view.HapticFeedbackConstantsCompat
+import androidx.core.view.ViewCompat
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,8 +41,8 @@ import auk.dialer.vroot.view.components.navigationTabLabel
 
 /**
  * The tabs, each with its place and whether it shows, in the bottom bar or the side menu alike: a
- * switch shows or hides one, its handle drags it to another place. The last tab showing cannot be
- * hidden.
+ * switch shows or hides one, its handle held drags it to another place: a finger that only scrolls
+ * the page over the handles moves nothing. The last tab showing cannot be hidden.
  */
 @Composable
 internal fun NavigationTabsCard(
@@ -47,6 +51,7 @@ internal fun NavigationTabsCard(
     hidden: Set<Int>,
     onChange: (order: List<Int>, hidden: Set<Int>) -> Unit
 ) {
+    val view = LocalView.current
     val visibleTabs = order.filter { !hidden.contains(it) }
     // Read by the drag, which outlives the composition it started in.
     val currentOrder by rememberUpdatedState(order)
@@ -62,6 +67,7 @@ internal fun NavigationTabsCard(
         val target = index + delta
         if (index < 0 || target !in currentOrder.indices) return
         val reordered = currentOrder.toMutableList().apply { add(target, removeAt(index)) }
+        ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.SEGMENT_FREQUENT_TICK)
         currentOnChange(reordered, currentHidden)
     }
 
@@ -176,8 +182,9 @@ internal fun NavigationTabsCard(
                         modifier = Modifier
                             .size(48.dp)
                             .pointerInput(tabId) {
-                                detectDragGestures(
+                                detectDragGesturesAfterLongPress(
                                     onDragStart = {
+                                        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                                         draggedTab = tabId
                                         dragOffset = 0f
                                     },
@@ -202,6 +209,7 @@ internal fun NavigationTabsCard(
                 }
             }
         }
+        GestureHint(Icons.Default.DragHandle, dragLabel)
     }
 }
 
