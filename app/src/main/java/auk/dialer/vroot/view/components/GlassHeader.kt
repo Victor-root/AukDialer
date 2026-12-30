@@ -58,7 +58,7 @@ private const val StatusBarScrimAlpha = 0.9f
 /**
  * Float the panel above the list, solid when [backdrop] is null. Only the panel slides away.
  * Compact styles keep the page colour behind the status icons. Attached glass keeps its band
- * or, with edge to edge, its scrim.
+ * or, with edge to edge, its scrim. [held], from 0 to 1, brings back a panel that has slid away.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,6 +68,7 @@ fun GlassHeader(
     scrollState: TopAppBarState? = null,
     flush: Boolean = false,
     plainStatus: Boolean = false,
+    held: () -> Float = { 0f },
     content: @Composable () -> Unit
 ) {
     val shape = if (flush) FlushGlassHeaderShape else GlassHeaderShape
@@ -77,7 +78,7 @@ fun GlassHeader(
     Box(Modifier.fillMaxWidth()) {
         Box(
             Modifier
-                .then(if (scrollState != null) Modifier.slidingAway(scrollState) else Modifier)
+                .then(if (scrollState != null) Modifier.slidingAway(scrollState, held) else Modifier)
                 .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
                 .then(if (flush) Modifier else Modifier.padding(horizontal = sideMargin, vertical = 8.dp))
                 .fillMaxWidth()
@@ -138,11 +139,11 @@ fun rememberHeaderHidesOnScroll(): Boolean {
 
 /** Moves the panel off the top by the state's offset, the room it takes in the screen unchanged. */
 @OptIn(ExperimentalMaterial3Api::class)
-private fun Modifier.slidingAway(state: TopAppBarState): Modifier = layout { measurable, constraints ->
+private fun Modifier.slidingAway(state: TopAppBarState, held: () -> Float): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
     state.heightOffsetLimit = -placeable.height.toFloat()
     layout(placeable.width, placeable.height) {
-        placeable.place(0, state.heightOffset.roundToInt())
+        placeable.place(0, (state.heightOffset * (1f - held())).roundToInt())
     }
 }
 

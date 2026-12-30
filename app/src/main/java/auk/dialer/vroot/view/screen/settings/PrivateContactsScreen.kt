@@ -166,6 +166,7 @@ fun PrivateContactsScreen(
 
     AukScaffold(
         settingsIconStyle = rememberSettingsIconStyle(SettingsPage.PrivateContacts),
+        headerHeld = isSelecting,
         topBar = {
             if (isSelecting) {
                 AukSelectionActionBar(selectedContactIds.size, onClearSelection = { selectedContactIds = emptySet() }) {

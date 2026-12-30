@@ -120,25 +120,20 @@ class NavigationBarsTest {
     }
 
     @Test
-    fun aBarFadesWhereMoreIsToCome() {
+    fun theActionsFadeWhereMoreAreToCome() {
         screen.show {
             Box(Modifier.width(320.dp)) {
-                BottomBarContent(listOf(0, 2), 0, null, true, {}, selection = {
-                    AukSelectionActionBar(1, {}) {
-                        repeat(6) { Box(Modifier.size(48.dp).background(Color.Red)) }
-                    }
-                }) {}
+                AukSelectionActionBar(1, {}) { repeat(6) { Box(Modifier.size(48.dp).background(Color.Red)) } }
             }
         }
-        val clear = screen.placeOf(R.string.action_clear_selection)
-        // At xhdpi: half the button, the gap, the bar's end and the row's.
-        val end = clear.x.toInt() - 2 * (28 + 8 + 8 + 4)
-        fun red(x: Int) = screen.picture().getPixel(x, clear.y.toInt()) == Color.Red.toArgb()
+        val line = screen.placeOf(R.string.action_clear_selection).y
+        // At xhdpi, the row's end kept clear.
+        val end = 2 * (320 - 4)
+        fun red(x: Int) = screen.picture().getPixel(x, line.toInt()) == Color.Red.toArgb()
         assertTrue("whole inside", red(end - 80))
         assertFalse("faded where it is cut", red(end - 6))
-        screen.slide(Offset(end - 40f, clear.y), Offset(60f, clear.y))
+        screen.slide(Offset(end - 40f, line), Offset(200f, line))
         assertTrue("nothing more after the last one", red(end - 6))
-        assertEquals(clear, screen.placeOf(R.string.action_clear_selection))
     }
 
     @Test
@@ -310,19 +305,60 @@ class NavigationBarsTest {
         assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)
     }
 
+    /** The rows picked are dealt with from the header, whatever the bars look like. */
     private fun checkSelection() {
         val header = screen.placeOf(R.string.settings_title)
-        val button = screen.placeOf(R.string.content_desc_dialpad)
+        val dialpad = screen.placeOf(R.string.content_desc_dialpad)
         val first = screen.placeOf("Alice Durand")
         screen.hold("Alice Durand")
+        assertFalse(screen.sees(R.string.settings_title))
+        assertEquals("in its place", header.y, screen.placeOf(R.string.action_clear_selection).y, 1f)
+        assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)
+        assertEquals("the bar is left alone", dialpad, screen.placeOf(R.string.content_desc_dialpad))
+        assertTrue(screen.sees(R.string.nav_contacts))
+        screen.tap(R.string.action_clear_selection)
         assertEquals(header, screen.placeOf(R.string.settings_title))
         assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)
-        assertFalse(screen.sees(R.string.content_desc_dialpad))
-        assertEquals(button, screen.placeOf(R.string.action_clear_selection))
-        assertTrue(screen.isEnabled(app.getString(R.string.action_clear_selection)))
-        screen.tap(R.string.action_clear_selection)
-        assertEquals(button, screen.placeOf(R.string.content_desc_dialpad))
-        assertEquals(first.y, screen.placeOf("Alice Durand").y, 1f)
+    }
+
+    @Test
+    fun aHeaderScrolledAwayComesBackForASelectionAndLeavesTheListAlone() {
+        for (n in 10..45) logCall("04760000$n", System.currentTimeMillis() - n * 60_000L)
+        prefs.setBoolean(PreferenceManager.KEY_HIDE_HEADER_ON_SCROLL, true)
+        prefs.setBoolean(PreferenceManager.KEY_FLOATING_BOTTOM_NAV, true)
+        for (style in listOf(PreferenceManager.TOP_BAR_ATTACHED, PreferenceManager.TOP_BAR_FLOATING, PreferenceManager.TOP_BAR_MINIMAL)) {
+            for (glass in listOf(false, true)) for (edge in listOf(false, true)) {
+                val look = "style $style, glass $glass, edge $edge"
+                setHeader(style, glass)
+                prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, edge)
+                screen.bars = Insets.of(0, 60, 0, 96)
+                screen.open()
+                screen.waitUntil("the calls") { screen.sees("04 76 00 00 10") }
+                screen.slide(Offset(400f, 1200f), Offset(400f, 400f))
+                // What is left of it lies under the status bar's band.
+                fun away() = !screen.sees(R.string.settings_title) || screen.placeOf(R.string.settings_title).y < 60
+                assertTrue(look, away())
+                val row = screen.texts().filter { it.startsWith("04 76") }.let { it[it.size / 2] }
+                val before = screen.placeOf(row)
+                screen.hold(row)
+                assertEquals("$look, the list stays", before.y, screen.placeOf(row).y, 1f)
+                assertTrue("$look, clear of the status bar", screen.placeOf(R.string.action_clear_selection).y > 60 + 24)
+                screen.tap(R.string.action_clear_selection)
+                assertFalse("$look, the button answers", screen.sees(R.string.action_clear_selection))
+                assertTrue("$look, away again", away())
+                assertEquals("$look, the list stays after it", before.y, screen.placeOf(row).y, 1f)
+            }
+        }
+    }
+
+    @Test
+    fun theDialpadOpensDuringASelectionWhichIsThereAfterIt() {
+        openBars(PreferenceManager.TOP_BAR_FLOATING, glass = false, edge = true)
+        screen.hold("Alice Durand")
+        screen.tap(R.string.content_desc_dialpad)
+        assertTrue(screen.sees(R.string.dialpad_title))
+        screen.back()
+        assertTrue(screen.sees(R.string.action_clear_selection))
     }
 
     @Test

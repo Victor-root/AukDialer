@@ -19,8 +19,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -150,8 +148,7 @@ fun BottomBar(
     floating: Boolean = false,
     onDialpadClick: (() -> Unit)? = null,
     // Told how far the top of the split bar's dialpad button is from the bottom of the bar.
-    onDialpadTop: ((Int) -> Unit)? = null,
-    selection: (@Composable () -> Unit)? = null
+    onDialpadTop: ((Int) -> Unit)? = null
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
@@ -163,8 +160,7 @@ fun BottomBar(
         glassBackdrop = glassBackdrop,
         floating = floating,
         onDialpadClick = onDialpadClick,
-        onDialpadTop = onDialpadTop,
-        selection = selection
+        onDialpadTop = onDialpadTop
     ) { tab ->
         if (onPageSelected != null && pagerState != null) {
             onPageSelected(tab.value)
@@ -188,7 +184,6 @@ internal fun BottomBarContent(
     floating: Boolean,
     onDialpadClick: (() -> Unit)?,
     onDialpadTop: ((Int) -> Unit)? = null,
-    selection: (@Composable () -> Unit)? = null,
     isCurrentRoute: (String) -> Boolean = { false },
     select: ((NavigationTab) -> Unit)?
 ) {
@@ -224,7 +219,7 @@ internal fun BottomBarContent(
     if (floating) {
         FloatingBottomBar(
             tabs, selected, select, iconOnly, itemColors, glassBackdrop,
-            onDialpadClick?.takeIf { PreferenceManager.TAB_RECENTS in tabIds }, onDialpadTop, selection
+            onDialpadClick?.takeIf { PreferenceManager.TAB_RECENTS in tabIds }, onDialpadTop
         )
         return
     }
@@ -250,15 +245,14 @@ internal fun BottomBarContent(
                 .glass(glassBackdrop, RoundedCornerShape(GlassBarCorner), glassBarTint(), GlassNeutralAlpha)
                 .padding(horizontal = GlassBarInnerMargin)
         }
-        BarWithSelection(selection, glass) {
-            ShortNavigationBar(
-                windowInsets = if (glassBackdrop == null) ShortNavigationBarDefaults.windowInsets else WindowInsets(0),
-                containerColor = if (glassBackdrop == null) surface else Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ) {
-                tabs.forEach { tab ->
-                    NavigationItem(tab, tab == selected, select, iconOnly, itemColors, labelFontSize, maxLabelWidth = maxLabelWidth)
-                }
+        ShortNavigationBar(
+            modifier = glass,
+            windowInsets = if (glassBackdrop == null) ShortNavigationBarDefaults.windowInsets else WindowInsets(0),
+            containerColor = if (glassBackdrop == null) surface else Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ) {
+            tabs.forEach { tab ->
+                NavigationItem(tab, tab == selected, select, iconOnly, itemColors, labelFontSize, maxLabelWidth = maxLabelWidth)
             }
         }
     }
@@ -327,18 +321,14 @@ private val TabPeek = 40.dp
 private val BarFade = 24.dp
 
 @Composable
-internal fun DialpadButton(onClick: () -> Unit) = DockButton(false, onClick)
-
-@Composable
-private fun DockButton(clear: Boolean, onClick: () -> Unit) {
+internal fun DialpadButton(onClick: () -> Unit) {
     AukFloatingActionButton(
         onClick = onClick,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         shape = DialpadShape
     ) {
-        if (clear) Icon(Icons.Default.Close, stringResource(R.string.action_clear_selection))
-        else Icon(Icons.Default.Dialpad, stringResource(R.string.content_desc_dialpad))
+        Icon(Icons.Default.Dialpad, stringResource(R.string.content_desc_dialpad))
     }
 }
 
@@ -361,6 +351,7 @@ internal fun tabOffset(slot: Int, tabs: Int, viewport: Int, current: Int, page: 
 internal fun Modifier.scrollableBar(scroll: ScrollState): Modifier =
     fadingEdges(scroll, BarFade, Orientation.Horizontal).horizontalScroll(scroll)
 
+/** The tabs in a panel of their own, and the dialpad button beside it where there is [onDialpadClick]. */
 @Composable
 private fun FloatingBottomBar(
     tabs: List<NavigationTab>,
@@ -370,67 +361,54 @@ private fun FloatingBottomBar(
     colors: NavigationItemColors,
     backdrop: Backdrop?,
     onDialpadClick: (() -> Unit)?,
-    onDialpadTop: ((Int) -> Unit)?,
-    selection: (@Composable () -> Unit)?
+    onDialpadTop: ((Int) -> Unit)?
 ) {
     val bar = remember { arrayOfNulls<LayoutCoordinates>(1) }
-    val panel = if (onDialpadClick == null) SelectionPanel.Floating else SelectionPanel.Split
-    CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
-        BarWithSelection(
-            selection,
-            Modifier.onPlaced { bar[0] = it }.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = MainPageSideMargin, vertical = GlassBarBottomMargin),
-            panel
-        ) {
-            FloatingBarRow(
-                onDialpadClick,
-                selecting = false,
-                onButtonPlaced = { button ->
-                    bar[0]?.takeIf { it.isAttached }?.let { whole ->
-                        onDialpadTop?.invoke(whole.size.height - whole.localPositionOf(button, Offset.Zero).y.roundToInt())
-                    }
-                }
-            ) {
-                FloatingTabs(tabs, selected, select, iconOnly, colors)
-            }
-        }
-    }
-}
-
-@Composable
-internal fun FloatingBarRow(
-    onButtonClick: (() -> Unit)?,
-    selecting: Boolean,
-    onButtonPlaced: (LayoutCoordinates) -> Unit = {},
-    content: @Composable () -> Unit
-) {
     val direction = LocalLayoutDirection.current
-    val backdrop = LocalGlassBackdrop.current
     val shape = RoundedCornerShape(GlassBarCorner)
     val color = if (backdrop == null) MaterialTheme.colorScheme.surfaceContainerHigh else glassBarTint()
-    val button: @Composable () -> Unit = {
-        if (onButtonClick != null) {
+    val dialpad: @Composable () -> Unit = {
+        if (onDialpadClick != null) {
             Box(
-                Modifier.onGloballyPositioned(onButtonPlaced).size(DialpadSize).floatingShadow(backdrop, DialpadShape),
+                Modifier
+                    .onGloballyPositioned { button ->
+                        bar[0]?.takeIf { it.isAttached }?.let { whole ->
+                            onDialpadTop?.invoke(whole.size.height - whole.localPositionOf(button, Offset.Zero).y.roundToInt())
+                        }
+                    }
+                    .size(DialpadSize)
+                    .floatingShadow(backdrop, DialpadShape),
                 propagateMinConstraints = true
             ) {
-                DockButton(selecting, onButtonClick)
+                CompositionLocalProvider(LocalGlassBackdrop provides backdrop) { DialpadButton(onDialpadClick) }
             }
         }
     }
     Row(
-        Modifier.fillMaxWidth(),
+        Modifier
+            .onPlaced { bar[0] = it }
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = MainPageSideMargin, vertical = GlassBarBottomMargin),
         horizontalArrangement = Arrangement.spacedBy(DialpadGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (direction == LayoutDirection.Rtl) button()
+        // On the right for either reading side.
+        if (direction == LayoutDirection.Rtl) dialpad()
         Box(
-            Modifier.weight(1f).then(if (selecting) Modifier.fillMaxHeight() else Modifier)
-                .floatingShadow(backdrop, shape).glassOr(backdrop, shape, color, GlassNeutralAlpha)
-                .clip(shape).pointerInput(Unit) {}.padding(horizontal = GlassBarInnerMargin),
+            Modifier
+                .weight(1f)
+                .floatingShadow(backdrop, shape)
+                .glassOr(backdrop, shape, color, GlassNeutralAlpha)
+                .clip(shape)
+                // Keeps a touch on the panel itself from reaching the list under it.
+                .pointerInput(Unit) {}
+                .padding(horizontal = GlassBarInnerMargin),
             contentAlignment = Alignment.Center
-        ) { content() }
-        if (direction == LayoutDirection.Ltr) button()
+        ) {
+            FloatingTabs(tabs, selected, select, iconOnly, colors)
+        }
+        if (direction == LayoutDirection.Ltr) dialpad()
     }
 }
 

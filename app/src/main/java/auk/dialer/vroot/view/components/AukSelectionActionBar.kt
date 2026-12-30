@@ -1,13 +1,9 @@
 package auk.dialer.vroot.view.components
 
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,38 +27,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.R
-
-internal enum class SelectionPanel { Embedded, Floating, Split }
-
-private val LocalSelectionPanel = staticCompositionLocalOf<SelectionPanel?> { null }
-
-/** Measure the normal bar, including filters and scaled labels, but place only the active controls. */
-@Composable
-internal fun BarWithSelection(
-    selection: (@Composable () -> Unit)?,
-    modifier: Modifier = Modifier,
-    panel: SelectionPanel = SelectionPanel.Embedded,
-    content: @Composable () -> Unit
-) {
-    Box(modifier, contentAlignment = Alignment.Center) {
-        Box(
-            if (selection == null) Modifier else Modifier.outOfReach().layout { measurable, constraints ->
-                val bar = measurable.measure(constraints)
-                layout(bar.width, bar.height) {}
-            }
-        ) { content() }
-        if (selection != null) {
-            Box(Modifier.matchParentSize().pointerInput(Unit) {}, contentAlignment = Alignment.Center) {
-                CompositionLocalProvider(LocalSelectionPanel provides panel, content = selection)
-            }
-        }
-    }
-}
 
 /** The header shown while rows are selected: how many, a way out, and [actions] on them. */
 @Composable
@@ -71,41 +41,6 @@ fun AukSelectionActionBar(
     onClearSelection: () -> Unit,
     actions: @Composable RowScope.() -> Unit
 ) {
-    // The count alone, as large as the close button: the words said nothing the selected rows do not,
-    // and took the room of the actions. Spoken in full.
-    val countDescription = pluralStringResource(R.plurals.selection_count_selected, selectedCount, selectedCount)
-    val count: @Composable (Modifier) -> Unit = { modifier ->
-        Text(
-            text = selectedCount.toString(),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            maxLines = 1,
-            modifier = modifier.padding(start = 8.dp).semantics { contentDescription = countDescription }
-        )
-    }
-    val close: @Composable () -> Unit = {
-        IconButton(onClick = onClearSelection) {
-            Icon(Icons.Default.Close, stringResource(R.string.action_clear_selection))
-        }
-    }
-    val panel = LocalSelectionPanel.current
-    if (panel != null) {
-        val split = panel == SelectionPanel.Split
-        val controls: @Composable () -> Unit = {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (!split) close()
-                count(Modifier.padding(end = 8.dp))
-                Row(
-                    Modifier.weight(1f).scrollableBar(rememberScrollState()),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                    content = actions
-                )
-            }
-        }
-        if (panel == SelectionPanel.Embedded) controls()
-        else FloatingBarRow(if (split) onClearSelection else null, selecting = true, content = controls)
-        return
-    }
     val inGlassHeader = LocalInGlassHeader.current
     AukAccentHeader(contentAlignment = Alignment.Center) {
         Surface(
@@ -120,17 +55,32 @@ fun AukSelectionActionBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    // Still there for a moment once nothing is selected, with nothing left to say.
+                    .alpha(if (selectedCount == 0) 0f else 1f)
                     // In the accent band the close and action buttons sit where a top bar's would, by the
                     // screen's edges; in a floating header the header's own rounded ends keep them in.
-                    .padding(
-                        horizontal = if (inGlassHeader) 8.dp else 4.dp,
-                        vertical = if (inGlassHeader) 8.dp else 4.dp
-                    ),
+                    .then(if (inGlassHeader) Modifier.defaultMinSize(minHeight = 64.dp).padding(horizontal = 8.dp) else Modifier.padding(4.dp)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                close()
-                count(Modifier.weight(1f))
-                actions()
+                IconButton(onClick = onClearSelection) {
+                    Icon(Icons.Default.Close, stringResource(R.string.action_clear_selection))
+                }
+                // The count alone, as large as the close button: the words said nothing the
+                // selected rows do not, and took the room of the actions. Spoken in full.
+                val countDescription = pluralStringResource(R.plurals.selection_count_selected, selectedCount, selectedCount)
+                Text(
+                    text = selectedCount.toString(),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 8.dp).semantics { contentDescription = countDescription }
+                )
+                // A narrow screen has no room for all of them.
+                Row(
+                    modifier = Modifier.weight(1f).scrollableBar(rememberScrollState()),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = actions
+                )
             }
         }
     }

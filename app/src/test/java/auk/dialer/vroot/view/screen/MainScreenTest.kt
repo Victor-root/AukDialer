@@ -429,7 +429,7 @@ class MainScreenTest {
     // With glass
 
     @Test
-    fun withGlassTheBarFloatsAndGivesWayToWhatIsPicked() {
+    fun withGlassTheBarFloatsAndTheHeaderHoldsWhatIsPicked() {
         prefs.setBoolean(PreferenceManager.KEY_EDGE_TO_EDGE, true)
         prefs.setBoolean(PreferenceManager.KEY_GLASS_EFFECT, true)
         assertTrue(prefs.hasGlassEffect())
@@ -441,10 +441,9 @@ class MainScreenTest {
         assertEquals(R.string.nav_contacts, shownTab())
         screen.tap(R.string.nav_recents)
         screen.hold("Alice Durand")
-        assertTrue(screen.sees(R.string.content_desc_delete_selected))
-        assertFalse(screen.sees(R.string.nav_contacts))
-        assertTrue("at the bottom", screen.placeOf(R.string.content_desc_delete_selected).y > 1500)
+        assertTrue("at the top", screen.placeOf(R.string.content_desc_delete_selected).y < 300)
+        assertTrue("the bar stays", screen.sees(R.string.nav_contacts))
         screen.back()
-        assertTrue(screen.sees(R.string.nav_contacts))
+        assertFalse(screen.sees(R.string.content_desc_delete_selected))
     }
 }

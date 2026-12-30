@@ -10,7 +10,6 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import auk.dialer.vroot.view.components.MainPageSideMargin
-import auk.dialer.vroot.view.components.BarWithSelection
 import auk.dialer.vroot.view.components.rememberGlassEnabled
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -84,6 +83,7 @@ import auk.dialer.vroot.view.theme.LocalBarBandColor
 import androidx.compose.material3.MotionScheme
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -211,7 +211,7 @@ fun MainScreenContent(
     val headerSearch = rememberHeaderSearchState()
     val openDialpad: (() -> Unit)? = if (split && !headerSearch.expanded) ({
         // Main stays composed under the dialpad. Ignore a second tap during the transition.
-        if (!isSelecting && navController.currentDestination?.route == MainScreenDestination.route) {
+        if (navController.currentDestination?.route == MainScreenDestination.route) {
             navigator.navigate(DialPadScreenDestination())
         }
     }) else null
@@ -246,7 +246,6 @@ fun MainScreenContent(
     val compactHeader = topBarStyle != PreferenceManager.TOP_BAR_ATTACHED
     val overlayBar = (glass || split) && !sideMenu
     val overlayHeader = glass || compactHeader
-    val selectingInHeader = isSelecting && !overlayBar
     if (onMain && (compactHeader || (sideMenu && drawerState.targetValue == DrawerValue.Open))) AukPlainStatusBar()
     val glassBackdrop = rememberLayerBackdrop()
     // The screen as the side menu sees it, drawn apart: the menu is not part of it.
@@ -270,38 +269,36 @@ fun MainScreenContent(
         contentWindowInsets = WindowInsets(0),
         glassBackdrop = glassBackdrop,
         glassHeaderMargin = MainPageSideMargin,
-        collapsing = !(compactHeader && selectingInHeader),
+        headerHeld = isSelecting,
         compactHeader = compactHeader,
         flushGlassHeader = topBarStyle == PreferenceManager.TOP_BAR_MINIMAL,
         topBar = {
-            val header: @Composable () -> Unit = {
-                TopBar(
-                    navigator,
-                    headerTitle,
-                    headerSearch,
-                    filters = { TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars) },
-                    onMenuClick = openMenu,
-                    style = topBarStyle
-                )
-            }
-            if (compactHeader) {
-                BarWithSelection(if (selectingInHeader) selectionBar else null, content = header)
-            } else {
-                AnimatedContent(
-                    targetState = selectingInHeader,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
-                    label = "MainTopBarTransition"
-                ) { selecting ->
-                    if (selecting) {
-                        // Exactly as tall as the header, filters included: the list stays under the finger.
-                        Box(
-                            Modifier.height(with(density) { headerHeight.toDp() }).background(LocalHeaderColor.current),
-                            propagateMinConstraints = true
-                        ) {
-                            selectionBar()
-                        }
-                    } else {
-                        Box(Modifier.onSizeChanged { headerHeight = it.height }) { header() }
+            AnimatedContent(
+                targetState = isSelecting,
+                // The header's own colour, which stays while what is on it changes.
+                modifier = Modifier.background(LocalHeaderColor.current),
+                // The one leaving goes at once: a selection just cleared would show its actions on nothing.
+                transitionSpec = { fadeIn() togetherWith fadeOut(snap()) },
+                label = "MainTopBarTransition"
+            ) { selecting ->
+                if (selecting) {
+                    // Exactly as tall as the header, filters included: the list stays under the finger.
+                    Box(
+                        Modifier.height(with(density) { headerHeight.toDp() }),
+                        propagateMinConstraints = true
+                    ) {
+                        selectionBar()
+                    }
+                } else {
+                    Box(Modifier.onSizeChanged { headerHeight = it.height }) {
+                        TopBar(
+                            navigator,
+                            headerTitle,
+                            headerSearch,
+                            filters = { TabFilterBars(visibleTabs, currentTab ?: defaultTab, filterBars) },
+                            onMenuClick = openMenu,
+                            style = topBarStyle
+                        )
                     }
                 }
             }
@@ -452,8 +449,7 @@ fun MainScreenContent(
                     onDialpadClick = openDialpad,
                     onDialpadTop = { dialpadTop = it },
                     selectedPage = if (tabSwitch?.isActive == true) tabSwitchTarget else null,
-                    glassBackdrop = backdrop,
-                    selection = if (isSelecting) selectionBar else null
+                    glassBackdrop = backdrop
                 )
             }
         }
