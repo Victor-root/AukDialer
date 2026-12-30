@@ -580,6 +580,17 @@
     <string name="favorites_add_button">添加收藏</string>
     <string name="favorites_collapse">收起收藏</string>
     <string name="favorites_expand">展开收藏</string>
+    <string name="settings_navigation_styles">样式</string>
+    <string name="settings_navigation_styles_summary">顶栏和底部导航栏样式</string>
+    <string name="settings_top_bar_style">顶栏</string>
+    <string name="settings_bar_style_attached">固定</string>
+    <string name="settings_top_bar_style_floating">悬浮</string>
+    <string name="settings_top_bar_style_minimal">极简</string>
+    <string name="settings_bottom_nav_style_floating">悬浮分体式导航栏</string>
+    <string name="settings_bottom_nav_style_side_menu">关闭侧边菜单即可使用底部导航栏。</string>
+    <string name="settings_navigation_styles_glass">开启玻璃效果后，固定栏也会悬浮显示。选择悬浮样式可让顶栏更紧凑，或将拨号键盘按钮与标签页分开。</string>
+    <string name="settings_navigation_styles_sample">最近通话示例</string>
+
     <string name="settings_bottom_nav_title">底部导航</string>
     <string name="settings_bottom_nav_supporting">调整导航按钮的顺序及显示状态</string>
     <string name="settings_bottom_nav_description">拖动按钮调整底部导航的顺序，或选择是否显示。至少保留一个可见按钮。</string>
