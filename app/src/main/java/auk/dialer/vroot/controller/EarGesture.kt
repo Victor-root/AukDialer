@@ -33,10 +33,10 @@ class EarGesture {
         atEar = false
     }
 
-    private companion object {
-        const val RAISED = 65f
-        const val LOWERED = 50f
-        const val TURNED = 35f
+    companion object {
         const val GESTURE_MS = 3_000L
+        private const val RAISED = 65f
+        private const val LOWERED = 50f
+        private const val TURNED = 35f
     }
 }

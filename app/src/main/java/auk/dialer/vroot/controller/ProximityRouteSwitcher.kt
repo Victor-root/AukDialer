@@ -7,6 +7,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.telecom.CallAudioState
 import auk.dialer.vroot.controller.journal.Journal
@@ -32,6 +33,11 @@ class ProximityRouteSwitcher(
 ) : SensorEventListener {
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val handler = Handler(Looper.getMainLooper())
+    private val awake by lazy {
+        context.getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AukDialer:ear_gesture")
+            .apply { setReferenceCounted(false) }
+    }
     private var listening = false
     private var switchedToEarpiece = false
     private var speakerFirstDone = false
@@ -67,6 +73,7 @@ class ProximityRouteSwitcher(
         sensorManager.unregisterListener(this)
         MotionWatch.stop(context)
         handler.removeCallbacks(applyPending)
+        awake.release()
         listening = false
         near = null
         gesture.reset()
@@ -109,7 +116,9 @@ class ProximityRouteSwitcher(
         if (raised && !wasRaised && near == true) applyOnceStable()
     }
 
+    /** With the screen off, the phone would sleep again before the decision, or before the end of the gesture. */
     private fun applyOnceStable() {
+        awake.acquire(EarGesture.GESTURE_MS)
         handler.removeCallbacks(applyPending)
         handler.postDelayed(applyPending, STABLE_MS)
     }

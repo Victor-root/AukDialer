@@ -15,11 +15,13 @@ import java.time.Duration
 import kotlin.math.cos
 import kotlin.math.sin
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowPowerManager
 
 @RunWith(RobolectricTestRunner::class)
 @Suppress("DEPRECATION")
@@ -37,6 +39,7 @@ class ProximityRouteSwitcherTest {
     private fun pass(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
     private fun bringToTheEar() { distance.reads(0f); pass(300) }
     private fun takeAway() { distance.reads(5f); pass(300) }
+    private val isKeptAwake get() = ShadowPowerManager.getLatestWakeLock()?.isHeld == true
     /** What was asked for since the last time. */
     private fun asked() = asked.toList().also { asked.clear() }
     private fun start(speakerFirst: Boolean = false) { distance; switcher.start(speakerFirst) }
@@ -230,6 +233,27 @@ class ProximityRouteSwitcherTest {
         asked()
         bringToTheEar()
         assertEquals(listOf(ROUTE_EARPIECE), asked())
+    }
+
+    @Test
+    fun thePhoneIsKeptAwakeUntilTheCallHasMoved() {
+        start()
+        assertFalse(isKeptAwake)
+        route = ROUTE_SPEAKER
+        listOf(0f, 5f).forEach {
+            distance.reads(it)
+            assertTrue(isKeptAwake)
+            pass(299)
+            assertTrue(isKeptAwake)
+            assertEquals(emptyList<Int>(), asked())
+            pass(1)
+            assertEquals(1, asked().size)
+            pass(3000)
+            assertFalse("and no longer", isKeptAwake)
+        }
+        distance.reads(0f)
+        switcher.stop()
+        assertFalse("nor after the call", isKeptAwake)
     }
 
     @Test
