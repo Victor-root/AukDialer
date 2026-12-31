@@ -9,7 +9,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import auk.dialer.vroot.controller.ShizukuBridge
 import android.os.Bundle
-import android.provider.ContactsContract
 import androidx.core.app.NotificationManagerCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -51,9 +50,7 @@ import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.animations.NavHostAnimatedDestinationStyle
 import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DefaultDialerScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RecentScreenDestination
@@ -163,27 +160,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /**
-     * The contact a link from another app points to. Its last number is not always the contact's id:
-     * a link to one of the contact's numbers or to one account's copy of the contact ends with the
-     * id of that row instead, which belongs to some other contact. The contacts provider says which
-     * contact the row belongs to.
-     */
-    private fun resolveContactId(uri: android.net.Uri): String? {
-        if (uri.authority == ContactsContract.AUTHORITY) {
-            val column = when (uri.pathSegments.firstOrNull()) {
-                "raw_contacts", "data" -> ContactsContract.Data.CONTACT_ID
-                else -> ContactsContract.Contacts._ID
-            }
-            try {
-                contentResolver.query(uri, arrayOf(column), null, null, null)?.use { cursor ->
-                    if (cursor.moveToFirst() && !cursor.isNull(0)) return cursor.getLong(0).toString()
-                }
-            } catch (e: Exception) {
-                Journal.failed(e) { "app: opening a contact from another app" }
-            }
-        }
-        return uri.lastPathSegment
+    /** [ContactActivity] hands these over only while the app is not set up yet. */
+    private fun openContact(intent: Intent, navController: androidx.navigation.NavController) {
+        contactRequest(intent)?.let { navController.navigate(it.screen.route) }
     }
 
     private fun handleIntent(intent: Intent?, navController: androidx.navigation.NavController) {
@@ -217,30 +196,14 @@ class MainActivity : ComponentActivity() {
                     } else {
                         navController.navigate(DialPadScreenDestination(initialNumber = number, openedByOtherApp = true).route)
                     }
-                } else if (data?.toString()?.contains("contacts") == true || data?.toString()?.contains("com.android.contacts") == true || intent.hasExtra("contact_id")) {
-                    val id = data?.let { resolveContactId(it) } ?: intent.getStringExtra("contact_id")
-                    if (id != null) {
-                        navController.navigate(ContactDetailsScreenDestination(contactId = id).route)
-                    }
                 } else if (action == Intent.ACTION_DIAL && data == null) {
                     // "Add call" from the call screen, or another app opening the dialer empty.
                     navController.navigate(DialPadScreenDestination(openedByOtherApp = true).route)
+                } else {
+                    openContact(intent, navController)
                 }
             }
-            Intent.ACTION_INSERT -> {
-                val name = intent.getStringExtra(ContactsContract.Intents.Insert.NAME)
-                val phone = intent.getStringExtra(ContactsContract.Intents.Insert.PHONE)
-                val email = intent.getStringExtra(ContactsContract.Intents.Insert.EMAIL)
-                navController.navigate(
-                    ContactEditScreenDestination(initialName = name, initialPhone = phone, initialEmail = email).route
-                )
-            }
-            Intent.ACTION_EDIT -> {
-                val id = data?.let { resolveContactId(it) }
-                if (id != null) {
-                    navController.navigate(ContactEditScreenDestination(contactId = id).route)
-                }
-            }
+            Intent.ACTION_INSERT, Intent.ACTION_EDIT -> openContact(intent, navController)
         }
     }
 

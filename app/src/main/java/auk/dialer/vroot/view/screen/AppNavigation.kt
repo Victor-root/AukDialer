@@ -38,6 +38,7 @@ import auk.dialer.vroot.view.screen.transitions.rememberAppNavHostEngine
 import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
+import com.ramcosta.composedestinations.spec.Direction
 import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
 import org.koin.compose.viewmodel.koinActivityViewModel
 
@@ -55,7 +56,7 @@ import org.koin.compose.viewmodel.koinActivityViewModel
  */
 @SuppressLint("RestrictedApi") // Nothing public tells whether the main screen is still under the others.
 @Composable
-fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
+fun AppNavigation(navController: NavHostController, transitionStyle: Int, start: Direction = NavGraphs.root.defaultStartDirection) {
     val navigator = navController.rememberDestinationsNavigator()
     val current by navController.currentBackStackEntryAsState()
     val backStack by navController.currentBackStack.collectAsState()
@@ -122,6 +123,7 @@ fun AppNavigation(navController: NavHostController, transitionStyle: Int) {
         ) {
             DestinationsNavHost(
                 navGraph = NavGraphs.root,
+                start = start,
                 navController = navController,
                 modifier = Modifier.fillMaxSize(),
                 defaultTransitions = getAppTransition(transitionStyle),

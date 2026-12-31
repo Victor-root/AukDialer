@@ -12,6 +12,11 @@
         <item name="android:enforceNavigationBarContrast">false</item>
     </style>
 
+    <!-- No starting window: the app that opens the contact shows until its page is ready. -->
+    <style name="Theme.AukDialer.Contact">
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/auk_splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>

@@ -36,10 +36,10 @@ class AppDeclarationTest {
 
     /** One more, and any app could reach it: to be added only on purpose. */
     @Test
-    fun onlyTheMainScreenIsOpenToOtherApps() {
+    fun onlyTheMainScreenAndAContactsAreOpenToOtherApps() {
         val open = own.filter { it.exported && it.guard() == null }.map { it.shortName() }.filterNot { it.startsWith("LauncherAlias_") }
-        // Android sends the second itself, and lets no app send the same.
-        assertEquals(setOf("MainActivity", "controller.MissedCallsNotificationReceiver"), open.toSet())
+        // Android sends the last itself, and lets no app send the same.
+        assertEquals(setOf("MainActivity", "ContactActivity", "controller.MissedCallsNotificationReceiver"), open.toSet())
     }
 
     @Test

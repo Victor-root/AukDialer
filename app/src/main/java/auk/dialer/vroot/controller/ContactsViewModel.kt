@@ -257,9 +257,9 @@ class ContactsViewModel(
      * Puts [contactId] in full in the cache, unless it is there already, waiting a moment at most: its
      * page then opens on its details rather than on its list entry, which lacks most of them.
      */
-    suspend fun prefetchFullContact(contactId: String) {
+    suspend fun prefetchFullContact(contactId: String, waitMs: Long = PREFETCH_WAIT_MS) {
         if (fullContacts.containsKey(contactId)) return
-        withTimeoutOrNull(PREFETCH_WAIT_MS) { getFullContactById(contactId) }
+        withTimeoutOrNull(waitMs) { getFullContactById(contactId) }
     }
 
     suspend fun getFullContactByNumber(number: String): Contact? {

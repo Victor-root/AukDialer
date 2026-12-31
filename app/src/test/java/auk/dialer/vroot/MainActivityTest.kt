@@ -173,50 +173,10 @@ class MainActivityTest {
     }
 
     @Test
-    fun aLinkToAContactOpensItsPage() {
-        auk.save("Bob", "0711111111")
+    fun aContactAskedForBeforeTheAppIsSetUpOpensOnceItIs() {
         val alice = auk.save("Alice", "0612345678")
         screen.open(Intent(Intent.ACTION_VIEW, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, alice)))
         screen.waitUntil("Alice's page") { screen.sees("06 12 34 56 78") && screen.sees(R.string.action_edit) }
-        assertFalse(screen.sees("Bob"))
-    }
-
-    @Test
-    fun aLinkToOneOfItsNumbersOpensTheContactNotTheOneOfThatId() {
-        auk.save("Bob", "0711111111")
-        val alice = auk.save("Alice", "0612345678")
-        repeat(4) { auk.save("Autre $it", "047600000$it") }
-        val row = auk.contacts.rows("SELECT data._id FROM data JOIN raw_contacts ON raw_contact_id = raw_contacts._id WHERE data1 = '0612345678'").single().single()!!
-        assertFalse("the test needs two different ids", row == alice)
-        val number = Uri.withAppendedPath(ContactsContract.Data.CONTENT_URI, row)
-        screen.open(Intent(Intent.ACTION_VIEW, number))
-        screen.waitUntil("Alice's page") { screen.sees("06 12 34 56 78") }
-        screen.open(Intent(Intent.ACTION_EDIT, number))
-        screen.waitUntil("Alice's form") { screen.sees("Alice") && screen.sees(R.string.action_save) }
-    }
-
-    @Test
-    fun aNewContactStartsWithWhatTheOtherAppKnows() {
-        screen.open(
-            Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
-                .putExtra(ContactsContract.Intents.Insert.NAME, "Alice Durand").putExtra(ContactsContract.Intents.Insert.PHONE, "0612345678")
-                .putExtra(ContactsContract.Intents.Insert.EMAIL, "alice@example.org")
-        )
-        val told = screen.texts()
-        assertTrue("$told", "0612345678" in told || "06 12 34 56 78" in told)
-        assertTrue("$told", told.any { "Alice" in it })
-        screen.scrollTo("alice@example.org")
-    }
-
-    @Test
-    fun aContactThatIsNoMoreIsNotEdited() {
-        screen.open(Intent(Intent.ACTION_EDIT, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, "9999")))
-        screen.waitUntil("the calls again") { screen.sees(R.string.recents_empty_call_log) && !screen.sees(R.string.contact_edit_title) }
-    }
-
-    @Test
-    fun aContactMayBeOpenedToBeEdited() {
-        val alice = auk.save("Alice", "0612345678")
         screen.open(Intent(Intent.ACTION_EDIT, Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, alice)))
         screen.waitUntil("the form") { screen.sees("Alice") && screen.sees(R.string.action_save) }
     }
