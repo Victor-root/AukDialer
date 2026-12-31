@@ -129,15 +129,17 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         prefs.edit().remove(key).apply()
     }
 
-    /** Whether calls move between the speaker and the earpiece by themselves: one of the AUTO_SPEAKER values. */
+    /** What calls do with the speaker by themselves: one of the AUTO_SPEAKER values. */
     var autoSpeaker: Int
         get() = when {
+            getBoolean(KEY_SPEAKER_AT_START_ONLY, false) -> AUTO_SPEAKER_AT_START_ONLY
             !getBoolean(KEY_PROXIMITY_SPEAKER_SWITCH, false) -> AUTO_SPEAKER_OFF
             getBoolean(KEY_PROXIMITY_SPEAKER_FIRST, false) -> AUTO_SPEAKER_FROM_START
             else -> AUTO_SPEAKER_ONCE_ON
         }
         set(value) {
-            setBoolean(KEY_PROXIMITY_SPEAKER_SWITCH, value != AUTO_SPEAKER_OFF)
+            setBoolean(KEY_SPEAKER_AT_START_ONLY, value == AUTO_SPEAKER_AT_START_ONLY)
+            setBoolean(KEY_PROXIMITY_SPEAKER_SWITCH, value == AUTO_SPEAKER_ONCE_ON || value == AUTO_SPEAKER_FROM_START)
             setBoolean(KEY_PROXIMITY_SPEAKER_FIRST, value == AUTO_SPEAKER_FROM_START)
         }
 
@@ -371,9 +373,11 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_PROXIMITY_SENSOR = "proximity_sensor"
         const val KEY_PROXIMITY_SPEAKER_SWITCH = "proximity_speaker_switch"
         const val KEY_PROXIMITY_SPEAKER_FIRST = "proximity_speaker_first"
+        const val KEY_SPEAKER_AT_START_ONLY = "speaker_at_start_only"
         const val AUTO_SPEAKER_OFF = 0
         const val AUTO_SPEAKER_ONCE_ON = 1
         const val AUTO_SPEAKER_FROM_START = 2
+        const val AUTO_SPEAKER_AT_START_ONLY = 3
         const val KEY_INCOMING_CALL_POPUP = "incoming_call_popup"
         const val KEY_AUTO_REDIAL_BUSY = "auto_redial_busy"
         const val KEY_REDIAL_ATTEMPTS = "redial_attempts"

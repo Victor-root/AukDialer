@@ -290,7 +290,7 @@ class SettingsScreensTest {
             R.string.settings_call_redial_delay, PreferenceManager.KEY_REDIAL_DELAY,
             R.string.settings_call_redial_delay_3s to 3000, R.string.settings_call_redial_delay_1s to 1000, R.string.settings_call_redial_delay_2s to 2000, R.string.settings_call_redial_delay_5s to 5000, R.string.settings_call_redial_delay_10s to 10000
         )
-        for ((answer, value) in listOf(R.string.settings_call_auto_speaker_once_on to PreferenceManager.AUTO_SPEAKER_ONCE_ON, R.string.settings_call_auto_speaker_from_start to PreferenceManager.AUTO_SPEAKER_FROM_START)) {
+        for ((answer, value) in listOf(R.string.settings_call_auto_speaker_once_on to PreferenceManager.AUTO_SPEAKER_ONCE_ON, R.string.settings_call_auto_speaker_from_start to PreferenceManager.AUTO_SPEAKER_FROM_START, R.string.settings_call_auto_speaker_at_start_only to PreferenceManager.AUTO_SPEAKER_AT_START_ONLY)) {
             screen.tap(R.string.settings_call_auto_speaker)
             screen.tap(answer)
             assertEquals(value, prefs.autoSpeaker)

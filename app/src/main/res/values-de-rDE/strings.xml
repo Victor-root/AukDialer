@@ -480,6 +480,8 @@
     <string name="settings_call_auto_speaker_once_on_supporting">Wechselt am Ohr zur Hörmuschel und beim Entfernen zurück zum Lautsprecher</string>
     <string name="settings_call_auto_speaker_from_start">Ab Beginn des Anrufs</string>
     <string name="settings_call_auto_speaker_from_start_supporting">Der Anruf beginnt mit Lautsprecher und wechselt am Ohr zur Hörmuschel</string>
+    <string name="settings_call_auto_speaker_at_start_only">Ab Beginn, ohne Umschalten</string>
+    <string name="settings_call_auto_speaker_at_start_only_supporting">Der Anruf beginnt mit Lautsprecher, danach schaltet nur die Taste um</string>
     <string name="settings_call_incoming_ui">Bildschirm bei eingehendem Anruf</string>
     <string name="settings_call_incoming_ui_supporting">Auswahl der Annahmeform bei Anrufen</string>
     <string name="settings_call_answer_volume_up">Mit der Lauter-Taste annehmen</string>

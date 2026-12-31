@@ -1,6 +1,7 @@
 package auk.dialer.vroot.controller.util
 
 import android.content.Context
+import auk.dialer.vroot.controller.util.PreferenceManager.Companion.AUTO_SPEAKER_AT_START_ONLY
 import auk.dialer.vroot.controller.util.PreferenceManager.Companion.AUTO_SPEAKER_FROM_START
 import auk.dialer.vroot.controller.util.PreferenceManager.Companion.AUTO_SPEAKER_OFF
 import auk.dialer.vroot.controller.util.PreferenceManager.Companion.AUTO_SPEAKER_ONCE_ON
@@ -151,9 +152,9 @@ class PreferenceManagerTest {
     // Speaker
 
     @Test
-    fun theThreeWaysOfTheAutomaticSpeakerComeBack() {
+    fun theWaysOfTheAutomaticSpeakerComeBack() {
         assertEquals(AUTO_SPEAKER_OFF, prefs.autoSpeaker)
-        for (choice in listOf(AUTO_SPEAKER_ONCE_ON, AUTO_SPEAKER_FROM_START, AUTO_SPEAKER_OFF)) {
+        for (choice in listOf(AUTO_SPEAKER_ONCE_ON, AUTO_SPEAKER_FROM_START, AUTO_SPEAKER_AT_START_ONLY, AUTO_SPEAKER_FROM_START, AUTO_SPEAKER_AT_START_ONLY, AUTO_SPEAKER_OFF)) {
             prefs.autoSpeaker = choice
             assertEquals(choice, prefs.autoSpeaker)
         }

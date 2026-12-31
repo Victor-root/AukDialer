@@ -260,12 +260,14 @@ fun CallAccountsScreen(
                     val autoSpeakerOptions = listOf(
                         stringResource(R.string.settings_call_disabled) to PreferenceManager.AUTO_SPEAKER_OFF,
                         stringResource(R.string.settings_call_auto_speaker_once_on) to PreferenceManager.AUTO_SPEAKER_ONCE_ON,
-                        stringResource(R.string.settings_call_auto_speaker_from_start) to PreferenceManager.AUTO_SPEAKER_FROM_START
+                        stringResource(R.string.settings_call_auto_speaker_from_start) to PreferenceManager.AUTO_SPEAKER_FROM_START,
+                        stringResource(R.string.settings_call_auto_speaker_at_start_only) to PreferenceManager.AUTO_SPEAKER_AT_START_ONLY
                     )
                     val autoSpeakerDescriptions = listOf(
                         stringResource(R.string.settings_call_auto_speaker_off_supporting),
                         stringResource(R.string.settings_call_auto_speaker_once_on_supporting),
-                        stringResource(R.string.settings_call_auto_speaker_from_start_supporting)
+                        stringResource(R.string.settings_call_auto_speaker_from_start_supporting),
+                        stringResource(R.string.settings_call_auto_speaker_at_start_only_supporting)
                     )
                     AukSelectListItem(
                         headline = stringResource(R.string.settings_call_auto_speaker),

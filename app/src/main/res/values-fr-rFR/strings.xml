@@ -479,6 +479,8 @@
     <string name="settings_call_auto_speaker_once_on_supporting">Passe au combiné à l’oreille, et revient en haut-parleur en l’éloignant</string>
     <string name="settings_call_auto_speaker_from_start">Dès le début de l’appel</string>
     <string name="settings_call_auto_speaker_from_start_supporting">L’appel commence en haut-parleur, puis passe au combiné à l’oreille</string>
+    <string name="settings_call_auto_speaker_at_start_only">Dès le début, sans basculement</string>
+    <string name="settings_call_auto_speaker_at_start_only_supporting">L’appel commence en haut-parleur, puis seul le bouton change la sortie</string>
     <string name="settings_call_incoming_ui">Interface d’appel entrant</string>
     <string name="settings_call_incoming_ui_supporting">Choisissez comment répondre aux appels entrants</string>
     <string name="settings_call_answer_volume_up">Répondre avec volume haut</string>

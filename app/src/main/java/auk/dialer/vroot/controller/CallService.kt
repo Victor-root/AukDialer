@@ -132,6 +132,8 @@ class CallService : InCallService() {
         )
     }
 
+    private var startedOnSpeaker = false
+
     private fun getContactBitmap(photoUri: String?): Bitmap? {
         if (photoUri == null) return null
         return decodeSampledBitmap(contentResolver, Uri.parse(photoUri), NOTIFICATION_PHOTO_SIZE)
@@ -571,16 +573,34 @@ class CallService : InCallService() {
         }
     }
 
+    private fun isLive(calls: List<Call>) =
+        calls.any { it.currentState == Call.STATE_ACTIVE || it.currentState == Call.STATE_DIALING }
+
     // Listens to the proximity sensor only while a call is live and the option is on.
-    private fun updateProximityRouteSwitcher(calls: List<Call>) {
-        val live = calls.any { it.currentState == Call.STATE_ACTIVE || it.currentState == Call.STATE_DIALING }
+    private fun updateAutoSpeaker(calls: List<Call>) {
         val autoSpeaker = preferenceManager.autoSpeaker
-        if (live && autoSpeaker != PreferenceManager.AUTO_SPEAKER_OFF) {
+        val followsEar = autoSpeaker == PreferenceManager.AUTO_SPEAKER_ONCE_ON || autoSpeaker == PreferenceManager.AUTO_SPEAKER_FROM_START
+        if (followsEar && isLive(calls)) {
             proximityRouteSwitcher.start(speakerFirst = autoSpeaker == PreferenceManager.AUTO_SPEAKER_FROM_START)
         } else {
             proximityRouteSwitcher.stop()
         }
-        if (calls.isEmpty()) proximityRouteSwitcher.onCallsEnded()
+        startOnSpeaker(calls)
+        if (calls.isEmpty()) {
+            proximityRouteSwitcher.onCallsEnded()
+            startedOnSpeaker = false
+        }
+    }
+
+    // Once until every call has ended, and never away from a headset.
+    @Suppress("DEPRECATION")
+    private fun startOnSpeaker(calls: List<Call>) {
+        if (startedOnSpeaker || preferenceManager.autoSpeaker != PreferenceManager.AUTO_SPEAKER_AT_START_ONLY || !isLive(calls)) return
+        val state = callAudioState ?: return
+        startedOnSpeaker = true
+        if (state.route != CallAudioState.ROUTE_EARPIECE || state.supportedRouteMask and CallAudioState.ROUTE_SPEAKER == 0) return
+        Journal.note { "speaker: the call starts on it" }
+        setAudioRoute(CallAudioState.ROUTE_SPEAKER)
     }
 
     // Same as a volume key press: Telecom stops its ringer, and the app's own ringer follows.
@@ -663,7 +683,7 @@ class CallService : InCallService() {
         val calls = ownCalls()
         _allCalls.value = calls
         updateFlipToSilence(calls)
-        updateProximityRouteSwitcher(calls)
+        updateAutoSpeaker(calls)
 
         calls.forEach { c ->
             if (c.currentState == Call.STATE_ACTIVE) {
@@ -908,6 +928,7 @@ class CallService : InCallService() {
         Journal.note { "audio: ${audioState(audioState)}" }
         _audioState.value = audioState
         proximityRouteSwitcher.onAudioStateChange()
+        startOnSpeaker(ownCalls())
         _currentCallSession.value?.call?.let { updateNotification(it) }
     }
 

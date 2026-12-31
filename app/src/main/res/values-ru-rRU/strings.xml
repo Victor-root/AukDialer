@@ -488,6 +488,8 @@
     <string name="settings_call_auto_speaker_once_on_supporting">У уха звук переходит на разговорный динамик, а при удалении возвращается на громкую связь</string>
     <string name="settings_call_auto_speaker_from_start">С начала вызова</string>
     <string name="settings_call_auto_speaker_from_start_supporting">Вызов начинается на громкой связи, а у уха переходит на разговорный динамик</string>
+    <string name="settings_call_auto_speaker_at_start_only">С начала вызова, без переключения</string>
+    <string name="settings_call_auto_speaker_at_start_only_supporting">Вызов начинается на громкой связи, затем её переключает только кнопка</string>
     <string name="settings_call_incoming_ui">Интерфейс входящего вызова</string>
     <string name="settings_call_incoming_ui_supporting">Выберите способ ответа на входящие вызовы</string>
     <string name="settings_call_answer_volume_up">Ответ кнопкой увеличения громкости</string>

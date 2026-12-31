@@ -488,6 +488,8 @@
     <string name="settings_call_auto_speaker_once_on_supporting">Przełącza na słuchawkę przy uchu, a po oddaleniu z powrotem na głośnik</string>
     <string name="settings_call_auto_speaker_from_start">Od początku rozmowy</string>
     <string name="settings_call_auto_speaker_from_start_supporting">Rozmowa zaczyna się na głośniku, a przy uchu przechodzi na słuchawkę</string>
+    <string name="settings_call_auto_speaker_at_start_only">Od początku, bez przełączania</string>
+    <string name="settings_call_auto_speaker_at_start_only_supporting">Rozmowa zaczyna się na głośniku, a potem zmienia to tylko przycisk</string>
     <string name="settings_call_incoming_ui">Interfejs połączenia przychodzącego</string>
     <string name="settings_call_incoming_ui_supporting">Wybierz sposób odbierania połączeń przychodzących</string>
     <string name="settings_call_answer_volume_up">Odbieranie przyciskiem zwiększania głośności</string>

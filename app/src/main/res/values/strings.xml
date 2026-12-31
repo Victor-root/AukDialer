@@ -497,6 +497,8 @@
     <string name="settings_call_auto_speaker_once_on_supporting">Moves to the earpiece at the ear, and back to speaker when moved away</string>
     <string name="settings_call_auto_speaker_from_start">From the start of the call</string>
     <string name="settings_call_auto_speaker_from_start_supporting">The call starts on speaker, then moves to the earpiece at the ear</string>
+    <string name="settings_call_auto_speaker_at_start_only">From the start, without switching</string>
+    <string name="settings_call_auto_speaker_at_start_only_supporting">The call starts on speaker, then only the button changes it</string>
     <string name="settings_call_incoming_ui">Incoming call UI</string>
     <string name="settings_call_incoming_ui_supporting">Choose how to answer incoming calls</string>
     <string name="settings_call_answer_volume_up">Answer with volume up</string>

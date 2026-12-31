@@ -454,6 +454,8 @@
     <string name="settings_call_auto_speaker_once_on_supporting">靠近耳朵時切換到聽筒，移開後恢復擴音</string>
     <string name="settings_call_auto_speaker_from_start">從通話開始時自動切換</string>
     <string name="settings_call_auto_speaker_from_start_supporting">通話開始時使用擴音，靠近耳朵時切換到聽筒</string>
+    <string name="settings_call_auto_speaker_at_start_only">從通話開始時擴音，不自動切換</string>
+    <string name="settings_call_auto_speaker_at_start_only_supporting">通話開始時使用擴音，之後僅透過按鈕切換</string>
     <string name="settings_call_incoming_ui">來電介面</string>
     <string name="settings_call_incoming_ui_supporting">選擇接聽來電的方式</string>
     <string name="settings_call_answer_volume_up">按音量加鍵接聽</string>

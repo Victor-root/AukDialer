@@ -482,6 +482,8 @@
     <string name="settings_call_auto_speaker_once_on_supporting">Pasa al auricular junto al oído y vuelve al altavoz al alejar el teléfono</string>
     <string name="settings_call_auto_speaker_from_start">Desde el inicio de la llamada</string>
     <string name="settings_call_auto_speaker_from_start_supporting">La llamada empieza con el altavoz y pasa al auricular junto al oído</string>
+    <string name="settings_call_auto_speaker_at_start_only">Desde el inicio, sin cambio automático</string>
+    <string name="settings_call_auto_speaker_at_start_only_supporting">La llamada empieza con el altavoz y después solo cambia con el botón</string>
     <string name="settings_call_incoming_ui">Pantalla de llamada entrante</string>
     <string name="settings_call_incoming_ui_supporting">Elija cómo responder a las llamadas entrantes</string>
     <string name="settings_call_answer_volume_up">Responder con subir volumen</string>

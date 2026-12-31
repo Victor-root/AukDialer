@@ -454,6 +454,8 @@
     <string name="settings_call_auto_speaker_once_on_supporting">靠近耳朵时切换到听筒，移开后恢复免提</string>
     <string name="settings_call_auto_speaker_from_start">从通话开始时自动切换</string>
     <string name="settings_call_auto_speaker_from_start_supporting">通话开始时使用免提，靠近耳朵时切换到听筒</string>
+    <string name="settings_call_auto_speaker_at_start_only">从通话开始时免提，不自动切换</string>
+    <string name="settings_call_auto_speaker_at_start_only_supporting">通话开始时使用免提，之后仅通过按钮切换</string>
     <string name="settings_call_incoming_ui">来电界面</string>
     <string name="settings_call_incoming_ui_supporting">选择接听来电的方式</string>
     <string name="settings_call_answer_volume_up">按音量加键接听</string>

@@ -754,6 +754,35 @@ class CallServiceTest {
         }
     }
 
+    @Test
+    fun aCallMayOnlyStartOnTheSpeaker() {
+        prefs.autoSpeaker = PreferenceManager.AUTO_SPEAKER_AT_START_ONLY
+        val distance = addSensor(Sensor.TYPE_PROXIMITY)
+        fun routes() = phone.asked.filter { it.startsWith("setAudioRoute") }.also { phone.asked.clear() }
+        val speaker = listOf("setAudioRoute ${CallAudioState.ROUTE_SPEAKER} null")
+        val call = phone.rings(alice)
+        phone.hear(CallAudioState.ROUTE_EARPIECE)
+        assertEquals("not while it rings", emptyList<String>(), routes())
+        phone.move(call, Call.STATE_ACTIVE)
+        assertEquals(speaker, routes())
+        phone.hear(CallAudioState.ROUTE_SPEAKER)
+        distance.reads(0f)
+        pass(400)
+        assertEquals("the ear changes nothing", emptyList<String>(), routes())
+        assertTrue(sensors.listeners.isEmpty())
+        phone.hear(CallAudioState.ROUTE_EARPIECE)
+        phone.move(call, Call.STATE_HOLDING)
+        phone.move(call, Call.STATE_ACTIVE)
+        assertEquals("what the user chose stays", emptyList<String>(), routes())
+        phone.end(call)
+        val next = phone.talksTo(alice)
+        assertEquals("and the next call starts there too", speaker, routes())
+        phone.end(next)
+        phone.hear(CallAudioState.ROUTE_BLUETOOTH, supported = CallAudioState.ROUTE_BLUETOOTH or CallAudioState.ROUTE_SPEAKER)
+        phone.talksTo(alice)
+        assertEquals("but not away from a headset", emptyList<String>(), routes())
+    }
+
     // Calls that fail
 
     private fun failed(cause: Int, description: String? = null): String? {
