@@ -4,6 +4,7 @@ import android.accounts.Account
 import android.net.Uri
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactSaveResult
+import auk.dialer.vroot.modal.data.IncomingRule
 import kotlinx.coroutines.flow.Flow
 
 interface IContactsRepository {
@@ -43,6 +44,13 @@ interface IContactsRepository {
      */
     fun getCloudDefaultAccount(): Account?
     fun setCustomRingtone(contactId: String, ringtoneUri: String?)
+
+    /** What becomes of a contact's calls: what was chosen here, or else what another app told Android. */
+    fun getIncomingRule(contactId: String): IncomingRule
+    fun setIncomingRule(contactId: String, rule: IncomingRule)
+
+    /** The rule of the contact with this [number], a hidden one included. */
+    fun getIncomingRuleOf(number: String): IncomingRule
     fun formatAllPhoneNumbers(onProgress: ((current: Int, total: Int) -> Unit)? = null)
 
     /** Hides or shows again the private contacts among [contactIds]; the others have no such state. */

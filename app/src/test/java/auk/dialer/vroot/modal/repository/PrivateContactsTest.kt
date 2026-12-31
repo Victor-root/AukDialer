@@ -1,5 +1,6 @@
 package auk.dialer.vroot.modal.repository
 
+import auk.dialer.vroot.modal.data.IncomingRule
 import android.accounts.Account
 import android.accounts.AccountManager
 import android.content.ComponentName
@@ -258,9 +259,10 @@ class PrivateContactsTest {
     }
 
     @Test
-    fun theSimAndTheCallBackgroundFollowAContactThatMoves() = runBlocking {
+    fun theSimTheRuleAndTheCallBackgroundFollowAContactThatMoves() = runBlocking {
         val public = addPublic()
         prefs.setContactSim(public.id, "two")
+        repository.setIncomingRule(public.id, IncomingRule.HangUp)
         CallBackgroundStore.save(app, public.id, public.phoneNumbers, picture(Color.RED))
         val background = CallBackgroundStore.peek(app, public.id, emptyList())
         repository.makeContactPrivate(public.id)
@@ -268,6 +270,8 @@ class PrivateContactsTest {
         assertNotEquals(public.id, private.id)
         assertEquals("two", prefs.getContactSim(private.id))
         assertNull(prefs.getContactSim(public.id))
+        assertEquals(IncomingRule.HangUp, repository.getIncomingRule(private.id))
+        assertNull(prefs.getIncomingRule(public.id))
         assertEquals(background, CallBackgroundStore.peek(app, private.id, emptyList()))
         assertNull(prefs.getContactBackground(public.id))
     }

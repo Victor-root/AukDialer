@@ -51,6 +51,7 @@ import auk.dialer.vroot.controller.util.hiddenCallerLabel
 import auk.dialer.vroot.controller.util.LauncherIconManager
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.Contact
+import auk.dialer.vroot.modal.data.IncomingRule
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
@@ -106,6 +107,9 @@ class CallService : InCallService() {
     // Calls the network flagged as forwarded, with or without the numbers they passed through.
     private val flaggedForwarded = mutableSetOf<Call>()
 
+    // Not told of anywhere: those of contacts set not to ring, and each new one until that is known.
+    private val heldBack = mutableSetOf<Call>()
+
     // Runs while the call screen is being opened for a new call, until it shows or a timeout
     // passes. The ringing notification stays quiet meanwhile rather than peeking over a screen
     // about to cover it, and still alerts should that screen never open.
@@ -151,6 +155,7 @@ class CallService : InCallService() {
         private const val CALLER_CHANGE_DEBOUNCE_MS = 250L
         private const val SCREEN_WAKE_CHECK_MS = 400L
         private const val SCREEN_WAKE_MS = 3000L
+        private const val HANG_UP_TIMEOUT_MS = 5000L
 
         // Android's own names for the network's notice that an incoming call was forwarded: its public
         // API gives the forwarded numbers (Connection.EXTRA_LAST_FORWARDED_NUMBER) but not this notice.
@@ -652,7 +657,7 @@ class CallService : InCallService() {
         call.details.hasProperty(Call.Details.PROPERTY_SELF_MANAGED) && !FakeCalls.isFakeCall(this, call.details) &&
             call.details.accountHandle?.componentName != ComponentName(this, DebugCallConnectionService::class.java)
 
-    private fun ownCalls(): List<Call> = getCalls().orEmpty().filterNot(::isOtherApps)
+    private fun ownCalls(): List<Call> = getCalls().orEmpty().filterNot { isOtherApps(it) || it in heldBack }
 
     private fun updateCallState() {
         val calls = ownCalls()
@@ -731,6 +736,56 @@ class CallService : InCallService() {
             return
         }
 
+        if (isIncoming && !isFakeCall && call.currentState == Call.STATE_RINGING && preferenceManager.hasIncomingRules()) {
+            heldBack.add(call)
+            serviceScope.launch {
+                val rule = withContext(Dispatchers.IO) {
+                    runCatching { contactsRepository.getIncomingRuleOf(number) }.noted { "app: finding what this contact's calls become" }.getOrNull()
+                }
+                if (rule == null || rule == IncomingRule.Ring) {
+                    heldBack.remove(call)
+                    if (call.currentState != Call.STATE_DISCONNECTED) takeCall(call, number, isFakeCall, isIncoming)
+                } else if (call.currentState == Call.STATE_RINGING) {
+                    turnAway(call, rule)
+                }
+            }
+            return
+        }
+        takeCall(call, number, isFakeCall, isIncoming)
+    }
+
+    /**
+     * Turns away a call from a contact set not to ring, out of sight: no screen, no notification. It
+     * is answered only with no other call there, which Android would put on hold for it.
+     */
+    private fun turnAway(call: Call, rule: IncomingRule) {
+        silenceTelecomRinger(this)
+        call.unregisterCallback(callCallback)
+        val isAlone = getCalls().orEmpty().all { it == call || it.currentState == Call.STATE_DISCONNECTED }
+        if (rule != IncomingRule.HangUp || !isAlone) {
+            Journal.note { "${callName(call)}: declined, as set for this contact" }
+            call.decline()
+            return
+        }
+        Journal.note { "${callName(call)}: answered to be hung up at once, as set for this contact" }
+        setMuted(true)
+        call.registerCallback(object : Call.Callback() {
+            override fun onStateChanged(call: Call, state: Int) {
+                Journal.note { "${callName(call)}: now ${callState(state)}" }
+                if (state == Call.STATE_ACTIVE) call.disconnect()
+            }
+        })
+        call.answer(VideoProfile.STATE_AUDIO_ONLY)
+        serviceScope.launch {
+            delay(HANG_UP_TIMEOUT_MS)
+            if (call in heldBack && call.currentState != Call.STATE_DISCONNECTED) {
+                Journal.note { "${callName(call)}: not connected in time, hung up all the same" }
+                call.disconnect()
+            }
+        }
+    }
+
+    private fun takeCall(call: Call, number: String, isFakeCall: Boolean, isIncoming: Boolean) {
         if (isIncoming && call.currentState == Call.STATE_RINGING && (getCalls()?.size ?: 1) == 1) {
             if (isFakeCall) ringForFakeCall(call, number) else ringForContact(call, number)
         } else if (call.currentState == Call.STATE_RINGING) {
@@ -833,6 +888,8 @@ class CallService : InCallService() {
         connectedCalls.remove(call)
         flaggedForwarded.remove(call)
         _forwarding.update { it - call }
+        // The microphone is the user's again, unless in a conversation: how it is there is their own doing.
+        if (heldBack.remove(call) && ownCalls().isEmpty()) setMuted(false)
         updateCallState()
         if (ownCalls().isEmpty()) {
             CallRecorder.stop()

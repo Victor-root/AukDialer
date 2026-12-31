@@ -4,7 +4,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 
 // What follows these is a contact, a number or a SIM.
 private val OfSomeone = listOf(
-    "last_used_number_", "favorite_number_", PreferenceManager.CONTACT_SIM_PREFIX, "favorite_email_",
+    "last_used_number_", "favorite_number_", PreferenceManager.CONTACT_SIM_PREFIX, PreferenceManager.CONTACT_INCOMING_PREFIX, "favorite_email_",
     PreferenceManager.CONTACT_BACKGROUND_NUMBER_PREFIX, PreferenceManager.CONTACT_BACKGROUND_PREFIX, "sim_name_"
 )
 

@@ -204,6 +204,12 @@
     <string name="contact_settings_title">Ajustes del contacto</string>
     <string name="contact_custom_ringtone">Tono personalizado</string>
     <string name="contact_call_sim">SIM para las llamadas</string>
+    <string name="contact_incoming">Cuando llame este contacto</string>
+    <string name="contact_incoming_ring">Sonar normalmente</string>
+    <string name="contact_incoming_voicemail">Enviar al buzón de voz</string>
+    <string name="contact_incoming_voicemail_supporting">El teléfono no suena. La llamada queda en el historial.</string>
+    <string name="contact_incoming_hang_up">Descolgar y colgar</string>
+    <string name="contact_incoming_hang_up_supporting">El teléfono no suena y no se puede dejar ningún mensaje. La llamada puede tener coste para quien llama.</string>
     <string name="contact_select_ringtone">Seleccionar tono</string>
     <string name="contact_share">Compartir contacto</string>
     <string name="contact_share_description">Enviar los datos del contacto a otras personas</string>

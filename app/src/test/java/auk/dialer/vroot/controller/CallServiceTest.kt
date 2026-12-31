@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller
 
+import auk.dialer.vroot.modal.data.IncomingRule
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
@@ -540,6 +541,102 @@ class CallServiceTest {
         val call = phone.add(phone.call(alice, Call.STATE_DIALING))
         assertTrue(phone.asked.isEmpty())
         assertEquals(call, session?.call)
+    }
+
+    // Contacts set not to ring
+
+    private val contacts get() = auk.get<IContactsRepository>()
+
+    private fun setRule(number: String, rule: IncomingRule) = contacts.setIncomingRule(contacts.getContactByNumber(number)!!.id, rule)
+
+    private fun nothingShows() {
+        letPass(1000)
+        assertNull(session)
+        assertNull(opened)
+        assertTrue(notifications.activeNotifications.isEmpty())
+    }
+
+    @Test
+    fun aContactSentToVoicemailIsDeclinedOutOfSight() {
+        save("Alice Durand", alice)
+        save("Bob Martin", "0476000001")
+        setRule(alice, IncomingRule.Voicemail)
+        val call = phone.rings(alice)
+        nothingShows()
+        assertEquals("rejectCallWithReason 1 1", phone.asked.single())
+        phone.end(call, DisconnectCause.REJECTED)
+        nothingShows()
+        val other = phone.rings("0476000001")
+        letPass(1000)
+        assertEquals("the others ring", other, session?.call)
+    }
+
+    @Test
+    fun aContactHungUpOnIsAnsweredMutedThenLeftAtOnce() {
+        save("Alice Durand", alice)
+        setRule(alice, IncomingRule.HangUp)
+        prefs.setBoolean(PreferenceManager.KEY_CALL_RECORDING, true)
+        prefs.setBoolean(PreferenceManager.KEY_CALL_RECORDING_AUTO, true)
+        val call = phone.rings(alice)
+        nothingShows()
+        assertEquals(listOf("mute true", "answerCall 1 0"), phone.asked)
+        phone.move(call, Call.STATE_ACTIVE)
+        nothingShows()
+        assertEquals("disconnectCall 1", phone.asked.last())
+        phone.end(call, DisconnectCause.LOCAL)
+        nothingShows()
+        assertEquals("the next call is heard", "mute false", phone.asked.last())
+    }
+
+    @Test
+    fun aCallThatNeverConnectsIsHungUpAllTheSame() {
+        save("Alice Durand", alice)
+        setRule(alice, IncomingRule.HangUp)
+        phone.rings(alice)
+        letPass(4000)
+        assertFalse("disconnectCall 1" in phone.asked)
+        letPass(2000)
+        assertEquals("disconnectCall 1", phone.asked.last())
+    }
+
+    @Test
+    fun aConversationIsNeverPutOnHoldToHangUpOnSomeone() {
+        save("Alice Durand", alice)
+        setRule(alice, IncomingRule.HangUp)
+        val talk = phone.talksTo("0476000001")
+        phone.asked.clear()
+        val call = phone.rings(alice)
+        letPass(1000)
+        assertEquals("rejectCallWithReason 2 1", phone.asked.single())
+        phone.end(call, DisconnectCause.REJECTED)
+        assertEquals("a microphone the user has muted stays so", "rejectCallWithReason 2 1", phone.asked.single())
+        assertEquals(talk, session?.call)
+    }
+
+    @Test
+    fun aHiddenContactFollowsItsRuleToo() {
+        contacts.saveContact(Contact(id = "", name = "Zoé Martin", phoneNumbers = listOf(alice), isPrivate = true))
+        val id = contacts.getContacts().single().id
+        contacts.setContactsHidden(listOf(id), true)
+        contacts.setIncomingRule(id, IncomingRule.Voicemail)
+        phone.rings(alice)
+        nothingShows()
+        assertEquals("rejectCallWithReason 1 1", phone.asked.single())
+    }
+
+    @Test
+    fun aCallerWhoGivesUpBeforeTheRuleIsKnownIsMissed() {
+        save("Alice Durand", alice)
+        save("Bob Martin", "0476000001")
+        setRule("0476000001", IncomingRule.Voicemail)
+        val call = phone.call(alice)
+        shadowOf(phone.service).addCall(call)
+        phone.service.onCallAdded(call)
+        phone.end(call, DisconnectCause.MISSED)
+        letPass(1000)
+        assertEquals(1, missed.size)
+        assertNull(session)
+        assertNull(opened)
     }
 
     // Ringing in place of the phone

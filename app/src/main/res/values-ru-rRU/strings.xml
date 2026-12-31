@@ -209,6 +209,12 @@
     <string name="contact_settings_title">Настройки контакта</string>
     <string name="contact_custom_ringtone">Пользовательский рингтон</string>
     <string name="contact_call_sim">SIM-карта для вызовов</string>
+    <string name="contact_incoming">Когда звонит этот контакт</string>
+    <string name="contact_incoming_ring">Обычный звонок</string>
+    <string name="contact_incoming_voicemail">Отправлять на голосовую почту</string>
+    <string name="contact_incoming_voicemail_supporting">Телефон не звонит. Вызов остаётся в истории.</string>
+    <string name="contact_incoming_hang_up">Ответить и сбросить</string>
+    <string name="contact_incoming_hang_up_supporting">Телефон не звонит, и звонящий не может оставить сообщение. С него может взиматься плата за вызов.</string>
     <string name="contact_select_ringtone">Выбрать рингтон</string>
     <string name="contact_share">Поделиться контактом</string>
     <string name="contact_share_description">Передать контакт</string>

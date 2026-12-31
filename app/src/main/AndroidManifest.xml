@@ -675,6 +675,16 @@
             </intent-filter>
         </service>
 
+        <!-- Asked before a call rings. -->
+        <service
+            android:name=".controller.CallScreener"
+            android:permission="android.permission.BIND_SCREENING_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
         <!-- The line fake calls come in on, registered with Telecom when the first one is asked for. -->
         <service
             android:name=".controller.fakecall.FakeCallConnectionService"

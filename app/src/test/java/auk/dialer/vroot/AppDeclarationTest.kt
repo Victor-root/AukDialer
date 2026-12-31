@@ -47,6 +47,7 @@ class AppDeclarationTest {
         val served = own.filter { it.exported && it.guard() != null }.associate { it.shortName() to it.guard()!!.removePrefix("android.permission.") }
         assertEquals(
             mapOf(
+                "controller.CallScreener" to "BIND_SCREENING_SERVICE",
                 "controller.CallService" to "BIND_INCALL_SERVICE",
                 "controller.DebugCallConnectionService" to "BIND_TELECOM_CONNECTION_SERVICE",
                 "controller.fakecall.FakeCallConnectionService" to "BIND_TELECOM_CONNECTION_SERVICE",

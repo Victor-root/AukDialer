@@ -23,6 +23,7 @@ import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactEvent
 import auk.dialer.vroot.modal.data.ContactSaveResult
 import auk.dialer.vroot.modal.data.EmailEntry
+import auk.dialer.vroot.modal.data.IncomingRule
 import auk.dialer.vroot.modal.data.PhoneNumberEntry
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
 import auk.dialer.vroot.modal.db.PrivateContactDao
@@ -760,11 +761,16 @@ class ContactsRepository(
             }
             newId = createdId
         }
+        val rule = getIncomingRule(oldId)
         deleteContactInternal(oldId, false)
         CallBackgroundStore.carryBlocking(context, oldId, newId, contact.phoneNumbers)
         preferenceManager.getContactSim(oldId)?.let {
             preferenceManager.setContactSim(newId, it)
             preferenceManager.setContactSim(oldId, null)
+        }
+        if (rule != IncomingRule.Ring) {
+            preferenceManager.setIncomingRule(newId, rule)
+            preferenceManager.setIncomingRule(oldId, null)
         }
         return ContactSaveResult.SAVED
     }
@@ -1349,6 +1355,40 @@ class ContactsRepository(
             .appendPath(contactId)
             .build()
         contentResolver.update(updateUri, contentValue, null, null)
+    }
+
+    override fun getIncomingRule(contactId: String): IncomingRule =
+        preferenceManager.getIncomingRule(contactId)
+            ?: if (sendsToVoicemail(contactId)) IncomingRule.Voicemail else IncomingRule.Ring
+
+    override fun setIncomingRule(contactId: String, rule: IncomingRule) {
+        // The app turns these calls away itself, private contacts' included. Left to Android, a call
+        // goes down as a blocked one.
+        if (sendsToVoicemail(contactId)) {
+            val values = ContentValues().apply { put(ContactsContract.Contacts.SEND_TO_VOICEMAIL, 0) }
+            contentResolver.update(Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, contactId), values, null, null)
+        }
+        preferenceManager.setIncomingRule(contactId, rule.takeIf { it != IncomingRule.Ring })
+    }
+
+    /** Whether another app has had Android send this contact's calls to voicemail. */
+    private fun sendsToVoicemail(contactId: String): Boolean {
+        if (contactId.toLongOrNull() == null) return false
+        return try {
+            contentResolver.query(
+                Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, contactId),
+                arrayOf(ContactsContract.Contacts.SEND_TO_VOICEMAIL), null, null, null
+            )?.use { it.moveToFirst() && it.getInt(0) == 1 } == true
+        } catch (e: SecurityException) {
+            Journal.failed(e) { "contacts" }
+            false
+        }
+    }
+
+    override fun getIncomingRuleOf(number: String): IncomingRule {
+        if (number.isEmpty() || !preferenceManager.hasIncomingRules()) return IncomingRule.Ring
+        val contactId = getPrivateContactByNumber(number)?.id ?: getContactByNumber(number)?.id ?: return IncomingRule.Ring
+        return preferenceManager.getIncomingRule(contactId) ?: IncomingRule.Ring
     }
 
     override fun formatAllPhoneNumbers(onProgress: ((current: Int, total: Int) -> Unit)?) {

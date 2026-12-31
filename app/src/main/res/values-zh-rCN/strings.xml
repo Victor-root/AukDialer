@@ -192,6 +192,12 @@
     <string name="contact_settings_title">联系人设置</string>
     <string name="contact_custom_ringtone">自定义铃声</string>
     <string name="contact_call_sim">通话用 SIM 卡</string>
+    <string name="contact_incoming">此联系人来电时</string>
+    <string name="contact_incoming_ring">正常响铃</string>
+    <string name="contact_incoming_voicemail">转到语音信箱</string>
+    <string name="contact_incoming_voicemail_supporting">手机不会响铃，通话会保留在记录中。</string>
+    <string name="contact_incoming_hang_up">接听后立即挂断</string>
+    <string name="contact_incoming_hang_up_supporting">手机不会响铃，对方无法留言，且可能需要支付通话费用。</string>
     <string name="contact_select_ringtone">选择铃声</string>
     <string name="contact_share">分享联系人</string>
     <string name="contact_share_description">将联系人信息发送给他人</string>

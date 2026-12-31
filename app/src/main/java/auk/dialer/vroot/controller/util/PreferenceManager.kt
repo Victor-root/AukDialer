@@ -3,6 +3,7 @@ package auk.dialer.vroot.controller.util
 import android.os.Build
 import android.content.Context
 import android.content.SharedPreferences
+import auk.dialer.vroot.modal.data.IncomingRule
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -166,6 +167,16 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
     }
 
     fun hasContactSims(): Boolean = prefs.all.keys.any { it.startsWith(CONTACT_SIM_PREFIX) }
+
+    /** What becomes of a contact's calls. Null where nothing was chosen here. */
+    fun setIncomingRule(contactId: String, rule: IncomingRule?) {
+        prefs.edit().putString(CONTACT_INCOMING_PREFIX + contactId, rule?.name).apply()
+    }
+
+    fun getIncomingRule(contactId: String): IncomingRule? =
+        prefs.getString(CONTACT_INCOMING_PREFIX + contactId, null)?.let { name -> IncomingRule.entries.find { it.name == name } }
+
+    fun hasIncomingRules(): Boolean = prefs.all.keys.any { it.startsWith(CONTACT_INCOMING_PREFIX) }
 
     fun setFavoriteEmail(contactId: String, email: String?) {
         prefs.edit().putString("favorite_email_$contactId", email).apply()
@@ -456,6 +467,7 @@ class PreferenceManager(context: Context) : SharedPreferences.OnSharedPreference
         const val KEY_CARD_ROUNDNESS = "card_roundness"
         const val KEY_ONBOARDING_SHOWN = "onboarding_shown"
         const val CONTACT_SIM_PREFIX = "favorite_sim_"
+        const val CONTACT_INCOMING_PREFIX = "contact_incoming_"
         const val KEY_LAST_USED_ACCOUNT_NAME = "last_used_account_name"
         const val KEY_LAST_USED_ACCOUNT_TYPE = "last_used_account_type"
 

@@ -209,6 +209,12 @@
     <string name="contact_settings_title">Ustawienia kontaktu</string>
     <string name="contact_custom_ringtone">Własny dzwonek</string>
     <string name="contact_call_sim">Karta SIM do połączeń</string>
+    <string name="contact_incoming">Gdy dzwoni ten kontakt</string>
+    <string name="contact_incoming_ring">Dzwoń normalnie</string>
+    <string name="contact_incoming_voicemail">Przekieruj na pocztę głosową</string>
+    <string name="contact_incoming_voicemail_supporting">Telefon nie dzwoni. Połączenie pozostaje w historii.</string>
+    <string name="contact_incoming_hang_up">Odbierz i rozłącz</string>
+    <string name="contact_incoming_hang_up_supporting">Telefon nie dzwoni, a osoba dzwoniąca nie może zostawić wiadomości. Może zostać obciążona kosztem połączenia.</string>
     <string name="contact_select_ringtone">Wybierz dzwonek</string>
     <string name="contact_share">Udostępnij kontakt</string>
     <string name="contact_share_description">Wyślij dane kontaktu innym osobom</string>

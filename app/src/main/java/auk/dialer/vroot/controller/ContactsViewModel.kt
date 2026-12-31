@@ -19,6 +19,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.controller.util.SearchableContact
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.data.ContactSaveResult
+import auk.dialer.vroot.modal.data.IncomingRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -447,6 +448,17 @@ class ContactsViewModel(
     fun setCustomRingtone(contactId: String, ringtoneUri: String?) {
         viewModelScope.launch(Dispatchers.IO) {
             contactsRepo.setCustomRingtone(contactId, ringtoneUri)
+        }
+    }
+
+    suspend fun getIncomingRule(contactId: String): IncomingRule = withContext(Dispatchers.IO) {
+        contactsRepo.getIncomingRule(contactId)
+    }
+
+    fun setIncomingRule(contactId: String, rule: IncomingRule) {
+        viewModelScope.launch(Dispatchers.IO) {
+            Journal.note { "contacts: the calls of one now ${rule.name}" }
+            contactsRepo.setIncomingRule(contactId, rule)
         }
     }
 

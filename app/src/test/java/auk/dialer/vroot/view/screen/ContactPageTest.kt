@@ -1,5 +1,8 @@
 package auk.dialer.vroot.view.screen
 
+import auk.dialer.vroot.modal.data.IncomingRule
+import android.provider.ContactsContract
+import android.content.ContentValues
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -486,6 +489,31 @@ class ContactPageTest {
         screen.tap(R.string.contact_call_sim)
         screen.tap(R.string.settings_call_default_sim)
         assertNull(prefs.getContactSim(id))
+    }
+
+    @Test
+    fun whatBecomesOfTheirCallsIsChosen() {
+        val id = openAlice()
+        val repository = auk.get<IContactsRepository>()
+        screen.tap(R.string.contact_incoming)
+        screen.tap(R.string.contact_incoming_hang_up)
+        assertTrue("${screen.texts()}", screen.holds(R.string.contact_incoming_hang_up))
+        assertEquals(IncomingRule.HangUp, repository.getIncomingRule(id))
+        screen.tap(R.string.contact_incoming)
+        screen.tap(R.string.contact_incoming_ring)
+        assertFalse(prefs.hasIncomingRules())
+    }
+
+    @Test
+    fun aContactAnotherAppSendsToVoicemailIsShownSoAndCanRingAgain() {
+        val id = auk.save("Alice Durand", "0612345678")
+        val uri = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_URI, id)
+        app.contentResolver.update(uri, ContentValues().apply { put(ContactsContract.Contacts.SEND_TO_VOICEMAIL, 1) }, null, null)
+        screen.openContact(id)
+        assertTrue("${screen.texts()}", screen.holds(R.string.contact_incoming_voicemail))
+        screen.tap(R.string.contact_incoming)
+        screen.tap(R.string.contact_incoming_ring)
+        assertEquals(IncomingRule.Ring, auk.get<IContactsRepository>().getIncomingRule(id))
     }
 
     @Test

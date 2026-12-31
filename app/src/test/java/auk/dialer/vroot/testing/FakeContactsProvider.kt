@@ -48,11 +48,11 @@ class FakeContactsProvider : ContentProvider() {
 
     override fun onCreate(): Boolean {
         db = SQLiteDatabase.create(null)
-        db.execSQL("CREATE TABLE contacts (_id INTEGER PRIMARY KEY AUTOINCREMENT, lookup TEXT, name_raw_contact_id INTEGER, starred INTEGER DEFAULT 0, custom_ringtone TEXT)")
+        db.execSQL("CREATE TABLE contacts (_id INTEGER PRIMARY KEY AUTOINCREMENT, lookup TEXT, name_raw_contact_id INTEGER, starred INTEGER DEFAULT 0, custom_ringtone TEXT, send_to_voicemail INTEGER DEFAULT 0)")
         db.execSQL("CREATE TABLE raw_contacts (_id INTEGER PRIMARY KEY AUTOINCREMENT, contact_id INTEGER, account_name TEXT, account_type TEXT, deleted INTEGER DEFAULT 0, starred INTEGER DEFAULT 0, custom_ringtone TEXT)")
         db.execSQL("CREATE TABLE data (_id INTEGER PRIMARY KEY AUTOINCREMENT, raw_contact_id INTEGER, mimetype TEXT, ${(1..15).joinToString { "data$it" }}, is_primary INTEGER DEFAULT 0, is_super_primary INTEGER DEFAULT 0)")
         db.execSQL(
-            """CREATE VIEW view_contacts AS SELECT c._id, c.lookup, c.name_raw_contact_id, c.starred, c.custom_ringtone,
+            """CREATE VIEW view_contacts AS SELECT c._id, c.lookup, c.name_raw_contact_id, c.starred, c.custom_ringtone, c.send_to_voicemail,
                (SELECT data1 FROM data WHERE raw_contact_id = c.name_raw_contact_id AND mimetype = '${StructuredName.CONTENT_ITEM_TYPE}') AS display_name,
                (SELECT '${ContactsContract.Contacts.CONTENT_URI}/' || c._id || '/photo#' || d._id FROM data d JOIN raw_contacts r ON r._id = d.raw_contact_id
                 WHERE r.contact_id = c._id AND r.deleted = 0 AND d.mimetype = '${Photo.CONTENT_ITEM_TYPE}' ORDER BY d.is_super_primary DESC, d._id LIMIT 1) AS photo_uri

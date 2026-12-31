@@ -1,5 +1,6 @@
 package auk.dialer.vroot.controller.journal
 
+import auk.dialer.vroot.modal.data.IncomingRule
 import android.Manifest
 import android.bluetooth.BluetoothDevice
 import android.graphics.Color
@@ -156,6 +157,7 @@ class JournalPrivacyTest {
         prefs.setLastUsedNumber("Quirrel", "0612345678")
         prefs.setFavoriteNumber("Quirrel", "0612345678")
         prefs.setContactSim("Quirrel", "612345678")
+        prefs.setIncomingRule("Quirrel", IncomingRule.HangUp)
         prefs.setFavoriteEmail("Quirrel", "zebulon@example.org")
         prefs.setFavoritesOrder(listOf("Quirrel", "Zebulon"))
         prefs.setContactBackground("Quirrel", "file:///zebulon.jpg")

@@ -1123,6 +1123,7 @@ fun ContactDetailsScreen(
                                     onClick = onBackgroundClick
                                 )
                                 ContactSimSetting(fc.id)
+                                ContactIncomingSetting(fc.id)
                                 AukDivider(Modifier.padding(horizontal = 16.dp))
                                 val contactNumbers = fc.phoneNumbers
                                 val contactBlocked = contactNumbers.isNotEmpty() && contactNumbers.all { isNumberBlocked(it) }
