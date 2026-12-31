@@ -131,7 +131,7 @@
     <string name="voicemail_setup_checking">Operator odpowiedział, trwa łączenie ze skrzynką…</string>
     <string name="voicemail_setup_working">Wizualna poczta głosowa działa</string>
     <string name="voicemail_setup_no_answer">Brak odpowiedzi od operatora. Można spróbować ponownie później w Ustawieniach, w sekcji Poczta głosowa.</string>
-    <string name="voicemail_setup_tab_hidden">Karta Poczta głosowa jest ukryta: można ją przywrócić w Ustawieniach, w sekcji Interfejs, Dolny pasek nawigacji.</string>
+    <string name="voicemail_setup_tab_hidden">Karta Poczta głosowa jest ukryta: można ją przywrócić w Ustawieniach, w sekcji Interfejs, Górny i dolny pasek.</string>
     <string name="onboarding_ready_title">Wszystko gotowe</string>
     <string name="onboarding_ready_description">Wszystko to można w każdej chwili zmienić w ustawieniach.</string>
     <string name="onboarding_ready_bottom_bar">Dolny pasek</string>
@@ -571,6 +571,8 @@
     <string name="voicemail_empty_description">Nowe wiadomości głosowe od operatora pojawią się tutaj.</string>
     <string name="voicemail_status_unsupported_title">Niedostępne u tego operatora</string>
     <string name="voicemail_status_unsupported_description">Operator nie oferuje standardu poczty głosowej obsługiwanego przez AukDialer, więc nie można pobrać wiadomości.</string>
+    <string name="voicemail_status_no_settings_title">Brak ustawień dla tego operatora</string>
+    <string name="voicemail_status_no_settings_description">Ten telefon nie ma ustawień wizualnej poczty głosowej dla tego operatora, więc nie wysłano do niego żadnego żądania. Sprawdź, czy karta SIM jest połączona z siecią, i spróbuj ponownie.</string>
     <string name="voicemail_status_not_provisioned_title">Wymagana konfiguracja</string>
     <string name="voicemail_status_not_provisioned_description">AukDialer nie otrzymał jeszcze ustawień skrzynki. Można je zamówić u operatora w ustawieniach poczty głosowej.</string>
     <string name="voicemail_status_activation_title">Trwa aktywacja</string>
@@ -656,7 +658,7 @@
     <string name="settings_voicemail_visual_experimental">Funkcja eksperymentalna: sprawdzona dotąd tylko u kilku operatorów. Jeśli nie działa u danego operatora, mile widziany jest wkład w projekt: skopiuj poniższą diagnostykę i dołącz ją do zgłoszenia na GitHubie.</string>
     <string name="settings_voicemail_visual_setup">Konfiguruj z operatorem</string>
     <string name="settings_voicemail_visual_setup_supporting">Poproś operatora o ustawienia skrzynki</string>
-    <string name="settings_voicemail_visual_setup_failed">Operator nie przyjął żądania</string>
+    <string name="settings_voicemail_visual_setup_failed">Nie udało się wysłać żądania do operatora</string>
     <string name="settings_voicemail_visual_setup_denied">Do wysłania żądania do operatora wymagane jest uprawnienie do SMS-ów</string>
     <!-- Settings > About -->
     <string name="about_title">O aplikacji</string>

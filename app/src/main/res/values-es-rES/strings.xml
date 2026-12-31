@@ -129,7 +129,7 @@
     <string name="voicemail_setup_checking">El operador ha respondido, accediendo a su buzón…</string>
     <string name="voicemail_setup_working">El buzón de voz visual funciona</string>
     <string name="voicemail_setup_no_answer">Aún no hay respuesta del operador. Podrá volver a intentarlo más tarde en Ajustes, Buzón de voz.</string>
-    <string name="voicemail_setup_tab_hidden">La pestaña Buzón de voz está oculta: puede volver a mostrarla en Ajustes, Apariencia, Navegación inferior.</string>
+    <string name="voicemail_setup_tab_hidden">La pestaña Buzón de voz está oculta: puede volver a mostrarla en Ajustes, Apariencia, Barras superior e inferior.</string>
     <string name="onboarding_ready_title">Todo listo</string>
     <string name="onboarding_ready_description">Podrá cambiar cualquiera de estos ajustes en cualquier momento.</string>
     <string name="onboarding_ready_bottom_bar">Barra inferior</string>
@@ -570,7 +570,7 @@
     <string name="settings_voicemail_visual_experimental">Experimental: por ahora solo se ha probado con unos pocos operadores. Si no funciona con el suyo, las contribuciones son bienvenidas: copie los datos de diagnóstico siguientes y adjúntelos a una incidencia en GitHub.</string>
     <string name="settings_voicemail_visual_setup">Configurar con el operador</string>
     <string name="settings_voicemail_visual_setup_supporting">Solicitar al operador los ajustes del buzón</string>
-    <string name="settings_voicemail_visual_setup_failed">El operador no ha aceptado la solicitud</string>
+    <string name="settings_voicemail_visual_setup_failed">No se ha podido enviar la solicitud al operador</string>
     <string name="settings_voicemail_visual_setup_denied">Se necesita el permiso de SMS para consultar al operador</string>
     <!-- Settings > About -->
     <string name="about_title">Acerca de</string>
@@ -840,6 +840,8 @@
     <string name="voicemail_empty_description">Los mensajes de voz nuevos del operador aparecerán aquí.</string>
     <string name="voicemail_status_unsupported_title">No disponible con su operador</string>
     <string name="voicemail_status_unsupported_description">Su operador no ofrece el estándar de buzón de voz compatible con AukDialer, por lo que no se pueden obtener los mensajes.</string>
+    <string name="voicemail_status_no_settings_title">Sin ajustes para su operador</string>
+    <string name="voicemail_status_no_settings_description">Este teléfono no tiene ajustes de buzón de voz visual para su operador, por lo que no se le ha solicitado nada. Compruebe que la SIM está conectada a su red e inténtelo de nuevo.</string>
     <string name="voicemail_status_not_provisioned_title">Configuración necesaria</string>
     <string name="voicemail_status_not_provisioned_description">AukDialer aún no ha recibido los ajustes de su buzón. Solicítelos al operador desde los ajustes del buzón de voz.</string>
     <string name="voicemail_status_activation_title">Activación en curso</string>

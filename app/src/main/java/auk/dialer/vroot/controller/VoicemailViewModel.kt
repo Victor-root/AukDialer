@@ -264,7 +264,8 @@ class VoicemailViewModel(
                     voicemailRepo.requestProvisioning()
                 }.any { it.success }
                 if (!sent) {
-                    _carrierSetup.value = CarrierSetup.Failed(null)
+                    val status = withContext(Dispatchers.IO) { voicemailRepo.getStatus() }
+                    _carrierSetup.value = CarrierSetup.Failed(status.takeIf { it in NOTHING_TO_ASK })
                     return@launch
                 }
                 var timeout = CARRIER_STATUS_TIMEOUT_MS
@@ -424,6 +425,9 @@ private const val CARRIER_ACTIVATION_ANSWER_TIMEOUT_MS = 60_000L
 
 /** How long a carrier switching a mailbox on is waited for, once it said it would. */
 private const val ACTIVATION_TIMEOUT_MS = 10 * 60_000L
+
+/** Those where the carrier is not even asked. */
+private val NOTHING_TO_ASK = setOf(VoicemailStatus.CarrierUnsupported, VoicemailStatus.CarrierSettingsMissing)
 
 // How long the app a message came from gets to download its audio, over a slow mobile connection.
 private const val AUDIO_DOWNLOAD_TIMEOUT_MS = 45_000L

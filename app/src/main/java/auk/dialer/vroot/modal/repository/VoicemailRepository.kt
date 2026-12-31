@@ -58,8 +58,11 @@ class VoicemailRepository(
     override fun getStatus(): VoicemailStatus {
         if (!isDefaultDialer()) return VoicemailStatus.NotDefaultDialer
 
-        val supported = VvmCarrierConfig.readAll(context).filter { it.isSupported }
-        if (supported.isEmpty()) return VoicemailStatus.CarrierUnsupported
+        val carriers = VvmCarrierConfig.readAll(context)
+        val supported = carriers.filter { it.isSupported }
+        if (supported.isEmpty()) {
+            return if (carriers.all { it.vvmType.isBlank() }) VoicemailStatus.CarrierSettingsMissing else VoicemailStatus.CarrierUnsupported
+        }
 
         val store = VvmCredentialsStore(context)
         val credentials = supported.mapNotNull { store.load(it.subscriptionId) }

@@ -225,6 +225,10 @@ class VoicemailViewModelTest {
     fun aRequestThatCannotGoIsSaidTo() {
         mailbox.sent = false
         askTheCarrier(thenIs = CarrierSetup.Failed(null))
+        for (why in listOf(VoicemailStatus.CarrierSettingsMissing, VoicemailStatus.CarrierUnsupported)) {
+            mailbox.state = why
+            askTheCarrier(thenIs = CarrierSetup.Failed(why))
+        }
         mailbox.sent = true
         mailbox.asked.clear()
         askTheCarrier()

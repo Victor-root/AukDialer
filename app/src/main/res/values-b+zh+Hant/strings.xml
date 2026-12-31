@@ -126,7 +126,7 @@
     <string name="voicemail_setup_checking">電信業者已回應，正在連線語音信箱…</string>
     <string name="voicemail_setup_working">視覺化語音信箱可正常使用</string>
     <string name="voicemail_setup_no_answer">電信業者暫未回應。稍後可在「設定 → 語音信箱」中重試。</string>
-    <string name="voicemail_setup_tab_hidden">「語音信箱」分頁已隱藏。可在「設定 → 介面 → 底部導覽」中恢復。</string>
+    <string name="voicemail_setup_tab_hidden">「語音信箱」分頁已隱藏。可在「設定 → 介面 → 頂端列和底部導覽列」中恢復。</string>
     <string name="onboarding_ready_title">設定完成</string>
     <string name="onboarding_ready_description">您可以隨時在設定中修改這些選項。</string>
     <string name="onboarding_ready_bottom_bar">底部導覽列</string>
@@ -565,7 +565,7 @@
     <string name="settings_voicemail_visual_experimental">此功能仍在試驗階段，僅在少數電信業者網路上測試過。如果無法使用，歡迎複製下方的診斷資訊，在 GitHub 上提交問題時附上。</string>
     <string name="settings_voicemail_visual_setup">透過電信業者設定</string>
     <string name="settings_voicemail_visual_setup_supporting">向電信業者請求語音信箱設定</string>
-    <string name="settings_voicemail_visual_setup_failed">電信業者未接受請求</string>
+    <string name="settings_voicemail_visual_setup_failed">無法向電信業者傳送請求</string>
     <string name="settings_voicemail_visual_setup_denied">需要簡訊權限才能向電信業者傳送請求</string>
     <string name="about_title">關於</string>
     <string name="about_logo_content_desc">AukDialer 標誌</string>
@@ -729,6 +729,8 @@
     <string name="voicemail_empty_description">電信業者發來的新語音留言將顯示在這裡。</string>
     <string name="voicemail_status_unsupported_title">當前電信業者不支援</string>
     <string name="voicemail_status_unsupported_description">電信業者未提供 AukDialer 支援的語音信箱服務，無法取得留言。</string>
+    <string name="voicemail_status_no_settings_title">沒有目前電信業者的設定</string>
+    <string name="voicemail_status_no_settings_description">此手機沒有目前電信業者的視覺化語音信箱設定，因此未傳送任何請求。請確認 SIM 卡已連線至網路，然後再試一次。</string>
     <string name="voicemail_status_not_provisioned_title">需要設定</string>
     <string name="voicemail_status_not_provisioned_description">AukDialer 尚未收到語音信箱設定。請在語音信箱設定中向電信業者請求設定。</string>
     <string name="voicemail_status_activation_title">正在開通</string>

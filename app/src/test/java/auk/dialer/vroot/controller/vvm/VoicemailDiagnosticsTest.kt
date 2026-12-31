@@ -100,7 +100,7 @@ class VoicemailDiagnosticsTest {
     fun itTellsAPhoneWithNothingSetUp() {
         setSubscriptions()
         val report = report
-        for (said in listOf("no active subscription", "none stored", "skipped: no credentials", "no status row", "0 rows", "<no message from another app>")) assertTrue("$said in:\n$report", said in report)
+        for (said in listOf("no active subscription", "none stored: the carrier was never asked", "skipped: no credentials", "no status row", "0 rows", "<no message from another app>")) assertTrue("$said in:\n$report", said in report)
     }
 
     @Test

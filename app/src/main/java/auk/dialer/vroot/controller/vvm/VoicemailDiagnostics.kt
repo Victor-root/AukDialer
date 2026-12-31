@@ -170,7 +170,8 @@ object VoicemailDiagnostics {
         val store = VvmCredentialsStore(context)
         val subs = store.listProvisionedSubscriptions()
         if (subs.isEmpty()) {
-            appendLine("none stored: no answer to the STATUS request was received and kept")
+            val asked = VvmCarrierConfig.readAll(context).any { it.canBeProvisioned }
+            appendLine("none stored: " + if (asked) "no answer to the STATUS request was received and kept" else "the carrier was never asked, the phone has no settings to ask it with")
             return
         }
         for (subId in subs) {

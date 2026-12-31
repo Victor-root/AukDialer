@@ -58,6 +58,7 @@ class VoicemailStatesTest {
         val told = mapOf(
             VoicemailStatus.Ready to (R.string.voicemail_empty_title to R.string.voicemail_empty_description),
             VoicemailStatus.CarrierUnsupported to (R.string.voicemail_status_unsupported_title to R.string.voicemail_status_unsupported_description),
+            VoicemailStatus.CarrierSettingsMissing to (R.string.voicemail_status_no_settings_title to R.string.voicemail_status_no_settings_description),
             VoicemailStatus.NotProvisioned to (R.string.voicemail_status_not_provisioned_title to R.string.voicemail_status_not_provisioned_description),
             VoicemailStatus.ActivationPending to (R.string.voicemail_status_activation_title to R.string.voicemail_status_activation_description),
             VoicemailStatus.ServiceRefused to (R.string.voicemail_status_refused_title to R.string.voicemail_status_refused_description),

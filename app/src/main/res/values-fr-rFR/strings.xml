@@ -129,7 +129,7 @@
     <string name="voicemail_setup_checking">Votre opérateur a répondu, connexion à votre boîte vocale…</string>
     <string name="voicemail_setup_working">La messagerie vocale visuelle fonctionne</string>
     <string name="voicemail_setup_no_answer">Pas encore de réponse de votre opérateur. Vous pourrez réessayer plus tard dans Paramètres, Messagerie vocale.</string>
-    <string name="voicemail_setup_tab_hidden">L’onglet Messagerie est masqué : vous pouvez le réafficher dans Paramètres, Interface, Barre de navigation.</string>
+    <string name="voicemail_setup_tab_hidden">L’onglet Messagerie est masqué : vous pouvez le réafficher dans Paramètres, Interface, Barres du haut et du bas.</string>
     <string name="onboarding_ready_title">Tout est prêt</string>
     <string name="onboarding_ready_description">Vous pourrez tout changer à tout moment dans les paramètres.</string>
     <string name="onboarding_ready_bottom_bar">Barre du bas</string>
@@ -597,7 +597,7 @@
     <string name="settings_voicemail_visual_experimental">Expérimental : seuls quelques opérateurs ont été testés. Si cela ne fonctionne pas avec le vôtre, toute contribution est la bienvenue : copiez le diagnostic ci-dessous et joignez-le à une issue sur GitHub.</string>
     <string name="settings_voicemail_visual_setup">Configurer avec l’opérateur</string>
     <string name="settings_voicemail_visual_setup_supporting">Demander les paramètres de la boîte vocale à votre opérateur</string>
-    <string name="settings_voicemail_visual_setup_failed">Votre opérateur n’a pas accepté la demande</string>
+    <string name="settings_voicemail_visual_setup_failed">La demande n’a pas pu être envoyée à votre opérateur</string>
     <string name="settings_voicemail_visual_setup_denied">L’autorisation SMS est nécessaire pour interroger votre opérateur</string>
 
     <!-- Settings > About -->
@@ -642,6 +642,8 @@
     <string name="voicemail_empty_description">Les nouveaux messages vocaux de votre opérateur apparaîtront ici.</string>
     <string name="voicemail_status_unsupported_title">Indisponible chez votre opérateur</string>
     <string name="voicemail_status_unsupported_description">Votre opérateur ne propose pas le standard de messagerie vocale pris en charge par AukDialer, les messages ne peuvent donc pas être récupérés.</string>
+    <string name="voicemail_status_no_settings_title">Aucun réglage pour votre opérateur</string>
+    <string name="voicemail_status_no_settings_description">Ce téléphone n’a aucun réglage de messagerie visuelle pour votre opérateur, rien ne lui a donc été demandé. Vérifiez que la SIM est connectée à son réseau, puis réessayez.</string>
     <string name="voicemail_status_not_provisioned_title">Configuration nécessaire</string>
     <string name="voicemail_status_not_provisioned_description">AukDialer n’a pas encore reçu les paramètres de votre boîte vocale. Demandez-les à votre opérateur depuis les paramètres de messagerie vocale.</string>
     <string name="voicemail_status_activation_title">Activation en cours</string>

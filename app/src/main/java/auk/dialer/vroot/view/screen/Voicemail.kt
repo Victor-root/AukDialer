@@ -554,6 +554,7 @@ private fun VoicemailStatusState(
 /** The short name of what [status] means for the mailbox. */
 internal fun voicemailStatusTitle(status: VoicemailStatus): Int = when (status) {
     VoicemailStatus.CarrierUnsupported -> R.string.voicemail_status_unsupported_title
+    VoicemailStatus.CarrierSettingsMissing -> R.string.voicemail_status_no_settings_title
     VoicemailStatus.NotProvisioned -> R.string.voicemail_status_not_provisioned_title
     VoicemailStatus.ActivationPending -> R.string.voicemail_status_activation_title
     VoicemailStatus.ServiceRefused -> R.string.voicemail_status_refused_title
@@ -565,6 +566,7 @@ internal fun voicemailStatusTitle(status: VoicemailStatus): Int = when (status) 
 
 private fun statusDescription(status: VoicemailStatus): Int = when (status) {
     VoicemailStatus.CarrierUnsupported -> R.string.voicemail_status_unsupported_description
+    VoicemailStatus.CarrierSettingsMissing -> R.string.voicemail_status_no_settings_description
     VoicemailStatus.NotProvisioned -> R.string.voicemail_status_not_provisioned_description
     VoicemailStatus.ActivationPending -> R.string.voicemail_status_activation_description
     VoicemailStatus.ServiceRefused -> R.string.voicemail_status_refused_description

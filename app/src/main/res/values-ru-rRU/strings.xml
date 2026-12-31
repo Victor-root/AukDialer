@@ -131,7 +131,7 @@
     <string name="voicemail_setup_checking">Оператор ответил, выполняется подключение к голосовой почте…</string>
     <string name="voicemail_setup_working">Визуальная голосовая почта работает</string>
     <string name="voicemail_setup_no_answer">Оператор пока не ответил. Повторить попытку можно позже в настройках, в разделе «Голосовая почта».</string>
-    <string name="voicemail_setup_tab_hidden">Вкладка «Голосовая почта» скрыта: её можно вернуть в настройках, в разделе «Интерфейс», «Панель навигации снизу».</string>
+    <string name="voicemail_setup_tab_hidden">Вкладка «Голосовая почта» скрыта: её можно вернуть в настройках, в разделе «Интерфейс», «Верхняя и нижняя панели».</string>
     <string name="onboarding_ready_title">Всё готово</string>
     <string name="onboarding_ready_description">Любой из этих параметров можно изменить в настройках в любой момент.</string>
     <string name="onboarding_ready_bottom_bar">Нижняя панель</string>
@@ -571,6 +571,8 @@
     <string name="voicemail_empty_description">Новые голосовые сообщения от оператора появятся здесь.</string>
     <string name="voicemail_status_unsupported_title">Недоступно у вашего оператора</string>
     <string name="voicemail_status_unsupported_description">Оператор не поддерживает стандарт голосовой почты, с которым работает AukDialer, поэтому сообщения получить нельзя.</string>
+    <string name="voicemail_status_no_settings_title">Нет настроек для вашего оператора</string>
+    <string name="voicemail_status_no_settings_description">На этом телефоне нет настроек визуальной голосовой почты для вашего оператора, поэтому запрос не отправлялся. Проверьте, что SIM-карта подключена к сети, и повторите попытку.</string>
     <string name="voicemail_status_not_provisioned_title">Требуется настройка</string>
     <string name="voicemail_status_not_provisioned_description">AukDialer ещё не получил параметры голосовой почты. Запросите их у оператора в настройках голосовой почты.</string>
     <string name="voicemail_status_activation_title">Идёт активация</string>
@@ -657,7 +659,7 @@
     <string name="settings_voicemail_visual_experimental">Экспериментальная функция: пока проверена лишь у нескольких операторов. Если она не работает у вашего, будем рады помощи: скопируйте диагностику ниже и приложите её к обращению на GitHub.</string>
     <string name="settings_voicemail_visual_setup">Настроить у оператора</string>
     <string name="settings_voicemail_visual_setup_supporting">Запросить у оператора параметры голосовой почты</string>
-    <string name="settings_voicemail_visual_setup_failed">Оператор не принял запрос</string>
+    <string name="settings_voicemail_visual_setup_failed">Не удалось отправить запрос оператору</string>
     <string name="settings_voicemail_visual_setup_denied">Для запроса к оператору требуется разрешение на SMS</string>
     <!-- Settings > About -->
     <string name="about_title">О приложении</string>

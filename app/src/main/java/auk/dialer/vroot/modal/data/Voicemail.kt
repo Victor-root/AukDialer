@@ -50,6 +50,9 @@ enum class VoicemailStatus {
     /** The carrier runs a protocol this app does not implement. */
     CarrierUnsupported,
 
+    /** The phone has no voicemail settings for the carrier, which is then never asked for anything. */
+    CarrierSettingsMissing,
+
     /** The carrier has not been asked for the mailbox settings yet. */
     NotProvisioned,
 

@@ -321,6 +321,8 @@ class VoicemailRepositoryTest {
         setDefaultDialer()
         carrierKnown(1, "vvm_type_cvvm")
         assertEquals(VoicemailStatus.CarrierUnsupported, repository.getStatus())
+        carrierKnown(1, "")
+        assertEquals(VoicemailStatus.CarrierSettingsMissing, repository.getStatus())
         carrierKnown(1)
         assertEquals(VoicemailStatus.Ready, repository.getStatus())
         for ((state, status) in mapOf("N" to VoicemailStatus.ActivationPending, "B" to VoicemailStatus.ServiceRefused, "U" to VoicemailStatus.ServiceRefused, "?" to VoicemailStatus.NotProvisioned)) {

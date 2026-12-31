@@ -129,7 +129,7 @@
     <string name="voicemail_setup_checking">Ihr Netzbetreiber hat geantwortet, die Verbindung zu Ihrer Mailbox wird hergestellt…</string>
     <string name="voicemail_setup_working">Die visuelle Voicemail funktioniert</string>
     <string name="voicemail_setup_no_answer">Noch keine Antwort Ihres Netzbetreibers. Versuchen Sie es später erneut unter Einstellungen, Voicemail.</string>
-    <string name="voicemail_setup_tab_hidden">Der Tab „Voicemail“ ist ausgeblendet: Sie können ihn unter Einstellungen, Benutzeroberfläche, Untere Leiste wieder einblenden.</string>
+    <string name="voicemail_setup_tab_hidden">Der Tab „Voicemail“ ist ausgeblendet: Sie können ihn unter Einstellungen, Benutzeroberfläche, Obere und untere Leiste wieder einblenden.</string>
     <string name="onboarding_ready_title">Alles bereit</string>
     <string name="onboarding_ready_description">Sie können dies jederzeit in den Einstellungen ändern.</string>
     <string name="onboarding_ready_bottom_bar">Untere Leiste</string>
@@ -563,6 +563,8 @@
     <string name="voicemail_empty_description">Neue Voicemails Ihres Netzbetreibers erscheinen hier.</string>
     <string name="voicemail_status_unsupported_title">Bei Ihrem Netzbetreiber nicht verfügbar</string>
     <string name="voicemail_status_unsupported_description">Ihr Netzbetreiber bietet den von AukDialer unterstützten Voicemail-Standard nicht an, daher können keine Nachrichten abgerufen werden.</string>
+    <string name="voicemail_status_no_settings_title">Keine Einstellungen für Ihren Netzbetreiber</string>
+    <string name="voicemail_status_no_settings_description">Dieses Telefon hat keine Einstellungen für die visuelle Voicemail Ihres Netzbetreibers, daher wurde keine Anfrage gesendet. Prüfen Sie, ob die SIM mit ihrem Netz verbunden ist, und versuchen Sie es erneut.</string>
     <string name="voicemail_status_not_provisioned_title">Einrichtung erforderlich</string>
     <string name="voicemail_status_not_provisioned_description">AukDialer hat Ihre Mailbox-Einstellungen noch nicht erhalten. Fordern Sie sie in den Voicemail-Einstellungen bei Ihrem Netzbetreiber an.</string>
     <string name="voicemail_status_activation_title">Aktivierung läuft</string>
@@ -642,7 +644,7 @@
     <string name="settings_voicemail_visual_experimental">Experimentell: bisher nur mit einigen Netzbetreibern getestet. Falls es bei Ihrem nicht funktioniert, sind Beiträge willkommen: Kopieren Sie die Diagnose unten und fügen Sie sie einem Issue auf GitHub bei.</string>
     <string name="settings_voicemail_visual_setup">Beim Netzbetreiber einrichten</string>
     <string name="settings_voicemail_visual_setup_supporting">Mailbox-Einstellungen beim Netzbetreiber anfordern</string>
-    <string name="settings_voicemail_visual_setup_failed">Ihr Netzbetreiber hat die Anfrage nicht akzeptiert</string>
+    <string name="settings_voicemail_visual_setup_failed">Die Anfrage konnte nicht an Ihren Netzbetreiber gesendet werden</string>
     <string name="settings_voicemail_visual_setup_denied">Die SMS-Berechtigung ist erforderlich, um Ihren Netzbetreiber anzufragen</string>
     <!-- Settings > About -->
     <string name="about_title">Über</string>
