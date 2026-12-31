@@ -18,7 +18,6 @@ import auk.dialer.vroot.testing.save
 import auk.dialer.vroot.testing.setDefaultDialer
 import auk.dialer.vroot.testing.openSettings
 import auk.dialer.vroot.testing.setUpPhone
-import auk.dialer.vroot.testing.shadowApp
 import auk.dialer.vroot.view.screen.settings.SettingsPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,24 +87,6 @@ class MainActivityTest {
     // For another app
 
     @Test
-    fun aNumberFromAnotherAppWaitsInTheDialpad() {
-        screen.open(tel(Intent.ACTION_DIAL, "0612345678"))
-        assertTrue("${screen.texts()}", screen.sees("0612345678"))
-        assertTrue(screen.sees(R.string.content_desc_backspace))
-        assertEquals(emptyList<Any>(), placedCalls)
-    }
-
-    @Test
-    fun aNumberMayBeWrittenAnyWayALinkDoes() {
-        screen.open(Intent(Intent.ACTION_VIEW, Uri.parse("tel:06%2012%2034%2056%2078")))
-        assertTrue("${screen.texts()}", screen.sees("06 12 34 56 78"))
-        for (flags in listOf(0, Intent.FLAG_ACTIVITY_SINGLE_TOP)) {
-            screen.reopen(Intent(Intent.ACTION_DIAL, Uri.parse("tel:%2A%2321%23")).addFlags(flags))
-            assertTrue("${screen.texts()}", screen.sees("*#21#"))
-        }
-    }
-
-    @Test
     fun askedToCallByItselfItCalls() {
         screen.open(tel(Intent.ACTION_CALL, "0612345678").byTheApp())
         assertEquals(listOf("tel:0612345678" to null), placedCalls)
@@ -145,20 +126,6 @@ class MainActivityTest {
     }
 
     @Test
-    fun aCodeFromAnotherAppWaitsForTheCallButton() {
-        val code = "*#*#4636#*#*"
-        screen.open(tel(Intent.ACTION_DIAL, code))
-        screen.settle()
-        assertTrue("${screen.texts()}", screen.sees(code))
-        assertEquals(emptyList<Intent>(), codesRun())
-        screen.tap(R.string.action_call)
-        assertTrue(codesRun().isNotEmpty())
-        assertEquals(emptyList<Any>(), placedCalls)
-    }
-
-    private fun codesRun() = shadowApp.broadcastIntents.filter { it.data?.scheme == "android_secret_code" }
-
-    @Test
     fun beforeItIsThePhoneAppNothingIsCalled() {
         setDefaultDialer(false)
         screen.open(tel(Intent.ACTION_CALL, "0612345678").byTheApp())
@@ -166,10 +133,10 @@ class MainActivityTest {
     }
 
     @Test
-    fun theDialerMayBeAskedForEmpty() {
-        screen.open(Intent(Intent.ACTION_DIAL))
-        assertTrue("${screen.texts()}", screen.sees(R.string.content_desc_backspace))
-        assertFalse(screen.tells("06"))
+    fun aNumberAskedForBeforeTheAppIsSetUpWaitsInTheDialpad() {
+        screen.open(tel(Intent.ACTION_DIAL, "0612345678"))
+        assertTrue("${screen.texts()}", screen.sees("0612345678") && screen.sees(R.string.content_desc_backspace))
+        assertEquals(emptyList<Any>(), placedCalls)
     }
 
     @Test

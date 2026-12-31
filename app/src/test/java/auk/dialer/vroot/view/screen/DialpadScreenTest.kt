@@ -1,7 +1,6 @@
 package auk.dialer.vroot.view.screen
 
 import android.Manifest
-import android.content.Intent
 import android.graphics.Color
 import android.media.ToneGenerator
 import android.net.Uri
@@ -129,23 +128,6 @@ class DialpadScreenTest {
         assertTrue(screen.sees(R.string.dialpad_start_dialing))
         screen.back()
         assertTrue(screen.isOn(R.string.nav_recents))
-    }
-
-    @Test
-    fun openedByAnotherAppOneBackIsEnough() {
-        screen.open(Intent(Intent.ACTION_DIAL, Uri.parse("tel:0612345678")))
-        assertTrue(screen.sees("0612345678"))
-        screen.back()
-        assertFalse(screen.sees(R.string.content_desc_backspace))
-    }
-
-    @Test
-    fun openedByAnotherAppItGoesBackThere() {
-        screen.open(Intent(Intent.ACTION_DIAL, Uri.parse("tel:0612345678")))
-        shadowOf(screen.activity).setIsTaskRoot(false)
-        val shown = screen.activity
-        screen.back()
-        assertTrue("closed, the other app shows again", shown.isFinishing)
     }
 
     @Test

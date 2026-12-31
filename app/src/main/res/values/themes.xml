@@ -12,8 +12,8 @@
         <item name="android:enforceNavigationBarContrast">false</item>
     </style>
 
-    <!-- No starting window: the app that opens the contact shows until its page is ready. -->
-    <style name="Theme.AukDialer.Contact">
+    <!-- No starting window: the app that opens the screen shows until it is ready. -->
+    <style name="Theme.AukDialer.LoneScreen">
         <item name="android:windowDisablePreview">true</item>
     </style>
 

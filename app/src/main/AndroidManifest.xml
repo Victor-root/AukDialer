@@ -111,6 +111,24 @@
             </intent-filter>
 
             <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- What another app opens, in tasks of their own: the app's would come up first. -->
+        <activity
+            android:name=".DialpadActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:windowSoftInputMode="adjustResize"
+            android:directBootAware="true"
+            android:taskAffinity="${applicationId}.dialpad"
+            android:documentLaunchMode="always"
+            android:autoRemoveFromRecents="true"
+            android:maxRecents="1"
+            android:theme="@style/Theme.AukDialer.LoneScreen">
+            <intent-filter>
                 <action android:name="android.intent.action.DIAL" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -127,14 +145,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="tel" />
             </intent-filter>
-
-            <intent-filter>
-                <action android:name="android.intent.action.SEARCH" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
         </activity>
 
-        <!-- A contact opened by another app, in a task of its own: the app's would come up first. -->
         <activity
             android:name=".ContactActivity"
             android:exported="true"
@@ -144,7 +156,7 @@
             android:documentLaunchMode="always"
             android:autoRemoveFromRecents="true"
             android:maxRecents="1"
-            android:theme="@style/Theme.AukDialer.Contact">
+            android:theme="@style/Theme.AukDialer.LoneScreen">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

@@ -9,6 +9,7 @@ import android.telecom.CallAudioState
 import android.telecom.TelecomManager
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import androidx.compose.ui.geometry.Offset
+import auk.dialer.vroot.DialpadActivity
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.CallActivity
 import auk.dialer.vroot.controller.CallRecorder
@@ -325,6 +326,7 @@ class CallScreenTest {
         screen.sent()
         screen.tap(R.string.action_add_call)
         val dial = screen.sent().single()
+        assertEquals(DialpadActivity::class.java.name, dial.component?.className)
         assertEquals(Intent.ACTION_DIAL, dial.action)
         assertTrue("in a task of its own", dial.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
         assertEquals("the first call is left to Telecom", emptyList<String>(), phone.asked)

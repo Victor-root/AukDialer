@@ -50,7 +50,6 @@ import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.animations.NavHostAnimatedDestinationStyle
 import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.DialPadScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.DefaultDialerScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.RecentScreenDestination
@@ -160,9 +159,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** [ContactActivity] hands these over only while the app is not set up yet. */
-    private fun openContact(intent: Intent, navController: androidx.navigation.NavController) {
-        contactRequest(intent)?.let { navController.navigate(it.screen.route) }
+    /** What a [LoneScreenActivity] shows by itself comes here only while the app is not set up yet. */
+    private fun openLoneScreen(intent: Intent, navController: androidx.navigation.NavController) {
+        (dialpadRequest(intent) ?: contactRequest(intent)?.screen)?.let { navController.navigate(it.route) }
     }
 
     private fun handleIntent(intent: Intent?, navController: androidx.navigation.NavController) {
@@ -186,24 +185,16 @@ class MainActivity : ComponentActivity() {
             }
             VvmNotifier.ACTION_VIEW_VOICEMAIL -> openTab(navController, PreferenceManager.TAB_VOICEMAIL)
             Intent.ACTION_DIAL, Intent.ACTION_VIEW, Intent.ACTION_CALL -> {
-                if (data?.scheme == "tel") {
-                    val rawNumber = data.schemeSpecificPart
-                    val number = android.net.Uri.decode(rawNumber) ?: rawNumber
-                    val cleanNumber = number.replace(" ", "")
-                    val isSecretOrImei = cleanNumber == "*#06#" || cleanNumber.startsWith("*#*#") || cleanNumber.startsWith("##") || (cleanNumber.startsWith("*#") && cleanNumber.endsWith("#"))
-                    if (ownRequest && action == Intent.ACTION_CALL && isAlreadyDefaultDialer(this) && !isSecretOrImei) {
-                        makeCall(this, number)
-                    } else {
-                        navController.navigate(DialPadScreenDestination(initialNumber = number, openedByOtherApp = true).route)
-                    }
-                } else if (action == Intent.ACTION_DIAL && data == null) {
-                    // "Add call" from the call screen, or another app opening the dialer empty.
-                    navController.navigate(DialPadScreenDestination(openedByOtherApp = true).route)
+                val number = data?.takeIf { it.scheme == "tel" }?.number()
+                val cleanNumber = number.orEmpty().replace(" ", "")
+                val isSecretOrImei = cleanNumber == "*#06#" || cleanNumber.startsWith("*#*#") || cleanNumber.startsWith("##") || (cleanNumber.startsWith("*#") && cleanNumber.endsWith("#"))
+                if (number != null && ownRequest && action == Intent.ACTION_CALL && isAlreadyDefaultDialer(this) && !isSecretOrImei) {
+                    makeCall(this, number)
                 } else {
-                    openContact(intent, navController)
+                    openLoneScreen(intent, navController)
                 }
             }
-            Intent.ACTION_INSERT, Intent.ACTION_EDIT -> openContact(intent, navController)
+            Intent.ACTION_INSERT, Intent.ACTION_EDIT -> openLoneScreen(intent, navController)
         }
     }
 

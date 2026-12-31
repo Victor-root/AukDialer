@@ -82,6 +82,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import auk.dialer.vroot.DialpadActivity
 import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.SimBadges
 import auk.dialer.vroot.controller.util.callerLabel
@@ -617,11 +618,11 @@ fun ExpressiveCallScreen(
                 if (hasBluetooth) showAudioPicker = true else CallService.cycleAudioRoute()
             },
             // Telecom holds this call itself once the second one is placed: holding it here left it
-            // on hold whenever the user came back without dialing. The dialer opens in the app's own
-            // task, the call screen keeping a task of its own.
+            // on hold whenever the user came back without dialing. The dialpad opens in a task of its
+            // own, as the call screen does.
             onAddCall = {
                 try {
-                    context.startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    context.startActivity(Intent(Intent.ACTION_DIAL, null, context, DialpadActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (e: Exception) {
                     Journal.failed(e) { "call screen" }
                 }
