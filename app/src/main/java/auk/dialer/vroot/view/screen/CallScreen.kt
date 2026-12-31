@@ -1063,7 +1063,7 @@ fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
     )
 
     val hintAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.7f,
+        initialValue = 0.85f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(1500, easing = LinearOutSlowInEasing),
@@ -1106,7 +1106,7 @@ fun HorizontalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
             .height(trackHeight)
             .padding(horizontal = 16.dp)
             .onSizeChanged { trackWidthPx = it.width.toFloat() }
-            .glassTrack(glassBackdrop, CircleShape, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f))
+            .answerTrack(glassBackdrop, CircleShape)
             .clip(CircleShape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f), CircleShape)
     ) {
@@ -1265,7 +1265,7 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
             modifier = Modifier
                 .width(trackWidth)
                 .height(trackHeight)
-                .glassTrack(glassBackdrop, RoundedCornerShape(42.dp), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f))
+                .answerTrack(glassBackdrop, RoundedCornerShape(42.dp))
                 .clip(RoundedCornerShape(42.dp))
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f), RoundedCornerShape(42.dp)),
             contentAlignment = Alignment.Center
@@ -1274,7 +1274,7 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 10.dp)
-                    .alpha((0.85f + (dragProgress.value * -1.5f)).coerceIn(0.15f, 1f)),
+                    .alpha((1f + (dragProgress.value * -1.5f)).coerceIn(0.15f, 1f)),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Icon(
@@ -1295,7 +1295,7 @@ fun VerticalSwipeToAnswer(onAnswer: () -> Unit, onDecline: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 10.dp)
-                    .alpha((0.85f + (dragProgress.value * 1.5f)).coerceIn(0.15f, 1f)),
+                    .alpha((1f + (dragProgress.value * 1.5f)).coerceIn(0.15f, 1f)),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
@@ -1585,7 +1585,7 @@ fun CallWaitingButtons(
 
         AukTextButton(
             onClick = onDecline,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).answerTrack(glassBackdrop, CircleShape)
         ) {
             Icon(Icons.Default.CallEnd, contentDescription = null, tint = writtenColor(MaterialTheme.callColors.decline), modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(8.dp))
@@ -1813,7 +1813,15 @@ private fun StatusPillContent(
 }
 
 /**
- * The translucent tracks and rings of the answer controls: [color] over the screen as before, or,
+ * What "Answer" and "Decline" are written on, in their own colours: filled as the message button, for
+ * the background moves behind it and is at times as dark as they are.
+ */
+@Composable
+private fun Modifier.answerTrack(backdrop: Backdrop?, shape: Shape): Modifier =
+    glassOr(backdrop, shape, MaterialTheme.colorScheme.surfaceContainerHigh)
+
+/**
+ * The translucent tracks and rings of the slide to answer: [color] over the screen as before, or,
  * on glass, the neutral glass of the bars, which [color] would leave too faint to see.
  */
 @Composable

@@ -6,6 +6,7 @@ import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.CallActivity
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.testing.AppRule
+import auk.dialer.vroot.testing.letPass
 import auk.dialer.vroot.testing.ScreenRule
 import auk.dialer.vroot.testing.leaveVoicemail
 import auk.dialer.vroot.testing.logCall
@@ -101,7 +102,8 @@ class LooksTest(private val look: String, private val dark: Boolean, private val
             auk.get<PreferenceManager>().setInt(PreferenceManager.KEY_INCOMING_CALL_UI_MODE, style)
             val call = phone.rings("0476000001")
             screen.open(CallActivity::class.java)
-            look("ringing $style")
+            // All the way round for what moves behind it.
+            repeat(8) { letPass(BACKGROUND_LOOP_MS / 8); look("ringing $style") }
             phone.end(call)
             phone.remove(call)
         }
@@ -117,12 +119,13 @@ class LooksTest(private val look: String, private val dark: Boolean, private val
         auk.phone.talksTo("0476000001")
         auk.phone.rings("0476000002")
         screen.open(CallActivity::class.java)
-        look("another call ringing")
+        repeat(8) { letPass(BACKGROUND_LOOP_MS / 8); look("another call ringing") }
     }
 
     companion object {
         // The mark of the debug tools, absent from what users get.
         private const val DEBUG_ONLY = "\"DEBUG\""
+        private const val BACKGROUND_LOOP_MS = 48_000L
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
