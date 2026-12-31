@@ -4,9 +4,13 @@ import auk.dialer.vroot.controller.journal.moment
 import auk.dialer.vroot.controller.journal.Journal
 import auk.dialer.vroot.modal.db.NumberTagDao
 import auk.dialer.vroot.modal.db.NumberTagEntity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
 /** The colours a tag can take, as seeds: a few far apart, from the app's palette. */
@@ -26,6 +30,7 @@ enum class NumberTagDuration(val millis: Long?) {
 /**
  * Tags set on numbers that are not contacts, kept in memory once read: the call log reads one per
  * row. A tag past its end is never returned, and is dropped from the database on the next read.
+ * Reading and changing them wait for one another, or a reading would undo a change made meanwhile.
  */
 class NumberTagStore(private val dao: NumberTagDao) {
     private val _tags = MutableStateFlow<List<NumberTagEntity>?>(null)
@@ -33,7 +38,15 @@ class NumberTagStore(private val dao: NumberTagDao) {
     /** Every tag, expired ones included until the next load; read them through [find]. */
     val tags: StateFlow<List<NumberTagEntity>?> = _tags.asStateFlow()
 
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    /** Does [change] away from the main thread, to its end even if the screen that asks for it closes. */
+    fun edit(change: NumberTagStore.() -> Unit) {
+        scope.launch { change() }
+    }
+
     /** Reads the tags from the database. Off the main thread. */
+    @Synchronized
     fun load(): List<NumberTagEntity> {
         _tags.value?.let { return it }
         dao.deleteExpired(System.currentTimeMillis())
@@ -47,6 +60,7 @@ class NumberTagStore(private val dao: NumberTagDao) {
         (_tags.value ?: load()).tagFor(number, now)
 
     /** Off the main thread. A null [duration] keeps the end the number's tag already has. */
+    @Synchronized
     fun set(number: String, label: String, duration: NumberTagDuration?, color: Int?) {
         val now = System.currentTimeMillis()
         val existing = load().tagFor(number, now)
@@ -59,6 +73,7 @@ class NumberTagStore(private val dao: NumberTagDao) {
     }
 
     /** Off the main thread. */
+    @Synchronized
     fun remove(number: String) {
         val existing = load().tagFor(number, System.currentTimeMillis()) ?: return
         dao.delete(existing.number)

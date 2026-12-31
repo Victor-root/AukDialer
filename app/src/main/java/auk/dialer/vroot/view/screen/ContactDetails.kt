@@ -459,11 +459,11 @@ fun ContactDetailsScreen(
             onDismissRequest = { showTagDialog = false },
             onSave = { label, duration, color ->
                 showTagDialog = false
-                scope.launch(Dispatchers.IO) { tagStore.set(taggableNumber, label, duration, color) }
+                tagStore.edit { set(taggableNumber, label, duration, color) }
             },
             onRemove = {
                 showTagDialog = false
-                scope.launch(Dispatchers.IO) { tagStore.remove(taggableNumber) }
+                tagStore.edit { remove(taggableNumber) }
             }
         )
     }

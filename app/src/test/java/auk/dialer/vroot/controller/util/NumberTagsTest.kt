@@ -1,8 +1,11 @@
 package auk.dialer.vroot.controller.util
 
 import auk.dialer.vroot.modal.db.AukDatabase
+import auk.dialer.vroot.modal.db.NumberTagDao
 import auk.dialer.vroot.modal.db.NumberTagEntity
 import auk.dialer.vroot.testing.AppRule
+import auk.dialer.vroot.testing.SlowReading
+import kotlin.concurrent.thread
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -39,6 +42,21 @@ class NumberTagsTest {
         store.remove("+33612345678")
         assertNull(NumberTagStore(dao).find("0612345678"))
         assertTrue(store.tags.value!!.isEmpty())
+    }
+
+    @Test
+    fun aTagSetDuringTheFirstReadingIsKept() {
+        val slow = SlowReading()
+        val store = NumberTagStore(object : NumberTagDao by dao { override fun getAll() = slow.of { dao.getAll() } })
+        val reading = thread { store.load() }
+        slow.waitUntilRead()
+        val change = thread { store.set("0612345678", "Livreur", null, null) }
+        // Long enough for it to be done, were it not to wait for the reading.
+        change.join(500)
+        slow.release()
+        reading.join()
+        change.join()
+        assertEquals("Livreur", store.find("0612345678")?.label)
     }
 
     @Test

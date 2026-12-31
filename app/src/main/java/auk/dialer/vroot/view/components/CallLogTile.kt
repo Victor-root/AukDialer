@@ -34,8 +34,6 @@ import auk.dialer.vroot.modal.data.CallLogEntry
 import auk.dialer.vroot.modal.db.NumberTagEntity
 import auk.dialer.vroot.controller.util.NumberTagStore
 import androidx.compose.material.icons.automirrored.outlined.Label
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 @Composable
@@ -320,23 +318,22 @@ fun BatchCallLogActionBar(
 
     if (showTagDialog) {
         val tagStore = koinInject<NumberTagStore>()
-        val scope = rememberCoroutineScope()
         // The tag the numbers share, to edit or remove for all of them; otherwise a new one for all.
         val current = remember(tagNumbers) {
             val tags = tagNumbers.map { tagStore.find(it) }
             tags.first()?.takeIf { first -> tags.all { it?.label == first.label && it.color == first.color } }
         }
-        fun apply(change: (String) -> Unit) {
+        fun apply(change: NumberTagStore.(String) -> Unit) {
             showTagDialog = false
             val numbers = tagNumbers
-            scope.launch(Dispatchers.IO) { numbers.forEach(change) }
+            tagStore.edit { numbers.forEach { change(it) } }
             onTagged()
         }
         NumberTagDialog(
             current = current,
             onDismissRequest = { showTagDialog = false },
-            onSave = { label, duration, color -> apply { tagStore.set(it, label, duration, color) } },
-            onRemove = { apply(tagStore::remove) }
+            onSave = { label, duration, color -> apply { set(it, label, duration, color) } },
+            onRemove = { apply { remove(it) } }
         )
     }
 
