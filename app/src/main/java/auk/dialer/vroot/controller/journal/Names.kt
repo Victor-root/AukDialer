@@ -12,6 +12,7 @@ import android.telecom.CallAudioState
 import android.telecom.DisconnectCause
 import android.telecom.TelecomManager
 import android.telephony.ServiceState
+import android.provider.CallLog.Calls
 import android.view.Display
 import auk.dialer.vroot.controller.util.PreferenceManager
 import java.time.Instant
@@ -181,6 +182,19 @@ fun presentation(presentation: Int) = when (presentation) {
     TelecomManager.PRESENTATION_UNKNOWN -> "unknown"
     TelecomManager.PRESENTATION_PAYPHONE -> "payphone"
     else -> presentation.toString()
+}
+
+/** What had Android block a call. */
+fun blockReason(reason: Int) = when (reason) {
+    Calls.BLOCK_REASON_NOT_BLOCKED -> "no reason given"
+    Calls.BLOCK_REASON_CALL_SCREENING_SERVICE -> "a call filter app"
+    Calls.BLOCK_REASON_DIRECT_TO_VOICEMAIL -> "the contact is set to go to voicemail"
+    Calls.BLOCK_REASON_BLOCKED_NUMBER -> "the number is in the block list"
+    Calls.BLOCK_REASON_UNKNOWN_NUMBER -> "unknown numbers are blocked"
+    Calls.BLOCK_REASON_RESTRICTED_NUMBER -> "hidden numbers are blocked"
+    Calls.BLOCK_REASON_PAY_PHONE -> "payphones are blocked"
+    Calls.BLOCK_REASON_NOT_IN_CONTACTS -> "numbers that are no contact's are blocked"
+    else -> reason.toString()
 }
 
 /** Why a call ended. The network's reason is its own code; its words, made for the user, are left out. */

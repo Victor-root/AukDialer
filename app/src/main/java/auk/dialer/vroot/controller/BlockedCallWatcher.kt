@@ -1,6 +1,7 @@
 package auk.dialer.vroot.controller
 
 import auk.dialer.vroot.controller.journal.Journal
+import auk.dialer.vroot.controller.journal.blockReason
 import auk.dialer.vroot.controller.journal.noted
 import auk.dialer.vroot.controller.util.PrivacyMask
 import auk.dialer.vroot.controller.util.hiddenCallerLabel
@@ -29,7 +30,7 @@ object BlockedCallNotifier {
     private const val CHANNEL_ID = "blocked_call_channel"
 
     /** [presentation] is the call log's (or Telecom's, the same values): a withheld caller has no number to show. */
-    fun notify(context: Context, number: String, presentation: Int, privacy: PrivacyMask) {
+    fun notify(context: Context, number: String, presentation: Int, privacy: PrivacyMask, reason: Int? = null) {
         val caller = hiddenCallerLabel(context, number, presentation) ?: privacy.number(number)
         val notificationManager = context.getSystemService(NotificationManager::class.java)
         notificationManager.createNotificationChannel(
@@ -48,7 +49,7 @@ object BlockedCallNotifier {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setAutoCancel(true)
 
-        Journal.note { "blocked calls: one notified" }
+        Journal.note { "blocked calls: one notified${reason?.let { ", ${blockReason(it)}" }.orEmpty()}" }
         notificationManager.notify(number.hashCode(), builder.build())
     }
 }
@@ -81,7 +82,7 @@ class BlockedCallWorker(
             runCatching {
                 context.contentResolver.query(
                     CallLog.Calls.CONTENT_URI,
-                    arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.NUMBER_PRESENTATION),
+                    arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.NUMBER_PRESENTATION, CallLog.Calls.BLOCK_REASON),
                     "${CallLog.Calls.TYPE} = ? AND ${CallLog.Calls.DATE} > ? AND ${CallLog.Calls.BLOCK_REASON} != ?",
                     arrayOf(
                         CallLog.Calls.BLOCKED_TYPE.toString(),
@@ -91,7 +92,7 @@ class BlockedCallWorker(
                     "${CallLog.Calls.DATE} ASC"
                 )?.use { cursor ->
                     while (cursor.moveToNext()) {
-                        BlockedCallNotifier.notify(context, cursor.getString(0).orEmpty(), cursor.getInt(2), privacy)
+                        BlockedCallNotifier.notify(context, cursor.getString(0).orEmpty(), cursor.getInt(2), privacy, cursor.getInt(3))
                         latest = maxOf(latest, cursor.getLong(1))
                     }
                 }

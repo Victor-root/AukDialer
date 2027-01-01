@@ -21,6 +21,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.UserManager
 import android.os.Vibrator
+import android.provider.CallLog.Calls
 import android.provider.Settings
 import android.telecom.Call
 import android.telephony.SubscriptionManager
@@ -67,6 +68,7 @@ internal object PhoneReport {
         part("sensors") { sensors(context) }
         part("sims") { sims(context) }
         part("calls") { calls() }
+        part("blocked lately") { blockedLately(context) }
         part("recording") { "Shizuku ${ShizukuBridge.status.value}, recording ${CallRecorder.isRecording.value}" }
         part("settings changed from the start") {
             GlobalContext.get().get<PreferenceManager>().all().toSortedMap().map { (key, value) -> setting(key, value) }.distinct().joinToString(" ")
@@ -184,6 +186,19 @@ internal object PhoneReport {
 
     private fun calls(): String =
         CallService.allCalls.value.joinToString { call: Call -> "${callName(call)} ${callState(call.currentState)}" }.ifEmpty { "none" }
+
+    /** When and why, and the filter app that did it, never whose calls. */
+    private fun blockedLately(context: Context): String = context.contentResolver.query(
+        Calls.CONTENT_URI,
+        arrayOf(Calls.DATE, Calls.BLOCK_REASON, Calls.CALL_SCREENING_APP_NAME),
+        "${Calls.TYPE} = ?", arrayOf(Calls.BLOCKED_TYPE.toString()), "${Calls.DATE} DESC"
+    )?.use { calls ->
+        generateSequence { calls.takeIf { it.moveToNext() } }.take(BLOCKED_TOLD).joinToString("; ") {
+            "${moment(it.getLong(0))} ${blockReason(it.getInt(1))}${it.getString(2)?.let { app -> " ($app)" }.orEmpty()}"
+        }.ifEmpty { "none" }
+    } ?: "not told"
+
+    private const val BLOCKED_TOLD = 5
 
     private fun yes(yes: Boolean) = if (yes) "yes" else "no"
 }

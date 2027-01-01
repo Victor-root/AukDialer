@@ -8,6 +8,7 @@ import android.content.res.Configuration
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.LocaleList
+import android.provider.CallLog.Calls
 import android.telecom.Call
 import android.telecom.DisconnectCause
 import android.telecom.TelecomManager
@@ -60,6 +61,7 @@ class NamesTest {
             (Call.STATE_NEW..Call.STATE_ACTIVE) + (Call.STATE_DISCONNECTED..Call.STATE_SIMULATED_RINGING)
         )
         assertTold(::direction, Call.Details.DIRECTION_UNKNOWN..Call.Details.DIRECTION_OUTGOING)
+        assertTold(::blockReason, Calls.BLOCK_REASON_NOT_BLOCKED..Calls.BLOCK_REASON_NOT_IN_CONTACTS)
         assertTold(::presentation, TelecomManager.PRESENTATION_ALLOWED..TelecomManager.PRESENTATION_PAYPHONE)
         assertTold(
             { ending(DisconnectCause(it)) },
@@ -93,6 +95,7 @@ class NamesTest {
         assertEquals("declined", ending(DisconnectCause(DisconnectCause.REJECTED)))
         assertEquals("busy, network reason: USER_BUSY", ending(DisconnectCause(DisconnectCause.BUSY, "", "", "USER_BUSY")))
         assertEquals("no cause given", ending(null))
+        assertEquals("the contact is set to go to voicemail", blockReason(Calls.BLOCK_REASON_DIRECT_TO_VOICEMAIL))
         assertEquals("shown", presentation(TelecomManager.PRESENTATION_ALLOWED))
         assertEquals("hidden", presentation(TelecomManager.PRESENTATION_RESTRICTED))
         assertEquals("incoming", direction(Call.Details.DIRECTION_INCOMING))
@@ -108,7 +111,7 @@ class NamesTest {
 
     @Test
     fun whatIsNotKnownKeepsItsNumber() {
-        for (told in listOf(::audioMode, ::stream, ::exitReason, ::callState, ::importance, ::standby, ::ringer, ::doNotDisturb, ::presentation, ::tabName)) {
+        for (told in listOf(::audioMode, ::stream, ::exitReason, ::callState, ::importance, ::standby, ::ringer, ::doNotDisturb, ::presentation, ::blockReason, ::tabName)) {
             assertTrue("${told.name}: ${told(987)}", "987" in told(987))
         }
     }

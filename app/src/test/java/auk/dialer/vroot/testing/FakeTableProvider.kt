@@ -121,7 +121,7 @@ class FakeCallLogProvider : FakeTableProvider(
     mapOf(
         "calls" to listOf(
             "number", "name", "photo_uri", "lookup_uri", "type INTEGER", "date INTEGER", "duration INTEGER", "presentation INTEGER DEFAULT 1",
-            "subscription_component_name", "subscription_id", "new INTEGER", "block_reason INTEGER DEFAULT 0", "is_read INTEGER"
+            "subscription_component_name", "subscription_id", "new INTEGER", "block_reason INTEGER DEFAULT 0", "call_screening_app_name", "is_read INTEGER"
         )
     )
 ) {

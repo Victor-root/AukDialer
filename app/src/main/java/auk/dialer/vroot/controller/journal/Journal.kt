@@ -92,11 +92,12 @@ object Journal {
             settleRepeats(app)
             readAll(app)
         }
-        val room = COPIED_CHARS - head.length - foot.length - report.length
+        val cut = "(older lines left out)\n"
+        val room = COPIED_CHARS - head.length - foot.length - report.length - cut.length - 1
         val kept = if (lines.length <= room) {
             lines
         } else {
-            "(older lines left out)\n" + lines.takeLast(room).substringAfter('\n')
+            cut + lines.takeLast(room).substringAfter('\n')
         }
         return head + (report + "\n" + kept).replace("```", "'''") + foot
     }

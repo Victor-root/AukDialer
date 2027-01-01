@@ -13,6 +13,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.PowerManager
+import android.provider.CallLog.Calls
 import android.telecom.Call
 import android.telephony.ServiceState
 import android.telephony.SubscriptionManager
@@ -22,6 +23,7 @@ import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.testing.AppRule
 import auk.dialer.vroot.testing.app
 import auk.dialer.vroot.testing.grant
+import auk.dialer.vroot.testing.logCall
 import auk.dialer.vroot.testing.setDefaultDialer
 import auk.dialer.vroot.testing.setSubscriptions
 import auk.dialer.vroot.testing.subscription
@@ -56,11 +58,26 @@ class PhoneReportTest {
         assertEquals(
             listOf(
                 "copied", "app", "phone", "display", "allowed", "permissions", "battery", "sound", "vibration", "sensors", "sims", "calls",
-                "recording", "settings changed from the start"
+                "blocked lately", "recording", "settings changed from the start"
             ), parts
         )
         assertTrue(told("app"), told("app").startsWith("${BuildConfig.APPLICATION_ID} ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), installed "))
         assertEquals("none", told("calls"))
+    }
+
+    @Test
+    fun whyCallsWereBlockedIsToldTheLastFirstWithoutWhose() {
+        assertEquals("none", told("blocked lately"))
+        val at = 1_798_000_000_000
+        fun blocked(number: String, date: Long, reason: Int, filter: String? = null) =
+            logCall(number, date, Calls.BLOCKED_TYPE) { put(Calls.BLOCK_REASON, reason); put(Calls.CALL_SCREENING_APP_NAME, filter) }
+        logCall("0699999999", at + 9_000, Calls.MISSED_TYPE)
+        blocked("0612345678", at, Calls.BLOCK_REASON_DIRECT_TO_VOICEMAIL)
+        blocked("0711111111", at + 1_000, Calls.BLOCK_REASON_CALL_SCREENING_SERVICE, "Filter")
+        val told = told("blocked lately")
+        assertEquals("${moment(at + 1_000)} a call filter app (Filter); ${moment(at)} the contact is set to go to voicemail", told)
+        repeat(6) { blocked("0612345678", at + 2_000 + it, Calls.BLOCK_REASON_BLOCKED_NUMBER) }
+        assertEquals(5, told("blocked lately").split("; ").size)
     }
 
     @Test
