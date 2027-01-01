@@ -764,6 +764,9 @@
     <string name="action_record">Aufnehmen</string>
     <string name="action_stop_recording">Stopp</string>
     <string name="call_recording_in_progress">Wird aufgenommen</string>
+    <string name="call_recording_muted">Aufnahme ohne Ton</string>
+    <string name="call_recording_no_sound">Kein Ton aufgenommen: von Android stummgeschaltet</string>
+    <string name="call_recording_no_sound_shizuku">Kein Ton aufgenommen: Shizuku ist erforderlich</string>
     <string name="call_recordings_title">Aufnahmen</string>
     <string name="call_recordings_supporting">Abspielen, teilen oder löschen von Aufnahmen</string>
     <string name="call_recordings_empty">Keine Aufnahmen</string>

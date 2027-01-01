@@ -697,6 +697,9 @@
     <string name="action_record">錄音</string>
     <string name="action_stop_recording">停止</string>
     <string name="call_recording_in_progress">正在錄音</string>
+    <string name="call_recording_muted">正在錄音，但沒有聲音</string>
+    <string name="call_recording_no_sound">未錄到聲音：已被 Android 靜音</string>
+    <string name="call_recording_no_sound_shizuku">未錄到聲音：需要使用 Shizuku</string>
     <string name="call_recordings_title">通話錄音</string>
     <string name="call_recordings_supporting">播放、分享或刪除已儲存的錄音</string>
     <string name="call_recordings_empty">目前沒有錄音</string>

@@ -640,6 +640,9 @@
     <string name="action_record">Grabar</string>
     <string name="action_stop_recording">Detener</string>
     <string name="call_recording_in_progress">Grabando</string>
+    <string name="call_recording_muted">Grabación sin sonido</string>
+    <string name="call_recording_no_sound">No se ha grabado sonido: Android lo ha silenciado</string>
+    <string name="call_recording_no_sound_shizuku">No se ha grabado sonido: se necesita Shizuku</string>
     <string name="call_recordings_title">Grabaciones</string>
     <string name="call_recordings_supporting">Reproducir, compartir o eliminar las grabaciones guardadas</string>
     <string name="call_recordings_empty">Sin grabaciones</string>

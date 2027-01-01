@@ -10,6 +10,7 @@ import android.provider.CallLog
 import android.telecom.Call
 import android.telecom.TelecomManager
 import androidx.core.content.contentValuesOf
+import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import auk.dialer.vroot.modal.data.Contact
 import auk.dialer.vroot.modal.`interface`.IContactsRepository
@@ -33,6 +34,7 @@ import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowMediaMetadataRetriever
+import org.robolectric.shadows.ShadowToast
 import org.robolectric.shadows.util.DataSource
 import java.io.File
 import java.text.SimpleDateFormat
@@ -79,18 +81,42 @@ class CallRecordingsTest {
         FakeRecorder.loudness[AudioSource.VOICE_RECOGNITION] = 301
         assertTrue(record())
         assertEquals(listOf(AudioSource.VOICE_CALL, AudioSource.VOICE_COMMUNICATION, AudioSource.VOICE_RECOGNITION), FakeRecorder.tried)
-        val file = CallRecorder.stop()!!
+        val file = CallRecorder.stop(app)!!
         assertEquals("audio of ${AudioSource.VOICE_RECOGNITION}", file.readText())
         assertFalse(CallRecorder.isRecording.value)
         assertEquals("the muted one and the kept one", 2, FakeRecorder.stopped)
     }
 
     @Test
-    fun theMicrophoneIsTheLastResortEvenInSilence() {
+    fun theMicrophoneIsTheLastResortEvenWhenQuiet() {
         assertTrue(record())
         assertEquals(AudioSource.MIC, FakeRecorder.tried.last())
         assertEquals(4, FakeRecorder.tried.size)
-        assertNotNull(CallRecorder.stop())
+        assertNotNull(CallRecorder.stop(app))
+    }
+
+    @Test
+    fun aRecordingWithoutASoundSaysSoAndIsNotKept() {
+        FakeRecorder.loudness[AudioSource.MIC] = 0
+        assertTrue(record())
+        assertFalse("too early to tell", CallRecorder.hasNoSound.value)
+        auk.waitUntil("it is told") { CallRecorder.hasNoSound.value }
+        assertNull(CallRecorder.stop(app))
+        assertEquals(0, working.listFiles()!!.size)
+        assertFalse(CallRecorder.hasNoSound.value)
+        assertEquals(app.getString(R.string.call_recording_no_sound_shizuku), ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun aSoundThatComesLateIsKept() {
+        FakeRecorder.loudness[AudioSource.MIC] = 0
+        assertTrue(record())
+        auk.waitUntil("it is told") { CallRecorder.hasNoSound.value }
+        FakeRecorder.loudness[AudioSource.MIC] = 1
+        auk.waitUntil("no longer") { !CallRecorder.hasNoSound.value }
+        FakeRecorder.loudness[AudioSource.MIC] = 0
+        assertNotNull(CallRecorder.stop(app))
+        assertNull(ShadowToast.getLatestToast())
     }
 
     @Test
@@ -99,19 +125,19 @@ class CallRecordingsTest {
         assertFalse(record())
         assertEquals(0, working.listFiles()!!.size)
         assertFalse(CallRecorder.usesMicrophone())
-        assertNull(CallRecorder.stop())
+        assertNull(CallRecorder.stop(app))
     }
 
     @Test
     fun aRecordingIsNamedAfterTheCallerAndTheTime() {
         FakeRecorder.loudness[AudioSource.VOICE_CALL] = 5000
         assertTrue(record("Hélène / Durand: \"+33\""))
-        val name = CallRecorder.stop()!!.name
+        val name = CallRecorder.stop(app)!!.name
         assertTrue(name, name.matches(Regex("""Hélène___Durand___\+33__\d{8}_\d{6}\.m4a""")))
         record("")
-        assertTrue(CallRecorder.stop()!!.name.startsWith("call_"))
+        assertTrue(CallRecorder.stop(app)!!.name.startsWith("call_"))
         record("x".repeat(100))
-        assertTrue(CallRecorder.stop()!!.name.startsWith("x".repeat(40) + "_"))
+        assertTrue(CallRecorder.stop(app)!!.name.startsWith("x".repeat(40) + "_"))
     }
 
     @Test
@@ -119,7 +145,7 @@ class CallRecordingsTest {
         CallRecorder.start(app, "Alice")
         assertTrue(CallRecorder.usesMicrophone())
         CallRecorder.start(app, "Bob")
-        CallRecorder.stop()
+        CallRecorder.stop(app)
         assertFalse(CallRecorder.usesMicrophone())
         val heard = System.currentTimeMillis() + 1000
         auk.waitUntil("the time a source has to be heard is over") { System.currentTimeMillis() > heard }
@@ -133,7 +159,7 @@ class CallRecordingsTest {
         FakeRecorder.loudness[AudioSource.VOICE_CALL] = 5000
         assertTrue(record())
         FakeRecorder.failsToStop = true
-        assertNull(CallRecorder.stop())
+        assertNull(CallRecorder.stop(app))
         assertEquals(0, working.listFiles()!!.size)
         assertFalse(CallRecorder.isRecording.value)
     }
@@ -206,7 +232,7 @@ class CallRecordingsTest {
         val hidden = auk.phone.call(null, presentation = TelecomManager.PRESENTATION_RESTRICTED)
         auk.phone.move(auk.phone.add(hidden), Call.STATE_ACTIVE)
         auk.waitUntil("it records") { CallRecorder.isRecording.value }
-        CallRecorder.stop()
+        CallRecorder.stop(app)
         assertTrue("${working.list()!!.toList()}", working.listFiles()!!.single().name.startsWith("Num"))
     }
 
@@ -335,7 +361,7 @@ class CallRecordingsTest {
         put("Bob_20261102_141502.m4a")
         list()
         assertEquals("only the finished one moved", 1, library.rows("SELECT _id FROM external_primary").size)
-        CallRecorder.stop()
+        CallRecorder.stop(app)
         list()
         assertEquals(2, library.rows("SELECT _id FROM external_primary").size)
     }

@@ -286,6 +286,7 @@ fun ExpressiveCallScreen(
         preferenceManager.getBoolean(PreferenceManager.KEY_CALL_RECORDING, false)
     }
     val isRecording by CallRecorder.isRecording.collectAsState()
+    val recordsNoSound by CallRecorder.hasNoSound.collectAsState()
 
     // Once the call is over there is nothing left to answer, decline, mute or hold: showing any of
     // those rows for the last beat before the screen closes reads as the call having connected.
@@ -569,14 +570,14 @@ fun ExpressiveCallScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    Icons.Default.FiberManualRecord,
+                                    if (recordsNoSound) Icons.Default.MicOff else Icons.Default.FiberManualRecord,
                                     contentDescription = null,
                                     tint = writtenColor(MaterialTheme.callColors.decline),
-                                    modifier = Modifier.size(12.dp)
+                                    modifier = Modifier.size(if (recordsNoSound) 16.dp else 12.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = stringResource(R.string.call_recording_in_progress),
+                                    text = stringResource(if (recordsNoSound) R.string.call_recording_muted else R.string.call_recording_in_progress),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = writtenColor(MaterialTheme.callColors.decline)
                                 )
@@ -642,7 +643,7 @@ fun ExpressiveCallScreen(
             onMessage = { openMessageToCaller() },
             onToggleRecording = {
                 when {
-                    isRecording -> CallRecorder.stop()
+                    isRecording -> CallRecorder.stop(context)
                     CallRecorder.canStart(context) -> CallRecorder.start(context, recordingLabel)
                     else -> microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }

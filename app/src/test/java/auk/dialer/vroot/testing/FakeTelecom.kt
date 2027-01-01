@@ -167,7 +167,7 @@ class FakeTelecom {
             ReflectionHelpers.getStaticField<MutableStateFlow<Any?>>(CallService::class.java, name).value = value
         }
         CallService.isActivityVisible.value = false
-        CallRecorder.stop()
+        CallRecorder.stop(app)
         idle()
     }
 }

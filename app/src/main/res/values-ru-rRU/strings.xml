@@ -781,6 +781,9 @@
     <string name="action_record">Запись</string>
     <string name="action_stop_recording">Стоп</string>
     <string name="call_recording_in_progress">Идёт запись</string>
+    <string name="call_recording_muted">Запись без звука</string>
+    <string name="call_recording_no_sound">Звук не записан: Android его отключил</string>
+    <string name="call_recording_no_sound_shizuku">Звук не записан: требуется Shizuku</string>
     <string name="call_recordings_title">Записи</string>
     <string name="call_recordings_supporting">Воспроизведение, отправка или удаление сохраненных записей</string>
     <string name="call_recordings_empty">Нет записей</string>

@@ -31,7 +31,8 @@ class FakeRecorder : ShadowMediaRecorder() {
     companion object {
         val tried = mutableListOf<Int>()
         val refused = mutableSetOf<Int>()
-        val loudness = mutableMapOf<Int, Int>()
+        // A microphone always picks some noise up, unless Android mutes it.
+        val loudness = mutableMapOf(MediaRecorder.AudioSource.MIC to 50)
         var failsToStop = false
         var stopped = 0
 
@@ -39,6 +40,7 @@ class FakeRecorder : ShadowMediaRecorder() {
             tried.clear()
             refused.clear()
             loudness.clear()
+            loudness[MediaRecorder.AudioSource.MIC] = 50
             failsToStop = false
             stopped = 0
         }

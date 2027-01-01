@@ -769,6 +769,9 @@
     <string name="action_record">Enregistrer</string>
     <string name="action_stop_recording">Arrêter</string>
     <string name="call_recording_in_progress">Enregistrement</string>
+    <string name="call_recording_muted">Enregistrement sans son</string>
+    <string name="call_recording_no_sound">Aucun son enregistré : Android l’a coupé</string>
+    <string name="call_recording_no_sound_shizuku">Aucun son enregistré : Shizuku est nécessaire</string>
     <string name="call_recordings_title">Enregistrements</string>
     <string name="call_recordings_supporting">Lire, partager ou supprimer les enregistrements sauvegardés</string>
     <string name="call_recordings_empty">Aucun enregistrement</string>

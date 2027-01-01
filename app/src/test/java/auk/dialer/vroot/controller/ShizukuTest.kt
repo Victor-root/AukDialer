@@ -27,6 +27,7 @@ import org.junit.runner.RunWith
 import org.koin.core.component.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 /** What the app does through Shizuku: both sides of a call recorded, the phone's own numbers read. */
 @RunWith(RobolectricTestRunner::class)
@@ -50,7 +51,7 @@ class ShizukuTest {
 
     @After
     fun tearDown() {
-        CallRecorder.stop()
+        CallRecorder.stop(app)
         FakeShizuku.forget()
     }
 
@@ -87,7 +88,7 @@ class ShizukuTest {
         record()
         assertTrue(CallRecorder.isRecording.value)
         assertEquals(listOf(callLine), service.asked)
-        assertEquals("the call", CallRecorder.stop()!!.readText())
+        assertEquals("the call", CallRecorder.stop(app)!!.readText())
         assertEquals(listOf(callLine, "stop"), service.asked)
         assertTrue("not through the microphone", FakeRecorder.tried.isEmpty())
     }
@@ -108,22 +109,32 @@ class ShizukuTest {
         record()
         assertEquals("closed, then left", listOf(callLine, "stop"), service.asked)
         assertEquals(AudioSource.MIC, FakeRecorder.tried.last())
-        assertEquals("audio of ${AudioSource.MIC}", CallRecorder.stop()!!.readText())
+        assertEquals("audio of ${AudioSource.MIC}", CallRecorder.stop(app)!!.readText())
         FakeRecorder.forget()
         service.refuses = true
         record()
-        assertEquals("audio of ${AudioSource.MIC}", CallRecorder.stop()!!.readText())
+        assertEquals("audio of ${AudioSource.MIC}", CallRecorder.stop(app)!!.readText())
+    }
+
+    @Test
+    fun aMutedCallDoesNotAskForShizukuWhenItIsThere() {
+        allow()
+        service.loudness = 0
+        FakeRecorder.loudness[AudioSource.MIC] = 0
+        record()
+        assertNull(CallRecorder.stop(app))
+        assertEquals(app.getString(R.string.call_recording_no_sound), ShadowToast.getTextOfLatestToast())
     }
 
     @Test
     fun whatItRunsServesSeveralCallsAndIsStartedAgainOnceGone() {
         allow()
-        repeat(2) { record(); CallRecorder.stop() }
+        repeat(2) { record(); CallRecorder.stop(app) }
         assertEquals(1, FakeShizuku.timesStarted)
         FakeShizuku.endService()
         record()
         assertEquals(2, FakeShizuku.timesStarted)
-        CallRecorder.stop()
+        CallRecorder.stop(app)
         FakeShizuku.stop()
         FakeShizuku.start()
         record()
@@ -137,7 +148,7 @@ class ShizukuTest {
         record()
         assertEquals(1, FakeShizuku.timesStarted)
         assertTrue(CallRecorder.isRecording.value)
-        assertEquals("audio of ${AudioSource.MIC}", CallRecorder.stop()!!.readText())
+        assertEquals("audio of ${AudioSource.MIC}", CallRecorder.stop(app)!!.readText())
     }
 
     // Asking for it

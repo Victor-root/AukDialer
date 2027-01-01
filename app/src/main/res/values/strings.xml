@@ -772,6 +772,9 @@
     <string name="action_record">Record</string>
     <string name="action_stop_recording">Stop</string>
     <string name="call_recording_in_progress">Recording</string>
+    <string name="call_recording_muted">Recording without sound</string>
+    <string name="call_recording_no_sound">No sound recorded: Android muted it</string>
+    <string name="call_recording_no_sound_shizuku">No sound recorded: Shizuku is required</string>
     <string name="call_recordings_title">Recordings</string>
     <string name="call_recordings_supporting">Play, share or delete saved recordings</string>
     <string name="call_recordings_empty">No recordings</string>

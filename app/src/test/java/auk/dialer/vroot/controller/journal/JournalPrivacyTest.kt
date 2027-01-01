@@ -104,7 +104,7 @@ class JournalPrivacyTest {
         auk.phone.hear(CallAudioState.ROUTE_SPEAKER, muted = true)
         auk.phone.networkEvent(call, "org.example.event.CALLER_CHANGED", Bundle().apply { putString("org.example.extra.CALLER", "Quirrel") })
         auk.waitUntil("it records") { CallRecorder.isRecording.value }
-        CallRecorder.stop()
+        CallRecorder.stop(app)
         auk.phone.move(call, Call.STATE_DISCONNECTED, DisconnectCause(DisconnectCause.REMOTE, "Quirrel", "Zebulon Quirrel hung up", "Bye Zebulon Quirrel 0612345678"))
         auk.phone.remove(call)
         val name = callName(call)

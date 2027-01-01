@@ -475,7 +475,7 @@ class CallService : InCallService() {
 
         // Also cancels a recording still starting: it would otherwise carry on after the call.
         if (ownCalls().none { it != call && it.currentState == Call.STATE_ACTIVE }) {
-            CallRecorder.stop()
+            CallRecorder.stop(this)
         }
 
         if (cause?.code == DisconnectCause.BUSY) busyRedial.onBusy(number, call.details.accountHandle)
@@ -912,7 +912,7 @@ class CallService : InCallService() {
         if (heldBack.remove(call) && ownCalls().isEmpty()) setMuted(false)
         updateCallState()
         if (ownCalls().isEmpty()) {
-            CallRecorder.stop()
+            CallRecorder.stop(this)
             removeForeground()
             cancelNotification()
         } else {
@@ -1146,7 +1146,7 @@ class CallService : InCallService() {
         Journal.follow(FOLLOWED, false)
         flipToSilence.stop()
         proximityRouteSwitcher.stop()
-        CallRecorder.stop()
+        CallRecorder.stop(this)
         if (instance == this) instance = null
         _ringingInBubble.value = null
         serviceScope.cancel()

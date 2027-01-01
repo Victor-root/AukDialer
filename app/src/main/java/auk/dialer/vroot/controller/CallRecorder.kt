@@ -10,7 +10,9 @@ import android.content.pm.PackageManager
 import android.media.MediaMetadataRetriever
 import android.media.MediaRecorder
 import android.os.ParcelFileDescriptor
+import android.widget.Toast
 import androidx.core.content.ContextCompat
+import auk.dialer.vroot.R
 import auk.dialer.vroot.controller.util.PreferenceManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +31,13 @@ object CallRecorder {
 
     private val _isRecording = MutableStateFlow(false)
     val isRecording = _isRecording.asStateFlow()
+
+    private val _hasNoSound = MutableStateFlow(false)
+    /** The recording under way has not caught a single sound yet: Android mutes it. */
+    val hasNoSound = _hasNoSound.asStateFlow()
+
+    /** Whether the recording under way caught any sound since it began. */
+    private var heard = false
 
     private var capture: Capture? = null
     private var currentFile: File? = null
@@ -72,10 +81,14 @@ object CallRecorder {
     private const val SILENCE_CHECK_POLL_MS = 100L
     private const val SILENCE_AMPLITUDE_THRESHOLD = 300
 
+    // The microphone always picks some noise up: nothing at all for this long is a muted capture.
+    private const val NO_SOUND_AFTER_MS = 3000L
+    private const val NO_SOUND_POLL_MS = 500L
+
     /** A recording under way, whichever process captures it. */
     private interface Capture {
-        /** The highest level since the previous call. */
-        fun maxAmplitude(): Int
+        /** The highest level since the previous call, null when it cannot be told. */
+        fun maxAmplitude(): Int?
 
         /** Ends the capture. False when nothing usable was written. */
         fun stop(): Boolean
@@ -120,7 +133,7 @@ object CallRecorder {
             throw e
         }
         return object : Capture {
-            override fun maxAmplitude() = runCatching { instance.maxAmplitude }.noted { "recording" }.getOrDefault(0)
+            override fun maxAmplitude() = runCatching { instance.maxAmplitude }.noted { "recording" }.getOrNull()
 
             override fun stop(): Boolean = try {
                 instance.stop()
@@ -148,7 +161,7 @@ object CallRecorder {
         val started = output.use { remote.start(it, source) }
         if (!started) error("Shizuku service refused ${sourceName(source)}")
         return object : Capture {
-            override fun maxAmplitude() = runCatching { remote.maxAmplitude() }.noted { "recording" }.getOrDefault(0)
+            override fun maxAmplitude() = runCatching { remote.maxAmplitude() }.noted { "recording" }.getOrNull()
 
             override fun stop() = runCatching { remote.stop() }.noted { "recording" }.getOrDefault(false)
         }
@@ -159,10 +172,30 @@ object CallRecorder {
         var peak = 0
         while (System.currentTimeMillis() < deadline) {
             delay(SILENCE_CHECK_POLL_MS)
-            val level = capture.maxAmplitude()
+            val level = capture.maxAmplitude() ?: 0
             if (level > peak) peak = level
         }
         return peak
+    }
+
+    /** Takes the level reached since the last time into [heard]. One that cannot be told counts as sound. */
+    @Synchronized
+    private fun listen(active: Capture): Boolean {
+        if (!heard) heard = active.maxAmplitude() != 0
+        return heard
+    }
+
+    /** Tells through [hasNoSound] that a recording started without a check of its level stays mute. */
+    private suspend fun watchForSound(active: Capture, attempt: Int) {
+        val warnAt = System.currentTimeMillis() + NO_SOUND_AFTER_MS
+        while (attemptId == attempt && !listen(active)) {
+            if (!_hasNoSound.value && System.currentTimeMillis() >= warnAt) {
+                Journal.note { "recording: no sound at all so far, Android mutes it" }
+                _hasNoSound.value = true
+            }
+            delay(NO_SOUND_POLL_MS)
+        }
+        if (attemptId == attempt) _hasNoSound.value = false
     }
 
     fun hasPermission(context: Context): Boolean {
@@ -231,12 +264,14 @@ object CallRecorder {
                     }
                     if (attemptId != thisAttempt) error("superseded")
 
+                    heard = threshold != null
                     capture = opened
                     currentFile = file
                     // Recording before no longer starting, so the microphone is never seen as released.
                     _isRecording.value = true
                     Journal.note { "recording: under way with ${attempt.name}" }
                     _isStarting.value = false
+                    watchForSound(opened, thisAttempt)
                     return@launch
                 } catch (e: Exception) {
                     Journal.failed(e) { "recording" }
@@ -252,9 +287,11 @@ object CallRecorder {
         }
     }
 
-    fun stop(): File? {
+    /** Ends the recording and gives its file, null when there is none: one without a sound is not kept, and the user is told. */
+    fun stop(context: Context): File? {
         attemptId++
         _isStarting.value = false
+        _hasNoSound.value = false
         // Left out of the move to its place until the file is complete.
         try {
             val active = capture ?: run {
@@ -262,14 +299,16 @@ object CallRecorder {
                 return null
             }
             var saved = currentFile
-            if (!active.stop()) {
+            val muted = !listen(active)
+            if (!active.stop() || muted) {
                 saved?.delete()
                 saved = null
             }
             capture = null
             currentFile = null
             _isRecording.value = false
-            Journal.note { "recording: ended, ${saved?.length() ?: 0} bytes" }
+            Journal.note { "recording: ended, ${if (muted) "thrown away without a sound" else "${saved?.length() ?: 0} bytes"}" }
+            if (muted) tellNoSound(context)
             if (saved != null && (!saved.exists() || saved.length() == 0L)) {
                 saved.delete()
                 return null
@@ -278,6 +317,15 @@ object CallRecorder {
         } finally {
             writingFile = null
         }
+    }
+
+    private fun tellNoSound(context: Context) {
+        val advice = if (ShizukuBridge.status.value == ShizukuBridge.Status.Ready) {
+            R.string.call_recording_no_sound
+        } else {
+            R.string.call_recording_no_sound_shizuku
+        }
+        Toast.makeText(context, advice, Toast.LENGTH_LONG).show()
     }
 
     /** A saved call recording, as the recordings list shows it. */
