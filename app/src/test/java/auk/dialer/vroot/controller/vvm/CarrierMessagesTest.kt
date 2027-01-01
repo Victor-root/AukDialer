@@ -177,6 +177,13 @@ class CarrierMessagesTest {
         assertTrue(free.isSupported)
         lineOf(1, operator = "20801")
         assertEquals("21101" to false, VvmCarrierConfig.read(app, 1).run { destinationNumber to sslEnabled })
+        fun settingsOf(operator: String): List<Any> {
+            lineOf(1, operator = operator)
+            return VvmCarrierConfig.read(app, 1).run { listOf(destinationNumber, portNumber, sslEnabled, startTlsUsable, cellularDataRequired) }
+        }
+        assertEquals(listOf("8082", 0, false, false, true), settingsOf("20610"))
+        assertEquals(listOf("7723", 5499, false, true, true), settingsOf("302220"))
+        listOf("20820", "20821", "20888").forEach { assertEquals(listOf("22344", 5499, false, true, false), settingsOf(it)) }
         lineOf(1, operator = "99999")
         assertFalse(VvmCarrierConfig.read(app, 1).isSupported)
     }
@@ -224,6 +231,7 @@ class CarrierMessagesTest {
         ReflectionHelpers.setStaticField(Build::class.java, "MODEL", "A very long model=name")
         ReflectionHelpers.setStaticField(Build.VERSION::class.java, "RELEASE", "16")
         assertEquals("Activate:pv=11;ct=Some_Maker_I.A_very_long_mo.16", asked("20801") { VvmRequestSender.sendActivate(app, it) }.third)
+        assertEquals("by plain text", Triple("8082", 0, "STATUS"), asked("20610") { VvmRequestSender.sendStatus(app, it) })
         carrierSays(TelephonyManager.VVM_TYPE_OMTP, "22344", 5000, "//VVM")
         assertEquals("STATUS:pv=13;ct=OMTP;pt=5000;//VVM", asked("20820") { VvmRequestSender.sendStatus(app, it) }.third)
     }

@@ -134,7 +134,7 @@ object VoicemailDiagnostics {
             appendLine("  port=${config.portNumber}")
             appendLine("  clientPrefix=${config.clientPrefix}")
             appendLine("  clientType=${VvmKnownCarriers.clientType(context, config.subscriptionId) ?: "<app default>"}")
-            appendLine("  ssl=${config.sslEnabled}")
+            appendLine("  ssl=${config.sslEnabled} startTlsUsable=${config.startTlsUsable}")
             appendLine("  cellularRequired=${config.cellularDataRequired}")
             appendExtraCarrierKeys(context, config.subscriptionId)
         }
@@ -389,9 +389,9 @@ object VoicemailDiagnostics {
                             VvmNetwork.Route.FELL_BACK -> "default (carrier cellular unavailable)"
                         }
                     },
-                ) { connectionSteps(context, credentials, config.sslEnabled) to VvmImapClient(credentials, config.sslEnabled).inspect() }
+                ) { connectionSteps(context, credentials, config.sslEnabled) to VvmImapClient(credentials, config).inspect() }
             } else {
-                connectionSteps(context, credentials, config.sslEnabled) to VvmImapClient(credentials, config.sslEnabled).inspect()
+                connectionSteps(context, credentials, config.sslEnabled) to VvmImapClient(credentials, config).inspect()
             }
             val (steps, inspection) = checked
             appendLine("subId=$subId route=$route")

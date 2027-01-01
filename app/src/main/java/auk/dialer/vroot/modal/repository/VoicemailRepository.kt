@@ -344,7 +344,7 @@ class VoicemailRepository(
             ?.takeIf { it.hasUsableImapCredentials() } ?: return
         // Write-backs reach the same servers as the sync, so they need the same route.
         val config = VvmCarrierConfig.read(context, subId)
-        VvmNetwork.forCarrier(context, config) { VvmImapClient(credentials, config.sslEnabled).setSeenFlag(meta.serverUid, isRead) }
+        VvmNetwork.forCarrier(context, config) { VvmImapClient(credentials, config).setSeenFlag(meta.serverUid, isRead) }
     }
 
     private fun pushDeleteToServer(rowId: Long) {
@@ -353,7 +353,7 @@ class VoicemailRepository(
         val credentials = VvmCredentialsStore(context).load(subId)
             ?.takeIf { it.hasUsableImapCredentials() } ?: return
         val config = VvmCarrierConfig.read(context, subId)
-        val result = VvmNetwork.forCarrier(context, config) { VvmImapClient(credentials, config.sslEnabled).deleteMessage(meta.serverUid) }
+        val result = VvmNetwork.forCarrier(context, config) { VvmImapClient(credentials, config).deleteMessage(meta.serverUid) }
         if (result is VvmImapClient.FlagUpdateResult.Failed) throw IllegalStateException(result.errorType)
     }
 

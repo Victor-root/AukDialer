@@ -25,6 +25,7 @@ data class VvmCarrierConfig(
     val clientPrefix: String,
     val sslEnabled: Boolean,
     val cellularDataRequired: Boolean,
+    val startTlsUsable: Boolean = true,
     /**
      * False when the values are Android's built-in defaults rather than anything
      * matched to this SIM, which happens while a SIM is still initialising.
@@ -136,6 +137,7 @@ data class VvmCarrierConfig(
                     CarrierConfigManager.KEY_VVM_CELLULAR_DATA_REQUIRED_BOOL,
                     false,
                 ),
+                startTlsUsable = fallback?.startTlsUsable ?: true,
                 configApplied = CarrierConfigManager.isConfigForIdentifiedCarrier(bundle),
                 source = fallback?.source ?: Source.PLATFORM,
             )
@@ -146,6 +148,7 @@ data class VvmCarrierConfig(
             val portNumber: Int,
             val cellularDataRequired: Boolean,
             val sslEnabled: Boolean,
+            val startTlsUsable: Boolean,
             val source: Source,
         )
 
@@ -157,7 +160,7 @@ data class VvmCarrierConfig(
                 // needed. Getting that wrong only costs a wait before falling back.
                 // Encryption is left off, since a mailbox that wants it says so
                 // in the credentials it hands back.
-                Fallback(it.destinationNumber, it.portNumber, true, false, Source.MANUAL)
+                Fallback(it.destinationNumber, it.portNumber, true, false, true, Source.MANUAL)
             }
         }
 
@@ -168,6 +171,7 @@ data class VvmCarrierConfig(
                     it.portNumber,
                     it.cellularDataRequired,
                     it.sslEnabled,
+                    it.startTlsUsable,
                     Source.BUILT_IN,
                 )
             }

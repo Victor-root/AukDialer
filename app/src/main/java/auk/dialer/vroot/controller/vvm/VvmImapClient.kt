@@ -27,7 +27,14 @@ import javax.mail.internet.MimeBodyPart
  * [useImaps] is true when the mailbox expects TLS from the first byte ("imaps", usually port 993),
  * false for plaintext IMAP with optional STARTTLS. STATUS replies don't say, the carrier config does.
  */
-class VvmImapClient(private val credentials: OmtpStatusMessage, private val useImaps: Boolean) {
+class VvmImapClient(
+    private val credentials: OmtpStatusMessage,
+    private val useImaps: Boolean,
+    private val startTlsUsable: Boolean = true,
+) {
+
+    constructor(credentials: OmtpStatusMessage, config: VvmCarrierConfig) :
+        this(credentials, config.sslEnabled, config.startTlsUsable)
 
     /**
      * One decoded IMAP message. [audioBytes] holds the first MIME part whose
@@ -373,7 +380,7 @@ class VvmImapClient(private val credentials: OmtpStatusMessage, private val useI
                 // Plaintext IMAP: try STARTTLS opportunistically. If the server
                 // doesn't advertise it, the library proceeds in cleartext,
                 // matching the transport the carrier declared.
-                put("$prefix.starttls.enable", "true")
+                put("$prefix.starttls.enable", startTlsUsable.toString())
             }
             // Jakarta Mail's own AUTHENTICATE PLAIN / LOGIN implementations,
             // which is what carrier mailboxes expect.

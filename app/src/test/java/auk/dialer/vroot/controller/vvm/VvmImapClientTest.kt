@@ -4,6 +4,9 @@ import auk.dialer.vroot.controller.vvm.VvmImapClient.FetchedMessage
 import auk.dialer.vroot.controller.vvm.VvmImapClient.FlagUpdateResult
 import auk.dialer.vroot.controller.vvm.VvmImapClient.SyncResult
 import auk.dialer.vroot.testing.Mailbox
+import java.net.ServerSocket
+import java.net.Socket
+import kotlin.concurrent.thread
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,6 +46,47 @@ class VvmImapClientTest {
     fun anEmptyMailboxIsReadToo() {
         assertEquals(SyncResult.Success(0, 0, 0), client().syncNewMessages({ false }) { true })
         assertEquals(null, client().inspect().newestMessageShape)
+    }
+
+    /** The mailbox behind a server that offers to encrypt the connection, then refuses to. */
+    private fun offeringABrokenEncryption(port: Int): ServerSocket {
+        val front = ServerSocket(0)
+        thread(isDaemon = true) {
+            while (true) {
+                val phone = runCatching { front.accept() }.getOrNull() ?: break
+                val server = Socket("127.0.0.1", port)
+                val answers = phone.getOutputStream()
+                thread(isDaemon = true) {
+                    runCatching {
+                        server.getInputStream().bufferedReader().forEachLine {
+                            val line = if (it.startsWith("* CAPABILITY")) "$it STARTTLS" else it
+                            answers.write("$line\r\n".toByteArray())
+                        }
+                    }
+                    phone.close()
+                }
+                thread(isDaemon = true) {
+                    runCatching {
+                        phone.getInputStream().bufferedReader().forEachLine {
+                            if (it.endsWith("STARTTLS")) answers.write("${it.substringBefore(' ')} BAD broken\r\n".toByteArray())
+                            else server.getOutputStream().write("$it\r\n".toByteArray())
+                        }
+                    }
+                    server.close()
+                }
+            }
+        }
+        return front
+    }
+
+    @Test
+    fun anEncryptionKnownToBeBrokenIsNotTried() {
+        mailbox.receive("+33612345678")
+        offeringABrokenEncryption(access.imapPort!!).use { front ->
+            val behind = access.copy(imapPort = front.localPort)
+            assertFalse(VvmImapClient(behind, useImaps = false).inspect().connected)
+            assertEquals(1, VvmImapClient(behind, useImaps = false, startTlsUsable = false).inspect().messageCount)
+        }
     }
 
     @Test

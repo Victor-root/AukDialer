@@ -23,6 +23,8 @@ object VvmKnownCarriers {
         val portNumber: Int,
         val cellularDataRequired: Boolean,
         val sslEnabled: Boolean,
+        /** False for a server that offers STARTTLS without managing it. */
+        val startTlsUsable: Boolean = true,
     )
 
     private val BY_MCC_MNC: Map<String, Entry> = buildMap {
@@ -31,6 +33,19 @@ object VvmKnownCarriers {
         val orangeFrance = Entry("21101", 20481, cellularDataRequired = true, sslEnabled = false)
         put("20801", orangeFrance)
         put("20802", orangeFrance)
+
+        // The three below come from the table of Android 10's own dialer, in
+        // packages/apps/Dialer/java/com/android/voicemail/impl/res/xml/vvm_config.xml.
+        val bouyguesTelecom = Entry("22344", 5499, cellularDataRequired = false, sslEnabled = false)
+        put("20820", bouyguesTelecom)
+        put("20821", bouyguesTelecom)
+        put("20888", bouyguesTelecom)
+
+        // Orange Belgium, asked by plain text SMS, hence no port.
+        put("20610", Entry("8082", 0, cellularDataRequired = true, sslEnabled = false, startTlsUsable = false))
+
+        // Telus Canada.
+        put("302220", Entry("7723", 5499, cellularDataRequired = true, sslEnabled = false))
 
         // Free Mobile France, read off a device whose vendor database does
         // carry the entry, since no published table lists it. The same SIM in a

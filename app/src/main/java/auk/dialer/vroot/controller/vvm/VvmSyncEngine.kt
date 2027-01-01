@@ -59,7 +59,7 @@ class VvmSyncEngine(private val context: Context) {
         Journal.note { "voicemail: reads the mailbox, ${knownUids.size} messages known" }
         val config = VvmCarrierConfig.read(context, subscriptionId)
         val result = VvmNetwork.forCarrier(context, config) {
-            VvmImapClient(credentials, config.sslEnabled).syncNewMessages(
+            VvmImapClient(credentials, config).syncNewMessages(
                 isAlreadyKnown = { uid -> uid in knownUids },
                 onNewMessage = { fetched ->
                     val written = writer.writeFetchedMessage(phoneAccountId, fetched)
