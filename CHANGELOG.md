@@ -1,5 +1,27 @@
 # 📋 Changelog
 
+## 🚀 v0.9.9-alpha (2027-01-02)
+
+Android 10 and 11, Chinese, new styles for the bars, and a say in what happens when each contact calls. Thanks to [Catalyst126](https://github.com/Catalyst126) and [azip52](https://github.com/azip52) for their code, and to [nesquix](https://github.com/nesquix) and [christubuntu](https://github.com/christubuntu) for their ideas and tests.
+
+### ✨ Added
+- **Android 10 and 11** are supported.
+- **Simplified and Traditional Chinese**, with contacts found by pinyin on the dial pad.
+- **Styles for the header and the bottom bar**: attached, floating or minimal, chosen on one page with a preview.
+- **When a contact calls**: ring, send to voicemail, or answer and hang up at once.
+- **A SIM for each contact**, a color for each SIM, and the SIM picked right on the call button.
+- **Answer with volume up**, as an option.
+- Choose where new contacts are saved.
+
+### 🔄 Changed
+- **Automatic speaker**: more reliable, works with a Bluetooth device connected, and can start every call on the speaker.
+- Contacts and the dial pad open at once from other apps.
+- Visual voicemail knows more carriers, and deletes messages at the carrier too.
+- Call recording says when Android mutes the call, and no longer keeps an empty file.
+
+### 🐛 Fixed
+- Various fixes.
+
 ## 🚀 v0.9.8-alpha (2026-12-24)
 
 Fake calls, a floating call bubble, number tags and hidden contacts. Most of it comes from the ideas and tests of [nesquix](https://github.com/nesquix), [#9](https://github.com/Victor-root/AukDialer/discussions/9), thank you.
