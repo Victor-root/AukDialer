@@ -94,7 +94,7 @@ fun AudioMessageRow(
                     Modifier
                 }
             )
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp + (currentRowPressHighlight()?.rowSpacing ?: 0.dp))
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (selected) {

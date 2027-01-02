@@ -217,6 +217,22 @@ class RecentsScreenTest {
     }
 
     @Test
+    fun noPlaceBetweenTwoCallsIsDeaf() {
+        logCall("0476000001", now)
+        logCall("0476000002", now - 5000)
+        logCall("0476000003", now - 9000)
+        open("04 76 00 00 01")
+        // Kept selected, so that each touch selects or not.
+        screen.hold("04 76 00 00 03")
+        val (top, bottom) = listOf("04 76 00 00 01", "04 76 00 00 02").map(screen::placeOf)
+        for (part in 1..11) {
+            val before = screen.picture()
+            screen.touchAt(top + (bottom - top) * (part / 12f))
+            assertFalse("nothing at $part/12", screen.picture().sameAs(before))
+        }
+    }
+
+    @Test
     fun theCallsSelectedStandOut() {
         logCall("0476000001", now)
         logCall("0476000002", now - 5000)

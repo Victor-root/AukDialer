@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import auk.dialer.vroot.view.theme.AukDurations
 import auk.dialer.vroot.view.theme.AukEasing
 import kotlinx.coroutines.CoroutineScope
@@ -39,12 +41,14 @@ private const val PressedLayerAlpha = 0.10f
 /**
  * The pressed look of a row drawn by the card around it, over the same area its selection fills:
  * from edge to edge, with the card's corners when the row is its first or last. The row then draws
- * no ripple of its own.
+ * no ripple of its own. [rowSpacing] is the space above and below the row, half of what parts it from
+ * its neighbours: the row takes it within its own bounds, so that a press there counts too.
  */
 @Stable
 class RowPressHighlight internal constructor(
     private val scope: CoroutineScope,
-    internal val view: View
+    internal val view: View,
+    internal val rowSpacing: Dp
 ) {
     internal var container: LayoutCoordinates? = null
     internal var rowBounds by mutableStateOf<Rect?>(null)
@@ -76,10 +80,10 @@ class RowPressHighlight internal constructor(
 internal val LocalRowPressHighlight = staticCompositionLocalOf<RowPressHighlight?> { null }
 
 @Composable
-internal fun rememberRowPressHighlight(): RowPressHighlight {
+internal fun rememberRowPressHighlight(rowSpacing: Dp = 0.dp): RowPressHighlight {
     val scope = rememberCoroutineScope()
     val view = LocalView.current
-    return remember(scope, view) { RowPressHighlight(scope, view) }
+    return remember(scope, view, rowSpacing) { RowPressHighlight(scope, view, rowSpacing) }
 }
 
 /**

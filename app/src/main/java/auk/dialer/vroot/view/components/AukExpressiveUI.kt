@@ -299,7 +299,10 @@ fun AukExpressiveCardSegment(
         val shape = MaterialTheme.shapes.extraLarge
         val isEnd = isFirst || isLast
         val selection = MaterialTheme.softAccentColors.selection
-        val pressHighlight = rememberRowPressHighlight()
+        // The space between two rows is shared half and half, so a selected row's fill
+        // reaches as far above it as below it.
+        val halfSpacing = cardSpacing(isCompact) / 2
+        val pressHighlight = rememberRowPressHighlight(halfSpacing)
         val pressedColor = rowPressedColor()
         val fill by animateColorAsState(
             targetValue = if (selected) selection.compositeOver(containerColor) else containerColor,
@@ -347,15 +350,13 @@ fun AukExpressiveCardSegment(
                 LocalSelectionShownByCard provides true,
                 LocalRowPressHighlight provides pressHighlight
             ) {
-                // The space between two rows is shared half and half, so a selected row's fill
-                // reaches as far above it as below it.
-                val halfSpacing = cardSpacing(isCompact) / 2
+                val endPadding = cardVerticalPadding(isCompact) - halfSpacing
                 Column(
                     modifier = Modifier.padding(
                         start = cardHorizontalPadding(isCompact),
                         end = cardHorizontalPadding(isCompact),
-                        top = if (isFirst) cardVerticalPadding(isCompact) else halfSpacing,
-                        bottom = if (isLast) cardVerticalPadding(isCompact) else halfSpacing
+                        top = if (isFirst) endPadding else 0.dp,
+                        bottom = if (isLast) endPadding else 0.dp
                     ),
                     content = content
                 )
@@ -651,6 +652,7 @@ fun AukListItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(vertical = pressHighlight?.rowSpacing ?: 0.dp)
                 .heightIn(min = AukListItemDefaults.MinHeight)
                 .padding(horizontal = horizontalPadding, vertical = verticalPadding)
                 // A row that can't be used is dimmed as a whole, icon, text and control alike.
